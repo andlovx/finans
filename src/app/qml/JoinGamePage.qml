@@ -1,0 +1,84 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Finans
+
+Page {
+    id: page
+    background: Rectangle { color: Theme.table }
+
+    Component.onCompleted: GameController.refreshServers()
+    Timer { interval: 3000; running: true; repeat: true; onTriggered: GameController.refreshServers() }
+
+    Rectangle {
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 40, 640)
+        height: Math.min(parent.height - 40, 600)
+        radius: 6
+        color: Theme.paper
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 24
+            spacing: 10
+
+            Text { text: qsTr("Join a LAN game"); font.pixelSize: 30; font.bold: true; color: Theme.navy }
+            Text { text: qsTr("Games found on the local network:"); color: Theme.ink }
+
+            ListView {
+                id: servers
+                Layout.fillWidth: true
+                Layout.preferredHeight: 180
+                clip: true
+                model: GameController.discoveredServers
+                delegate: ItemDelegate {
+                    required property var modelData
+                    width: ListView.view.width
+                    text: qsTr("%1 — %2:%3 (%4 players%5)")
+                          .arg(modelData.name).arg(modelData.host).arg(modelData.port)
+                          .arg(modelData.players).arg(modelData.started ? qsTr(", started") : "")
+                    onClicked: { host.text = modelData.host; portBox.value = modelData.port }
+                }
+                Text {
+                    anchors.centerIn: parent
+                    visible: servers.count === 0
+                    text: qsTr("Searching...")
+                    color: "#7a6a55"
+                }
+            }
+
+            GridLayout {
+                columns: 2
+                columnSpacing: 10
+                Text { text: qsTr("Server:"); color: Theme.ink }
+                TextField { id: host; Layout.fillWidth: true; placeholderText: "192.168.1.10" }
+                Text { text: qsTr("Port:"); color: Theme.ink }
+                SpinBox { id: portBox; from: 1024; to: 65535; value: 45454; editable: true }
+                Text { text: qsTr("Your name:"); color: Theme.ink }
+                TextField { id: nameField; Layout.fillWidth: true; text: qsTr("Player") }
+                Text { text: qsTr("Marker:"); color: Theme.ink }
+                ComboBox {
+                    id: markerBox
+                    Layout.fillWidth: true
+                    model: GameController.markers
+                    textRole: "label"
+                    valueRole: "id"
+                }
+            }
+
+            Item { Layout.fillHeight: true }
+            RowLayout {
+                FinansButton { text: qsTr("Back"); tint: "#6b5b47"; onClicked: page.StackView.view.pop() }
+                Item { Layout.fillWidth: true }
+                FinansButton {
+                    text: qsTr("Join")
+                    enabled: host.text.length > 0
+                    onClicked: {
+                        GameController.joinGame(host.text, portBox.value, nameField.text, markerBox.currentValue)
+                        page.StackView.view.push(Qt.resolvedUrl("LobbyPage.qml"))
+                    }
+                }
+            }
+        }
+    }
+}

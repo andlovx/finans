@@ -1,0 +1,199 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Finans
+
+Rectangle {
+    id: panel
+    color: Theme.panel
+    property var dice: diceView
+
+    readonly property var current: GameController.players[GameController.currentPlayerId] || ({})
+    readonly property bool myTurn: GameController.localTurn
+    readonly property string phase: GameController.phase
+
+    Connections {
+        target: GameController
+        function onDiceRolled(playerId, values) { diceView.roll(values) }
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 14
+        spacing: 10
+
+        // Whose turn
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 64
+            radius: 6
+            color: Theme.navy
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: 8
+                spacing: 10
+                Image {
+                    source: panel.current.marker ? GameController.markerSource(panel.current.marker) : ""
+                    sourceSize: Qt.size(80, 45)
+                }
+                ColumnLayout {
+                    spacing: 0
+                    Text {
+                        text: GameController.phase === "gameOver"
+                              ? qsTr("Game over")
+                              : qsTr("%1's turn").arg(panel.current.name || "")
+                        color: "white"
+                        font.pixelSize: 18
+                        font.bold: true
+                    }
+                    Text {
+                        text: panel.current.ai ? qsTr("Computer is thinking...")
+                              : panel.myTurn ? qsTr("Your move") : qsTr("Waiting for another player")
+                        color: "#c9d8e8"
+                        font.pixelSize: 13
+                    }
+                }
+            }
+        }
+
+        // Dice and actions
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
+            DiceView { id: diceView; values: GameController.lastDice.length ? GameController.lastDice : [1, 1] }
+            Item { Layout.fillWidth: true }
+            FinansButton {
+                text: qsTr("Roll")
+                enabled: panel.myTurn && panel.phase === "awaitRoll" && !diceView.rolling
+                onClicked: GameController.rollDice()
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: buyColumn.implicitHeight + 20
+            visible: panel.phase === "awaitBuyDecision" && panel.myTurn
+            radius: 6
+            color: Theme.plotYellow
+            border.color: Theme.ink
+            ColumnLayout {
+                id: buyColumn
+                anchors.fill: parent
+                anchors.margins: 10
+                Text {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    readonly property var sq: GameController.square(GameController.pendingSquare)
+                    text: qsTr("Buy %1 for %2?").arg(sq.name || "").arg(GameController.formatMoney(sq.price || 0))
+                    font.pixelSize: 16
+                    font.bold: true
+                    color: Theme.ink
+                }
+                RowLayout {
+                    FinansButton { text: qsTr("Buy"); tint: Theme.arrowGreen; onClicked: GameController.buyProperty() }
+                    FinansButton { text: qsTr("No thanks"); tint: "#6b5b47"; onClicked: GameController.declineProperty() }
+                }
+            }
+        }
+
+        FinansButton {
+            Layout.fillWidth: true
+            text: qsTr("End turn")
+            visible: panel.myTurn && panel.phase === "awaitEndTurn"
+            onClicked: GameController.endTurn()
+        }
+
+        // Players
+        Text { text: qsTr("Players"); font.pixelSize: 16; font.bold: true; color: Theme.navy }
+        Repeater {
+            model: GameController.playerCount
+            Rectangle {
+                id: card
+                required property int index
+                readonly property var p: GameController.players[index] || ({})
+                Layout.fillWidth: true
+                Layout.preferredHeight: 62
+                radius: 5
+                color: GameController.currentPlayerId === index ? "#fff6dc" : Theme.panelDark
+                border.color: p.color || "gray"
+                border.width: GameController.currentPlayerId === index ? 3 : 1
+                opacity: p.bankrupt ? 0.5 : 1
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    spacing: 8
+                    Image { source: card.p.marker ? GameController.markerSource(card.p.marker) : ""; sourceSize: Qt.size(55, 31) }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+                        Text {
+                            text: (card.p.name || "") + (card.p.ai ? " 🤖" : "") + (card.p.local && !card.p.ai ? "" : "")
+                            font.bold: true
+                            font.strikeout: card.p.bankrupt === true
+                            color: Theme.ink
+                        }
+                        Text {
+                            text: qsTr("Plots %1 · Shares %2 · Bonds %3").arg(card.p.properties || 0).arg(card.p.stocks || 0).arg(card.p.bonds || 0)
+                                  + (card.p.skipTurns > 0 ? qsTr(" · in prison (%1)").arg(card.p.skipTurns) : "")
+                            Layout.fillWidth: true
+                            elide: Text.ElideRight
+                            font.pixelSize: 11
+                            color: "#5a4a35"
+                        }
+                    }
+                    Text {
+                        text: GameController.formatMoney(card.p.cash || 0)
+                        font.pixelSize: 15
+                        font.bold: true
+                        color: (card.p.cash || 0) < 0 ? "#b0302a" : Theme.ink
+                    }
+                }
+            }
+        }
+
+        // Banknotes of the player at this computer whose turn it is
+        Flow {
+            Layout.fillWidth: true
+            spacing: 4
+            visible: panel.myTurn
+            Repeater {
+                model: GameController.banknotes(panel.current.cash || 0)
+                Rectangle {
+                    required property var modelData
+                    width: 62
+                    height: 30
+                    radius: 3
+                    color: ({ 10000: "#c9d3ec", 2000: "#d6d6cf", 1000: "#f1c3b8", 500: "#e6dcc0", 200: "#e8cfae", 50: "#eaa58a" })[modelData.value]
+                    border.color: "#6b5b47"
+                    Text {
+                        anchors.centerIn: parent
+                        text: modelData.value + " ×" + modelData.count
+                        font.pixelSize: 11
+                        font.bold: true
+                        color: Theme.ink
+                    }
+                }
+            }
+        }
+
+        // Event log
+        Text { text: qsTr("Events"); font.pixelSize: 16; font.bold: true; color: Theme.navy }
+        ListView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            model: GameController.log
+            spacing: 2
+            delegate: Text {
+                required property string modelData
+                required property int index
+                width: ListView.view.width
+                wrapMode: Text.WordWrap
+                text: modelData
+                font.pixelSize: 12
+                color: index === 0 ? Theme.ink : "#5a4a35"
+            }
+        }
+    }
+}

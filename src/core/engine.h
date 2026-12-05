@@ -1,0 +1,86 @@
+#pragma once
+
+#include "core/board.h"
+#include "core/cards.h"
+#include "core/command.h"
+#include "core/rules.h"
+#include "core/securities.h"
+#include "core/state.h"
+
+#include <QObject>
+#include <QRandomGenerator>
+
+#include <functional>
+#include <memory>
+
+namespace finans {
+
+// The authoritative game rules. Only the server owns an engine; clients receive
+// events and state snapshots. Every change of state is reported through
+// eventOccurred() (fine grained, used for animation and logging) followed by a
+// single stateChanged() per applied command.
+class GameEngine : public QObject
+{
+    Q_OBJECT
+
+public:
+    struct Result {
+        bool ok = true;
+        QString error;
+        static Result fail(QString e) { return {false, std::move(e)}; }
+    };
+    using DiceProvider = std::function<QList<int>(int count)>;
+
+    GameEngine(Board board, Deck finanstidningen, Deck borstips, Securities securities,
+               Rules rules, quint32 seed, QObject *parent = nullptr);
+
+    // Engine with the bundled board, cards and securities.
+    static std::unique_ptr<GameEngine> createDefault(const Rules &rules, quint32 seed,
+                                                     QString *error = nullptr);
+
+    void setDiceProvider(DiceProvider provider) { m_diceProvider = std::move(provider); }
+
+    PlayerId addPlayer(const QString &name, const QString &marker, bool ai);
+    Result start();
+    Result apply(const Command &cmd);
+
+    const GameState &state() const { return m_state; }
+    const Board &board() const { return m_board; }
+    const Rules &rules() const { return m_rules; }
+    const Securities &securities() const { return m_securities; }
+
+    // Dividend a player would receive for their shares. stockPercentFilter
+    // restricts to shares with that printed percentage (0 = all shares);
+    // overridePercent replaces the printed percentage (0 = use printed).
+    Money stockDividend(const Player &p, int stockPercentFilter = 0, int overridePercent = 0) const;
+
+signals:
+    void eventOccurred(const QJsonObject &event);
+    void stateChanged();
+
+private:
+    Player &current();
+    void emitEvent(const QString &type, QJsonObject data = {});
+    void setPhase(Phase phase);
+    void beginTurn(bool advance);
+    void movePlayer(Player &p, const QList<int> &path, const QString &reason);
+    void moveTo(Player &p, int target, MoveDirection dir, const QString &reason, int depth);
+    void resolveLanding(Player &p, int depth);
+    void drawCard(Player &p, DeckType deck, int depth);
+    void applyCardEffect(Player &p, const Card &card, int depth);
+    void changeCash(Player &p, Money delta, const QString &reason);
+    void transfer(Player &from, Player *to, Money amount, const QString &reason);
+    void checkBankruptcy(Player &p);
+    QList<int> rollDice();
+
+    Board m_board;
+    Deck m_finanstidningen;
+    Deck m_borstips;
+    Securities m_securities;
+    Rules m_rules;
+    QRandomGenerator m_rng;
+    DiceProvider m_diceProvider;
+    GameState m_state;
+};
+
+} // namespace finans

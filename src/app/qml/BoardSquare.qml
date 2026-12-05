@@ -1,0 +1,110 @@
+import QtQuick
+import QtQuick.Shapes
+import Finans
+
+// One square of the board. Geometry comes from board_layout.json via
+// GameController.square(); positions are in board units (board is 1000 x 1000).
+Shape {
+    id: root
+    required property var sq
+    property int owner: -1
+    property color ownerColor: "transparent"
+    property bool highlighted: false
+    readonly property bool hovered: hover.hovered
+    signal activated(int number)
+    signal focusRequested(int number)
+
+    x: sq.x
+    y: sq.y
+    width: sq.width
+    height: sq.height
+    containsMode: Shape.FillContains
+
+    readonly property var points: {
+        const pts = sq.polygon.map(p => Qt.point(p.x - sq.x, p.y - sq.y))
+        pts.push(pts[0])
+        return pts
+    }
+
+    ShapePath {
+        fillColor: root.highlighted ? Qt.lighter(Theme.squareColor(root.sq.type, root.sq.kind), 1.25)
+                                    : Theme.squareColor(root.sq.type, root.sq.kind)
+        strokeColor: Theme.ink
+        strokeWidth: 1.5
+        joinStyle: ShapePath.MiterJoin
+        PathPolyline { path: root.points }
+    }
+
+    HoverHandler { id: hover }
+    TapHandler {
+        onTapped: root.activated(root.sq.number)
+        onDoubleTapped: root.focusRequested(root.sq.number)
+    }
+
+    // Label box, rotated like the print on the original board.
+    Item {
+        id: label
+        width: root.sq.labelWidth * 0.92
+        height: root.sq.labelHeight * 0.88
+        x: root.sq.labelX - root.sq.x - width / 2
+        y: root.sq.labelY - root.sq.y - height / 2
+        rotation: root.sq.labelRotation
+
+        Rectangle {
+            visible: root.sq.type === "property"
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: parent.height * 0.08
+            height: Math.max(4, parent.height * 0.16)
+            color: Theme.groupColor(root.sq.kind)
+        }
+
+        Column {
+            anchors.centerIn: parent
+            width: parent.width
+            spacing: 1
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: root.sq.number
+                font.pixelSize: Math.max(6, Math.min(14, label.height * 0.26))
+                font.bold: true
+                color: Theme.textColor(root.sq.type)
+            }
+            Text {
+                width: parent.width
+                height: label.height * 0.42
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                wrapMode: Text.Wrap
+                fontSizeMode: Text.Fit
+                minimumPixelSize: 4
+                font.pixelSize: Math.max(5, Math.min(12, label.height * 0.22))
+                maximumLineCount: 4
+                elide: Text.ElideRight
+                text: root.sq.name
+                color: Theme.textColor(root.sq.type)
+            }
+            Text {
+                visible: root.sq.price > 0
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                font.pixelSize: Math.max(5, Math.min(11, label.height * 0.2))
+                text: GameController.formatMoney(root.sq.price)
+                color: Theme.ink
+            }
+        }
+
+        // Owner frame
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -2
+            visible: root.owner >= 0
+            color: "transparent"
+            radius: 3
+            border.width: 4
+            border.color: root.ownerColor
+        }
+    }
+}

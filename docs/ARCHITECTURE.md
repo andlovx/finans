@@ -1,0 +1,74 @@
+# Architecture
+
+```
+            ┌──────────────── finans (QML app) ────────────────┐
+            │  QML UI  ⇄  GameController                       │
+            │               │  one GameClient per local player │
+            │               ▼                                  │
+            │   ┌── in-process GameServer (local / host) ──┐   │
+ remote  ───┼──►│  TCP + JSON frames   GameEngine  AiDirector│  │
+ clients    │   └──────────────────────────────────────────┘   │
+            └──────────────────────────────────────────────────┘
+                        or: finans-server (headless, same GameServer)
+```
+
+## Principles
+
+- **The server is authoritative.** Only `GameEngine` (in `src/core`) changes the game
+  state. Clients send *commands* (roll, buy, decline, end turn). The server replies with
+  *events* and *state snapshots*.
+- **Each player has their own connection.** Every human player owns a `GameClient`
+  connection, including in a hot-seat game where they share one machine. The server checks
+  that a command comes from the connection that controls that player. Hot seat, LAN and
+  mixed games therefore follow exactly the same rules.
+- **Local games are network games too.** A local game starts a `GameServer` inside the
+  app on `127.0.0.1` with a random port. A LAN host listens on all interfaces and
+  answers UDP discovery probes.
+- **Rules and data are kept apart.** The board, the cards, the securities and the rule
+  parameters are JSON files in `resources/data`, compiled into `finans_core`. Rendering
+  geometry (`board_layout.json`) belongs to the app only.
+- **AI runs on the server.** `AiStrategy::decide(state, board, self)` is a pure function
+  of the visible state. That makes strategies easy to test and to train offline by
+  self-play against `GameEngine` with no UI or network. `AiDirector` calls them after a
+  short delay, scaled by the number of squares just walked, so clients can finish
+  animating. If a human disconnects mid-game, an AI takes over their seat.
+
+## Engine flow
+
+```
+AwaitRoll ──roll──► move along path ──► resolve landing square
+                                         ├─ unowned property → AwaitBuyDecision ─buy/decline─┐
+                                         ├─ extra throw      → AwaitRoll                     │
+                                         └─ otherwise        → AwaitEndTurn ◄────────────────┘
+AwaitEndTurn ──endTurn──► next player (skipping prisoners and bankrupt players)
+```
+
+Moving onto a square can chain further: "continue to square 18", a card that moves
+you, going to prison. `Rules::maxMoveChain` stops an endless chain. Each step emits a
+`moved` event with the full path, which the client animates square by square.
+
+`Rules::stopAtStart` reflects "Stanna på ruta 1": a lap always ends on square 1,
+where the player takes a Börstips card.
+
+## Client
+
+- `GameController` (a QML singleton) turns network messages into QML properties
+  (`players`, `owners`, `phase`, ...) and signals (`playerMoved`, `diceRolled`,
+  `cardDrawn`). Only the primary connection feeds the UI. The other local connections
+  are used only to send commands for their own players.
+- `BoardLayout` expands `board_layout.json` (rows, explicit rectangles, arc segments)
+  into polygons, label boxes and marker anchor points.
+- `BoardView.qml` holds the camera (see the README for the view modes). The board is
+  1000×1000 units and the camera is a centre point plus a zoom level. The tilt is a
+  perspective `Rotation`. The view is rendered as a layer so the 3D transform can't
+  interfere with the rest of the scene.
+- Marker positions are driven by `moved` events, not by snapshots, so each step can be
+  animated. Snapshots only place a marker directly when it is idle, for example after
+  joining a game in progress.
+
+## Extending the rules
+
+1. Add the data to `resources/data/*.json` (a new square type also needs an entry in `core/types.*`).
+2. Handle it in `GameEngine::resolveLanding` / `applyCardEffect`, and emit an event.
+3. Describe the event in `GameController::describeEvent`, and add any animation in QML.
+4. Add a test in `tests/tst_engine.cpp`.

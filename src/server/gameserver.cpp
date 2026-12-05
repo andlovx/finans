@@ -1,0 +1,307 @@
+#include "server/gameserver.h"
+
+#include "ai/basicai.h"
+#include "core/protocol.h"
+
+#include <QJsonArray>
+#include <QRandomGenerator>
+#include <QSysInfo>
+
+namespace finans::server {
+
+using namespace finans::protocol;
+
+GameServer::GameServer(QObject *parent)
+    : QObject(parent)
+    , m_rules(Rules::loadDefault())
+    , m_seed(QRandomGenerator::global()->generate())
+    , m_name(QSysInfo::machineHostName())
+{
+    connect(&m_tcp, &QTcpServer::newConnection, this, &GameServer::onNewConnection);
+}
+
+GameServer::~GameServer()
+{
+    // Destroy the AI before the engine it observes.
+    m_ai.reset();
+    m_engine.reset();
+}
+
+bool GameServer::listen(const QHostAddress &address, quint16 port, QString *error)
+{
+    if (!m_tcp.listen(address, port)) {
+        if (error)
+            *error = m_tcp.errorString();
+        return false;
+    }
+    emit logMessage(QStringLiteral("Listening on %1:%2").arg(address.toString()).arg(m_tcp.serverPort()));
+    return true;
+}
+
+bool GameServer::enableDiscovery(quint16 port)
+{
+    m_discovery = std::make_unique<net::DiscoveryResponder>([this] { return info(); });
+    const bool ok = m_discovery->start(port);
+    if (!ok)
+        emit logMessage(QStringLiteral("LAN discovery unavailable on UDP port %1").arg(port));
+    return ok;
+}
+
+QJsonObject GameServer::info() const
+{
+    return {
+        {QStringLiteral("name"), m_name},
+        {QStringLiteral("port"), m_tcp.serverPort()},
+        {QStringLiteral("players"), static_cast<int>(m_seats.size())},
+        {QStringLiteral("maxPlayers"), m_rules.maxPlayers},
+        {QStringLiteral("started"), gameStarted()},
+        {QStringLiteral("version"), Version},
+    };
+}
+
+void GameServer::onNewConnection()
+{
+    while (QTcpSocket *socket = m_tcp.nextPendingConnection()) {
+        const int id = m_nextClientId++;
+        auto *conn = new net::Connection(socket, this);
+        ClientInfo info;
+        info.id = id;
+        info.connection = conn;
+        m_clients.insert(id, info);
+        connect(conn, &net::Connection::messageReceived, this, [this, id](const QJsonObject &m) { onMessage(id, m); });
+        connect(conn, &net::Connection::disconnected, this, [this, id] { onDisconnected(id); });
+        emit logMessage(QStringLiteral("Client %1 connected from %2").arg(id).arg(conn->peerDescription()));
+    }
+}
+
+void GameServer::onDisconnected(int clientId)
+{
+    auto it = m_clients.find(clientId);
+    if (it == m_clients.end())
+        return;
+    it->connection->deleteLater();
+    const bool wasHost = it->host;
+    m_clients.erase(it);
+    emit logMessage(QStringLiteral("Client %1 disconnected").arg(clientId));
+
+    if (!gameStarted()) {
+        m_seats.removeIf([clientId](const Seat &s) { return s.clientId == clientId && !s.ai; });
+    } else {
+        // Hand the abandoned players over to the computer so the game can go on.
+        for (int i = 0; i < m_seats.size(); ++i) {
+            if (m_seats[i].clientId == clientId && !m_seats[i].ai) {
+                m_seats[i].ai = true;
+                m_seats[i].clientId = -1;
+                m_ai->control(i, std::make_shared<ai::BasicAi>());
+                emit logMessage(QStringLiteral("Player %1 is now computer controlled").arg(i));
+            }
+        }
+    }
+    if (wasHost && !m_clients.isEmpty()) {
+        ClientInfo &next = m_clients.begin().value();
+        next.host = true;
+        next.connection->send(makeMessage(Welcome, {{QStringLiteral("clientId"), next.id},
+                                                    {QStringLiteral("host"), true},
+                                                    {QStringLiteral("serverName"), m_name}}));
+    }
+    broadcastLobby();
+}
+
+void GameServer::onMessage(int clientId, const QJsonObject &msg)
+{
+    auto it = m_clients.find(clientId);
+    if (it == m_clients.end())
+        return;
+    ClientInfo &c = it.value();
+    const QString type = msg.value(QStringLiteral("type")).toString();
+
+    if (type == Hello) {
+        handleHello(c, msg);
+        return;
+    }
+    if (!c.welcomed) {
+        sendError(c, QStringLiteral("Say hello first"));
+        return;
+    }
+    if (type == Join)
+        handleJoin(c, msg, false);
+    else if (type == AddAi)
+        handleJoin(c, msg, true);
+    else if (type == Start)
+        handleStart(c);
+    else if (type == CommandMsg)
+        handleCommand(c, msg);
+    else if (type == Chat)
+        broadcast(makeMessage(Chat, {{QStringLiteral("from"), c.name}, {QStringLiteral("text"), msg.value(QStringLiteral("text"))}}));
+    else
+        sendError(c, QStringLiteral("Unknown message type '%1'").arg(type));
+}
+
+void GameServer::handleHello(ClientInfo &c, const QJsonObject &msg)
+{
+    if (msg.value(QStringLiteral("version")).toInt() != Version) {
+        sendError(c, QStringLiteral("Protocol version mismatch (server %1)").arg(Version));
+        c.connection->close();
+        return;
+    }
+    bool anyHost = false;
+    for (const ClientInfo &o : std::as_const(m_clients))
+        anyHost = anyHost || o.host;
+    c.welcomed = true;
+    c.host = !anyHost;
+    c.name = msg.value(QStringLiteral("name")).toString();
+    c.connection->send(makeMessage(Welcome, {{QStringLiteral("clientId"), c.id},
+                                             {QStringLiteral("host"), c.host},
+                                             {QStringLiteral("serverName"), m_name}}));
+    c.connection->send(lobbyMessage());
+    if (gameStarted())
+        c.connection->send(makeMessage(State, {{QStringLiteral("state"), m_engine->state().toJson()}}));
+}
+
+QString GameServer::validateSeat(const QString &name, const QString &marker) const
+{
+    if (gameStarted())
+        return QStringLiteral("The game has already started");
+    if (m_seats.size() >= m_rules.maxPlayers)
+        return QStringLiteral("The table is full");
+    if (name.trimmed().isEmpty())
+        return QStringLiteral("A name is required");
+    for (const Seat &s : m_seats) {
+        if (s.marker == marker)
+            return QStringLiteral("That marker is already taken");
+    }
+    return {};
+}
+
+void GameServer::handleJoin(ClientInfo &c, const QJsonObject &msg, bool ai)
+{
+    if (ai && !c.host) {
+        sendError(c, QStringLiteral("Only the host can add computer players"));
+        return;
+    }
+    const QString name = msg.value(QStringLiteral("name")).toString().trimmed();
+    const QString marker = msg.value(QStringLiteral("marker")).toString();
+    const QString err = validateSeat(name, marker);
+    if (!err.isEmpty()) {
+        sendError(c, err);
+        return;
+    }
+    m_seats.append({name, marker, ai, ai ? -1 : c.id});
+    if (!ai) // computer seats are announced through the lobby only
+        c.connection->send(makeMessage(Joined, {{QStringLiteral("seat"), static_cast<int>(m_seats.size() - 1)}}));
+    emit logMessage(QStringLiteral("%1 joined as %2%3").arg(name, marker, ai ? QStringLiteral(" (AI)") : QString()));
+    broadcastLobby();
+}
+
+void GameServer::handleStart(ClientInfo &c)
+{
+    if (!c.host) {
+        sendError(c, QStringLiteral("Only the host can start the game"));
+        return;
+    }
+    if (gameStarted()) {
+        sendError(c, QStringLiteral("The game has already started"));
+        return;
+    }
+    QString error;
+    m_engine = GameEngine::createDefault(m_rules, m_seed, &error);
+    if (!m_engine) {
+        sendError(c, error);
+        return;
+    }
+    m_ai = std::make_unique<ai::AiDirector>(m_engine.get());
+    m_ai->setThinkDelay(m_aiDelayMs);
+    m_ai->setStepDelay(m_aiStepMs);
+    for (const Seat &s : std::as_const(m_seats))
+        m_engine->addPlayer(s.name, s.marker, s.ai);
+
+    connect(m_engine.get(), &GameEngine::eventOccurred, this, [this](const QJsonObject &ev) {
+        broadcast(makeMessage(Event, {{QStringLiteral("event"), ev}}));
+    });
+    connect(m_engine.get(), &GameEngine::stateChanged, this, &GameServer::broadcastState);
+
+    // Tell each client which players it controls.
+    for (ClientInfo &client : m_clients) {
+        QJsonArray mine;
+        for (int i = 0; i < m_seats.size(); ++i) {
+            if (m_seats[i].clientId == client.id)
+                mine.append(i);
+        }
+        client.connection->send(makeMessage(Seats, {{QStringLiteral("players"), mine}}));
+    }
+
+    broadcastState(); // lets clients know the players before the first events
+    const GameEngine::Result r = m_engine->start();
+    if (!r.ok) {
+        m_ai.reset();
+        m_engine.reset();
+        sendError(c, r.error);
+        return;
+    }
+    for (int i = 0; i < m_seats.size(); ++i) {
+        if (m_seats[i].ai)
+            m_ai->control(i, std::make_shared<ai::BasicAi>());
+    }
+    broadcastLobby();
+    emit logMessage(QStringLiteral("Game started with %1 players").arg(m_seats.size()));
+}
+
+void GameServer::handleCommand(ClientInfo &c, const QJsonObject &msg)
+{
+    if (!gameStarted()) {
+        sendError(c, QStringLiteral("The game has not started"));
+        return;
+    }
+    const std::optional<Command> cmd = Command::fromJson(msg);
+    if (!cmd) {
+        sendError(c, QStringLiteral("Malformed command"));
+        return;
+    }
+    if (cmd->player < 0 || cmd->player >= m_seats.size() || m_seats[cmd->player].clientId != c.id) {
+        sendError(c, QStringLiteral("You do not control that player"));
+        return;
+    }
+    const GameEngine::Result r = m_engine->apply(*cmd);
+    if (!r.ok)
+        sendError(c, r.error);
+}
+
+void GameServer::sendError(ClientInfo &c, const QString &message)
+{
+    c.connection->send(makeMessage(Error, {{QStringLiteral("message"), message}}));
+}
+
+void GameServer::broadcast(const QJsonObject &msg)
+{
+    for (const ClientInfo &c : std::as_const(m_clients)) {
+        if (c.welcomed)
+            c.connection->send(msg);
+    }
+}
+
+QJsonObject GameServer::lobbyMessage() const
+{
+    QJsonArray seats;
+    for (const Seat &s : m_seats) {
+        seats.append(QJsonObject{{QStringLiteral("name"), s.name},
+                                 {QStringLiteral("marker"), s.marker},
+                                 {QStringLiteral("ai"), s.ai},
+                                 {QStringLiteral("clientId"), s.clientId}});
+    }
+    return makeMessage(Lobby, {{QStringLiteral("seats"), seats},
+                               {QStringLiteral("started"), gameStarted()},
+                               {QStringLiteral("serverName"), m_name},
+                               {QStringLiteral("maxPlayers"), m_rules.maxPlayers}});
+}
+
+void GameServer::broadcastLobby()
+{
+    broadcast(lobbyMessage());
+}
+
+void GameServer::broadcastState()
+{
+    broadcast(makeMessage(State, {{QStringLiteral("state"), m_engine->state().toJson()}}));
+}
+
+} // namespace finans::server

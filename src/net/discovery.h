@@ -1,0 +1,46 @@
+#pragma once
+
+#include <QJsonObject>
+#include <QObject>
+#include <QUdpSocket>
+
+#include <functional>
+
+namespace finans::net {
+
+// Server side: answers UDP broadcast probes on the LAN with a JSON description.
+class DiscoveryResponder : public QObject
+{
+    Q_OBJECT
+
+public:
+    using InfoProvider = std::function<QJsonObject()>;
+    explicit DiscoveryResponder(InfoProvider info, QObject *parent = nullptr);
+    bool start(quint16 port);
+
+private:
+    void onReadyRead();
+    InfoProvider m_info;
+    QUdpSocket m_socket;
+};
+
+// Client side: broadcasts a probe and reports answering servers.
+class DiscoveryBrowser : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit DiscoveryBrowser(QObject *parent = nullptr);
+    void probe(quint16 port);
+
+signals:
+    // info contains at least {host, port, name, players, started}
+    void serverFound(const QJsonObject &info);
+
+private:
+    void onReadyRead();
+    QUdpSocket m_socket;
+    bool m_bound = false;
+};
+
+} // namespace finans::net

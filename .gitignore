@@ -1,0 +1,10 @@
+build/
+build-*/
+*.user
+*.autosave
+.qtcreator/
+.vscode/
+.idea/
+CMakeUserPresets.json
+# Raw photos of the original game are large (200+ MB); keep them out of git or use git-lfs.
+/images/

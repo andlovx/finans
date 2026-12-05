@@ -1,0 +1,11 @@
+{
+  "comment": "Default rule parameters. Values marked TODO are guesses until the rule book is transcribed.",
+  "diceCount": 2,
+  "minPlayers": 2,
+  "maxPlayers": 6,
+  "startCash": 30000,
+  "stopAtStart": true,
+  "lapBeforeCards": true,
+  "rentPercent": 10,
+  "maxMoveChain": 8
+}

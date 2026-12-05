@@ -1,0 +1,93 @@
+#pragma once
+
+#include "ai/aidirector.h"
+#include "core/engine.h"
+#include "core/rules.h"
+#include "net/connection.h"
+#include "net/discovery.h"
+
+#include <QHash>
+#include <QHostAddress>
+#include <QObject>
+#include <QTcpServer>
+
+#include <memory>
+
+namespace finans::server {
+
+// Hosts a single game table. Used both by the headless finans-server and
+// in-process by the client for local (hot-seat / AI) games.
+class GameServer : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit GameServer(QObject *parent = nullptr);
+    ~GameServer() override;
+
+    void setServerName(const QString &name) { m_name = name; }
+    void setRules(const Rules &rules) { m_rules = rules; }
+    void setSeed(quint32 seed) { m_seed = seed; }
+    void setAiThinkDelay(int ms, int perStepMs = 250)
+    {
+        m_aiDelayMs = ms;
+        m_aiStepMs = perStepMs;
+    }
+
+    bool listen(const QHostAddress &address, quint16 port, QString *error = nullptr);
+    quint16 port() const { return m_tcp.serverPort(); }
+    bool enableDiscovery(quint16 port);
+
+    bool gameStarted() const { return m_engine != nullptr; }
+    const GameEngine *engine() const { return m_engine.get(); }
+    QJsonObject info() const;
+
+signals:
+    void logMessage(const QString &message);
+
+private:
+    struct ClientInfo {
+        int id = 0;
+        net::Connection *connection = nullptr;
+        QString name;
+        bool welcomed = false;
+        bool host = false;
+    };
+    struct Seat {
+        QString name;
+        QString marker;
+        bool ai = false;
+        int clientId = -1;
+    };
+
+    void onNewConnection();
+    void onMessage(int clientId, const QJsonObject &msg);
+    void onDisconnected(int clientId);
+
+    void handleHello(ClientInfo &c, const QJsonObject &msg);
+    void handleJoin(ClientInfo &c, const QJsonObject &msg, bool ai);
+    void handleStart(ClientInfo &c);
+    void handleCommand(ClientInfo &c, const QJsonObject &msg);
+
+    QString validateSeat(const QString &name, const QString &marker) const;
+    void sendError(ClientInfo &c, const QString &message);
+    void broadcast(const QJsonObject &msg);
+    void broadcastLobby();
+    void broadcastState();
+    QJsonObject lobbyMessage() const;
+
+    QTcpServer m_tcp;
+    QHash<int, ClientInfo> m_clients;
+    int m_nextClientId = 1;
+    QList<Seat> m_seats;
+    Rules m_rules;
+    quint32 m_seed;
+    QString m_name;
+    int m_aiDelayMs = 700;
+    int m_aiStepMs = 250;
+    std::unique_ptr<GameEngine> m_engine;
+    std::unique_ptr<ai::AiDirector> m_ai;
+    std::unique_ptr<net::DiscoveryResponder> m_discovery;
+};
+
+} // namespace finans::server

@@ -1,0 +1,177 @@
+#pragma once
+
+#include "boardlayout.h"
+#include "core/board.h"
+#include "core/state.h"
+#include "net/discovery.h"
+#include "net/gameclient.h"
+#include "server/gameserver.h"
+
+#include <QObject>
+#include <QColor>
+#include <QQmlEngine>
+#include <QTranslator>
+#include <QVariantList>
+
+#include <memory>
+#include <vector>
+
+namespace net = finans::net;
+
+// Bridge between QML and the network layer. Every local player has its own
+// GameClient connection to a server; for local games that server runs inside
+// this process. The first client ("primary") feeds state and events to the UI.
+class GameController : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
+
+    Q_PROPERTY(QString status READ status NOTIFY statusChanged)
+    Q_PROPERTY(bool connected READ connected NOTIFY connectionChanged)
+    Q_PROPERTY(bool isHost READ isHost NOTIFY connectionChanged)
+    Q_PROPERTY(bool hostingLan READ hostingLan NOTIFY connectionChanged)
+    Q_PROPERTY(int serverPort READ serverPort NOTIFY connectionChanged)
+    Q_PROPERTY(bool inGame READ inGame NOTIFY inGameChanged)
+    Q_PROPERTY(QVariantList lobbySeats READ lobbySeats NOTIFY lobbyChanged)
+    Q_PROPERTY(QVariantList discoveredServers READ discoveredServers NOTIFY discoveredServersChanged)
+
+    Q_PROPERTY(QVariantList players READ players NOTIFY stateChanged)
+    Q_PROPERTY(int playerCount READ playerCount NOTIFY playerCountChanged)
+    Q_PROPERTY(int currentPlayerId READ currentPlayerId NOTIFY stateChanged)
+    Q_PROPERTY(QString phase READ phase NOTIFY stateChanged)
+    Q_PROPERTY(QVariantList lastDice READ lastDice NOTIFY stateChanged)
+    Q_PROPERTY(int pendingSquare READ pendingSquare NOTIFY stateChanged)
+    Q_PROPERTY(QVariantMap owners READ owners NOTIFY stateChanged)
+    Q_PROPERTY(bool localTurn READ localTurn NOTIFY stateChanged)
+    Q_PROPERTY(int winnerId READ winnerId NOTIFY stateChanged)
+    Q_PROPERTY(int diceCount READ diceCount NOTIFY stateChanged)
+
+    Q_PROPERTY(QVariantList squares READ squares NOTIFY languageChanged)
+    Q_PROPERTY(QVariantMap boardExtras READ boardExtras CONSTANT)
+    Q_PROPERTY(QVariantList markers READ markers CONSTANT)
+    Q_PROPERTY(QStringList log READ log NOTIFY logChanged)
+    Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
+
+public:
+    explicit GameController(QObject *parent = nullptr);
+    ~GameController() override;
+
+    // Needed for runtime language switching (QQmlEngine::retranslate()).
+    void attachEngine(QQmlEngine *engine);
+
+    QString status() const { return m_status; }
+    bool connected() const;
+    bool isHost() const;
+    bool hostingLan() const { return m_server && m_lan; }
+    int serverPort() const { return m_server ? m_server->port() : 0; }
+    bool inGame() const { return m_inGame; }
+    QVariantList lobbySeats() const { return m_lobbySeats; }
+    QVariantList discoveredServers() const { return m_discovered; }
+
+    QVariantList players() const { return m_players; }
+    int playerCount() const { return static_cast<int>(m_players.size()); }
+    int currentPlayerId() const { return m_state.currentPlayerId(); }
+    QString phase() const;
+    QVariantList lastDice() const;
+    int pendingSquare() const { return m_state.pendingSquare; }
+    QVariantMap owners() const;
+    bool localTurn() const;
+    int winnerId() const { return m_state.winner; }
+    int diceCount() const;
+
+    QVariantList squares() const;
+    QVariantMap boardExtras() const { return m_layout.extras(); }
+    QVariantList markers() const;
+    QStringList log() const { return m_log; }
+    QString language() const { return m_language; }
+    void setLanguage(const QString &language);
+
+    // Lobby / connection
+    Q_INVOKABLE void startLocalGame(const QVariantList &seats, bool lan, int port);
+    Q_INVOKABLE void joinGame(const QString &host, int port, const QString &name, const QString &marker);
+    Q_INVOKABLE void addAiPlayer(const QString &name, const QString &marker);
+    Q_INVOKABLE void startGame();
+    Q_INVOKABLE void leaveGame();
+    Q_INVOKABLE void refreshServers();
+
+    // Turn actions (routed to the connection that controls the current player)
+    Q_INVOKABLE void rollDice();
+    Q_INVOKABLE void buyProperty();
+    Q_INVOKABLE void declineProperty();
+    Q_INVOKABLE void endTurn();
+
+    // Helpers for QML
+    Q_INVOKABLE QString formatMoney(double amount) const;
+    Q_INVOKABLE QVariantList banknotes(double amount) const;
+    Q_INVOKABLE QVariantMap square(int number) const;
+    Q_INVOKABLE QVariantMap player(int id) const;
+    Q_INVOKABLE QString markerSource(const QString &marker) const;
+    Q_INVOKABLE QColor markerColor(const QString &marker) const;
+    Q_INVOKABLE QString squareName(int number) const;
+
+signals:
+    void statusChanged();
+    void connectionChanged();
+    void inGameChanged();
+    void lobbyChanged();
+    void discoveredServersChanged();
+    void stateChanged();
+    void playerCountChanged();
+    void logChanged();
+    void languageChanged();
+
+    // Fine-grained events for animation
+    void playerMoved(int playerId, const QVariantList &path, const QString &reason);
+    void diceRolled(int playerId, const QVariantList &dice);
+    void cardDrawn(int playerId, const QString &deck, const QString &title, const QString &text);
+    void notify(const QString &text);
+
+private:
+    struct Pending {
+        QString name;
+        QString marker;
+        bool ai = false;
+    };
+
+    net::GameClient *primary() const;
+    net::GameClient *clientFor(finans::PlayerId id) const;
+    void sendFor(finans::CommandType type);
+    void connectClient(net::GameClient *client, bool isPrimary);
+    void connectNextLocal();
+    void setStatus(const QString &status);
+    void setInGame(bool inGame);
+    void onLobby(const QJsonObject &lobby);
+    void onState(const QJsonObject &state);
+    void onEvent(const QJsonObject &event);
+    void appendLog(const QString &line);
+    QString describeEvent(const QJsonObject &event) const;
+    QString playerName(int id) const;
+    QString reasonText(const QString &reason) const;
+    void applyLanguage();
+
+    QQmlEngine *m_engine = nullptr;
+    QTranslator m_translator;
+    QString m_language;
+
+    finans::Board m_board;
+    BoardLayout m_layout;
+
+    std::unique_ptr<finans::server::GameServer> m_server;
+    std::vector<std::unique_ptr<net::GameClient>> m_clients; // [0] is primary
+    QList<Pending> m_pendingLocal;
+    QList<Pending> m_pendingAi;
+    bool m_autoStart = false;
+    bool m_lan = false;
+    quint16 m_serverPort = 0;
+
+    net::DiscoveryBrowser m_browser;
+    QVariantList m_discovered;
+
+    QString m_status;
+    bool m_inGame = false;
+    QVariantList m_lobbySeats;
+    finans::GameState m_state;
+    QVariantList m_players;
+    QStringList m_log;
+};

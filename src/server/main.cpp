@@ -1,0 +1,52 @@
+#include "core/protocol.h"
+#include "server/gameserver.h"
+
+#include <QCommandLineParser>
+#include <QCoreApplication>
+
+#include <cstdio>
+
+int main(int argc, char *argv[])
+{
+    QCoreApplication app(argc, argv);
+    QCoreApplication::setApplicationName(QStringLiteral("finans-server"));
+    QCoreApplication::setApplicationVersion(QStringLiteral(FINANS_VERSION));
+
+    QCommandLineParser parser;
+    parser.setApplicationDescription(QStringLiteral("Headless game server for Finans (LAN play)."));
+    parser.addHelpOption();
+    parser.addVersionOption();
+    QCommandLineOption portOpt({QStringLiteral("p"), QStringLiteral("port")}, QStringLiteral("TCP port."),
+                               QStringLiteral("port"), QString::number(finans::protocol::DefaultTcpPort));
+    QCommandLineOption nameOpt({QStringLiteral("n"), QStringLiteral("name")}, QStringLiteral("Server name shown to clients."),
+                               QStringLiteral("name"));
+    QCommandLineOption seedOpt(QStringLiteral("seed"), QStringLiteral("Random seed (for reproducible games)."), QStringLiteral("seed"));
+    QCommandLineOption diceOpt(QStringLiteral("dice"), QStringLiteral("Number of dice (1 or 2)."), QStringLiteral("count"));
+    QCommandLineOption noDiscoveryOpt(QStringLiteral("no-discovery"), QStringLiteral("Do not answer LAN discovery probes."));
+    parser.addOptions({portOpt, nameOpt, seedOpt, diceOpt, noDiscoveryOpt});
+    parser.process(app);
+
+    finans::server::GameServer server;
+    QObject::connect(&server, &finans::server::GameServer::logMessage, [](const QString &m) {
+        std::fprintf(stdout, "%s\n", qPrintable(m));
+        std::fflush(stdout);
+    });
+    if (parser.isSet(nameOpt))
+        server.setServerName(parser.value(nameOpt));
+    if (parser.isSet(seedOpt))
+        server.setSeed(parser.value(seedOpt).toUInt());
+    if (parser.isSet(diceOpt)) {
+        finans::Rules rules = finans::Rules::loadDefault();
+        rules.diceCount = qBound(1, parser.value(diceOpt).toInt(), 2);
+        server.setRules(rules);
+    }
+
+    QString error;
+    if (!server.listen(QHostAddress::Any, static_cast<quint16>(parser.value(portOpt).toUInt()), &error)) {
+        std::fprintf(stderr, "Cannot listen: %s\n", qPrintable(error));
+        return 1;
+    }
+    if (!parser.isSet(noDiscoveryOpt))
+        server.enableDiscovery(finans::protocol::DiscoveryPort);
+    return app.exec();
+}

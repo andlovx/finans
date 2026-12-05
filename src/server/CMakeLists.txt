@@ -1,0 +1,12 @@
+qt_add_library(finans_serverlib STATIC
+    gameserver.h gameserver.cpp
+)
+target_include_directories(finans_serverlib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
+target_link_libraries(finans_serverlib PUBLIC finans_core finans_net finans_ai Qt6::Network)
+
+if(FINANS_BUILD_SERVER)
+    qt_add_executable(finans-server main.cpp)
+    target_link_libraries(finans-server PRIVATE finans_serverlib)
+    target_compile_definitions(finans-server PRIVATE FINANS_VERSION="${PROJECT_VERSION}")
+    install(TARGETS finans-server RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()

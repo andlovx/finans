@@ -1,0 +1,14 @@
+{
+  "comment": "PLACEHOLDER values read loosely from photos (stocks 10 000 / 20 000 kr with 30 % or 40 % dividend). To be replaced when the stock and bond pictures are transcribed.",
+  "stocks": [
+    { "id": "jarnverket-10000",    "company": "Järnverket",    "face": 10000, "percent": 30, "count": 2, "unverified": true },
+    { "id": "jarnverket-20000",    "company": "Järnverket",    "face": 20000, "percent": 40, "count": 2, "unverified": true },
+    { "id": "pappersbruket-10000", "company": "Pappersbruket", "face": 10000, "percent": 30, "count": 2, "unverified": true },
+    { "id": "pappersbruket-20000", "company": "Pappersbruket", "face": 20000, "percent": 40, "count": 2, "unverified": true },
+    { "id": "sagverket-10000",     "company": "Sågverket",     "face": 10000, "percent": 30, "count": 2, "unverified": true },
+    { "id": "sagverket-20000",     "company": "Sågverket",     "face": 20000, "percent": 40, "count": 2, "unverified": true }
+  ],
+  "bonds": [
+    { "id": "obligation", "face": 5000, "count": 6, "unverified": true }
+  ]
+}

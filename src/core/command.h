@@ -1,0 +1,25 @@
+#pragma once
+
+#include "core/types.h"
+
+#include <QJsonObject>
+
+#include <optional>
+
+namespace finans {
+
+enum class CommandType { RollDice, BuyProperty, DeclineProperty, EndTurn };
+
+QString toString(CommandType t);
+
+// An intent sent by a player (human client or AI) to the authoritative engine.
+struct Command {
+    CommandType type = CommandType::EndTurn;
+    PlayerId player = NoPlayer;
+    QJsonObject args;
+
+    QJsonObject toJson() const;
+    static std::optional<Command> fromJson(const QJsonObject &o);
+};
+
+} // namespace finans

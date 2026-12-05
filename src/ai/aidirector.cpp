@@ -1,0 +1,60 @@
+#include "ai/aidirector.h"
+
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QTimer>
+
+namespace finans::ai {
+
+AiDirector::AiDirector(GameEngine *engine, QObject *parent)
+    : QObject(parent)
+    , m_engine(engine)
+{
+    connect(m_engine, &GameEngine::stateChanged, this, &AiDirector::poke);
+    connect(m_engine, &GameEngine::eventOccurred, this, [this](const QJsonObject &ev) {
+        if (ev.value(QStringLiteral("type")).toString() == QLatin1StringView("moved"))
+            m_pendingSteps += static_cast<int>(ev.value(QStringLiteral("path")).toArray().size());
+    });
+}
+
+void AiDirector::control(PlayerId id, std::shared_ptr<AiStrategy> strategy)
+{
+    m_strategies.insert(id, std::move(strategy));
+    poke();
+}
+
+void AiDirector::release(PlayerId id)
+{
+    m_strategies.remove(id);
+}
+
+void AiDirector::poke()
+{
+    const GameState &s = m_engine->state();
+    if (m_scheduled || s.phase == Phase::Lobby || s.phase == Phase::GameOver)
+        return;
+    if (!m_strategies.contains(s.currentPlayerId()))
+        return;
+    m_scheduled = true;
+    const int delay = m_delayMs + m_pendingSteps * m_stepMs;
+    m_pendingSteps = 0;
+    QTimer::singleShot(delay, this, &AiDirector::act);
+}
+
+void AiDirector::act()
+{
+    m_scheduled = false;
+    const GameState &s = m_engine->state();
+    const PlayerId id = s.currentPlayerId();
+    auto it = m_strategies.constFind(id);
+    if (it == m_strategies.constEnd())
+        return;
+    const std::optional<Command> cmd = (*it)->decide(s, m_engine->board(), id);
+    if (!cmd)
+        return;
+    const GameEngine::Result r = m_engine->apply(*cmd);
+    if (!r.ok)
+        qWarning("AI %d command rejected: %s", id, qPrintable(r.error));
+}
+
+} // namespace finans::ai

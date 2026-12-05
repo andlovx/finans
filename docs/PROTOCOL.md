@@ -1,0 +1,48 @@
+# Network protocol (version 1)
+
+TCP, default port **45454**. Each message is a 4-byte big-endian length followed by a
+compact UTF-8 JSON object with a `"type"` field. Frames are limited to 4 MiB.
+
+## Discovery
+
+Clients broadcast the UDP datagram `FINANS_DISCOVER_V1` to port **45455**. Servers reply
+with JSON: `{name, port, players, maxPlayers, started, version}`.
+
+## Handshake and lobby
+
+| Direction | type | payload |
+|-----------|------|---------|
+| C→S | `hello` | `{version, name}`. Must come first |
+| S→C | `welcome` | `{clientId, host, serverName}`. The first client becomes host |
+| C→S | `join` | `{name, marker}`. Takes a seat for a human player |
+| S→C | `joined` | `{seat}`. Reply to `join` only |
+| C→S | `addAi` | `{name, marker}`. Host only |
+| C→S | `start` | `{}`. Host only |
+| S→C | `lobby` | `{seats:[{name, marker, ai, clientId}], started, serverName, maxPlayers}` |
+| S→C | `seats` | `{players:[playerId…]}`. Sent at game start: the players this connection controls |
+| S→C | `error` | `{message}` |
+| both | `chat` | `{text}` (server adds `from`) |
+
+## Game
+
+| Direction | type | payload |
+|-----------|------|---------|
+| C→S | `command` | `{command, player, args}`. `command` is one of `rollDice`, `buyProperty`, `declineProperty`, `endTurn` |
+| S→C | `event` | `{event:{type, …}}`. See below |
+| S→C | `state` | `{state:{players, owners, buildings, currentIndex, currentPlayer, phase, lastDice, turn, pendingSquare, winner}}` |
+
+The server sends a full `state` after every command it applies. Events always come
+before the state they lead to.
+
+### Event types
+
+`gameStarted`, `turnStarted{player, turn}`, `turnSkipped{player, remaining}`,
+`diceRolled{player, dice}`, `moved{player, from, to, path, reason}`,
+`lapCompleted{player, laps}`, `landed{player, square}`,
+`buyOffered{player, square, price}`, `propertyBought{…}`, `propertyDeclined{…}`,
+`cannotAfford{…}`, `cashChanged{player, delta, cash, reason}`,
+`cashTransferred{from, to, amount, reason}` (`to` = -1 means the bank),
+`cardDrawn{player, deck, card, titleSv, titleEn, textSv, textEn}`, `cardSkipped{…}`,
+`imprisoned{player, turns}`, `extraThrow{player}`, `permitGranted{player, permit}`,
+`stockReceived{player, stock}`, `bondReceived{player, bond}`,
+`ruleNotImplemented{player, square, rule}`, `bankrupt{player}`, `gameOver{winner}`.

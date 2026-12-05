@@ -1,0 +1,9 @@
+{
+  "comment": "PLACEHOLDER cards until the real Finanstidningen cards are transcribed. Finanstidningen cards affect all players. Effect types: cash, cashAll, moveTo, skipTurns, collectFromEach, payEach, none.",
+  "cards": [
+    { "id": "ft-placeholder-1", "placeholder": true, "titleSv": "Goda tider", "titleEn": "Good times", "sv": "Goda tider! Alla spelare erhåller 500 kr från banken.", "en": "Good times! Every player receives 500 kr from the bank.", "effect": { "type": "cashAll", "amount": 500 } },
+    { "id": "ft-placeholder-2", "placeholder": true, "titleSv": "Dåliga tider", "titleEn": "Bad times", "sv": "Dåliga tider. Alla spelare betalar 500 kr till banken.", "en": "Bad times. Every player pays 500 kr to the bank.", "effect": { "type": "cashAll", "amount": -500 } },
+    { "id": "ft-placeholder-3", "placeholder": true, "titleSv": "Hausse på börsen", "titleEn": "Boom on the stock exchange", "sv": "Hausse på börsen.", "en": "Boom on the stock exchange.", "effect": { "type": "none" } },
+    { "id": "ft-placeholder-4", "placeholder": true, "titleSv": "Baisse på börsen", "titleEn": "Slump on the stock exchange", "sv": "Baisse på börsen.", "en": "Slump on the stock exchange.", "effect": { "type": "none" } }
+  ]
+}

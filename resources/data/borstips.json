@@ -1,0 +1,9 @@
+{
+  "comment": "PLACEHOLDER cards until the real Börstips cards are transcribed. Börstips cards apply to the player who draws them.",
+  "cards": [
+    { "id": "bt-placeholder-1", "placeholder": true, "sv": "Ni har sålt aktier med vinst. Inkassera 1 000 kr.", "en": "You sold shares at a profit. Collect 1,000 kr.", "effect": { "type": "cash", "amount": 1000 } },
+    { "id": "bt-placeholder-2", "placeholder": true, "sv": "Felaktig spekulation. Betala 1 000 kr.", "en": "A bad speculation. Pay 1,000 kr.", "effect": { "type": "cash", "amount": -1000 } },
+    { "id": "bt-placeholder-3", "placeholder": true, "sv": "Gå till ruta 13.", "en": "Go to square 13.", "effect": { "type": "moveTo", "target": 13, "direction": "forward" } },
+    { "id": "bt-placeholder-4", "placeholder": true, "sv": "Era medspelare betalar Er 200 kr var.", "en": "Each opponent pays you 200 kr.", "effect": { "type": "collectFromEach", "amount": 200 } }
+  ]
+}

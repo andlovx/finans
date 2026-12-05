@@ -1,0 +1,50 @@
+#include "core/command.h"
+
+#include <array>
+#include <utility>
+
+namespace finans {
+
+namespace {
+constexpr std::array<std::pair<CommandType, const char *>, 4> kCommands{{
+    {CommandType::RollDice, "rollDice"},
+    {CommandType::BuyProperty, "buyProperty"},
+    {CommandType::DeclineProperty, "declineProperty"},
+    {CommandType::EndTurn, "endTurn"},
+}};
+} // namespace
+
+QString toString(CommandType t)
+{
+    for (const auto &[c, name] : kCommands) {
+        if (c == t)
+            return QString::fromLatin1(name);
+    }
+    return {};
+}
+
+QJsonObject Command::toJson() const
+{
+    return {
+        {QStringLiteral("command"), toString(type)},
+        {QStringLiteral("player"), player},
+        {QStringLiteral("args"), args},
+    };
+}
+
+std::optional<Command> Command::fromJson(const QJsonObject &o)
+{
+    const QString name = o.value(QStringLiteral("command")).toString();
+    for (const auto &[c, n] : kCommands) {
+        if (name == QLatin1StringView(n)) {
+            Command cmd;
+            cmd.type = c;
+            cmd.player = o.value(QStringLiteral("player")).toInt(NoPlayer);
+            cmd.args = o.value(QStringLiteral("args")).toObject();
+            return cmd;
+        }
+    }
+    return std::nullopt;
+}
+
+} // namespace finans

@@ -1,0 +1,72 @@
+#include "gamecontroller.h"
+
+#include <QCommandLineParser>
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQuickStyle>
+#include <QQuickWindow>
+#include <QSurfaceFormat>
+#include <QTimer>
+
+int main(int argc, char *argv[])
+{
+    // Multisampling gives anti-aliased board shapes on every platform.
+    QSurfaceFormat format = QSurfaceFormat::defaultFormat();
+    format.setSamples(4);
+    QSurfaceFormat::setDefaultFormat(format);
+
+    QGuiApplication app(argc, argv);
+    QGuiApplication::setApplicationName(QStringLiteral("Finans"));
+    QGuiApplication::setOrganizationName(QStringLiteral("Finans"));
+    QGuiApplication::setApplicationVersion(QStringLiteral(FINANS_VERSION));
+
+    QCommandLineParser parser;
+    parser.addHelpOption();
+    parser.addVersionOption();
+    QCommandLineOption demoOpt(QStringLiteral("demo"),
+                               QStringLiteral("Start a local game with <n> computer players (development aid)."),
+                               QStringLiteral("n"));
+    QCommandLineOption shotOpt(QStringLiteral("screenshot"),
+                               QStringLiteral("Save a screenshot to <file> and quit (development aid)."),
+                               QStringLiteral("file"));
+    QCommandLineOption delayOpt(QStringLiteral("screenshot-delay"),
+                                QStringLiteral("Milliseconds to wait before the screenshot."),
+                                QStringLiteral("ms"), QStringLiteral("3000"));
+    parser.addOptions({demoOpt, shotOpt, delayOpt});
+    parser.process(app);
+
+    // Fusion looks the same on Linux, Windows and macOS.
+    QQuickStyle::setStyle(QStringLiteral("Fusion"));
+
+    QQmlApplicationEngine engine;
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
+                     [] { QCoreApplication::exit(EXIT_FAILURE); }, Qt::QueuedConnection);
+    engine.loadFromModule("Finans", "Main");
+    if (engine.rootObjects().isEmpty())
+        return EXIT_FAILURE;
+    auto *controller = engine.singletonInstance<GameController *>("Finans", "GameController");
+    controller->attachEngine(&engine);
+
+    if (parser.isSet(demoOpt)) {
+        const QStringList markers{QStringLiteral("car_blue"), QStringLiteral("train_red"), QStringLiteral("boat_teal"),
+                                  QStringLiteral("plane_orange"), QStringLiteral("car_yellow"), QStringLiteral("train_clear")};
+        const int n = qBound(2, parser.value(demoOpt).toInt(), 6);
+        QVariantList seats;
+        for (int i = 0; i < n; ++i) {
+            seats.append(QVariantMap{{QStringLiteral("name"), QStringLiteral("AI %1").arg(i + 1)},
+                                     {QStringLiteral("marker"), markers.at(i)},
+                                     {QStringLiteral("ai"), true}});
+        }
+        controller->startLocalGame(seats, false, 0);
+    }
+
+    if (parser.isSet(shotOpt)) {
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+        const QString file = parser.value(shotOpt);
+        QTimer::singleShot(parser.value(delayOpt).toInt(), &app, [window, file] {
+            window->grabWindow().save(file);
+            QCoreApplication::quit();
+        });
+    }
+    return QGuiApplication::exec();
+}

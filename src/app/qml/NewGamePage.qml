@@ -1,0 +1,141 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Finans
+
+Page {
+    id: page
+    property bool lan: false
+    background: Rectangle { color: Theme.table }
+
+    ListModel { id: seats }
+
+    function freeMarker() {
+        const all = GameController.markers
+        for (let i = 0; i < all.length; ++i) {
+            let used = false
+            for (let j = 0; j < seats.count; ++j)
+                used = used || seats.get(j).marker === all[i].id
+            if (!used)
+                return all[i].id
+        }
+        return all[0].id
+    }
+
+    function addSeat(ai) {
+        if (seats.count >= 6)
+            return
+        const n = seats.count + 1
+        seats.append({ name: ai ? qsTr("Computer %1").arg(n) : qsTr("Player %1").arg(n),
+                       marker: freeMarker(), ai: ai })
+    }
+
+    Component.onCompleted: {
+        addSeat(false)
+        addSeat(true)
+    }
+
+    Rectangle {
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 40, 720)
+        height: Math.min(parent.height - 40, 640)
+        radius: 6
+        color: Theme.paper
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 24
+            spacing: 12
+
+            Text {
+                text: page.lan ? qsTr("Host a LAN game") : qsTr("New local game")
+                font.pixelSize: 30
+                font.bold: true
+                color: Theme.navy
+            }
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                color: Theme.ink
+                text: page.lan
+                      ? qsTr("Add the players sitting at this computer and any computer players. Others join over the network from their own computers.")
+                      : qsTr("Players take turns at this computer. Computer players move on their own.")
+            }
+
+            ListView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                spacing: 6
+                model: seats
+                delegate: RowLayout {
+                    id: seatRow
+                    required property int index
+                    required property string name
+                    required property string marker
+                    required property bool ai
+                    width: ListView.view.width
+                    spacing: 8
+
+                    Image {
+                        source: GameController.markerSource(seatRow.marker)
+                        sourceSize: Qt.size(61, 34)
+                        Layout.preferredWidth: 61
+                        Layout.preferredHeight: 34
+                    }
+                    TextField {
+                        Layout.fillWidth: true
+                        text: seatRow.name
+                        onTextEdited: seats.setProperty(seatRow.index, "name", text)
+                    }
+                    ComboBox {
+                        Layout.preferredWidth: 170
+                        model: GameController.markers
+                        textRole: "label"
+                        valueRole: "id"
+                        currentIndex: indexOfValue(seatRow.marker)
+                        onActivated: seats.setProperty(seatRow.index, "marker", currentValue)
+                    }
+                    ComboBox {
+                        Layout.preferredWidth: 130
+                        model: [qsTr("Human"), qsTr("Computer")]
+                        currentIndex: seatRow.ai ? 1 : 0
+                        onActivated: seats.setProperty(seatRow.index, "ai", currentIndex === 1)
+                    }
+                    ToolButton {
+                        text: "✕"
+                        enabled: seats.count > 1
+                        onClicked: seats.remove(seatRow.index)
+                    }
+                }
+            }
+
+            RowLayout {
+                spacing: 8
+                FinansButton { text: qsTr("Add player"); enabled: seats.count < 6; onClicked: page.addSeat(false) }
+                FinansButton { text: qsTr("Add computer"); enabled: seats.count < 6; tint: Theme.arrowGreen; onClicked: page.addSeat(true) }
+                Item { Layout.fillWidth: true }
+                Text { visible: page.lan; text: qsTr("Port:"); color: Theme.ink }
+                SpinBox { id: port; visible: page.lan; from: 1024; to: 65535; value: 45454; editable: true }
+            }
+
+            RowLayout {
+                FinansButton { text: qsTr("Back"); tint: "#6b5b47"; onClicked: page.StackView.view.pop() }
+                Item { Layout.fillWidth: true }
+                FinansButton {
+                    text: page.lan ? qsTr("Open table") : qsTr("Start game")
+                    onClicked: {
+                        const list = []
+                        for (let i = 0; i < seats.count; ++i) {
+                            const s = seats.get(i)
+                            list.push({ name: s.name, marker: s.marker, ai: s.ai })
+                        }
+                        GameController.startLocalGame(list, page.lan, port.value)
+                        if (page.lan)
+                            page.StackView.view.push(Qt.resolvedUrl("LobbyPage.qml"))
+                    }
+                }
+            }
+        }
+    }
+}
