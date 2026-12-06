@@ -30,7 +30,13 @@ Page {
                 Accessible.name: qsTr("Menu")
                 background: Rectangle {
                     radius: 6
-                    color: menuButton.down ? "#ee333333" : menuButton.hovered ? "#dd2a2a2a" : "#cc1b1b1b"
+                    color: Theme.surface
+                    border.color: Theme.surfaceBorder
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.radius
+                        color: menuButton.down ? Theme.surfaceSelected : menuButton.hovered ? Theme.surfaceHover : "transparent"
+                    }
                 }
                 contentItem: Item {
                     Column {
@@ -38,7 +44,7 @@ Page {
                         spacing: 4
                         Repeater {
                             model: 3
-                            Rectangle { width: 18; height: 2; radius: 1; color: "white" }
+                            Rectangle { width: 18; height: 2; radius: 1; color: Theme.surfaceText }
                         }
                     }
                 }
@@ -47,6 +53,23 @@ Page {
                 Menu {
                     id: gameMenu
                     y: menuButton.height + 4
+                    palette.window: Theme.surface
+                    palette.windowText: Theme.surfaceText
+                    palette.text: Theme.surfaceText
+                    palette.highlight: Theme.surfaceSelected
+                    palette.highlightedText: Theme.surfaceText
+                    palette.base: Theme.surfaceRaised
+                    palette.button: Theme.surfaceRaised
+                    palette.buttonText: Theme.surfaceText
+                    palette.mid: Theme.surfaceBorder
+                    palette.dark: Theme.surfaceBorder
+                    palette.light: Theme.surfaceBorder
+                    background: Rectangle {
+                        implicitWidth: 220
+                        radius: 8
+                        color: Theme.surface
+                        border.color: Theme.surfaceBorder
+                    }
 
                     SectionLabel { text: qsTr("View") }
                     // Items are written out: a Repeater inside a Menu re-creates its
@@ -104,13 +127,24 @@ Page {
         bottomPadding: 2
         font.pixelSize: 12
         font.bold: true
-        opacity: 0.6
+        color: Theme.surfaceTextDim
     }
 
     // Menu entry with its keyboard shortcut shown on the right.
     component KeyMenuItem: MenuItem {
         id: item
         property string key
+        // A plain check mark on the chosen item instead of a checkbox on every item.
+        indicator: Text {
+            x: item.mirrored ? item.width - width - item.rightPadding : item.leftPadding
+            y: item.topPadding + (item.availableHeight - height) / 2
+            width: 16
+            visible: item.checkable
+            text: item.checked ? "✓" : ""
+            font.pixelSize: item.font.pixelSize
+            font.bold: true
+            color: Theme.surfaceText
+        }
         contentItem: Item {
             implicitWidth: row.implicitWidth + row.anchors.leftMargin
             implicitHeight: row.implicitHeight

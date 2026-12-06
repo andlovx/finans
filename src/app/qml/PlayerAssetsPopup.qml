@@ -62,12 +62,12 @@ Popup {
     padding: 0
     closePolicy: Popup.CloseOnEscape
 
-    readonly property color playerColor: popup.a.marker ? GameController.markerColor(popup.a.marker) : Theme.ink
+    readonly property color playerColor: popup.a.marker ? GameController.markerColor(popup.a.marker) : Theme.surfaceBorder
 
     background: Rectangle {
         radius: 10
-        color: Theme.paper
-        border.color: popup.playerColor
+        color: Theme.surface
+        border.color: Theme.surfaceBorder
         border.width: 3
         // The popup is not modal, so presses on it also reach the board below,
         // whose DragHandler would take over the drag and pan the board. Hold on
@@ -88,9 +88,10 @@ Popup {
             Layout.fillWidth: true
             Layout.preferredHeight: 64
             radius: 10
-            color: Theme.navy
-            // Square off the bottom corners.
-            Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 10; color: Theme.navy }
+            color: "transparent"
+
+            // Player colour line under the header.
+            Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.leftMargin: 12; anchors.rightMargin: 12; height: 2; color: popup.playerColor }
             // Drag the popup by its header.
             MouseArea {
                 anchors.fill: parent
@@ -119,14 +120,14 @@ Popup {
                     Text {
                         Layout.fillWidth: true
                         text: popup.a.name || ""
-                        color: "white"
+                        color: Theme.surfaceText
                         font.pixelSize: 19
                         font.bold: true
                     }
                     Text {
                         Layout.fillWidth: true
                         text: qsTr("Assets")
-                        color: "#c9d8e8"
+                        color: Theme.surfaceTextDim
                         font.pixelSize: 13
                     }
                 }
@@ -220,7 +221,7 @@ Popup {
                 NoneText { visible: !popup.a.permits || popup.a.permits.length === 0 }
 
                 // Total
-                Rectangle { Layout.fillWidth: true; Layout.topMargin: 10; height: 2; color: Theme.ink; opacity: 0.3 }
+                Rectangle { Layout.fillWidth: true; Layout.topMargin: 10; height: 2; color: Theme.surfaceBorder }
                 AssetRow {
                     label: qsTr("Total")
                     value: GameController.formatMoney(popup.a.total || 0)
@@ -231,7 +232,7 @@ Popup {
                     wrapMode: Text.WordWrap
                     text: qsTr("Plots at purchase price, shares and bonds at face value. Houses are not included.")
                     font.pixelSize: 11
-                    color: "#5a4a35"
+                    color: Theme.surfaceTextDim
                 }
             }
         }
@@ -242,8 +243,8 @@ Popup {
         property alias total: totalText.text
         Layout.fillWidth: true
         Layout.topMargin: 10
-        Text { id: heading; Layout.fillWidth: true; font.pixelSize: 15; font.bold: true; color: Theme.navy }
-        Text { id: totalText; font.pixelSize: 13; font.bold: true; color: Theme.navy }
+        Text { id: heading; Layout.fillWidth: true; font.pixelSize: 13; font.bold: true; color: Theme.surfaceTextDim }
+        Text { id: totalText; font.pixelSize: 13; font.bold: true; color: Theme.surfaceText }
     }
 
     component AssetRow: RowLayout {
@@ -262,7 +263,7 @@ Popup {
             text: number > 0 ? number : ""
             font.pixelSize: 13
             font.bold: true
-            color: "#5a4a35"
+            color: Theme.surfaceTextDim
         }
         Text {
             Layout.fillWidth: true
@@ -270,13 +271,13 @@ Popup {
             wrapMode: Text.WordWrap
             font.pixelSize: 13
             font.bold: bold
-            color: Theme.ink
+            color: Theme.surfaceText
         }
         Text {
             text: value
             font.pixelSize: 13
             font.bold: true
-            color: negative ? "#b0302a" : Theme.ink
+            color: negative ? Theme.surfaceNegative : Theme.surfaceText
         }
     }
 
@@ -285,6 +286,6 @@ Popup {
         text: qsTr("None")
         font.pixelSize: 13
         font.italic: true
-        color: "#5a4a35"
+        color: Theme.surfaceTextDim
     }
 }

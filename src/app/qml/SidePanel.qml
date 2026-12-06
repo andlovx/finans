@@ -5,7 +5,7 @@ import Finans
 
 Rectangle {
     id: panel
-    color: Theme.panel
+    color: Theme.surface
     property var dice: diceView
 
     readonly property var current: GameController.players[GameController.currentPlayerId] || ({})
@@ -29,7 +29,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 64
             radius: 6
-            color: Theme.navy
+            color: Theme.surfaceRaised
             RowLayout {
                 anchors.fill: parent
                 anchors.margins: 8
@@ -44,14 +44,14 @@ Rectangle {
                         text: GameController.phase === "gameOver"
                               ? qsTr("Game over")
                               : qsTr("%1's turn").arg(panel.current.name || "")
-                        color: "white"
+                        color: Theme.surfaceText
                         font.pixelSize: 18
                         font.bold: true
                     }
                     Text {
                         text: panel.current.ai ? qsTr("Computer is thinking...")
                               : panel.myTurn ? qsTr("Your move") : qsTr("Waiting for another player")
-                        color: "#c9d8e8"
+                        color: Theme.surfaceTextDim
                         font.pixelSize: 13
                     }
                 }
@@ -66,6 +66,8 @@ Rectangle {
             Item { Layout.fillWidth: true }
             FinansButton {
                 text: qsTr("Roll")
+                disabledColor: Theme.surfaceRaised
+                disabledTextColor: Theme.surfaceTextDim
                 enabled: panel.myTurn && panel.phase === "awaitRoll" && !diceView.rolling
                 onClicked: GameController.rollDice()
             }
@@ -76,8 +78,8 @@ Rectangle {
             Layout.preferredHeight: buyColumn.implicitHeight + 20
             visible: panel.phase === "awaitBuyDecision" && panel.myTurn
             radius: 6
-            color: Theme.plotYellow
-            border.color: Theme.ink
+            color: Theme.surfaceRaised
+            border.color: Theme.accent
             ColumnLayout {
                 id: buyColumn
                 anchors.fill: parent
@@ -89,11 +91,11 @@ Rectangle {
                     text: qsTr("Buy %1 for %2?").arg(sq.name || "").arg(GameController.formatMoney(sq.price || 0))
                     font.pixelSize: 16
                     font.bold: true
-                    color: Theme.ink
+                    color: Theme.surfaceText
                 }
                 RowLayout {
                     FinansButton { text: qsTr("Buy"); tint: Theme.arrowGreen; onClicked: GameController.buyProperty() }
-                    FinansButton { text: qsTr("No thanks"); tint: "#6b5b47"; onClicked: GameController.declineProperty() }
+                    FinansButton { text: qsTr("No thanks"); tint: "#56606f"; onClicked: GameController.declineProperty() }
                 }
             }
         }
@@ -106,7 +108,7 @@ Rectangle {
         }
 
         // Players
-        Text { text: qsTr("Players"); font.pixelSize: 16; font.bold: true; color: Theme.navy }
+        Text { text: qsTr("Players"); font.pixelSize: 13; font.bold: true; color: Theme.surfaceTextDim }
         Repeater {
             model: GameController.playerCount
             Rectangle {
@@ -116,8 +118,8 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 62
                 radius: 5
-                color: cardMouse.containsMouse ? Qt.lighter(GameController.currentPlayerId === index ? "#fff6dc" : Theme.panelDark, 1.05)
-                     : GameController.currentPlayerId === index ? "#fff6dc" : Theme.panelDark
+                color: cardMouse.containsMouse ? Theme.surfaceHover
+                     : GameController.currentPlayerId === index ? Theme.surfaceSelected : Theme.surfaceRaised
                 border.color: p.color || "gray"
                 border.width: GameController.currentPlayerId === index ? 3 : 1
                 opacity: p.bankrupt ? 0.5 : 1
@@ -145,7 +147,7 @@ Rectangle {
                             text: (card.p.name || "") + (card.p.ai ? " 🤖" : "") + (card.p.local && !card.p.ai ? "" : "")
                             font.bold: true
                             font.strikeout: card.p.bankrupt === true
-                            color: Theme.ink
+                            color: Theme.surfaceText
                         }
                         Text {
                             text: qsTr("Plots %1 · Shares %2 · Bonds %3").arg(card.p.properties || 0).arg(card.p.stocks || 0).arg(card.p.bonds || 0)
@@ -153,14 +155,14 @@ Rectangle {
                             Layout.fillWidth: true
                             elide: Text.ElideRight
                             font.pixelSize: 11
-                            color: "#5a4a35"
+                            color: Theme.surfaceTextDim
                         }
                     }
                     Text {
                         text: GameController.formatMoney(card.p.cash || 0)
                         font.pixelSize: 15
                         font.bold: true
-                        color: (card.p.cash || 0) < 0 ? "#b0302a" : Theme.ink
+                        color: (card.p.cash || 0) < 0 ? Theme.surfaceNegative : Theme.surfaceText
                     }
                 }
             }
@@ -192,7 +194,7 @@ Rectangle {
         }
 
         // Event log
-        Text { text: qsTr("Events"); font.pixelSize: 16; font.bold: true; color: Theme.navy }
+        Text { text: qsTr("Events"); font.pixelSize: 13; font.bold: true; color: Theme.surfaceTextDim }
         ListView {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -206,7 +208,7 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 text: modelData
                 font.pixelSize: 12
-                color: index === 0 ? Theme.ink : "#5a4a35"
+                color: index === 0 ? Theme.surfaceText : Theme.surfaceTextDim
             }
         }
     }

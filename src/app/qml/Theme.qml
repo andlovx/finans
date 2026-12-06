@@ -13,6 +13,17 @@ QtObject {
     readonly property color panel: "#f4ecd8"
     readonly property color panelDark: "#e3d6b5"
 
+    // Dark, slightly see-through surfaces shared by the side panel, the
+    // game menu and popups over the board.
+    readonly property color surface: Qt.rgba(0.075, 0.09, 0.125, 0.94)
+    readonly property color surfaceRaised: Qt.rgba(1, 1, 1, 0.06)
+    readonly property color surfaceHover: Qt.rgba(1, 1, 1, 0.10)
+    readonly property color surfaceSelected: Qt.rgba(1, 1, 1, 0.14)
+    readonly property color surfaceBorder: Qt.rgba(1, 1, 1, 0.14)
+    readonly property color surfaceText: "#ece7dc"
+    readonly property color surfaceTextDim: "#9aa4b4"
+    readonly property color surfaceNegative: "#ff8a7a"
+
     readonly property color plotYellow: "#f1c84b"
     readonly property color tidningOrange: "#d9822b"
     readonly property color tipsPink: "#f2b5a5"
