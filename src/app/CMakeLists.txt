@@ -42,6 +42,13 @@ qt_add_resources(finans "finans_assets"
         "${PROJECT_SOURCE_DIR}/resources/buildings/house_black.svg"
 )
 
+# qt_add_qml_module adds a finans_tooling target that holds copies of the QML files in
+# the build folder. Leave it out of lupdate, or the .ts file lists every QML string
+# twice, once with a path into build/.
+if(TARGET finans_tooling)
+    set_property(TARGET finans_tooling PROPERTY QT_EXCLUDE_FROM_TRANSLATION ON)
+endif()
+
 qt_add_translations(finans
     TS_FILES i18n/finans_sv.ts
     RESOURCE_PREFIX "/i18n"
