@@ -45,6 +45,9 @@ GameController::GameController(QObject *parent)
     m_board = Board::loadDefault(&error);
     if (!m_board.isValid())
         qWarning("%s", qPrintable(error));
+    m_securities = Securities::loadDefault(&error);
+    if (m_securities.stocks.isEmpty())
+        qWarning("%s", qPrintable(error));
     m_layout = BoardLayout::load(QStringLiteral(":/finans/data/board_layout.json"), m_board.size(), &error);
     if (!m_layout.isValid())
         qWarning("%s", qPrintable(error));
@@ -348,6 +351,74 @@ QVariantMap GameController::player(int id) const
         {QStringLiteral("bonds"), static_cast<int>(p->bonds.size())},
         {QStringLiteral("permits"), p->permits.join(QStringLiteral(", "))},
         {QStringLiteral("properties"), owned},
+    };
+}
+
+QVariantMap GameController::assets(int id) const
+{
+    const Player *p = m_state.findPlayer(id);
+    if (!p)
+        return {};
+    const bool sv = m_language == QLatin1StringView("sv");
+
+    QVariantList plots;
+    Money plotValue = 0;
+    for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
+        if (it.value() != id || it.key() < 1 || it.key() > m_board.size())
+            continue;
+        const Square &sq = m_board.square(it.key());
+        plotValue += sq.price;
+        plots.append(QVariantMap{
+            {QStringLiteral("number"), sq.number},
+            {QStringLiteral("name"), sv ? sq.nameSv : sq.nameEn},
+            {QStringLiteral("group"), sq.group},
+            {QStringLiteral("price"), static_cast<double>(sq.price)},
+            {QStringLiteral("houses"), m_state.buildings.value(sq.number, 0)},
+        });
+    }
+
+    // One row per share type, in the order of the securities data.
+    QVariantList stocks;
+    Money stockValue = 0;
+    for (const StockType &t : m_securities.stocks) {
+        const int count = static_cast<int>(p->stocks.count(t.id));
+        if (count == 0)
+            continue;
+        stockValue += t.face * count;
+        stocks.append(QVariantMap{
+            {QStringLiteral("company"), t.company},
+            {QStringLiteral("face"), static_cast<double>(t.face)},
+            {QStringLiteral("percent"), t.percent},
+            {QStringLiteral("count"), count},
+        });
+    }
+    QVariantList bonds;
+    Money bondValue = 0;
+    for (const BondType &t : m_securities.bonds) {
+        const int count = static_cast<int>(p->bonds.count(t.id));
+        if (count == 0)
+            continue;
+        bondValue += t.face * count;
+        bonds.append(QVariantMap{
+            {QStringLiteral("face"), static_cast<double>(t.face)},
+            {QStringLiteral("count"), count},
+        });
+    }
+
+    return {
+        {QStringLiteral("id"), p->id},
+        {QStringLiteral("name"), p->name},
+        {QStringLiteral("marker"), p->marker},
+        {QStringLiteral("cash"), static_cast<double>(p->cash)},
+        {QStringLiteral("deposit"), static_cast<double>(p->deposit)},
+        {QStringLiteral("permits"), p->permits},
+        {QStringLiteral("plots"), plots},
+        {QStringLiteral("stocks"), stocks},
+        {QStringLiteral("bonds"), bonds},
+        {QStringLiteral("plotValue"), static_cast<double>(plotValue)},
+        {QStringLiteral("stockValue"), static_cast<double>(stockValue)},
+        {QStringLiteral("bondValue"), static_cast<double>(bondValue)},
+        {QStringLiteral("total"), static_cast<double>(p->cash + p->deposit + plotValue + stockValue + bondValue)},
     };
 }
 

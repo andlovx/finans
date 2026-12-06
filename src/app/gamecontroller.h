@@ -2,6 +2,7 @@
 
 #include "boardlayout.h"
 #include "core/board.h"
+#include "core/securities.h"
 #include "core/state.h"
 #include "net/discovery.h"
 #include "net/gameclient.h"
@@ -109,6 +110,9 @@ public:
     Q_INVOKABLE QVariantList banknotes(double amount) const;
     Q_INVOKABLE QVariantMap square(int number) const;
     Q_INVOKABLE QVariantMap player(int id) const;
+    // Everything a player owns: plots (with houses), shares and bonds grouped by
+    // type, site permits, cash, bank deposit and value totals.
+    Q_INVOKABLE QVariantMap assets(int id) const;
     Q_INVOKABLE QString markerSource(const QString &marker) const;
     Q_INVOKABLE QColor markerColor(const QString &marker) const;
     Q_INVOKABLE QString squareName(int number) const;
@@ -158,6 +162,7 @@ private:
     QString m_language;
 
     finans::Board m_board;
+    finans::Securities m_securities;
     BoardLayout m_layout;
 
     std::unique_ptr<finans::server::GameServer> m_server;

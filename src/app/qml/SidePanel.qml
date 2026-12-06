@@ -12,6 +12,8 @@ Rectangle {
     readonly property bool myTurn: GameController.localTurn
     readonly property string phase: GameController.phase
 
+    PlayerAssetsPopup { id: assetsPopup }
+
     Connections {
         target: GameController
         function onDiceRolled(playerId, values) { diceView.roll(values) }
@@ -114,10 +116,22 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 62
                 radius: 5
-                color: GameController.currentPlayerId === index ? "#fff6dc" : Theme.panelDark
+                color: cardMouse.containsMouse ? Qt.lighter(GameController.currentPlayerId === index ? "#fff6dc" : Theme.panelDark, 1.05)
+                     : GameController.currentPlayerId === index ? "#fff6dc" : Theme.panelDark
                 border.color: p.color || "gray"
                 border.width: GameController.currentPlayerId === index ? 3 : 1
                 opacity: p.bankrupt ? 0.5 : 1
+
+                MouseArea {
+                    id: cardMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: assetsPopup.toggle(card.index)
+                    ToolTip.visible: containsMouse
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Show assets")
+                }
 
                 RowLayout {
                     anchors.fill: parent

@@ -270,9 +270,12 @@ Item {
     }
 
     // ---- interaction (free camera)
+    // Neither handler may take a drag away from an item that accepted the press
+    // (a popup or button over the board); by default they would.
     DragHandler {
         id: drag
         target: null
+        grabPermissions: PointerHandler.CanTakeOverFromHandlersOfDifferentType | PointerHandler.ApprovesTakeOverByAnything
         property real startX
         property real startY
         onActiveChanged: {
@@ -299,6 +302,7 @@ Item {
     }
     PinchHandler {
         target: null
+        grabPermissions: PointerHandler.CanTakeOverFromHandlersOfDifferentType | PointerHandler.ApprovesTakeOverByAnything
         property real startZoom: 1
         onActiveChanged: if (active) { view.setMode("free"); startZoom = view.freeZoom }
         onActiveScaleChanged: view.zoomBy(startZoom * activeScale / view.freeZoom, centroid.position.x, centroid.position.y)
