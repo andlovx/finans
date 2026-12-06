@@ -32,7 +32,10 @@ int main(int argc, char *argv[])
     QCommandLineOption delayOpt(QStringLiteral("screenshot-delay"),
                                 QStringLiteral("Milliseconds to wait before the screenshot."),
                                 QStringLiteral("ms"), QStringLiteral("3000"));
-    parser.addOptions({demoOpt, shotOpt, delayOpt});
+    QCommandLineOption logOpt(QStringLiteral("log-file"),
+                              QStringLiteral("Append a JSON Lines log of games hosted by this app to <file>."),
+                              QStringLiteral("file"));
+    parser.addOptions({demoOpt, shotOpt, delayOpt, logOpt});
     parser.process(app);
 
     // Fusion looks the same on Linux, Windows and macOS.
@@ -46,6 +49,7 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     auto *controller = engine.singletonInstance<GameController *>("Finans", "GameController");
     controller->attachEngine(&engine);
+    controller->setLogFile(parser.value(logOpt));
 
     if (parser.isSet(demoOpt)) {
         const QStringList markers{QStringLiteral("car_blue"), QStringLiteral("train_red"), QStringLiteral("boat_teal"),

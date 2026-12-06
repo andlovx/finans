@@ -3,7 +3,9 @@
 #include "ai/basicai.h"
 #include "core/protocol.h"
 
+#include <QDateTime>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QRandomGenerator>
 #include <QSysInfo>
 
@@ -18,6 +20,9 @@ GameServer::GameServer(QObject *parent)
     , m_name(QSysInfo::machineHostName())
 {
     connect(&m_tcp, &QTcpServer::newConnection, this, &GameServer::onNewConnection);
+    connect(this, &GameServer::logMessage, this, [this](const QString &m) {
+        writeLog(QStringLiteral("server"), {{QStringLiteral("message"), m}});
+    });
 }
 
 GameServer::~GameServer()
@@ -25,6 +30,31 @@ GameServer::~GameServer()
     // Destroy the AI before the engine it observes.
     m_ai.reset();
     m_engine.reset();
+}
+
+bool GameServer::setLogFile(const QString &path, QString *error)
+{
+    m_logFile.close();
+    if (path.isEmpty())
+        return true;
+    m_logFile.setFileName(path);
+    if (!m_logFile.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text)) {
+        if (error)
+            *error = m_logFile.errorString();
+        return false;
+    }
+    return true;
+}
+
+void GameServer::writeLog(const QString &kind, QJsonObject record)
+{
+    if (!m_logFile.isOpen())
+        return;
+    record.insert(QStringLiteral("time"), QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs));
+    record.insert(QStringLiteral("kind"), kind);
+    m_logFile.write(QJsonDocument(record).toJson(QJsonDocument::Compact));
+    m_logFile.write("\n");
+    m_logFile.flush();
 }
 
 bool GameServer::listen(const QHostAddress &address, quint16 port, QString *error)
@@ -215,7 +245,18 @@ void GameServer::handleStart(ClientInfo &c)
     for (const Seat &s : std::as_const(m_seats))
         m_engine->addPlayer(s.name, s.marker, s.ai);
 
+    QJsonArray players;
+    for (const Seat &s : std::as_const(m_seats)) {
+        players.append(QJsonObject{{QStringLiteral("name"), s.name},
+                                   {QStringLiteral("marker"), s.marker},
+                                   {QStringLiteral("ai"), s.ai}});
+    }
+    writeLog(QStringLiteral("gameStarted"), {{QStringLiteral("seed"), static_cast<qint64>(m_seed)},
+                                             {QStringLiteral("rules"), m_rules.toJson()},
+                                             {QStringLiteral("players"), players}});
+
     connect(m_engine.get(), &GameEngine::eventOccurred, this, [this](const QJsonObject &ev) {
+        writeLog(QStringLiteral("event"), {{QStringLiteral("event"), ev}});
         broadcast(makeMessage(Event, {{QStringLiteral("event"), ev}}));
     });
     connect(m_engine.get(), &GameEngine::stateChanged, this, &GameServer::broadcastState);

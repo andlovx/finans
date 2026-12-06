@@ -41,6 +41,22 @@ cmake --build build/debug --target update_translations
 python3 tools/fill_sv.py      # add new strings to the SV table in this script first
 ```
 
+### Game log
+
+Both `finans` and `finans-server` take `--log-file <file>`. The game server then appends
+one JSON object per line (JSON Lines) to that file. In the app this covers games it hosts,
+local or LAN; a client that joins someone else's game writes nothing. Every record has
+`time` (UTC, ISO 8601) and `kind`:
+
+| `kind` | Other fields |
+|--------|--------------|
+| `server` | `message`: the same status lines the server prints (listening, connections, joins) |
+| `gameStarted` | `seed`, `rules`, `players` (`name`, `marker`, `ai`). Passing the seed to `finans-server --seed` gives the same dice and cards if the same moves are made |
+| `event` | `event`: a game event exactly as the server broadcasts it (see [PROTOCOL.md](PROTOCOL.md)) |
+
+The file is appended to, so several games can share one file; each starts with a `gameStarted`
+record. For example, to list the event types of a game: `jq -r 'select(.kind=="event") | .event.type' game.jsonl`.
+
 ## Repository layout
 
 ```

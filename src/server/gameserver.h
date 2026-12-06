@@ -7,6 +7,7 @@
 #include "net/discovery.h"
 
 #include <QHash>
+#include <QFile>
 #include <QHostAddress>
 #include <QObject>
 #include <QTcpServer>
@@ -33,6 +34,11 @@ public:
         m_aiDelayMs = ms;
         m_aiStepMs = perStepMs;
     }
+
+    // Appends a JSON Lines record of everything that happens at this table
+    // (server messages, game start with seed and rules, every game event) to
+    // path. An empty path turns the log off.
+    bool setLogFile(const QString &path, QString *error = nullptr);
 
     bool listen(const QHostAddress &address, quint16 port, QString *error = nullptr);
     quint16 port() const { return m_tcp.serverPort(); }
@@ -75,6 +81,7 @@ private:
     void broadcastLobby();
     void broadcastState();
     QJsonObject lobbyMessage() const;
+    void writeLog(const QString &kind, QJsonObject record);
 
     QTcpServer m_tcp;
     QHash<int, ClientInfo> m_clients;
@@ -88,6 +95,7 @@ private:
     std::unique_ptr<GameEngine> m_engine;
     std::unique_ptr<ai::AiDirector> m_ai;
     std::unique_ptr<net::DiscoveryResponder> m_discovery;
+    QFile m_logFile;
 };
 
 } // namespace finans::server

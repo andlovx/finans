@@ -2,7 +2,11 @@
 #include "net/gameclient.h"
 #include "server/gameserver.h"
 
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 
 using namespace finans;
@@ -68,6 +72,63 @@ private slots:
         QSignalSpy events(&a, &net::GameClient::eventReceived);
         a.sendCommand(roll);
         QVERIFY(events.wait());
+    }
+
+    void logFileRecordsGame()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("game.jsonl"));
+
+        server::GameServer srv;
+        srv.setAiThinkDelay(0, 0);
+        srv.setSeed(42);
+        QVERIFY(srv.setLogFile(path));
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+
+        net::GameClient a;
+        QSignalSpy welcome(&a, &net::GameClient::welcomed);
+        a.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("a"));
+        QVERIFY(welcome.wait());
+        QSignalSpy joined(&a, &net::GameClient::joined);
+        a.join(QStringLiteral("Anna"), QStringLiteral("car_blue"));
+        a.join(QStringLiteral("Bertil"), QStringLiteral("train_red"));
+        QTRY_COMPARE(joined.count(), 2);
+
+        QSignalSpy events(&a, &net::GameClient::eventReceived);
+        a.startGame();
+        QVERIFY(events.wait());
+        Command roll;
+        roll.type = CommandType::RollDice;
+        roll.player = 0;
+        const int before = events.count();
+        a.sendCommand(roll);
+        QTRY_VERIFY(events.count() > before);
+
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::ReadOnly | QIODevice::Text));
+        QStringList kinds;
+        QJsonObject started;
+        QStringList eventTypes;
+        while (!f.atEnd()) {
+            const QByteArray line = f.readLine().trimmed();
+            QJsonParseError err;
+            const QJsonObject rec = QJsonDocument::fromJson(line, &err).object();
+            QCOMPARE(err.error, QJsonParseError::NoError);
+            QVERIFY(rec.contains(QStringLiteral("time")));
+            const QString kind = rec.value(QStringLiteral("kind")).toString();
+            kinds.append(kind);
+            if (kind == QLatin1StringView("gameStarted"))
+                started = rec;
+            else if (kind == QLatin1StringView("event"))
+                eventTypes.append(rec.value(QStringLiteral("event")).toObject().value(QStringLiteral("type")).toString());
+        }
+        QCOMPARE(kinds.constFirst(), QStringLiteral("server")); // "Listening on ..."
+        QCOMPARE(started.value(QStringLiteral("seed")).toInteger(), 42);
+        QCOMPARE(started.value(QStringLiteral("players")).toArray().size(), 2);
+        QVERIFY(started.value(QStringLiteral("rules")).isObject());
+        QVERIFY(kinds.indexOf(QStringLiteral("gameStarted")) < kinds.indexOf(QStringLiteral("event")));
+        QVERIFY(eventTypes.contains(QStringLiteral("diceRolled")));
     }
 };
 

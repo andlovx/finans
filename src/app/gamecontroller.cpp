@@ -166,6 +166,8 @@ void GameController::startLocalGame(const QVariantList &seats, bool lan, int por
     m_lan = lan;
     m_server = std::make_unique<server::GameServer>();
     connect(m_server.get(), &server::GameServer::logMessage, this, [](const QString &m) { qInfo("server: %s", qPrintable(m)); });
+    if (QString logError; !m_server->setLogFile(m_logFile, &logError))
+        qWarning("Cannot open log file %s: %s", qPrintable(m_logFile), qPrintable(logError));
     if (lan)
         m_server->setServerName(QStringLiteral("Finans @ %1").arg(QSysInfo::machineHostName()));
     QString error;

@@ -23,7 +23,9 @@ int main(int argc, char *argv[])
     QCommandLineOption seedOpt(QStringLiteral("seed"), QStringLiteral("Random seed (for reproducible games)."), QStringLiteral("seed"));
     QCommandLineOption diceOpt(QStringLiteral("dice"), QStringLiteral("Number of dice (1 or 2)."), QStringLiteral("count"));
     QCommandLineOption noDiscoveryOpt(QStringLiteral("no-discovery"), QStringLiteral("Do not answer LAN discovery probes."));
-    parser.addOptions({portOpt, nameOpt, seedOpt, diceOpt, noDiscoveryOpt});
+    QCommandLineOption logOpt(QStringLiteral("log-file"),
+                              QStringLiteral("Append a JSON Lines log of the game to <file>."), QStringLiteral("file"));
+    parser.addOptions({portOpt, nameOpt, seedOpt, diceOpt, noDiscoveryOpt, logOpt});
     parser.process(app);
 
     finans::server::GameServer server;
@@ -31,6 +33,13 @@ int main(int argc, char *argv[])
         std::fprintf(stdout, "%s\n", qPrintable(m));
         std::fflush(stdout);
     });
+    if (parser.isSet(logOpt)) {
+        QString logError;
+        if (!server.setLogFile(parser.value(logOpt), &logError)) {
+            std::fprintf(stderr, "Cannot open log file %s: %s\n", qPrintable(parser.value(logOpt)), qPrintable(logError));
+            return 1;
+        }
+    }
     if (parser.isSet(nameOpt))
         server.setServerName(parser.value(nameOpt));
     if (parser.isSet(seedOpt))

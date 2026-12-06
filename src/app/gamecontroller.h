@@ -88,6 +88,9 @@ public:
     void setLanguage(const QString &language);
 
     // Lobby / connection
+    // Games hosted by this app (local or LAN) append their server log here.
+    void setLogFile(const QString &path) { m_logFile = path; }
+
     Q_INVOKABLE void startLocalGame(const QVariantList &seats, bool lan, int port);
     Q_INVOKABLE void joinGame(const QString &host, int port, const QString &name, const QString &marker);
     Q_INVOKABLE void addAiPlayer(const QString &name, const QString &marker);
@@ -158,6 +161,7 @@ private:
     BoardLayout m_layout;
 
     std::unique_ptr<finans::server::GameServer> m_server;
+    QString m_logFile;
     std::vector<std::unique_ptr<net::GameClient>> m_clients; // [0] is primary
     QList<Pending> m_pendingLocal;
     QList<Pending> m_pendingAi;
