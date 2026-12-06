@@ -47,6 +47,15 @@ const Deed *Deeds::byId(const QString &id) const
     return nullptr;
 }
 
+const Deed *Deeds::ofKind(const QString &kind) const
+{
+    for (const Deed &d : deeds) {
+        if (d.kind == kind)
+            return &d;
+    }
+    return nullptr;
+}
+
 Deeds Deeds::fromJson(const QByteArray &json, QString *error)
 {
     QJsonParseError pe;
@@ -85,6 +94,7 @@ Deeds Deeds::fromJson(const QByteArray &json, QString *error)
         d.inheritanceTax = o.value(QStringLiteral("inheritanceTax")).toInteger();
         d.permit = o.value(QStringLiteral("permit")).toString();
         d.requiresStock = o.value(QStringLiteral("requiresStock")).toString();
+        d.shortcutTo = o.value(QStringLiteral("shortcut")).toObject().value(QStringLiteral("to")).toInt();
         d.textSv = o.value(QStringLiteral("textSv")).toString();
         d.textEn = o.value(QStringLiteral("textEn")).toString(d.textSv);
         result.deeds.append(d);

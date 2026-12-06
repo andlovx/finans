@@ -36,6 +36,13 @@ QJsonObject Player::toJson() const
         {QStringLiteral("stocks"), toArray(stocks)},
         {QStringLiteral("bonds"), toArray(bonds)},
         {QStringLiteral("permits"), toArray(permits)},
+        {QStringLiteral("cards"), toArray(cards)},
+        {QStringLiteral("vehicle"), vehicle},
+        {QStringLiteral("ticketPrice"), ticketPrice},
+        {QStringLiteral("bail"), bail},
+        {QStringLiteral("bill"), bill},
+        {QStringLiteral("billDue"), billDue},
+        {QStringLiteral("prisonPending"), prisonPending},
     };
 }
 
@@ -56,6 +63,13 @@ Player Player::fromJson(const QJsonObject &o)
     p.stocks = toStringList(o.value(QStringLiteral("stocks")));
     p.bonds = toStringList(o.value(QStringLiteral("bonds")));
     p.permits = toStringList(o.value(QStringLiteral("permits")));
+    p.cards = toStringList(o.value(QStringLiteral("cards")));
+    p.vehicle = o.value(QStringLiteral("vehicle")).toString();
+    p.ticketPrice = o.value(QStringLiteral("ticketPrice")).toInteger();
+    p.bail = o.value(QStringLiteral("bail")).toInteger();
+    p.bill = o.value(QStringLiteral("bill")).toInteger();
+    p.billDue = o.value(QStringLiteral("billDue")).toInteger();
+    p.prisonPending = o.value(QStringLiteral("prisonPending")).toBool();
     return p;
 }
 
@@ -68,6 +82,8 @@ QJsonObject Offer::toJson() const
         o.insert(QStringLiteral("stock"), stock);
     if (!building.isEmpty())
         o.insert(QStringLiteral("building"), building);
+    if (!permit.isEmpty())
+        o.insert(QStringLiteral("permit"), permit);
     return o;
 }
 
@@ -78,8 +94,29 @@ Offer Offer::fromJson(const QJsonObject &o)
     f.square = o.value(QStringLiteral("square")).toInt();
     f.stock = o.value(QStringLiteral("stock")).toString();
     f.building = o.value(QStringLiteral("building")).toString();
+    f.permit = o.value(QStringLiteral("permit")).toString();
     f.price = o.value(QStringLiteral("price")).toInteger();
     return f;
+}
+
+QJsonObject Choice::toJson() const
+{
+    return {
+        {QStringLiteral("kind"), kind},
+        {QStringLiteral("player"), player},
+        {QStringLiteral("options"), toArray(options)},
+        {QStringLiteral("data"), data},
+    };
+}
+
+Choice Choice::fromJson(const QJsonObject &o)
+{
+    Choice c;
+    c.kind = o.value(QStringLiteral("kind")).toString();
+    c.player = o.value(QStringLiteral("player")).toInt(NoPlayer);
+    c.options = toStringList(o.value(QStringLiteral("options")));
+    c.data = o.value(QStringLiteral("data")).toObject();
+    return c;
 }
 
 namespace {
@@ -162,6 +199,12 @@ QJsonObject GameState::toJson() const
     QJsonArray bidders;
     for (PlayerId id : auctionBidders)
         bidders.append(id);
+    QJsonArray choiceList;
+    for (const Choice &c : choices)
+        choiceList.append(c.toJson());
+    QJsonObject poolMap;
+    for (auto it = pools.cbegin(); it != pools.cend(); ++it)
+        poolMap.insert(QString::number(it.key()), it.value());
     return {
         {QStringLiteral("players"), ps},
         {QStringLiteral("owners"), own},
@@ -185,6 +228,12 @@ QJsonObject GameState::toJson() const
         {QStringLiteral("auctionBond"), auctionBond},
         {QStringLiteral("auctionBidders"), bidders},
         {QStringLiteral("auctionMinimum"), auctionMinimum},
+        {QStringLiteral("auctionsLeft"), auctionsLeft},
+        {QStringLiteral("choices"), choiceList},
+        {QStringLiteral("resumePhase"), toString(resumePhase)},
+        {QStringLiteral("headline"), headline},
+        {QStringLiteral("pools"), poolMap},
+        {QStringLiteral("groupOwner"), groupOwner},
     };
 }
 
@@ -222,6 +271,15 @@ GameState GameState::fromJson(const QJsonObject &o)
     for (const QJsonValue &v : o.value(QStringLiteral("auctionBidders")).toArray())
         s.auctionBidders.append(v.toInt());
     s.auctionMinimum = o.value(QStringLiteral("auctionMinimum")).toInteger();
+    s.auctionsLeft = o.value(QStringLiteral("auctionsLeft")).toInt();
+    for (const QJsonValue &v : o.value(QStringLiteral("choices")).toArray())
+        s.choices.append(Choice::fromJson(v.toObject()));
+    s.resumePhase = phaseFromString(o.value(QStringLiteral("resumePhase")).toString(QStringLiteral("awaitEndTurn")));
+    s.headline = o.value(QStringLiteral("headline")).toString();
+    const QJsonObject poolMap = o.value(QStringLiteral("pools")).toObject();
+    for (auto it = poolMap.begin(); it != poolMap.end(); ++it)
+        s.pools.insert(it.key().toInt(), it.value().toInteger());
+    s.groupOwner = o.value(QStringLiteral("groupOwner")).toInt(NoPlayer);
     return s;
 }
 

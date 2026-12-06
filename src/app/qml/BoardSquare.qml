@@ -11,6 +11,7 @@ Shape {
     property color ownerColor: "transparent"
     property bool built: false
     property bool mortgaged: false // rule c: the deed is turned face down
+    property double pool: 0 // rule g: entrance money waiting on an amusement place
     property bool highlighted: false
     readonly property bool hovered: hover.hovered
     signal activated(int number)
@@ -89,12 +90,29 @@ Shape {
                 color: Theme.textColor(root.sq.type)
             }
             Text {
-                visible: root.sq.price > 0
+                visible: root.sq.price > 0 && root.pool <= 0
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: Math.max(5, Math.min(11, label.height * 0.2))
                 text: GameController.formatMoney(root.sq.price)
                 color: Theme.ink
+            }
+            // Entrance money waiting on the place (rule g), instead of the price.
+            Rectangle {
+                visible: root.pool > 0
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: poolText.implicitWidth + 8
+                height: poolText.implicitHeight + 2
+                radius: height / 2
+                color: Theme.ink
+                Text {
+                    id: poolText
+                    anchors.centerIn: parent
+                    text: GameController.formatMoney(root.pool)
+                    font.pixelSize: Math.max(5, Math.min(11, label.height * 0.2))
+                    font.bold: true
+                    color: Theme.paper
+                }
             }
         }
 

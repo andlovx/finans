@@ -41,6 +41,11 @@ PlayerId AiDirector::nextActor() const
         }
         return NoPlayer;
     }
+    // A choice may belong to another player (the owner selling a ticket).
+    if (s.phase == Phase::AwaitChoice) {
+        const PlayerId id = s.choices.isEmpty() ? NoPlayer : s.choices.first().player;
+        return m_strategies.contains(id) ? id : NoPlayer;
+    }
     return m_strategies.contains(s.currentPlayerId()) ? s.currentPlayerId() : NoPlayer;
 }
 

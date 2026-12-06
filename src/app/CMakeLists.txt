@@ -25,6 +25,7 @@ qt_add_qml_module(finans
         qml/RulesPopup.qml
         qml/BankPopup.qml
         qml/AuctionPopup.qml
+        qml/ChoicePopup.qml
     SOURCES
         gamecontroller.h gamecontroller.cpp
         boardlayout.h boardlayout.cpp

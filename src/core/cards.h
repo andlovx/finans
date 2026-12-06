@@ -18,6 +18,7 @@ struct Card {
     QString textSv;
     QString textEn;
     QJsonObject effect; // {"type": "cash", "amount": 500}, ...
+    bool staysFaceUp = false; // Finanstidningen: applies until the next card (rule d)
     bool placeholder = false;
 };
 
@@ -37,10 +38,17 @@ public:
     void shuffle(QRandomGenerator &rng);
     // Takes the top card and puts it at the bottom of the deck.
     std::optional<Card> draw();
+    // A card a player keeps in hand leaves the deck until it is released,
+    // then it goes to the bottom.
+    void hold(const QString &id);
+    void release(const QString &id);
+    const Card *find(const QString &id) const;
+    void moveToTop(const QString &id); // for tests
 
 private:
     DeckType m_type = DeckType::Finanstidningen;
     QList<Card> m_cards;
+    QList<Card> m_held;
 };
 
 } // namespace finans

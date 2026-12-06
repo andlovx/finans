@@ -42,6 +42,29 @@ bool hasOffer(const QList<Offer> &offers, const QString &kind, int square)
                        [&](const Offer &o) { return o.kind == kind && o.square == square; });
 }
 
+Command choose(PlayerId p, const QString &option)
+{
+    Command c = cmd(CommandType::Choose, p);
+    c.args.insert(QStringLiteral("option"), option);
+    return c;
+}
+
+// Puts the current player on `square`, ready to throw.
+void place(GameEngine &e, PlayerId id, int square)
+{
+    e.stateForTesting().players[static_cast<std::size_t>(id)].position = square;
+    e.refreshOffers();
+}
+
+Money offerPrice(const QList<Offer> &offers, const QString &kind, const QString &stock)
+{
+    for (const Offer &o : offers) {
+        if (o.kind == kind && o.stock == stock)
+            return o.price;
+    }
+    return -1;
+}
+
 bool hasStock(const QList<Offer> &offers, const QString &id)
 {
     return std::any_of(offers.cbegin(), offers.cend(), [&](const Offer &o) { return o.stock == id; });
@@ -143,7 +166,8 @@ private slots:
     void rentComesFromTheDeed()
     {
         // Anna owns Rådhusgatan (8): 500 kr unbuilt, 5 000 kr with a house.
-        auto e = makeEngine({{2, 2}, {3, 4}, {2, 2}, {3, 4}});
+        // (Anna's second throw, 18 to 24, keeps clear of the amusement places.)
+        auto e = makeEngine({{2, 2}, {3, 4}, {3, 3}, {3, 4}});
         e->start();
         e->stateForTesting().owners.insert(8, 0);
         QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
@@ -475,6 +499,298 @@ private slots:
         QCOMPARE(e->state().players[0].cash, Money(13750 + 2000));
     }
 
+    // --- Step 4: special places --------------------------------------------
+
+    void taxiTicketAddsStepsUntilTheBank()
+    {
+        // Rule f: Taxi (7) belongs to the bank; the ticket costs 100 kr and adds 2.
+        auto e = makeEngine({{3, 3}, {2, 3}, {1, 2}});
+        e->start();
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->state().phase == Phase::AwaitChoice);
+        QCOMPARE(e->state().choices.first().kind, QStringLiteral("buyTicket"));
+        QVERIFY(!e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->apply(choose(0, QStringLiteral("buy"))).ok);
+        QCOMPARE(e->state().players[0].vehicle, QStringLiteral("taxi"));
+        QCOMPARE(e->state().players[0].cash, Money(13750 - 100));
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok); // to the inherited plot
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 1)).ok);
+        // 3 + 2 steps: 7 to 12, which sends the car on to 51 through the bank.
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 51);
+        QVERIFY(e->state().players[0].vehicle.isEmpty());
+    }
+
+    void ownerDecidesOnTicketSales()
+    {
+        // Bertil owns the Central station (10): the ticket is 2 000 kr, to him.
+        auto e = makeEngine({{4, 5}});
+        e->start();
+        e->stateForTesting().owners.insert(10, 1);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().choices.first().kind, QStringLiteral("sellTicket"));
+        QCOMPARE(e->state().choices.first().player, 1);
+        QVERIFY(!e->apply(choose(0, QStringLiteral("sell"))).ok);
+        QVERIFY(e->apply(choose(1, QStringLiteral("sell"))).ok);
+        QCOMPARE(e->state().players[0].vehicle, QStringLiteral("centralstation"));
+        QCOMPARE(e->state().players[0].cash, Money(13750 - 2000));
+        QCOMPARE(e->state().players[1].cash, Money(13750 + 2000));
+        QVERIFY(e->state().phase == Phase::AwaitEndTurn);
+    }
+
+    void boatPassengerChoosesOneStepMoreOrLess()
+    {
+        auto e = makeEngine({{3, 3}, {2, 3}, {1, 2}});
+        e->start();
+        place(*e, 0, 25);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok); // the Harbour, 31
+        QVERIFY(e->apply(choose(0, QStringLiteral("buy"))).ok);
+        QCOMPARE(e->state().players[0].cash, Money(13750 - 500));
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 1)).ok);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().choices.first().kind, QStringLiteral("harbourStep"));
+        QVERIFY(e->apply(choose(0, QStringLiteral("minus"))).ok);
+        QCOMPARE(e->state().players[0].position, 33);
+    }
+
+    void airportTicketFliesToTheBank()
+    {
+        auto e = makeEngine({{6, 6}, {1, 1}});
+        e->start();
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->apply(choose(0, QStringLiteral("buy"))).ok);
+        QCOMPARE(e->state().players[0].position, 44);
+        QVERIFY(e->state().players[0].vehicle.isEmpty());
+        QCOMPARE(e->state().players[0].cash, Money(13750 - 3000 + 2000)); // gratuity 1 + 1
+    }
+
+    void entranceMoneyWaitsForTheOwner()
+    {
+        // Rule g: Tivoli (22) is the bank's: everyone pays 200 kr into its pool.
+        auto e = makeEngine({{3, 3}, {3, 3}});
+        e->start();
+        place(*e, 0, 16);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().pools.value(22), Money(400));
+        QCOMPARE(e->state().players[1].cash, Money(13750 - 200));
+        // Bertil buys it and lands there: he collects.
+        e->stateForTesting().owners.insert(22, 1);
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        place(*e, 1, 16);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
+        QCOMPARE(e->state().players[1].cash, Money(13750 - 200 + 400));
+        QVERIFY(!e->state().pools.contains(22));
+    }
+
+    void inheritedPlotIsFreeButTaxed()
+    {
+        // Rule j: square 6 goes to the first player there; rent 500 kr; the
+        // owner builds only when about to throw, and pays 2 000 kr tax there.
+        auto e = makeEngine({{2, 3}, {2, 3}, {2, 3}});
+        e->start();
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().ownerOf(6), 0);
+        QVERIFY(!hasOffer(e->state().builds, QStringLiteral("build"), 6));
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
+        QCOMPARE(e->state().players[1].cash, Money(13750 - 500));
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 1)).ok);
+        QVERIFY(hasOffer(e->state().builds, QStringLiteral("build"), 6));
+        Command b = cmd(CommandType::Build, 0);
+        b.args.insert(QStringLiteral("square"), 6);
+        QVERIFY(e->apply(b).ok);
+        place(*e, 0, 1);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 500 - 4000 - 2000));
+    }
+
+    void squareFortyFiveLetsYouDoBusinessFirst()
+    {
+        // Rule i: on 45 the player may still buy; prison when the turn ends.
+        auto e = makeEngine({{2, 3}});
+        e->start();
+        place(*e, 0, 40);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 45);
+        QVERIFY(hasOffer(e->state().purchases, QStringLiteral("plot"), 8));
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 2);
+        QCOMPARE(e->state().players[0].skipTurns, 2);
+        QCOMPARE(e->state().currentPlayerId(), 1);
+    }
+
+    void prisonImmunityCardIsKeptAndUsed()
+    {
+        auto e = makeEngine({{3, 3}, {2, 3}, {2, 3}});
+        e->start();
+        e->putCardOnTopForTesting(DeckType::Borstips, QStringLiteral("fangelsefri"));
+        place(*e, 0, 10);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok); // Börstips on 16
+        QCOMPARE(e->state().players[0].cards, QStringList{QStringLiteral("fangelsefri")});
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 1)).ok);
+        place(*e, 0, 40);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 45);
+        QCOMPARE(e->state().players[0].skipTurns, 0);
+        QVERIFY(e->state().players[0].cards.isEmpty());
+    }
+
+    void noIncomeFromTheBankInPrison()
+    {
+        // Rule i: Anna is in prison with bond 2; the small draw gives it the
+        // top prize (1 + 1), but she gets nothing and keeps the bond.
+        auto e = makeEngine({{2, 2}, {1, 1}});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.players[0].position = 2;
+        s.players[0].skipTurns = 2;
+        s.players[0].bonds = {QStringLiteral("bond-2")};
+        s.currentIndex = 1;
+        place(*e, 1, 55);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
+        QCOMPARE(e->state().players[1].position, 59);
+        QCOMPARE(e->state().players[0].cash, Money(13750));
+        QCOMPARE(e->state().players[0].bonds, QStringList{QStringLiteral("bond-2")});
+    }
+
+    void goodTimesAddFiveAndRaiseTheGratuity()
+    {
+        auto e = makeEngine({{1, 1}, {1, 1}, {2, 2}, {1, 1}});
+        e->start();
+        e->putCardOnTopForTesting(DeckType::Finanstidningen, QStringLiteral("goda-tider"));
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok); // square 3
+        QCOMPARE(e->state().headline, QStringLiteral("goda-tider"));
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok); // 2 + 5 from 1
+        QCOMPARE(e->state().players[1].position, 8);
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 1)).ok);
+        place(*e, 0, 40);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok); // 4 + 5: 49, on to 59
+        QCOMPARE(e->state().players[0].position, 59);
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 2000 + 5000));
+    }
+
+    void badTimesMoveByTheLowestDie()
+    {
+        auto e = makeEngine({{1, 1}, {4, 6}});
+        e->start();
+        e->putCardOnTopForTesting(DeckType::Finanstidningen, QStringLiteral("daliga-tider"));
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        e->stateForTesting().players[1].stocks = {QStringLiteral("sagverket-10000")};
+        e->refreshOffers();
+        QCOMPARE(offerPrice(e->state().sales, QStringLiteral("sellStock"), QStringLiteral("sagverket-10000")), Money(5000));
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok); // 4 steps: 5, on to 18
+        QCOMPARE(e->state().players[1].position, 18);
+    }
+
+    void stockHeadlinesChangeThePrices()
+    {
+        auto e = makeEngine({{1, 1}});
+        e->start();
+        e->putCardOnTopForTesting(DeckType::Finanstidningen, QStringLiteral("hausse"));
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        e->stateForTesting().players[1].stocks = {QStringLiteral("jarnverket-10000"), QStringLiteral("sagverket-10000")};
+        place(*e, 1, 50);
+        // Hausse: the bank sells at double and buys back at double, but not the 20 % shares.
+        QCOMPARE(offerPrice(e->state().purchases, QStringLiteral("stock"), QStringLiteral("jarnverket-20000-1")), Money(40000));
+        QCOMPARE(offerPrice(e->state().sales, QStringLiteral("sellStock"), QStringLiteral("jarnverket-10000")), Money(10000));
+        QCOMPARE(offerPrice(e->state().sales, QStringLiteral("sellStock"), QStringLiteral("sagverket-10000")), Money(10000));
+        // Baisse: fixed prices for the 10 000 and 20 000 kr shares.
+        e->stateForTesting().headline = QStringLiteral("baisse");
+        e->refreshOffers();
+        QCOMPARE(offerPrice(e->state().purchases, QStringLiteral("stock"), QStringLiteral("jarnverket-20000-1")), Money(15000));
+        QCOMPARE(offerPrice(e->state().sales, QStringLiteral("sellStock"), QStringLiteral("jarnverket-10000")), Money(3000));
+        // Köpstopp: nothing to buy, unless the player has a site permit.
+        e->stateForTesting().headline = QStringLiteral("kopstopp");
+        e->refreshOffers();
+        QVERIFY(!hasOffer(e->state().purchases, QStringLiteral("plot"), 8));
+        e->stateForTesting().players[1].permits = {QStringLiteral("B")};
+        e->refreshOffers();
+        QVERIFY(hasOffer(e->state().purchases, QStringLiteral("plot"), 8));
+    }
+
+    void sitePermitABuysAwayFromTheBank()
+    {
+        auto e = makeEngine({});
+        e->start();
+        e->stateForTesting().players[0].permits = {QStringLiteral("A")};
+        place(*e, 0, 8);
+        QVERIFY(hasOffer(e->state().purchases, QStringLiteral("plot"), 14));
+        QVERIFY(!hasStock(e->state().purchases, QStringLiteral("jarnverket-10000")));
+        QVERIFY(e->apply(buy(0, 14)).ok);
+        QVERIFY(e->state().players[0].permits.isEmpty());
+        QVERIFY(e->state().purchases.isEmpty());
+    }
+
+    void koncernenForcesTheSaleOfTheIndustrialPlots()
+    {
+        // Rule v: Anna has the 100 000 kr share and the Sawmill (41); Bertil
+        // has a factory on the Paper mill (42). Both must sell to the bank.
+        auto e = makeEngine({{1, 1}});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.players[0].stocks = {QStringLiteral("koncernen-100000")};
+        s.players[0].cash = 100000;
+        s.owners.insert(41, 0);
+        s.owners.insert(42, 1);
+        s.buildings.insert(42, 1);
+        place(*e, 0, 50);
+        QVERIFY(hasOffer(e->state().purchases, QStringLiteral("group"), 41));
+        QVERIFY(e->apply(buy(0, 41)).ok);
+        QCOMPARE(e->state().groupOwner, 0);
+        QCOMPARE(e->state().players[0].cash, Money(100000 + 10000 - 50000));
+        QCOMPARE(e->state().players[1].cash, Money(13750 + 20000));
+        for (int sq : {41, 42, 43})
+            QCOMPARE(e->state().ownerOf(sq), 0);
+        QVERIFY(!e->state().buildings.contains(42));
+        // Rent is now per plot from the Koncernen deed.
+        QCOMPARE(e->rentFor(e->state().players[1], 42), Money(10000));
+    }
+
+    void billFallsDueOnFiftyAfterSixty()
+    {
+        auto e = makeEngine({{2, 2}, {2, 3}, {2, 2}});
+        e->start();
+        e->putCardOnTopForTesting(DeckType::Borstips, QStringLiteral("arvt-10000"));
+        GameState &s = e->stateForTesting();
+        s.players[0].bill = 10000;
+        place(*e, 0, 57);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok); // past 60, stops on 1
+        QCOMPARE(e->state().players[0].position, 1);
+        QCOMPARE(e->state().players[0].billDue, Money(10000));
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 1)).ok);
+        const Money before = e->state().players[0].cash;
+        place(*e, 0, 46);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 50);
+        QCOMPARE(e->state().players[0].cash, before - 10000);
+        QCOMPARE(e->state().players[0].billDue, Money(0));
+    }
+
+    void propertyTaxSendsOwnersToFifty()
+    {
+        auto e = makeEngine({{1, 1}, {1, 1}});
+        e->start();
+        e->putCardOnTopForTesting(DeckType::Finanstidningen, QStringLiteral("fastighetsskatt"));
+        e->stateForTesting().owners.insert(8, 0);
+        e->stateForTesting().buildings.insert(8, 1);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 50);
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 2000 - 4000));
+        QCOMPARE(e->state().players[1].position, 1);
+        QCOMPARE(e->state().players[1].cash, Money(13750));
+    }
+
     void basicAiPlaysWholeTurns_data()
     {
         QTest::addColumn<quint32>("seed");
@@ -497,13 +813,16 @@ private slots:
         int commands = 0;
         for (; commands < 4000 && e->state().phase != Phase::GameOver; ++commands) {
             const GameState &s = e->state();
-            const PlayerId id = s.phase == Phase::AwaitBids ? s.auctionBidders.constFirst() : s.currentPlayerId();
+            const PlayerId id = s.phase == Phase::AwaitBids  ? s.auctionBidders.constFirst()
+                : s.phase == Phase::AwaitChoice             ? s.choices.constFirst().player
+                                                            : s.currentPlayerId();
             const auto c = bot.decide(s, e->board(), id);
             QVERIFY(c.has_value());
             const auto r = e->apply(*c);
             QVERIFY2(r.ok, qPrintable(r.error));
         }
         QVERIFY(counts.value(QStringLiteral("propertyBought")) + counts.value(QStringLiteral("stockBought")) > 0);
+        QCOMPARE(counts.value(QStringLiteral("ruleNotImplemented")), 0);
     }
 };
 

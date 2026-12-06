@@ -25,7 +25,7 @@
       "titleSv": "Goda tider", "titleEn": "Good times",
       "sv": "Addera 5 till tärningens belopp. Spelare som färdas med bil eller tåg flyttar 1–10 steg utan att slå. Gäller till nästa kort dragits.",
       "en": "Add 5 to the dice total. Players travelling by car or train move 1–10 steps without throwing. Applies until the next card is drawn.",
-      "effect": { "type": "goodTimes", "addToDice": 5, "vehicleStepsWithoutDice": { "min": 1, "max": 10, "vehicles": ["taxi", "centralstation"] } }
+      "effect": { "type": "goodTimes", "addToDice": 5, "gratuityBonus": 5000, "bankDayForAll": true, "vehicleStepsWithoutDice": { "min": 1, "max": 10, "vehicles": ["taxi", "centralstation"] } }
     },
     {
       "id": "daliga-tider", "staysFaceUp": true,

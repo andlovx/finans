@@ -13,9 +13,11 @@ namespace finans {
 // Deposit, Withdraw: args.amount. Mortgage, Redeem: args.square.
 // SellToBank: args.square or args.stock. BuyBond: args.bond.
 // PlaceBid: args.amount, 0 to pass; sent by any bidder, not only the current player.
+// Choose: args.option, one of the options of the first pending choice; sent by
+// the player that choice belongs to.
 enum class CommandType {
     RollDice, BuyProperty, DeclineProperty, EndTurn, BuyStock, Build,
-    Deposit, Withdraw, Mortgage, Redeem, SellToBank, BuyBond, PlaceBid,
+    Deposit, Withdraw, Mortgage, Redeem, SellToBank, BuyBond, PlaceBid, Choose,
 };
 
 QString toString(CommandType t);

@@ -33,6 +33,7 @@ Deck Deck::fromJson(DeckType type, const QByteArray &json, QString *error)
         c.textSv = o.value(QStringLiteral("sv")).toString();
         c.textEn = o.value(QStringLiteral("en")).toString(c.textSv);
         c.effect = o.value(QStringLiteral("effect")).toObject();
+        c.staysFaceUp = o.value(QStringLiteral("staysFaceUp")).toBool(false);
         c.placeholder = o.value(QStringLiteral("placeholder")).toBool(false);
         cards.append(c);
     }
@@ -65,6 +66,47 @@ std::optional<Card> Deck::draw()
     Card c = m_cards.takeFirst();
     m_cards.append(c);
     return c;
+}
+
+void Deck::hold(const QString &id)
+{
+    for (qsizetype i = 0; i < m_cards.size(); ++i) {
+        if (m_cards.at(i).id == id) {
+            m_held.append(m_cards.takeAt(i));
+            return;
+        }
+    }
+}
+
+void Deck::release(const QString &id)
+{
+    for (qsizetype i = 0; i < m_held.size(); ++i) {
+        if (m_held.at(i).id == id) {
+            m_cards.append(m_held.takeAt(i));
+            return;
+        }
+    }
+}
+
+void Deck::moveToTop(const QString &id)
+{
+    for (qsizetype i = 0; i < m_cards.size(); ++i) {
+        if (m_cards.at(i).id == id) {
+            m_cards.move(i, 0);
+            return;
+        }
+    }
+}
+
+const Card *Deck::find(const QString &id) const
+{
+    for (const QList<Card> *list : {&m_cards, &m_held}) {
+        for (const Card &c : *list) {
+            if (c.id == id)
+                return &c;
+        }
+    }
+    return nullptr;
 }
 
 } // namespace finans

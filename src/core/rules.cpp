@@ -25,6 +25,9 @@ QJsonObject Rules::toJson() const
     QJsonObject supply;
     for (auto it = buildingSupply.cbegin(); it != buildingSupply.cend(); ++it)
         supply.insert(it.key(), it.value());
+    QJsonObject vehicleMap;
+    for (auto it = vehicles.cbegin(); it != vehicles.cend(); ++it)
+        vehicleMap.insert(it.key(), it.value());
     return {
         {QStringLiteral("diceCount"), diceCount},
         {QStringLiteral("minPlayers"), minPlayers},
@@ -40,6 +43,7 @@ QJsonObject Rules::toJson() const
         {QStringLiteral("gratuityPerPip"), gratuityPerPip},
         {QStringLiteral("interestPercent"), interestPercent},
         {QStringLiteral("smallDrawPrizes"), prizes},
+        {QStringLiteral("vehicles"), vehicleMap},
     };
 }
 
@@ -69,6 +73,12 @@ Rules Rules::fromJson(const QJsonObject &o)
         r.smallDrawPrizes.clear();
         for (const QJsonValue &m : v.toArray())
             r.smallDrawPrizes.append(m.toInteger());
+    }
+    if (const QJsonValue v = o.value(QStringLiteral("vehicles")); v.isObject()) {
+        r.vehicles.clear();
+        const QJsonObject vehicleMap = v.toObject();
+        for (auto it = vehicleMap.begin(); it != vehicleMap.end(); ++it)
+            r.vehicles.insert(it.key(), it.value().toInt());
     }
     return r;
 }

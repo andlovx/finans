@@ -35,6 +35,36 @@ std::optional<Command> BasicAi::decide(const GameState &state, const Board &boar
         cmd.args.insert(QStringLiteral("amount"), spare >= state.auctionMinimum ? qMin<Money>(spare, 2000) : 0);
         return cmd;
     }
+    // Choices: simple, safe answers.
+    if (state.phase == Phase::AwaitChoice) {
+        if (state.choices.isEmpty() || state.choices.first().player != self)
+            return std::nullopt;
+        const Choice &c = state.choices.first();
+        const Money price = c.data.value(QStringLiteral("price")).toInteger();
+        auto pick = [&](const char *yes, const char *no, bool take) {
+            return QString::fromLatin1(take && c.options.contains(QLatin1StringView(yes)) ? yes : no);
+        };
+        QString option;
+        if (c.kind == QLatin1StringView("sellTicket"))
+            option = QStringLiteral("sell");
+        else if (c.kind == QLatin1StringView("buyTicket"))
+            option = pick("buy", "refuse", me->cash - price >= m_reserve);
+        else if (c.kind == QLatin1StringView("buyBond"))
+            option = pick("buy", "skip", me->cash - price >= m_reserve);
+        else if (c.kind == QLatin1StringView("bail"))
+            option = pick("pay", "prison", me->cash - c.data.value(QStringLiteral("bail")).toInteger() >= m_reserve);
+        else if (c.kind == QLatin1StringView("harbourStep"))
+            option = QStringLiteral("plus");
+        else if (c.kind == QLatin1StringView("moveDirection"))
+            option = QStringLiteral("forward");
+        else if (c.kind == QLatin1StringView("cabinShortcut"))
+            option = QStringLiteral("stay");
+        else
+            option = c.options.isEmpty() ? QString() : c.options.last(); // freeSteps: the most; ownPlot: any
+        cmd.type = CommandType::Choose;
+        cmd.args.insert(QStringLiteral("option"), option);
+        return cmd;
+    }
     if (state.currentPlayerId() != self)
         return std::nullopt;
 
@@ -92,6 +122,7 @@ std::optional<Command> BasicAi::decide(const GameState &state, const Board &boar
         return cmd;
     }
     case Phase::AwaitBids:
+    case Phase::AwaitChoice:
     case Phase::Lobby:
     case Phase::GameOver:
         break;

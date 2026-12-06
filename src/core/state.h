@@ -28,6 +28,16 @@ struct Player {
     QStringList stocks;  // StockType ids, one entry per certificate
     QStringList bonds;   // BondType ids
     QStringList permits; // "A", "B"
+    QStringList cards;   // cards kept in hand (the Börstips "Fängelsefri")
+
+    // Rule f: a ticket for a vehicle (the traffic place's deed id) and what
+    // it cost, for changing vehicle by paying the difference.
+    QString vehicle;
+    Money ticketPrice = 0;
+    Money bail = 0;          // Börstips "Anhållen": returned on a double next throw
+    Money bill = 0;          // Börstips "Växel": not yet due (square 60 not passed)
+    Money billDue = 0;       // due on stopping on square 50
+    bool prisonPending = false; // square 45: to prison when the turn ends (rule i)
 
     QJsonObject toJson() const;
     static Player fromJson(const QJsonObject &o);
@@ -40,10 +50,32 @@ struct Offer {
     int square = 0;    // plot and build
     QString stock;     // share id (stock, sellStock) or bond id (bond)
     QString building;  // build: house, shop or factory
+    QString permit;    // "A" or "B" when the offer uses up that site permit (rule h)
     Money price = 0;
 
     QJsonObject toJson() const;
     static Offer fromJson(const QJsonObject &o);
+};
+
+// A decision the engine waits for (Phase::AwaitChoice). Kinds and options:
+// - sellTicket (the owner of a traffic place): sell, refuse
+// - buyTicket (the player on a traffic place): buy, refuse
+// - harbourStep (a boat passenger after throwing): plus, minus
+// - freeSteps (a car or train passenger in "Goda tider"): 1 ... 10
+// - cabinShortcut (the owner on square 39): go, stay
+// - moveDirection (Börstips and Finanstidningen cards): forward, back, stay
+// - ownPlot (Börstips): the squares
+// - bail (Börstips "Anhållen"): pay, prison
+// - buyBond (square 60 in "Goda tider", the other players): buy, skip
+// data holds what the client needs to describe the choice (square, price, ...).
+struct Choice {
+    QString kind;
+    PlayerId player = NoPlayer;
+    QStringList options;
+    QJsonObject data;
+
+    QJsonObject toJson() const;
+    static Choice fromJson(const QJsonObject &o);
 };
 
 struct GameState {
@@ -70,6 +102,14 @@ struct GameState {
     QString auctionBond;
     QList<PlayerId> auctionBidders;
     Money auctionMinimum = 0;
+    int auctionsLeft = 0; // more bonds to auction after this one (square 60, rule p)
+    // Decisions waiting, the first one is asked now; the phase to go back to.
+    QList<Choice> choices;
+    Phase resumePhase = Phase::AwaitEndTurn;
+    // The Finanstidningen headline lying face up (rule d), or empty.
+    QString headline;
+    QMap<int, Money> pools; // rule g: entrance money waiting on an amusement place
+    PlayerId groupOwner = NoPlayer; // rule v: owner of the Koncernen deed (41–43)
     PlayerId winner = NoPlayer;
 
     Player *findPlayer(PlayerId id);

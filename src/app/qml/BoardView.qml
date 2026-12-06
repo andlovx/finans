@@ -245,6 +245,7 @@ Item {
                     ownerColor: owner >= 0 && GameController.players[owner] ? GameController.players[owner].color : "transparent"
                     built: GameController.buildings[modelData.number] !== undefined
                     mortgaged: GameController.mortgages[modelData.number] !== undefined
+                    pool: GameController.pools[modelData.number] || 0
                     highlighted: hovered || GameController.pendingSquare === modelData.number
                     onActivated: (n) => squareInfo.showSquare(n)
                     onFocusRequested: (n) => view.focusSquare(n)

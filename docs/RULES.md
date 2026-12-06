@@ -32,37 +32,40 @@ refer to the sheet's "Bestämmelser".
 | Players | 2–6 (7 if the banker does not play) | 2–6 ✔ |
 | Start capital | 13 750 kr, one note of each value | ✔ |
 | Object | Own all shares (not the free share), or be the last player left | ✔ |
-| a) Buying plots, traffic and amusement places, shares | Only on bank squares 44–60 or square 30, before throwing; choose among **all** unowned ones | ✔ (”Buy from the bank”, also right after landing there). Site permits and ”Köpstopp” come in step 4 |
-| a) Building | When passing or stopping on your own plot; costs on the deeds; any plot, no full series needed | ✔ One building per plot, 8 houses, 6 shops and 3 factories in the bank. Allowed until you end your turn (the sheet allows it until the next player throws) |
+| a) Buying plots, traffic and amusement places, shares | Only on bank squares 44–60 or square 30, before throwing; choose among **all** unowned ones | ✔ (”Buy from the bank”, also right after landing there). Not during ”Köpstopp” (plots, places and shares; bonds still sell), except for holders of a site permit |
+| a) Building | When passing or stopping on your own plot; costs on the deeds; any plot, no full series needed | ✔ One building per plot, 8 houses, 6 shops and 3 factories in the bank. Allowed until you end your turn (the sheet allows it until the next player throws). Not during ”Byggstopp”, except with site permit A |
 | a) Buying bonds | One bond on square 59, 60 or with ”Stora obligationsdragningen” | ✔ In the bank window, until the turn ends |
 | b, c, n) Bank loans and buy-back | Mortgage house and shop plots and houses at any time (deed shows value); no rent while mortgaged; redeem on your turn; bank buys back plots, traffic and amusement places and shares | ✔ Mortgage at any time on your turn, redeem before throwing, sell at the deed prices (any loan is repaid from the price); no building on a mortgaged plot |
 | m) Deposits | After the first lap; 10 % interest on full withdrawal or on square 60; one lap between deposit and withdrawal | ✔ In the bank (44–60) or at square 30. Interest is 10 % of the whole deposit, rounded down |
-| d) Finanstidningen | Applies to all; some headlines stay face up until the next one (”Goda tider”, ”Dåliga tider”) | Real cards; only simple effects run, the rest are reported as not implemented ✘ |
-| e) Börstips | Applies to the drawer only | Real cards; only cash and move effects run, the rest are reported as not implemented ✘ |
-| f) Traffic places | Owner may sell a ticket to the bank; ticket adds steps (deed); Airport jumps to 44; change vehicle by paying the difference; vehicle returns at 44 | Charged as rent ✘ |
-| g) Amusement places | Every non-owner pays entrance when someone stops there; money piles up until the owner lands there | Charged as rent ✘ |
-| h) Site permits A and B | To the first player to stop there; effect on the deeds | Granted ✔; no effect yet |
-| i) Prison | Square 45: do business first, then 2 throws in prison; income from players but not the bank | Moved to square 2 and skips 2 turns ✔; bank income not blocked ✘ |
-| j) Inherited plot | Free to the first player to stop there; build on your turn; owner pays inheritance tax on landing (deed) | Not implemented ✘ |
-| k) Sports cabin | Bought by the first player to land on 39 | ✔ Bought on landing; the shortcut to 51 comes in step 4 |
-| o) Gratuity | Entering the bank (square 44): extra throw, 1 000 kr per pip; ”Goda tider” +5 000 kr; ”Dåliga tider” lowest die only | ✔ On any move from below 44 to 44 or beyond. The headline variants come in step 4 |
-| p) Square 60 | Bond, interest and dividends; with ”Goda tider” for all players; auction if bonds run out | ✔ Interest, bank dividends (as on square 33) and one bond, for the player who lands there. ”Goda tider” comes in step 4 |
+| d) Finanstidningen | Applies to all; some headlines stay face up until the next one (”Goda tider”, ”Dåliga tider”) | ✔ All 12 headlines. The face-up one is shown in the side panel and ends when the next card is taken. ”Hausse”: the bank sells every share at double and buys back at double except the 20 % and 50 % shares (decided by the owner of the game). ”Penningvärdet minskar” and ”Inflation” are rounded down to whole kronor. ”Fastighetsskatt”: prisoners pay but stay in prison. ”Alla ett steg”: prisoners do not move |
+| e) Börstips | Applies to the drawer only | ✔ All 20 tips. ”Fängelsefri” is kept and used automatically; selling it to another player is not implemented. ”Anhållen”: bail or prison, the player chooses; the bail comes back with a double on the next throw. ”Gratisobligationen”: the drawer wins 10 000 kr if the free bond is theirs, otherwise pays its owner 5 000 kr; it goes back to the bank either way. ”Tag en Finanstidning”: the face-up headline stays |
+| f) Traffic places | Owner may sell a ticket to the bank; ticket adds steps (deed); Airport jumps to 44; change vehicle by paying the difference; vehicle returns at 44 | ✔ The owner chooses whether to sell (the price goes to the owner); on a bank-owned place the player chooses whether to buy; the owner rides free. Taxi +2, train +3, boat +1 or −1 (the player chooses after throwing); Airport flies straight to 44. Change vehicle by paying the difference. 2 cars, 2 trains, 1 boat; the vehicle goes back on reaching the bank. No tickets in ”Dåliga tider”. ”Goda tider”: car and train passengers choose 1–10 steps instead of throwing |
+| g) Amusement places | Every non-owner pays entrance when someone stops there; money piles up until the owner lands there | ✔ The pool is shown on the square. The owner takes it on landing, when the bank buys the place back, or with the Börstips card. Entrance is still paid in ”Dåliga tider” (its ”tickets” are read as the traffic places’) |
+| h) Site permits A and B | To the first player to stop there; effect on the deeds | ✔ A: buy a plot or place, or put up a building, anywhere on your turn; B: buy a share anywhere. Used once, then back to the bank and free for the next player to stop there. Selling a permit to another player is not implemented |
+| i) Prison | Square 45: do business first, then 2 throws in prison; income from players but not the bank | ✔ On 45 the player does business, then goes to prison (square 2) on ending the turn. In prison no gratuity, interest, bank dividends or bond prizes (a winning bond is then kept) |
+| j) Inherited plot | Free to the first player to stop there; build on your turn; owner pays inheritance tax on landing (deed) | ✔ Others pay rent from the deed. The house can only be built before throwing. The bank buys it back like other plots, after which it is free again |
+| k) Sports cabin | Bought by the first player to land on 39 | ✔ Bought on landing. The owner landing there may go on to 51, without a gratuity |
+| o) Gratuity | Entering the bank (square 44): extra throw, 1 000 kr per pip; ”Goda tider” +5 000 kr; ”Dåliga tider” lowest die only | ✔ On any move from below 44 to 44 or beyond, including both headline variants. Not in prison |
+| p) Square 60 | Bond, interest and dividends; with ”Goda tider” for all players; auction if bonds run out | ✔ Interest, bank dividends (as on square 33) and one bond. With ”Goda tider” every player gets interest and dividends and may buy a bond; with fewer bonds than players, the ones left are auctioned one by one |
 | r) Trading | No sales between players | ✔ (no trading) |
 | s) Shareholder discount | 10 % off rent per share in that property (built plots only) | ✔ Shares count for the squares printed on them (Koncernen for 41–43) |
 | t) Bond draws | Small draw on 59, great draw by headline; prize by dice (sum, highest, lowest); winning bonds return to the bank | ✔ Small draw pays 10 000, 5 000 and 3 000 kr; the great draw's prizes come from the card. With equal dice the third prize goes to the number below (two 1s: number 12), as printed |
 | u) Bankruptcy | Bank buys up the property; creditor gets the cash | ✔ A debt is first covered automatically: deposit, then mortgages, then sales to the bank, smallest first |
-| v) The group (Koncernen, 41–43) | Needs the 100 000 kr share and an industrial plot; forces sale of 41–43 to the bank | Not implemented ✘ |
+| v) The group (Koncernen, 41–43) | Needs the 100 000 kr share and an industrial plot; forces sale of 41–43 to the bank | ✔ Bought like a plot for 50 000 kr in all (decided by the owner of the game). All owners of 41–43, the buyer too, sell them to the bank first. Then rent, factories (125 000 kr) and buy-back come from the Koncernen deed, per plot. Not enforced: that it must be bought ”without waiting any throws” |
 | Square 46: bond auction | The bank sells one bond to the highest bidder | ✔ Every player bids once, in secret, at least 50 kr (the face value); ties go to the first bidder from the player on 46. With no bonds left nothing happens |
-| x) Passing 60 | Stop on square 1 whatever the dice say, take a Börstips | ✔ (`stopAtStart`; first-lap rule from the board) |
+| x) Passing 60 | Stop on square 1 whatever the dice say, take a Börstips | ✔ (`stopAtStart`; first-lap rule from the board). Also for cards and squares that move forward past 60 |
 | Cartel (optional addition) | Players may form a cartel against a dominant player | Not implemented (optional) |
-| Rent | From the deeds, with and without buildings | ✔ House, shop and industrial plots. Traffic and amusement places pay tickets and entrance instead (step 4) |
+| Rent | From the deeds, with and without buildings | ✔ House, shop and industrial plots, the inherited plot and Koncernen. Traffic and amusement places sell tickets and charge entrance instead |
 
 Squares 55 and 56 hand out the free share and the free bond, which exist once each; nothing
 happens while another player holds them.
 
-Card effects are written as data in the card files (`effect.type`). The engine runs `cash`,
-`cashAll`, `collectFromEach`, `payEach`, `moveTo` and `skipTurns`; the other types describe the
-printed effect for the later steps and are reported as not implemented until then.
+Card effects are written as data in the card files (`effect.type`), and the engine runs all of
+them. Where a player must decide (a ticket, which way to move, bail, ...) the engine waits for a
+choice (`Phase::AwaitChoice`), which may belong to a player other than the one whose turn it is.
+
+A lap is counted when a forward move reaches or passes square 1; moving back onto square 1 (square
+11) does not count.
 
 Board squares not covered by the sheet keep their printed text (`board.json`). Square 44
 ("Kontant inbetalning …") is also where the bank starts, so its effect and the gratuity both apply.

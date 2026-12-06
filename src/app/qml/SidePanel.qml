@@ -15,6 +15,7 @@ Rectangle {
     PlayerAssetsPopup { id: assetsPopup }
     BankPopup { id: bankPopup }
     AuctionPopup { }
+    ChoicePopup { }
 
     Connections {
         target: GameController
@@ -75,6 +76,38 @@ Rectangle {
             }
         }
 
+        // The Finanstidningen headline lying face up (rule d).
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: headlineColumn.implicitHeight + 16
+            visible: GameController.headline.title !== undefined
+            radius: 6
+            color: "#f3ead2"
+            border.color: "#b88a3a"
+            border.width: 2
+            ColumnLayout {
+                id: headlineColumn
+                anchors.fill: parent
+                anchors.margins: 8
+                spacing: 2
+                Text {
+                    Layout.fillWidth: true
+                    text: GameController.headline.title || ""
+                    font.pixelSize: 15
+                    font.bold: true
+                    font.family: "serif"
+                    color: Theme.ink
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: GameController.headline.text || ""
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: 11
+                    color: Theme.ink
+                }
+            }
+        }
+
         // The bank: buying (rule a), deposits, loans and sales (rule b).
         // Green when there is something to buy or bank here.
         FinansButton {
@@ -125,7 +158,8 @@ Rectangle {
                             }
                             Text {
                                 Layout.fillWidth: true
-                                text: qsTr("Rent then %1").arg(GameController.formatMoney(modelData.rent))
+                                text: modelData.permit ? qsTr("Uses site permit %1").arg(modelData.permit)
+                                                       : qsTr("Rent then %1").arg(GameController.formatMoney(modelData.rent))
                                 elide: Text.ElideRight
                                 font.pixelSize: 12
                                 color: Theme.surfaceTextDim
@@ -192,8 +226,12 @@ Rectangle {
                 id: card
                 required property int index
                 readonly property var p: GameController.players[index] || ({})
+                readonly property string status: [card.p.skipTurns > 0 ? qsTr("in prison (%1)").arg(card.p.skipTurns) : "",
+                                                  card.p.prisonPending ? qsTr("to prison after this turn") : "",
+                                                  card.p.vehicle ? qsTr("ticket: %1").arg(card.p.vehicle) : ""]
+                                                 .filter(s => s.length > 0).join(" · ")
                 Layout.fillWidth: true
-                Layout.preferredHeight: 62
+                Layout.preferredHeight: status.length > 0 ? 76 : 62
                 radius: 5
                 color: cardMouse.containsMouse ? Theme.surfaceHover
                      : GameController.currentPlayerId === index ? Theme.surfaceSelected : Theme.surfaceRaised
@@ -228,11 +266,18 @@ Rectangle {
                         }
                         Text {
                             text: qsTr("Plots %1 · Shares %2 · Bonds %3").arg(card.p.properties || 0).arg(card.p.stocks || 0).arg(card.p.bonds || 0)
-                                  + (card.p.skipTurns > 0 ? qsTr(" · in prison (%1)").arg(card.p.skipTurns) : "")
                             Layout.fillWidth: true
                             elide: Text.ElideRight
                             font.pixelSize: 11
                             color: Theme.surfaceTextDim
+                        }
+                        Text {
+                            visible: card.status.length > 0
+                            text: card.status
+                            Layout.fillWidth: true
+                            elide: Text.ElideRight
+                            font.pixelSize: 11
+                            color: Theme.accent
                         }
                     }
                     Text {

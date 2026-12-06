@@ -31,6 +31,9 @@ struct Rules {
     int interestPercent = 10;
     // Rule t: prizes of the small draw (square 59); the great draw's are on its card.
     QList<Money> smallDrawPrizes = {10000, 5000, 3000};
+    // Rule f: the vehicles in the box, per traffic place (deed id). The
+    // Airport has none: its ticket is a flight straight to square 44.
+    QMap<QString, int> vehicles = {{QStringLiteral("taxi"), 2}, {QStringLiteral("centralstation"), 2}, {QStringLiteral("hamn"), 1}};
 
     // Rules a and b: purchases, deposits and withdrawals happen on these squares
     // (the bank, 44–60, and the bank branch, 30).

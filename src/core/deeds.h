@@ -37,6 +37,7 @@ struct Deed {
     Money inheritanceTax = 0;
     QString permit;         // "A" or "B"
     QString requiresStock;  // Koncernen: the share needed to buy it
+    int shortcutTo = 0;     // Sports cabin: the owner may continue here (no gratuity)
     QString textSv;
     QString textEn;
 
@@ -49,6 +50,7 @@ struct Deeds {
     // The deed for a square; Koncernen is not returned (it spans 41–43), use byId.
     const Deed *forSquare(int square) const;
     const Deed *byId(const QString &id) const;
+    const Deed *ofKind(const QString &kind) const; // the first deed of a kind
 
     static Deeds fromJson(const QByteArray &json, QString *error = nullptr);
     static Deeds loadDefault(QString *error = nullptr);

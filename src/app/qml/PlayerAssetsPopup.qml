@@ -222,12 +222,30 @@ Popup {
                 }
                 NoneText { visible: !popup.a.permits || popup.a.permits.length === 0 }
 
+                // Ticket, kept cards
+                AssetRow {
+                    visible: !!popup.a.vehicle
+                    Layout.topMargin: 10
+                    label: qsTr("Ticket: %1").arg(popup.a.vehicle || "")
+                }
+                AssetRow {
+                    visible: !!popup.a.cards && popup.a.cards.length > 0
+                    label: qsTr("Card in hand: %1").arg(popup.a.cards ? popup.a.cards.join(", ") : "")
+                }
+
                 // Bank loans (mortgages)
                 AssetRow {
                     visible: (popup.a.loans || 0) > 0
                     Layout.topMargin: 10
                     label: qsTr("Bank loans")
                     value: "−" + GameController.formatMoney(popup.a.loans || 0)
+                    negative: true
+                }
+
+                AssetRow {
+                    visible: (popup.a.bill || 0) > 0
+                    label: qsTr("Bill to the bank")
+                    value: "−" + GameController.formatMoney(popup.a.bill || 0)
                     negative: true
                 }
 
@@ -241,7 +259,7 @@ Popup {
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: qsTr("Plots and buildings at cost, shares and bonds at face value, less bank loans.")
+                    text: qsTr("Plots and buildings at cost, shares and bonds at face value, less bank loans and bills.")
                     font.pixelSize: 11
                     color: Theme.surfaceTextDim
                 }

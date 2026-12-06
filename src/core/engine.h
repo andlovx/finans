@@ -53,6 +53,10 @@ public:
     const Deeds &deeds() const { return m_deeds; }
     // For tests that need a particular position; call refreshOffers() after changing it.
     GameState &stateForTesting() { return m_state; }
+    void putCardOnTopForTesting(DeckType deck, const QString &id)
+    {
+        (deck == DeckType::Finanstidningen ? m_finanstidningen : m_borstips).moveToTop(id);
+    }
     void refreshOffers();
 
     // Dividend a player would receive for their shares. stockPercentFilter
@@ -69,6 +73,15 @@ public:
     Money mortgageValue(int square) const;
     // What the bank pays for a plot it buys back (rule b), before any loan is repaid.
     Money saleValue(int square) const;
+    // The deed that applies to a square: Koncernen's for 41–43 while it is owned.
+    const Deed *deedAt(int square) const;
+    // The effect of the Finanstidningen headline lying face up, or empty.
+    QJsonObject headlineEffect() const;
+    // What the bank asks for a share and pays for it now (rule d headlines).
+    Money stockPrice(const StockType &st) const;
+    Money stockBuyBack(const StockType &st) const;
+    // Rule i: serving time on the prison square.
+    bool inPrison(const Player &p) const;
 
 signals:
     void eventOccurred(const QJsonObject &event);
@@ -84,12 +97,39 @@ private:
     void emitEvent(const QString &type, QJsonObject data = {});
     void setPhase(Phase phase);
     void beginTurn(bool advance);
-    void movePlayer(Player &p, const QList<int> &path, const QString &reason);
+    void movePlayer(Player &p, const QList<int> &path, const QString &reason, bool gratuity = true);
     void moveTo(Player &p, int target, MoveDirection dir, const QString &reason, int depth);
+    void walk(Player &p, int steps, int depth, bool back, const QString &reason);
+    int diceSteps(const QList<int> &dice) const;
     void resolveLanding(Player &p, int depth);
+    void landOnProperty(Player &p, const Square &sq, int depth);
+    void landOnTraffic(Player &p, const Deed &d, PlayerId owner, int depth);
+    void giveTicket(Player &p, const QJsonObject &data);
+    void landOnAmusement(Player &p, const Deed &d, PlayerId owner);
+    void collectPool(Player &p, int square);
+    void landOnInheritedLot(Player &p, const Square &sq);
+    void chargeRent(Player &p, int square, PlayerId owner);
+    void bankDay(Player &p);
+    const BondType *bankBond() const; // the lowest-numbered bond the bank has
+    void sendToPrison(Player &p, int depth);
+    bool useImmunity(Player &p);
     void drawCard(Player &p, DeckType deck, int depth);
     void applyCardEffect(Player &p, const Card &card, int depth);
+    void pushMoveDirection(Player &p, int steps, bool noFinanstidningen, int depth);
+    QMap<QString, int> buildingsOf(const Player &p) const;
+    Money buildingCharge(const Player &p, const QJsonObject &effect) const;
+    bool exempt(const Player &p, const QJsonObject &effect) const;
+    void pushChoice(const Choice &c);
+    Result choose(const Command &cmd);
+    void resolveChoice(const Choice &c, const QString &option);
+    void dropChoicesOf(PlayerId id);
+    const Deed *groupDeed() const;
+    void buyGroup(Player &p, Money price);
+    void checkGroup();
+    void usePermit(Player &p, const QString &permit);
+    const Deed *vehicleDeed(const Player &p) const;
     bool canDoBusiness(const Player &p) const;
+    bool inTurn(const Player &p) const;
     QList<Offer> computePurchases(const Player &p) const;
     QList<Offer> computeBuilds(const Player &p) const;
     QList<Offer> computeLoans(const Player &p) const;
@@ -101,10 +141,14 @@ private:
     void finishAuction();
     void runBondDraw(const QList<Money> &prizes, const QString &kind);
     void payGratuity(Player &p);
-    void payBankDividends(Player &p);
-    void sellToBank(Player &p, int square, const QString &stock, Money amount);
+    void payBankDividends(Player &p, const QList<int> &exceptPercents = {}, bool returnFreeShare = true);
+    void payDividendToOthers(Player &p, int stockPercent, int percent);
+    void sellToBank(Player &p, int square, const QString &stock, Money amount, bool compulsory = false);
     void changeCash(Player &p, Money delta, const QString &reason);
-    void transfer(Player &from, Player *to, Money amount, const QString &reason);
+    // Income from the bank; false (and nothing paid) in prison (rule i).
+    bool bankPays(Player &p, Money amount, const QString &reason);
+    // Returns what was paid.
+    Money transfer(Player &from, Player *to, Money amount, const QString &reason);
     // How much of `amount` the player can pay, after selling to the bank if needed.
     Money collect(Player &p, Money amount);
     void raiseCash(Player &p, Money amount);
@@ -123,6 +167,9 @@ private:
     DiceProvider m_diceProvider;
     GameState m_state;
     QHash<PlayerId, Money> m_bids; // sealed: not part of the published state
+    int m_prisonSquare = 0;
+    int m_billSquare = 0;
+    bool m_noFinanstidningen = false; // "Alla ett steg": no Finanstidningen while moving
 };
 
 } // namespace finans

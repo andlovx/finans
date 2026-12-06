@@ -2,6 +2,7 @@
 
 #include "boardlayout.h"
 #include "core/board.h"
+#include "core/cards.h"
 #include "core/deeds.h"
 #include "core/securities.h"
 #include "core/state.h"
@@ -58,6 +59,13 @@ class GameController : public QObject
     Q_PROPERTY(int localBidder READ localBidder NOTIFY stateChanged)
     Q_PROPERTY(int auctionBondNumber READ auctionBondNumber NOTIFY stateChanged)
     Q_PROPERTY(double auctionMinimum READ auctionMinimum NOTIFY stateChanged)
+    // A decision waiting for a player at this computer (not a computer
+    // player): kind, player, title, text and options [{id, label}]; empty if none.
+    Q_PROPERTY(QVariantMap choice READ choice NOTIFY stateChanged)
+    // The Finanstidningen headline lying face up: title and text; empty if none.
+    Q_PROPERTY(QVariantMap headline READ headline NOTIFY stateChanged)
+    // Entrance money waiting on the amusement places: square -> amount.
+    Q_PROPERTY(QVariantMap pools READ pools NOTIFY stateChanged)
     Q_PROPERTY(bool localTurn READ localTurn NOTIFY stateChanged)
     Q_PROPERTY(int winnerId READ winnerId NOTIFY stateChanged)
     Q_PROPERTY(int diceCount READ diceCount NOTIFY stateChanged)
@@ -102,6 +110,9 @@ public:
     int localBidder() const;
     int auctionBondNumber() const;
     double auctionMinimum() const { return static_cast<double>(m_state.auctionMinimum); }
+    QVariantMap choice() const;
+    QVariantMap headline() const;
+    QVariantMap pools() const;
     bool localTurn() const;
     int winnerId() const { return m_state.winner; }
     int diceCount() const;
@@ -139,6 +150,8 @@ public:
     Q_INVOKABLE void sellStock(const QString &stock);
     // Bids come from any player, not only the one whose turn it is.
     Q_INVOKABLE void placeBid(int playerId, double amount);
+    // Answers the pending choice, for the player it belongs to.
+    Q_INVOKABLE void choose(const QString &option);
     Q_INVOKABLE void declineProperty();
     Q_INVOKABLE void endTurn();
 
@@ -189,6 +202,10 @@ private:
     enum class BuildingPhrase { With, On, Rent };
     QString buildingPhrase(const QString &building, BuildingPhrase phrase, const QString &arg = {}) const;
     QString stockName(const QString &id) const;
+    // The deed that applies to a square: Koncernen's for 41–43 while it is owned.
+    const finans::Deed *deedAt(int square) const;
+    QString deedName(const finans::Deed *deed) const;
+    QString cardTitle(const QString &id) const;
     void connectClient(net::GameClient *client, bool isPrimary);
     void connectNextLocal();
     void setStatus(const QString &status);
@@ -208,6 +225,8 @@ private:
 
     finans::Board m_board;
     finans::Deeds m_deeds;
+    finans::Deck m_finanstidningen;
+    finans::Deck m_borstips;
     finans::Securities m_securities;
     BoardLayout m_layout;
 
