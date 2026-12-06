@@ -120,6 +120,7 @@ SV = {
     "rent": "hyra",
     "Roll": "Slå",
     "(Rule text not yet verified)": "(Regeltexten är inte kontrollerad ännu)",
+    "Rules": "Regler",
     "Searching...": "Söker...",
     "Server:": "Server:",
     "Shares": "Aktier",

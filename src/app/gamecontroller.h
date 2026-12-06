@@ -113,6 +113,9 @@ public:
     // Everything a player owns: plots (with houses), shares and bonds grouped by
     // type, site permits, cash, bank deposit and value totals.
     Q_INVOKABLE QVariantMap assets(int id) const;
+    // The printed rule sheet in the current language, as HTML with spacing
+    // between paragraphs (Qt's own Markdown rendering has none).
+    Q_INVOKABLE QString rulesText() const;
     Q_INVOKABLE QString markerSource(const QString &marker) const;
     Q_INVOKABLE QColor markerColor(const QString &marker) const;
     Q_INVOKABLE QString squareName(int number) const;

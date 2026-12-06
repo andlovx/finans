@@ -33,3 +33,4 @@ packaging, development aids and the repository layout.
 `Space` rolls the dice when it is your turn. Click a square to see its details, or a player in
 the side panel to see everything they own.
 `F11` switches full screen on and off; to start in full screen, run `finans --fullscreen`.
+`F1` shows the rules of the original game, in Swedish or English (also in the main menu and the game menu).

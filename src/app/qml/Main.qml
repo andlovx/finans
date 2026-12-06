@@ -30,6 +30,11 @@ ApplicationWindow {
 
     Shortcut { sequence: "F11"; onActivated: window.toggleFullScreen() }
 
+    // The rule sheet: F1, the main menu or the game menu.
+    RulesPopup { id: rulesPopup }
+    function toggleRules() { rulesPopup.toggle() }
+    Shortcut { sequence: "F1"; onActivated: window.toggleRules() }
+
     StackView {
         id: stack
         anchors.fill: parent

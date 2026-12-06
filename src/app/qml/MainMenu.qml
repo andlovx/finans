@@ -85,6 +85,12 @@ Page {
             }
             FinansButton {
                 Layout.fillWidth: true
+                text: qsTr("Rules")
+                tint: "#6b5b47"
+                onClicked: page.ApplicationWindow.window.toggleRules()
+            }
+            FinansButton {
+                Layout.fillWidth: true
                 text: qsTr("Quit")
                 tint: "#6b5b47"
                 onClicked: Qt.quit()

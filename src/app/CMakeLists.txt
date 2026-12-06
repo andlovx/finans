@@ -22,6 +22,7 @@ qt_add_qml_module(finans
         qml/MiniMap.qml
         qml/FinansButton.qml
         qml/PlayerAssetsPopup.qml
+        qml/RulesPopup.qml
     SOURCES
         gamecontroller.h gamecontroller.cpp
         boardlayout.h boardlayout.cpp
@@ -41,6 +42,8 @@ qt_add_resources(finans "finans_assets"
         "${PROJECT_SOURCE_DIR}/resources/buildings/house_green.svg"
         "${PROJECT_SOURCE_DIR}/resources/buildings/house_red.svg"
         "${PROJECT_SOURCE_DIR}/resources/buildings/house_black.svg"
+        "${PROJECT_SOURCE_DIR}/resources/rules/rules_sv.md"
+        "${PROJECT_SOURCE_DIR}/resources/rules/rules_en.md"
 )
 
 # qt_add_qml_module adds a finans_tooling target that holds copies of the QML files in

@@ -1,20 +1,60 @@
 # Rules: transcription status
 
-The photos in `images/` hold the full original rule book and all components. This file
-tracks what has been moved into `resources/data` and implemented.
+The photos in `images/` hold the full original rule sheet and all components. This file
+tracks what has been moved into `resources/` and what the engine implements.
 
-| Area | Status |
-|------|--------|
-| Board, squares 1–60 | Transcribed from photos. Squares 6, 33, 44 and 52 are `unverified` |
-| Board geometry | Approximate (`board_layout.json`) |
-| Markers | 6 pieces: blue car, yellow car, clear train, red train, teal boat, orange airplane |
-| Buildings | Green, red and black wooden houses (artwork only, rules pending) |
-| Banknotes | 10 000, 2 000, 1 000, 500, 200, 50 kr |
-| Rule book text | **Pending.** Start capital, rent tables, building, mortgages, gratuity, bank day (square 60), bond draws and auctions |
-| Title deeds ("Brev") | **Pending.** Rent per plot and building level, mortgage values |
-| Shares | **Placeholder.** Järnverket, Pappersbruket, Sågverket, 10 000 / 20 000 kr, 30 % / 40 % |
-| Bonds | **Placeholder.** Numbered bonds 1–6 |
-| Finanstidningen cards | **Placeholder** (4 cards). Real headlines include: Goda tider, Dåliga tider, Inflation, Hausse/Baisse på börsen, Stora obligationsdragningen, Byggstopp, Penningvärdet minskar, Fastighetsskatt, Köpstopp |
-| Börstips cards | **Placeholder** (4 cards) |
+The rule sheet itself is transcribed in [resources/rules/rules_sv.md](../resources/rules/rules_sv.md)
+(Swedish, as printed) and translated in [resources/rules/rules_en.md](../resources/rules/rules_en.md).
+Players can read it in the game (`F1`, the main menu or the game menu). Rule letters below (a, b, …)
+refer to the sheet's "Bestämmelser".
 
-Rule parameters that are currently guesses live in `resources/data/rules.json`.
+## Components
+
+| Area | Photos | Status |
+|------|--------|--------|
+| Rule sheet | `images/rules` | **Transcribed** and translated |
+| Board, squares 1–60 | `images/board` | Transcribed. Squares 6, 33, 44 and 52 are `unverified` |
+| Board geometry | | Approximate (`board_layout.json`) |
+| Title deeds ("bevis"), 28 | `images/plots` | **Pending.** Price, house cost, rent with and without buildings, loan value, buy-back value, ticket prices and steps for transport, inheritance tax |
+| Shares, 16 | `images/stocks` | **Placeholder** in `securities.json` |
+| Bonds, 12 (numbered 1–12, rule t) | `images/bonds` | **Placeholder** (one bond type) |
+| Finanstidningen headlines, 12 | `images/finanstidningen` | **Placeholder** (4 cards) |
+| Börstips, 20 | `images/borstips` | **Placeholder** (4 cards) |
+| Bank envelope (deposits) | `images/deposit` | Not transcribed |
+| Banknotes | `images/money` | 10 000, 2 000, 1 000, 500, 200, 50 kr |
+| Buildings | `images/houses` | 8 houses, 6 shops, 3 factories (rules pending, see deeds) |
+| Markers | `images/characters` | 6 pieces, plus 2 cars, 2 trains and 1 boat for tickets (rule f) |
+
+## Rules compared with the engine
+
+| Rule | Sheet | Engine today |
+|------|-------|--------------|
+| Players | 2–6 (7 if the banker does not play) | 2–6 ✔ |
+| Start capital | 13 750 kr, one note of each value | 30 000 kr ✘ |
+| Object | Own all shares (not the free share), or be the last player left | Last player left only ✘ |
+| a) Buying plots, traffic and amusement places, shares | Only on bank squares 44–60 or square 30, before throwing; choose among **all** unowned ones | Offered on the square you land on ✘ |
+| a) Building | When passing or stopping on your own plot; costs on the deeds; any plot, no full series needed | Not implemented ✘ |
+| a) Buying bonds | One bond on square 59, 60 or with ”Stora obligationsdragningen” | Not implemented ✘ |
+| b, c, n) Bank loans and buy-back | Mortgage house and shop plots and houses at any time (deed shows value); no rent while mortgaged; redeem on your turn; bank buys back plots, traffic and amusement places and shares | Not implemented ✘ |
+| m) Deposits | After the first lap; 10 % interest on full withdrawal or on square 60; one lap between deposit and withdrawal | Not implemented (only used to cover debts) ✘ |
+| d) Finanstidningen | Applies to all; some headlines stay face up until the next one (”Goda tider”, ”Dåliga tider”) | Cards applied once; placeholders ✘ |
+| e) Börstips | Applies to the drawer only | ✔ (placeholder cards) |
+| f) Traffic places | Owner may sell a ticket to the bank; ticket adds steps (deed); Airport jumps to 44; change vehicle by paying the difference; vehicle returns at 44 | Charged as rent ✘ |
+| g) Amusement places | Every non-owner pays entrance when someone stops there; money piles up until the owner lands there | Charged as rent ✘ |
+| h) Site permits A and B | To the first player to stop there; effect on the deeds | Granted ✔; no effect yet |
+| i) Prison | Square 45: do business first, then 2 throws in prison; income from players but not the bank | Moved to square 2 and skips 2 turns ✔; bank income not blocked ✘ |
+| j) Inherited plot | Free to the first player to stop there; build on your turn; owner pays inheritance tax on landing (deed) | Not implemented ✘ |
+| k) Sports cabin | Bought by the first player to land on 39 | Bought on landing ✔ (price check pending) |
+| o) Gratuity | Entering the bank (square 44): extra throw, 1 000 kr per pip; ”Goda tider” +5 000 kr; ”Dåliga tider” lowest die only | Not implemented ✘ |
+| p) Square 60 | Bond, interest and dividends; with ”Goda tider” for all players; auction if bonds run out | Not implemented ✘ |
+| r) Trading | No sales between players | ✔ (no trading) |
+| s) Shareholder discount | 10 % off rent per share in that property (built plots only) | Not implemented ✘ |
+| t) Bond draws | Small draw on 59, great draw by headline; prize by dice (sum, highest, lowest); winning bonds return to the bank | Not implemented ✘ |
+| u) Bankruptcy | Bank buys up the property; creditor gets the cash | Property released, creditor already paid in full ✘ |
+| v) The group (Koncernen, 41–43) | Needs the 100 000 kr share and an industrial plot; forces sale of 41–43 to the bank | Not implemented ✘ |
+| x) Passing 60 | Stop on square 1 whatever the dice say, take a Börstips | ✔ (`stopAtStart`; first-lap rule from the board) |
+| Cartel (optional addition) | Players may form a cartel against a dominant player | Not implemented (optional) |
+| Rent | From the deeds, with and without buildings | 10 % of price (placeholder) ✘ |
+
+Board squares not covered by the sheet keep their printed text (`board.json`). Square 44
+("Kontant inbetalning …") is also where the bank starts, so its effect and the gratuity both apply.

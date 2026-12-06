@@ -5,9 +5,14 @@
 
 #include <QColor>
 #include <QCoreApplication>
+#include <QFile>
+#include <QFont>
 #include <QJsonArray>
 #include <QLocale>
 #include <QSysInfo>
+#include <QTextBlock>
+#include <QTextCursor>
+#include <QTextDocument>
 
 using namespace finans;
 
@@ -352,6 +357,30 @@ QVariantMap GameController::player(int id) const
         {QStringLiteral("permits"), p->permits.join(QStringLiteral(", "))},
         {QStringLiteral("properties"), owned},
     };
+}
+
+QString GameController::rulesText() const
+{
+    const bool sv = m_language == QLatin1StringView("sv");
+    QFile f(sv ? QStringLiteral(":/finans/rules/rules_sv.md") : QStringLiteral(":/finans/rules/rules_en.md"));
+    if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qWarning("Cannot open %s", qPrintable(f.fileName()));
+        return {};
+    }
+    QTextDocument doc;
+    QFont font = doc.defaultFont();
+    font.setPixelSize(15);
+    doc.setDefaultFont(font);
+    doc.setMarkdown(QString::fromUtf8(f.readAll()));
+    for (QTextBlock b = doc.begin(); b.isValid(); b = b.next()) {
+        QTextCursor c(b);
+        QTextBlockFormat fmt = b.blockFormat();
+        const bool heading = fmt.headingLevel() > 0;
+        fmt.setTopMargin(heading ? 14 : 0);
+        fmt.setBottomMargin(heading ? 4 : 9);
+        c.setBlockFormat(fmt);
+    }
+    return doc.toHtml();
 }
 
 QVariantMap GameController::assets(int id) const

@@ -100,6 +100,11 @@ Page {
 
                     MenuSeparator {}
                     KeyMenuItem {
+                        text: qsTr("Rules")
+                        key: "F1"
+                        onTriggered: screen.ApplicationWindow.window.toggleRules()
+                    }
+                    KeyMenuItem {
                         text: qsTr("Leave game…")
                         onTriggered: leaveDialog.open()
                     }
