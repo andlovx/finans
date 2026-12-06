@@ -5,6 +5,7 @@ qt_add_library(finans_core STATIC
     board.h board.cpp
     cards.h cards.cpp
     securities.h securities.cpp
+    deeds.h deeds.cpp
     state.h state.cpp
     command.h command.cpp
     engine.h engine.cpp
@@ -24,5 +25,6 @@ qt_add_resources(finans_core "finans_core_data"
         "${PROJECT_SOURCE_DIR}/resources/data/finanstidningen.json"
         "${PROJECT_SOURCE_DIR}/resources/data/borstips.json"
         "${PROJECT_SOURCE_DIR}/resources/data/securities.json"
+        "${PROJECT_SOURCE_DIR}/resources/data/deeds.json"
         "${PROJECT_SOURCE_DIR}/resources/data/rules.json"
 )

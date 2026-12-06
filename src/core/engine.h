@@ -53,6 +53,8 @@ public:
     // restricts to shares with that printed percentage (0 = all shares);
     // overridePercent replaces the printed percentage (0 = use printed).
     Money stockDividend(const Player &p, int stockPercentFilter = 0, int overridePercent = 0) const;
+    // True while a player still in the game holds this share or bond.
+    bool securityHeld(const QString &id) const;
 
 signals:
     void eventOccurred(const QJsonObject &event);

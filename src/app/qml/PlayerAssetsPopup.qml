@@ -205,8 +205,9 @@ Popup {
                     AssetRow {
                         required property var modelData
                         indented: true
-                        label: qsTr("%1 × %2").arg(modelData.count).arg(GameController.formatMoney(modelData.face))
-                        value: GameController.formatMoney(modelData.face * modelData.count)
+                        label: modelData.free ? qsTr("No. %1 (free bond)").arg(modelData.number)
+                                              : qsTr("No. %1").arg(modelData.number)
+                        value: GameController.formatMoney(modelData.face)
                     }
                 }
                 NoneText { visible: !popup.a.bonds || popup.a.bonds.length === 0 }

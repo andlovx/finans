@@ -406,31 +406,41 @@ QVariantMap GameController::assets(int id) const
         });
     }
 
-    // One row per share type, in the order of the securities data.
+    // One row per company and face value, in the order of the securities
+    // data; two certificates of the same value share a row.
     QVariantList stocks;
     Money stockValue = 0;
     for (const StockType &t : m_securities.stocks) {
-        const int count = static_cast<int>(p->stocks.count(t.id));
-        if (count == 0)
+        if (!p->stocks.contains(t.id))
             continue;
-        stockValue += t.face * count;
+        stockValue += t.face;
+        if (!stocks.isEmpty()) {
+            QVariantMap last = stocks.last().toMap();
+            if (last.value(QStringLiteral("company")).toString() == t.company
+                && last.value(QStringLiteral("face")).toDouble() == static_cast<double>(t.face)) {
+                last[QStringLiteral("count")] = last.value(QStringLiteral("count")).toInt() + 1;
+                stocks.last() = last;
+                continue;
+            }
+        }
         stocks.append(QVariantMap{
             {QStringLiteral("company"), t.company},
             {QStringLiteral("face"), static_cast<double>(t.face)},
             {QStringLiteral("percent"), t.percent},
-            {QStringLiteral("count"), count},
+            {QStringLiteral("count"), 1},
         });
     }
+    // Bonds are numbered (the draws pick numbers), so one row each.
     QVariantList bonds;
     Money bondValue = 0;
     for (const BondType &t : m_securities.bonds) {
-        const int count = static_cast<int>(p->bonds.count(t.id));
-        if (count == 0)
+        if (!p->bonds.contains(t.id))
             continue;
-        bondValue += t.face * count;
+        bondValue += t.face;
         bonds.append(QVariantMap{
+            {QStringLiteral("number"), t.number},
             {QStringLiteral("face"), static_cast<double>(t.face)},
-            {QStringLiteral("count"), count},
+            {QStringLiteral("free"), t.free},
         });
     }
 
@@ -560,8 +570,11 @@ QString GameController::describeEvent(const QJsonObject &ev) const
         return tr("%1 received a share.").arg(who);
     if (type == QLatin1StringView("bondReceived"))
         return tr("%1 received a bond.").arg(who);
-    if (type == QLatin1StringView("ruleNotImplemented"))
+    if (type == QLatin1StringView("ruleNotImplemented")) {
+        if (ev.contains(QStringLiteral("card")))
+            return tr("(This card's effect is not implemented yet.)");
         return tr("(Square %1: rule not implemented yet.)").arg(sq);
+    }
     if (type == QLatin1StringView("bankrupt"))
         return tr("%1 is bankrupt!").arg(who);
     if (type == QLatin1StringView("gameOver"))

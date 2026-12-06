@@ -1,9 +1,130 @@
 {
-  "comment": "PLACEHOLDER cards until the real Börstips cards are transcribed. Börstips cards apply to the player who draws them.",
+  "comment": [
+    "The 20 Börstips cards, transcribed from images/borstips. They apply to the player who draws them (rule e).",
+    "Effect types the engine runs today: cash, cashAll, collectFromEach, payEach, moveTo, skipTurns. The other types describe the printed effect for the later rule steps; until then the engine reports them as not implemented.",
+    "passBank false: the card says 'utan att passera banken', so the move gives no gratuity and does not stop on square 1.",
+    "Amounts in kr."
+  ],
   "cards": [
-    { "id": "bt-placeholder-1", "placeholder": true, "sv": "Ni har sålt aktier med vinst. Inkassera 1 000 kr.", "en": "You sold shares at a profit. Collect 1,000 kr.", "effect": { "type": "cash", "amount": 1000 } },
-    { "id": "bt-placeholder-2", "placeholder": true, "sv": "Felaktig spekulation. Betala 1 000 kr.", "en": "A bad speculation. Pay 1,000 kr.", "effect": { "type": "cash", "amount": -1000 } },
-    { "id": "bt-placeholder-3", "placeholder": true, "sv": "Gå till ruta 13.", "en": "Go to square 13.", "effect": { "type": "moveTo", "target": 13, "direction": "forward" } },
-    { "id": "bt-placeholder-4", "placeholder": true, "sv": "Era medspelare betalar Er 200 kr var.", "en": "Each opponent pays you 200 kr.", "effect": { "type": "collectFromEach", "amount": 200 } }
+    {
+      "id": "arvt-10000",
+      "sv": "Ni har ärvt 10.000 kr.",
+      "en": "You have inherited 10,000 kr.",
+      "effect": { "type": "cash", "amount": 10000 }
+    },
+    {
+      "id": "stora-aktievinster",
+      "sv": "Stora aktievinster för Er. Ni får utdelning på alla Edra aktier. Gratisaktien återlämnas till banken om den är Er.",
+      "en": "Big share profits for you. You receive a dividend on all your shares. The free share goes back to the bank if you hold it.",
+      "effect": { "type": "dividend", "returnFreeShare": true }
+    },
+    {
+      "id": "utdelning-ruta-1",
+      "sv": "Ni får utdelning på alla Edra aktier (utom 50 %-aktierna) om Ni nu står på ruta 1.",
+      "en": "You receive a dividend on all your shares (except the 50 % shares) if you are now on square 1.",
+      "effect": { "type": "dividend", "onlyOnSquare": 1, "exceptPercents": [50] }
+    },
+    {
+      "id": "ge-utdelning-50",
+      "sv": "Ge Edra medspelare utdelning på deras 50 %-aktier.",
+      "en": "Pay your opponents the dividend on their 50 % shares.",
+      "effect": { "type": "payDividendToOthers", "stockPercent": 50 }
+    },
+    {
+      "id": "stora-aktieforluster",
+      "sv": "Stora aktieförluster för Er. Betala per aktie: 30 %-aktier 5.000 kr, 40 %-aktier 10.000 kr, 50 %-aktier 20.000 kr (dock ej gratisaktien).",
+      "en": "Big share losses for you. Pay per share: 30 % shares 5,000 kr, 40 % shares 10,000 kr, 50 % shares 20,000 kr (but not the free share).",
+      "effect": { "type": "payPerStock", "byPercent": { "30": 5000, "40": 10000, "50": 20000 }, "exceptFree": true }
+    },
+    {
+      "id": "aktier-vardelosa",
+      "sv": "Eftersom alla Edra 30 %- och 40 %-aktier blivit värdelösa skall Ni utan ersättning återlämna dem till banken.",
+      "en": "As all your 30 % and 40 % shares have become worthless, return them to the bank without compensation.",
+      "effect": { "type": "forfeitStocks", "percents": [30, 40] }
+    },
+    {
+      "id": "arvd-tomt-till-vanster",
+      "sv": "Är Ni ägare till »Ärvd tomt» (även med hus) får Ni överlämna den till närmaste spelare till vänster om Er.",
+      "en": "If you own the »Inherited plot« (with or without a house), hand it to the nearest player on your left.",
+      "effect": { "type": "passInheritedLot", "to": "left" }
+    },
+    {
+      "id": "fangelsefri",
+      "sv": "Detta kort skyddar Er från att få gå i fängelse. Behåll det eller sälj det till högstbjudande.",
+      "en": "This card protects you from going to prison. Keep it or sell it to the highest bidder.",
+      "effect": { "type": "prisonImmunity", "keep": true, "sellable": true }
+    },
+    {
+      "id": "anhallen",
+      "sv": "Ni är anhållen. Gå i fängelse direkt. Ställ 6.000 kr som borgen i banken och Ni slipper gå dit. Slår Ni »lika» nästa gång återfår Ni summan.",
+      "en": "You are arrested. Go directly to prison. Put up 6,000 kr bail at the bank and you need not go. If you throw a double next time, you get the money back.",
+      "effect": { "type": "arrest", "bail": 6000, "refundOnDouble": true }
+    },
+    {
+      "id": "bege-till-egen-tomt",
+      "sv": "Ni skall bege Er till någon av Edra hus- eller affärstomter, om Ni har någon, utan att passera banken.",
+      "en": "Go to one of your house or shop plots, if you have any, without passing the bank.",
+      "effect": { "type": "moveToOwnPlot", "kinds": ["residential", "commercial"], "passBank": false }
+    },
+    {
+      "id": "till-tivoli",
+      "sv": "Fortsätt direkt till Tivoli utan att passera banken.",
+      "en": "Go directly to the Amusement park without passing the bank.",
+      "effect": { "type": "moveTo", "target": 22, "direction": "jump", "passBank": false }
+    },
+    {
+      "id": "till-ruta-26",
+      "sv": "Fortsätt till ruta 26.",
+      "en": "Continue to square 26.",
+      "effect": { "type": "moveTo", "target": 26, "direction": "forward" }
+    },
+    {
+      "id": "sportstugan",
+      "sv": "Fortsätt till sportstugan, om den är Er. I annat fall gör Ni ett extra kast.",
+      "en": "Continue to the Sports cabin if it is yours. Otherwise, throw again.",
+      "effect": { "type": "moveToOwnedOrExtraThrow", "square": 39 }
+    },
+    {
+      "id": "tva-steg",
+      "sv": "Ni får flytta 2 steg framåt eller bakåt, vilket Ni behagar.",
+      "en": "You may move 2 steps forward or back, as you please.",
+      "effect": { "type": "moveSteps", "steps": 2, "direction": "either" }
+    },
+    {
+      "id": "biljettintakter",
+      "sv": "Tag hem biljettintäkterna på den eller de nöjesplatser (ruta 21–23) som är Edra. Har Ni ingen tomt där skall Ni flytta 2 steg framåt.",
+      "en": "Collect the ticket money on the amusement place or places (squares 21–23) that are yours. If you own none, move 2 steps forward.",
+      "effect": { "type": "collectAmusementPools", "squares": [21, 22, 23], "otherwiseSteps": 2 }
+    },
+    {
+      "id": "forlorar-affarer",
+      "sv": "Står Ni nu på ruta 26 förlorar Ni alla Edra affärer. Återlämna byggnaderna till banken.",
+      "en": "If you are now on square 26, you lose all your shops. Return the buildings to the bank.",
+      "effect": { "type": "loseBuildings", "onlyOnSquare": 26, "building": "shop" }
+    },
+    {
+      "id": "reparationer",
+      "sv": "Betala reparationskostnader på Edra fastigheter: per hus 2.000 kr, per affär 4.000 kr, per fabrik 10.000 kr.",
+      "en": "Pay repairs on your properties: 2,000 kr per house, 4,000 kr per shop, 10,000 kr per factory.",
+      "effect": { "type": "repairs", "perHouse": 2000, "perShop": 4000, "perFactory": 10000 }
+    },
+    {
+      "id": "gratisobligationen",
+      "sv": "Gratisobligationen har utfallit med vinst 10.000 kr. Är den icke Er får Ni avstå 5.000 kr till ägaren. Obligationen återlämnas till banken.",
+      "en": "The free bond has won 10,000 kr. If it is not yours, you must give 5,000 kr to its owner. The bond goes back to the bank.",
+      "effect": { "type": "freeBondWins", "bond": "bond-1", "prize": 10000, "otherwisePayOwner": 5000 }
+    },
+    {
+      "id": "vaxel",
+      "sv": "Banken beviljar Er en växel på 10.000 kr, som Ni ej behöver betala förrän Ni passerat ruta 60 och därefter stannar på ruta 50.",
+      "en": "The bank grants you a bill of 10,000 kr, which you need not repay until you have passed square 60 and then stop on square 50.",
+      "effect": { "type": "bill", "amount": 10000, "dueAfterPassing": 60, "dueOnSquare": 50 }
+    },
+    {
+      "id": "tag-finanstidning",
+      "sv": "Tag översta kortet i »Finanstidningen» och lägg det underst.",
+      "en": "Take the top card of »Finanstidningen« and put it at the bottom.",
+      "effect": { "type": "discardTop", "deck": "finanstidningen" }
+    }
   ]
 }

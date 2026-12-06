@@ -1,9 +1,94 @@
 {
-  "comment": "PLACEHOLDER cards until the real Finanstidningen cards are transcribed. Finanstidningen cards affect all players. Effect types: cash, cashAll, moveTo, skipTurns, collectFromEach, payEach, none.",
+  "comment": [
+    "The 12 Finanstidningen headlines, transcribed from images/finanstidningen. They apply to all players (rule d).",
+    "staysFaceUp: the card says 'Gäller till nästa kort dragits' and stays face up on the pile until the next headline is taken.",
+    "Effect types the engine runs today: cash, cashAll, collectFromEach, payEach, moveTo, skipTurns. The other types describe the printed effect for the later rule steps; until then the engine reports them as not implemented.",
+    "Amounts in kr."
+  ],
   "cards": [
-    { "id": "ft-placeholder-1", "placeholder": true, "titleSv": "Goda tider", "titleEn": "Good times", "sv": "Goda tider! Alla spelare erhåller 500 kr från banken.", "en": "Good times! Every player receives 500 kr from the bank.", "effect": { "type": "cashAll", "amount": 500 } },
-    { "id": "ft-placeholder-2", "placeholder": true, "titleSv": "Dåliga tider", "titleEn": "Bad times", "sv": "Dåliga tider. Alla spelare betalar 500 kr till banken.", "en": "Bad times. Every player pays 500 kr to the bank.", "effect": { "type": "cashAll", "amount": -500 } },
-    { "id": "ft-placeholder-3", "placeholder": true, "titleSv": "Hausse på börsen", "titleEn": "Boom on the stock exchange", "sv": "Hausse på börsen.", "en": "Boom on the stock exchange.", "effect": { "type": "none" } },
-    { "id": "ft-placeholder-4", "placeholder": true, "titleSv": "Baisse på börsen", "titleEn": "Slump on the stock exchange", "sv": "Baisse på börsen.", "en": "Slump on the stock exchange.", "effect": { "type": "none" } }
+    {
+      "id": "baisse", "staysFaceUp": true,
+      "titleSv": "Baisse på börsen", "titleEn": "Slump on the stock exchange",
+      "sv": "Banken säljer 10.000 kr-aktierna för 5.000 kr och 20.000 kr-aktierna för 15.000 kr. Återköpes för resp. 3.000 kr och 8.000 kr. Gäller till nästa kort dragits.",
+      "en": "The bank sells the 10,000 kr shares for 5,000 kr and the 20,000 kr shares for 15,000 kr. They are bought back for 3,000 kr and 8,000 kr respectively. Applies until the next card is drawn.",
+      "effect": { "type": "stockPrices", "sell": { "10000": 5000, "20000": 15000 }, "buyBack": { "10000": 3000, "20000": 8000 } }
+    },
+    {
+      "id": "hausse", "staysFaceUp": true,
+      "titleSv": "Hausse på börsen", "titleEn": "Boom on the stock exchange",
+      "sv": "Banken köper aktier till dubbla priset. Dock ej 20 %- och 50 %-aktier som ej har stigit. Banken säljer aktier för dubbla priset. Gäller till nästa kort dragits.",
+      "en": "The bank buys shares at double the price, except the 20 % and 50 % shares, which have not risen. The bank sells shares at double the price. Applies until the next card is drawn.",
+      "effect": { "type": "stockPrices", "sellPercent": 200, "buyBackPercent": 200, "buyBackExceptPercents": [20, 50] }
+    },
+    {
+      "id": "goda-tider", "staysFaceUp": true,
+      "titleSv": "Goda tider", "titleEn": "Good times",
+      "sv": "Addera 5 till tärningens belopp. Spelare som färdas med bil eller tåg flyttar 1–10 steg utan att slå. Gäller till nästa kort dragits.",
+      "en": "Add 5 to the dice total. Players travelling by car or train move 1–10 steps without throwing. Applies until the next card is drawn.",
+      "effect": { "type": "goodTimes", "addToDice": 5, "vehicleStepsWithoutDice": { "min": 1, "max": 10, "vehicles": ["taxi", "centralstation"] } }
+    },
+    {
+      "id": "daliga-tider", "staysFaceUp": true,
+      "titleSv": "Dåliga tider", "titleEn": "Bad times",
+      "sv": "Spelpjäserna flyttas efter den tärnings ögon som visar minst. Aktie återköpes för HALVA BELOPPET. BANKEN GER INGEN AKTIEUTDELNING. Färdmedel får ej köpas. Gäller till nästa kort dragits.",
+      "en": "Pieces move by the die showing the fewest pips. Shares are bought back for HALF THE AMOUNT. THE BANK PAYS NO DIVIDENDS. Tickets may not be bought. Applies until the next card is drawn.",
+      "effect": { "type": "badTimes", "lowestDieOnly": true, "buyBackPercent": 50, "noDividends": true, "noTickets": true }
+    },
+    {
+      "id": "byggstopp", "staysFaceUp": true,
+      "titleSv": "Byggstopp", "titleEn": "Building freeze",
+      "sv": "Gäller ej spelare som äger Platsbevis A. Gäller till nästa kort dragits.",
+      "en": "Does not apply to a player who owns Site permit A. Applies until the next card is drawn.",
+      "effect": { "type": "buildStop", "exemptPermits": ["A"] }
+    },
+    {
+      "id": "kopstopp", "staysFaceUp": true,
+      "titleSv": "Köpstopp på tomter och aktier", "titleEn": "Purchase freeze on plots and shares",
+      "sv": "Gäller ej spelare som äger Platsbevis A eller B. Gäller till nästa kort dragits.",
+      "en": "Does not apply to a player who owns Site permit A or B. Applies until the next card is drawn.",
+      "effect": { "type": "buyStop", "exemptPermits": ["A", "B"] }
+    },
+    {
+      "id": "stora-dragningen",
+      "titleSv": "Stora obligationsdragningen", "titleEn": "The great bond draw",
+      "sv": "Se spelregler.",
+      "en": "See the rules.",
+      "effect": { "type": "bondDraw", "prizes": [25000, 10000, 5000], "mayBuyBond": true }
+    },
+    {
+      "id": "penningvardet-minskar",
+      "titleSv": "Penningvärdet minskar", "titleEn": "Money loses its value",
+      "sv": "Alla spelare betalar 50 % av sitt kontanta kapital (även insatt) till banken.",
+      "en": "All players pay 50 % of their cash (deposits included) to the bank.",
+      "effect": { "type": "payShareOfCash", "percent": 50, "includeDeposit": true }
+    },
+    {
+      "id": "inflation",
+      "titleSv": "Inflation", "titleEn": "Inflation",
+      "sv": "Alla spelare betalar HÄLFTEN av sitt kontanta kapital till banken. Detta gäller ej insatt kapital.",
+      "en": "All players pay HALF of their cash to the bank. This does not apply to money deposited.",
+      "effect": { "type": "payShareOfCash", "percent": 50, "includeDeposit": false }
+    },
+    {
+      "id": "fastighetsskatt",
+      "titleSv": "Fastighetsskatt", "titleEn": "Property tax",
+      "sv": "Alla spelare med bebyggda tomter (även belånade) placera Era spelpjäser på ruta 50 och betala i tur och ordning fastighetsskatt till banken. Per hus 4.000 kr, per affär 6.000 kr, per fabrik 10.000 kr. GRATIFIKATION SOM VANLIGT.",
+      "en": "All players with built-on plots (mortgaged ones too) put your pieces on square 50 and, in turn, pay property tax to the bank: 4,000 kr per house, 6,000 kr per shop, 10,000 kr per factory. GRATUITY AS USUAL.",
+      "effect": { "type": "propertyTax", "moveTo": 50, "perHouse": 4000, "perShop": 6000, "perFactory": 10000, "includeMortgaged": true, "gratuity": true }
+    },
+    {
+      "id": "tag-borstips",
+      "titleSv": "Finanstidningen", "titleEn": "Finanstidningen",
+      "sv": "Tag det översta börstipskortet och placera det underst i högen utan att taga del av texten.",
+      "en": "Take the top Börstips card and put it at the bottom of the pile without reading it.",
+      "effect": { "type": "discardTop", "deck": "borstips" }
+    },
+    {
+      "id": "alla-ett-steg",
+      "titleSv": "Finanstidningen", "titleEn": "Finanstidningen",
+      "sv": "Alla Edra medspelare flyttar sina spelpjäser 1 steg framåt i tur och ordning. Därefter får Ni själv gå 3 steg framåt eller bakåt. Om någon kommer på »Finanstidningsruta» skall kort ej tagas.",
+      "en": "All your opponents move their pieces 1 step forward, in turn. Then you may move 3 steps forward or back yourself. Anyone who lands on a Finanstidningen square does not take a card.",
+      "effect": { "type": "shuffleStep", "othersSteps": 1, "selfSteps": 3, "selfDirection": "either", "noFinanstidningen": true }
+    }
   ]
 }

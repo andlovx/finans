@@ -1,14 +1,42 @@
 {
-  "comment": "PLACEHOLDER values read loosely from photos (stocks 10 000 / 20 000 kr with 30 % or 40 % dividend). To be replaced when the stock and bond pictures are transcribed.",
+  "comment": [
+    "Shares ('aktier', images/stocks) and bonds ('obligationer', images/bonds). Amounts in kr.",
+    "Shares: face is the printed value ('à'), percent the printed dividend rate, dividend the printed dividend, buyBack what the bank pays ('Återköpes för'). squares are the board squares the share belongs to (rule s: rent reduction). One entry per certificate; a value printed on two certificates gets ids ending in -1 and -2.",
+    "Two buy-back values look odd but are printed so: Sågverket 10 000 kr (10 000) and AB Affärscentrum 50 000 kr (10 000).",
+    "free: the free share ('Gratisaktie i Finanstidningen'), given by square 55, returned after the bank pays its dividend, and not needed to win.",
+    "Bonds: number 1–12 (rule t). Only bonds 1–6 are photographed; 7–12 are assumed to look like 2–6."
+  ],
   "stocks": [
-    { "id": "jarnverket-10000",    "company": "Järnverket",    "face": 10000, "percent": 30, "count": 2, "unverified": true },
-    { "id": "jarnverket-20000",    "company": "Järnverket",    "face": 20000, "percent": 40, "count": 2, "unverified": true },
-    { "id": "pappersbruket-10000", "company": "Pappersbruket", "face": 10000, "percent": 30, "count": 2, "unverified": true },
-    { "id": "pappersbruket-20000", "company": "Pappersbruket", "face": 20000, "percent": 40, "count": 2, "unverified": true },
-    { "id": "sagverket-10000",     "company": "Sågverket",     "face": 10000, "percent": 30, "count": 2, "unverified": true },
-    { "id": "sagverket-20000",     "company": "Sågverket",     "face": 20000, "percent": 40, "count": 2, "unverified": true }
+    { "id": "affarscentrum-50000-1",   "company": "AB Affärscentrum",  "squares": [35, 36, 37],  "face": 50000,  "percent": 50, "dividend": 25000, "buyBack": 10000 },
+    { "id": "affarscentrum-50000-2",   "company": "AB Affärscentrum",  "squares": [35, 36, 37],  "face": 50000,  "percent": 50, "dividend": 25000, "buyBack": 10000 },
+    { "id": "gratisaktie",             "company": "Finanstidningen",   "squares": [],            "face": 10000,  "percent": 50, "dividend": 5000,  "buyBack": null, "free": true,
+      "textSv": "Återlämnas efter utdelning från banken.", "textEn": "Returned after the bank has paid its dividend." },
+    { "id": "koncernen-100000",        "company": "Koncernen",         "squares": [41, 42, 43],  "face": 100000, "percent": 50, "dividend": 50000, "buyBack": 25000 },
+    { "id": "jarnverket-10000",        "company": "Järnverket",        "squares": [43],          "face": 10000,  "percent": 40, "dividend": 4000,  "buyBack": 5000 },
+    { "id": "jarnverket-20000-1",      "company": "Järnverket",        "squares": [43],          "face": 20000,  "percent": 40, "dividend": 8000,  "buyBack": 10000 },
+    { "id": "jarnverket-20000-2",      "company": "Järnverket",        "squares": [43],          "face": 20000,  "percent": 40, "dividend": 8000,  "buyBack": 10000 },
+    { "id": "pappersbruket-10000",     "company": "Pappersbruket",     "squares": [42],          "face": 10000,  "percent": 30, "dividend": 3000,  "buyBack": 5000 },
+    { "id": "pappersbruket-20000-1",   "company": "Pappersbruket",     "squares": [42],          "face": 20000,  "percent": 30, "dividend": 6000,  "buyBack": 10000 },
+    { "id": "pappersbruket-20000-2",   "company": "Pappersbruket",     "squares": [42],          "face": 20000,  "percent": 30, "dividend": 6000,  "buyBack": 10000 },
+    { "id": "sagverket-10000",         "company": "Sågverket",         "squares": [41],          "face": 10000,  "percent": 20, "dividend": 2000,  "buyBack": 10000 },
+    { "id": "sagverket-20000-1",       "company": "Sågverket",         "squares": [41],          "face": 20000,  "percent": 20, "dividend": 4000,  "buyBack": 20000 },
+    { "id": "sagverket-20000-2",       "company": "Sågverket",         "squares": [41],          "face": 20000,  "percent": 20, "dividend": 4000,  "buyBack": 20000 },
+    { "id": "hantverkshusen-10000",    "company": "AB Hantverkshusen", "squares": [17, 18, 19],  "face": 10000,  "percent": 10, "dividend": 1000,  "buyBack": 5000 },
+    { "id": "hantverkshusen-20000-1",  "company": "AB Hantverkshusen", "squares": [17, 18, 19],  "face": 20000,  "percent": 10, "dividend": 2000,  "buyBack": 10000 },
+    { "id": "hantverkshusen-20000-2",  "company": "AB Hantverkshusen", "squares": [17, 18, 19],  "face": 20000,  "percent": 10, "dividend": 2000,  "buyBack": 10000 }
   ],
   "bonds": [
-    { "id": "obligation", "face": 5000, "count": 6, "unverified": true }
+    { "id": "bond-1",  "number": 1,  "face": 0,  "free": true, "textSv": "Gratisobligation. Återlämnas efter vinst.", "textEn": "Free bond. Returned after a win." },
+    { "id": "bond-2",  "number": 2,  "face": 50 },
+    { "id": "bond-3",  "number": 3,  "face": 50 },
+    { "id": "bond-4",  "number": 4,  "face": 50 },
+    { "id": "bond-5",  "number": 5,  "face": 50 },
+    { "id": "bond-6",  "number": 6,  "face": 50 },
+    { "id": "bond-7",  "number": 7,  "face": 50, "unverified": true },
+    { "id": "bond-8",  "number": 8,  "face": 50, "unverified": true },
+    { "id": "bond-9",  "number": 9,  "face": 50, "unverified": true },
+    { "id": "bond-10", "number": 10, "face": 50, "unverified": true },
+    { "id": "bond-11", "number": 11, "face": 50, "unverified": true },
+    { "id": "bond-12", "number": 12, "face": 50, "unverified": true }
   ]
 }

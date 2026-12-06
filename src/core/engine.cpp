@@ -327,18 +327,18 @@ void GameEngine::resolveLanding(Player &p, int depth)
         }
         break;
     case SquareType::FreeStock:
-        if (!m_securities.stocks.isEmpty()) {
-            const auto i = m_rng.bounded(static_cast<quint32>(m_securities.stocks.size()));
-            const QString id = m_securities.stocks.at(static_cast<qsizetype>(i)).id;
-            p.stocks.append(id);
-            emitEvent(QStringLiteral("stockReceived"), {{QStringLiteral("player"), p.id}, {QStringLiteral("stock"), id}});
+        // There is one free share ("Gratisaktie i Finanstidningen"); nothing
+        // happens while another player holds it.
+        if (const StockType *st = m_securities.freeStock(); st && !securityHeld(st->id)) {
+            p.stocks.append(st->id);
+            emitEvent(QStringLiteral("stockReceived"), {{QStringLiteral("player"), p.id}, {QStringLiteral("stock"), st->id}});
         }
         break;
     case SquareType::FreeBond:
-        if (!m_securities.bonds.isEmpty()) {
-            const QString id = m_securities.bonds.first().id;
-            p.bonds.append(id);
-            emitEvent(QStringLiteral("bondReceived"), {{QStringLiteral("player"), p.id}, {QStringLiteral("bond"), id}});
+        // Likewise the free bond, number 1.
+        if (const BondType *bt = m_securities.freeBond(); bt && !securityHeld(bt->id)) {
+            p.bonds.append(bt->id);
+            emitEvent(QStringLiteral("bondReceived"), {{QStringLiteral("player"), p.id}, {QStringLiteral("bond"), bt->id}});
         }
         break;
     case SquareType::InheritedLot:
@@ -404,7 +404,20 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
                reason, depth);
     } else if (type == QLatin1StringView("skipTurns")) {
         p.skipTurns += e.value(QStringLiteral("turns")).toInt(1);
+    } else if (!type.isEmpty() && type != QLatin1StringView("none")) {
+        // Printed effects that later rule steps implement (see docs/RULES.md).
+        emitEvent(QStringLiteral("ruleNotImplemented"),
+                  {{QStringLiteral("player"), p.id}, {QStringLiteral("card"), card.id}, {QStringLiteral("rule"), type}});
     }
+}
+
+bool GameEngine::securityHeld(const QString &id) const
+{
+    for (const Player &o : m_state.players) {
+        if (!o.bankrupt && (o.stocks.contains(id) || o.bonds.contains(id)))
+            return true;
+    }
+    return false;
 }
 
 void GameEngine::changeCash(Player &p, Money delta, const QString &reason)
@@ -470,7 +483,7 @@ Money GameEngine::stockDividend(const Player &p, int stockPercentFilter, int ove
         const StockType *st = m_securities.stock(id);
         if (!st || (stockPercentFilter && st->percent != stockPercentFilter))
             continue;
-        total += st->face * (overridePercent ? overridePercent : st->percent) / 100;
+        total += overridePercent ? st->face * overridePercent / 100 : st->dividend;
     }
     return total;
 }

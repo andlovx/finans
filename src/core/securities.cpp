@@ -25,6 +25,24 @@ const BondType *Securities::bond(const QString &id) const
     return nullptr;
 }
 
+const StockType *Securities::freeStock() const
+{
+    for (const StockType &s : stocks) {
+        if (s.free)
+            return &s;
+    }
+    return nullptr;
+}
+
+const BondType *Securities::freeBond() const
+{
+    for (const BondType &b : bonds) {
+        if (b.free)
+            return &b;
+    }
+    return nullptr;
+}
+
 Securities Securities::fromJson(const QByteArray &json, QString *error)
 {
     QJsonParseError pe;
@@ -38,17 +56,27 @@ Securities Securities::fromJson(const QByteArray &json, QString *error)
     const QJsonObject root = doc.object();
     for (const QJsonValue &v : root.value(QStringLiteral("stocks")).toArray()) {
         const QJsonObject o = v.toObject();
-        sec.stocks.append({o.value(QStringLiteral("id")).toString(),
-                           o.value(QStringLiteral("company")).toString(),
-                           o.value(QStringLiteral("face")).toInteger(),
-                           o.value(QStringLiteral("percent")).toInt(),
-                           o.value(QStringLiteral("count")).toInt()});
+        StockType st;
+        st.id = o.value(QStringLiteral("id")).toString();
+        st.company = o.value(QStringLiteral("company")).toString();
+        st.face = o.value(QStringLiteral("face")).toInteger();
+        st.percent = o.value(QStringLiteral("percent")).toInt();
+        st.dividend = o.value(QStringLiteral("dividend")).toInteger(st.face * st.percent / 100);
+        if (const QJsonValue b = o.value(QStringLiteral("buyBack")); b.isDouble())
+            st.buyBack = b.toInteger();
+        for (const QJsonValue &s : o.value(QStringLiteral("squares")).toArray())
+            st.squares.append(s.toInt());
+        st.free = o.value(QStringLiteral("free")).toBool(false);
+        sec.stocks.append(st);
     }
     for (const QJsonValue &v : root.value(QStringLiteral("bonds")).toArray()) {
         const QJsonObject o = v.toObject();
-        sec.bonds.append({o.value(QStringLiteral("id")).toString(),
-                          o.value(QStringLiteral("face")).toInteger(),
-                          o.value(QStringLiteral("count")).toInt()});
+        BondType bt;
+        bt.id = o.value(QStringLiteral("id")).toString();
+        bt.face = o.value(QStringLiteral("face")).toInteger();
+        bt.number = o.value(QStringLiteral("number")).toInt();
+        bt.free = o.value(QStringLiteral("free")).toBool(false);
+        sec.bonds.append(bt);
     }
     return sec;
 }

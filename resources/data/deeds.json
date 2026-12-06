@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "comment": [
+    "The 28 title deeds ('bevis'), transcribed from images/plots. Amounts in kr.",
+    "price: cost of the plot. building: what can be built (house, shop, factory) and buildCost.",
+    "rent.plain / rent.built: rent without / with the building.",
+    "loan: what the bank lends (and what it costs to redeem the mortgage, as printed on the back); null when the deed says it cannot be mortgaged ('Får ej belånas'). A null inside means that part cannot be mortgaged.",
+    "buyBack: what the bank pays when it buys the deed back; null when the deed says 'Återköpes ej' or leaves the field blank.",
+    "ticket (traffic places) and entrance (amusement places): 'unowned' is the price while the place belongs to the bank ('osåld'), 'owned' once a player owns it ('såld').",
+    "Texts are printed on the deeds; textEn is a translation."
+  ],
+  "deeds": [
+    {
+      "id": "arvd-tomt", "square": 6, "kind": "inheritedLot", "sv": "Ärvd tomt", "en": "Inherited plot",
+      "price": null, "building": "house", "buildCost": 4000,
+      "rent": { "plain": 500, "built": 4000 },
+      "loan": null,
+      "buyBack": { "plain": 2000, "built": 4000 },
+      "inheritanceTax": 2000,
+      "textSv": "Arvskatt 2.000 kr betalas när ägaren kommer på tomten.",
+      "textEn": "Inheritance tax of 2,000 kr is paid when the owner lands on the plot."
+    },
+    {
+      "id": "taxi", "square": 7, "kind": "transport", "sv": "Taxi", "en": "Taxi",
+      "price": 3000,
+      "ticket": { "unowned": 100, "owned": 1000 },
+      "move": { "addSteps": 2 },
+      "ownerTravelsFree": true,
+      "loan": null,
+      "buyBack": { "plain": 2000 },
+      "textSv": "Biljettinnehavare adderar 2 till tärningens summa. Ägare har fri resa.",
+      "textEn": "A ticket holder adds 2 to the dice total. The owner travels free."
+    },
+    {
+      "id": "radhusgatan", "square": 8, "kind": "residential", "sv": "Rådhusgatan", "en": "Rådhusgatan",
+      "price": 2000, "building": "house", "buildCost": 2000,
+      "rent": { "plain": 500, "built": 5000 },
+      "loan": { "plain": 2000, "built": 4000 },
+      "buyBack": null
+    },
+    {
+      "id": "kyrkogatan", "square": 9, "kind": "residential", "sv": "Kyrkogatan", "en": "Kyrkogatan",
+      "price": 2000, "building": "house", "buildCost": 2000,
+      "rent": { "plain": 500, "built": 5000 },
+      "loan": { "plain": 2000, "built": 4000 },
+      "buyBack": null
+    },
+    {
+      "id": "centralstation", "square": 10, "kind": "transport", "sv": "Centralstation", "en": "Central station",
+      "price": 4000,
+      "ticket": { "unowned": 200, "owned": 2000 },
+      "move": { "addSteps": 3 },
+      "ownerTravelsFree": true,
+      "loan": null,
+      "buyBack": { "plain": 3000 },
+      "textSv": "Biljettinnehavare adderar 3 till tärningens summa. Ägare har fri resa.",
+      "textEn": "A ticket holder adds 3 to the dice total. The owner travels free."
+    },
+    {
+      "id": "flyghamn", "square": 13, "kind": "transport", "sv": "Flyghamn", "en": "Airport",
+      "price": 8000,
+      "ticket": { "unowned": 3000, "owned": 5000 },
+      "move": { "jumpTo": 44 },
+      "ownerTravelsFree": true,
+      "loan": null,
+      "buyBack": { "plain": 7000 },
+      "textSv": "Biljettinnehavare flyger direkt till ruta 44. Ägare har fri resa.",
+      "textEn": "A ticket holder flies directly to square 44. The owner travels free."
+    },
+    {
+      "id": "strandvagen", "square": 14, "kind": "residential", "sv": "Strandvägen", "en": "Strandvägen",
+      "price": 4000, "building": "house", "buildCost": 4000,
+      "rent": { "plain": 2000, "built": 10000 },
+      "loan": { "plain": 4000, "built": 8000 },
+      "buyBack": null
+    },
+    {
+      "id": "allevagen", "square": 15, "kind": "residential", "sv": "Allévägen", "en": "Allévägen",
+      "price": 4000, "building": "house", "buildCost": 4000,
+      "rent": { "plain": 2000, "built": 10000 },
+      "loan": { "plain": 4000, "built": 8000 },
+      "buyBack": null
+    },
+    {
+      "id": "skradderi", "square": 17, "kind": "commercial", "sv": "Skrädderi", "en": "Tailor's shop",
+      "price": 3000, "building": "shop", "buildCost": 3000,
+      "rent": { "plain": 1000, "built": 5000 },
+      "loan": { "plain": 3000, "built": null },
+      "buyBack": { "plain": null, "built": 6000 }
+    },
+    {
+      "id": "maleri", "square": 18, "kind": "commercial", "sv": "Måleri", "en": "Painter's shop",
+      "price": 4000, "building": "shop", "buildCost": 8000,
+      "rent": { "plain": 1000, "built": 10000 },
+      "loan": { "plain": 4000, "built": null },
+      "buyBack": { "plain": null, "built": 8000 }
+    },
+    {
+      "id": "snickeri", "square": 19, "kind": "commercial", "sv": "Snickeri", "en": "Joinery",
+      "price": 3000, "building": "shop", "buildCost": 3000,
+      "rent": { "plain": 1000, "built": 5000 },
+      "loan": { "plain": 3000, "built": null },
+      "buyBack": { "plain": null, "built": 6000 }
+    },
+    {
+      "id": "platsbevis-a", "square": 20, "kind": "permit", "permit": "A", "sv": "Platsbevis A", "en": "Site permit A",
+      "price": null, "loan": null, "buyBack": null,
+      "textSv": "Ni får köpa tomter eller byggnader när Ni vill. Då Ni använt Er av denna förmån en gång återlämnar Ni beviset till banken. Beviset får säljas till annan spelare om Ni ej vill använda Er av det.",
+      "textEn": "You may buy plots or buildings whenever you like. Once you have used this privilege, return the permit to the bank. The permit may be sold to another player if you do not want to use it."
+    },
+    {
+      "id": "bio", "square": 21, "kind": "amusement", "sv": "Bio", "en": "Cinema",
+      "price": 4500,
+      "entrance": { "unowned": 100, "owned": 1000 },
+      "loan": null,
+      "buyBack": { "plain": 1000 },
+      "textSv": "Då icke ägare stannar på tomten betalar alla icke ägare. Beloppet får ägaren när han stannar på sin tomt.",
+      "textEn": "When a non-owner stops on the plot, every non-owner pays. The owner collects the money on stopping on the plot."
+    },
+    {
+      "id": "tivoli", "square": 22, "kind": "amusement", "sv": "Tivoli", "en": "Amusement park",
+      "price": 6000,
+      "entrance": { "unowned": 200, "owned": 2000 },
+      "loan": null,
+      "buyBack": { "plain": 2000 },
+      "textSv": "Då icke ägare stannar på tomten betalar alla icke ägare. Beloppet får ägaren när han stannar på sin tomt.",
+      "textEn": "When a non-owner stops on the plot, every non-owner pays. The owner collects the money on stopping on the plot."
+    },
+    {
+      "id": "kapplopningsbana", "square": 23, "kind": "amusement", "sv": "Kapplöpningsbana", "en": "Racecourse",
+      "price": 9000,
+      "entrance": { "unowned": 300, "owned": 3000 },
+      "loan": null,
+      "buyBack": { "plain": 3000 },
+      "textSv": "Då icke ägare stannar på tomten betalar alla icke ägare. Beloppet får ägaren när han stannar på sin tomt.",
+      "textEn": "When a non-owner stops on the plot, every non-owner pays. The owner collects the money on stopping on the plot."
+    },
+    {
+      "id": "platsbevis-b", "square": 24, "kind": "permit", "permit": "B", "sv": "Platsbevis B", "en": "Site permit B",
+      "price": null, "loan": null, "buyBack": null,
+      "textSv": "Ni får köpa aktier när Ni vill. Då Ni använt Er av denna förmån en gång återlämnar Ni beviset till banken. Beviset får säljas till annan spelare om Ni ej vill använda Er av det.",
+      "textEn": "You may buy shares whenever you like. Once you have used this privilege, return the permit to the bank. The permit may be sold to another player if you do not want to use it."
+    },
+    {
+      "id": "hamngatan", "square": 27, "kind": "residential", "sv": "Hamngatan", "en": "Hamngatan",
+      "price": 5000, "building": "house", "buildCost": 5000,
+      "rent": { "plain": 1000, "built": 10000 },
+      "loan": { "plain": 5000, "built": 10000 },
+      "buyBack": null
+    },
+    {
+      "id": "drottninggatan", "square": 28, "kind": "residential", "sv": "Drottninggatan", "en": "Drottninggatan",
+      "price": 5000, "building": "house", "buildCost": 5000,
+      "rent": { "plain": 1000, "built": 10000 },
+      "loan": { "plain": 5000, "built": 10000 },
+      "buyBack": null
+    },
+    {
+      "id": "kungsgatan", "square": 29, "kind": "residential", "sv": "Kungsgatan", "en": "Kungsgatan",
+      "price": 5000, "building": "house", "buildCost": 5000,
+      "rent": { "plain": 1000, "built": 10000 },
+      "loan": { "plain": 5000, "built": 10000 },
+      "buyBack": null
+    },
+    {
+      "id": "hamn", "square": 31, "kind": "transport", "sv": "Hamn", "en": "Harbour",
+      "price": 6000,
+      "ticket": { "unowned": 500, "owned": 4000 },
+      "move": { "addOrSubtract": 1 },
+      "ownerTravelsFree": true,
+      "loan": null,
+      "buyBack": { "plain": 5000 },
+      "textSv": "Biljettinnehavare adderar eller subtraherar 1 till tärningens summa. Ägare har fri resa.",
+      "textEn": "A ticket holder adds or subtracts 1 from the dice total. The owner travels free."
+    },
+    {
+      "id": "mobelaffar", "square": 35, "kind": "commercial", "sv": "Möbelaffär", "en": "Furniture store",
+      "price": 6000, "building": "shop", "buildCost": 6000,
+      "rent": { "plain": 2000, "built": 12000 },
+      "loan": { "plain": 6000, "built": null },
+      "buyBack": { "plain": null, "built": 12000 }
+    },
+    {
+      "id": "livsmedel", "square": 36, "kind": "commercial", "sv": "Livsmedel", "en": "Grocery",
+      "price": 5000, "building": "shop", "buildCost": 5000,
+      "rent": { "plain": 1000, "built": 10000 },
+      "loan": { "plain": 5000, "built": null },
+      "buyBack": { "plain": null, "built": 10000 }
+    },
+    {
+      "id": "bokhandel", "square": 37, "kind": "commercial", "sv": "Bokhandel", "en": "Bookshop",
+      "price": 6000, "building": "shop", "buildCost": 6000,
+      "rent": { "plain": 2000, "built": 12000 },
+      "loan": { "plain": 6000, "built": null },
+      "buyBack": { "plain": null, "built": 12000 }
+    },
+    {
+      "id": "sportstuga", "square": 39, "kind": "cabin", "sv": "Sportstuga", "en": "Sports cabin",
+      "price": 500,
+      "rent": null,
+      "loan": null,
+      "buyBack": { "plain": 1000 },
+      "shortcut": { "to": 51, "gratuity": false },
+      "textSv": "Ägaren får om han vill när han kommer till ruta 39 fortsätta till ruta 51 men får då ej någon gratifikation.",
+      "textEn": "When the owner lands on square 39 they may, if they wish, continue to square 51, but then get no gratuity."
+    },
+    {
+      "id": "sagverk", "square": 41, "kind": "industrial", "sv": "Sågverk", "en": "Sawmill",
+      "price": 10000, "building": "factory", "buildCost": 40000,
+      "rent": { "plain": 4000, "built": 40000 },
+      "loan": null,
+      "buyBack": { "plain": 10000, "built": 30000 }
+    },
+    {
+      "id": "pappersbruk", "square": 42, "kind": "industrial", "sv": "Pappersbruk", "en": "Paper mill",
+      "price": 10000, "building": "factory", "buildCost": 20000,
+      "rent": { "plain": 4000, "built": 40000 },
+      "loan": null,
+      "buyBack": { "plain": 10000, "built": 20000 }
+    },
+    {
+      "id": "jarnverk", "square": 43, "kind": "industrial", "sv": "Järnverk", "en": "Ironworks",
+      "price": 15000, "building": "factory", "buildCost": 30000,
+      "rent": { "plain": 6000, "built": 60000 },
+      "loan": null,
+      "buyBack": { "plain": 15000, "built": 30000 }
+    },
+    {
+      "id": "koncernen", "squares": [41, 42, 43], "kind": "group", "sv": "Koncernen", "en": "The group",
+      "requiresStock": "koncernen-100000",
+      "price": 50000, "building": "factory", "buildCost": 125000,
+      "rent": { "plain": 10000, "built": 75000 },
+      "rentPer": "plot",
+      "loan": null,
+      "buyBack": { "plain": null, "built": 100000 },
+      "textSv": "Får endast köpas då Ni äger 100.000 kr-aktien. Se spelregler. Tomterna kostar 50.000 kr, fabrikerna 125.000 kr. Hyra per tomt.",
+      "textEn": "May only be bought when you own the 100,000 kr share. See the rules. The plots cost 50,000 kr, the factories 125,000 kr. Rent per plot."
+    }
+  ]
+}
