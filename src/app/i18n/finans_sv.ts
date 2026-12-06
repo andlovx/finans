@@ -327,37 +327,42 @@
         <translation>Visa</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="67"/>
+        <location filename="../qml/GameScreen.qml" line="66"/>
+        <source>Full screen</source>
+        <translation>Helskärm</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameScreen.qml" line="74"/>
         <source>Language</source>
         <translation>Språk</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="73"/>
+        <location filename="../qml/GameScreen.qml" line="80"/>
         <source>Leave game…</source>
         <translation>Lämna spelet…</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="77"/>
+        <location filename="../qml/GameScreen.qml" line="84"/>
         <source>Quit</source>
         <translation>Avsluta</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="169"/>
+        <location filename="../qml/GameScreen.qml" line="176"/>
         <source>Leave the game?</source>
         <translation>Lämna spelet?</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="180"/>
+        <location filename="../qml/GameScreen.qml" line="187"/>
         <source>Quit Finans?</source>
         <translation>Avsluta Finans?</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="199"/>
+        <location filename="../qml/GameScreen.qml" line="206"/>
         <source>%1 wins!</source>
         <translation>%1 vinner!</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="206"/>
+        <location filename="../qml/GameScreen.qml" line="213"/>
         <source>Back to menu</source>
         <translation>Till menyn</translation>
     </message>

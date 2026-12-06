@@ -12,6 +12,24 @@ ApplicationWindow {
     title: "Finans"
     color: Theme.table
 
+    // Full screen: F11, --fullscreen or the game menu. Leaving restores the
+    // window as it was before (normal or maximized).
+    readonly property bool fullScreen: visibility === Window.FullScreen
+    property int restoreVisibility: Window.Windowed
+    function setFullScreen(on) {
+        if (on === fullScreen)
+            return
+        if (on) {
+            restoreVisibility = visibility === Window.Maximized ? Window.Maximized : Window.Windowed
+            showFullScreen()
+        } else {
+            visibility = restoreVisibility
+        }
+    }
+    function toggleFullScreen() { setFullScreen(!fullScreen) }
+
+    Shortcut { sequence: "F11"; onActivated: window.toggleFullScreen() }
+
     StackView {
         id: stack
         anchors.fill: parent

@@ -31,3 +31,4 @@ packaging, development aids and the repository layout.
 | Tilt | `T` | Leans the board back, like sitting at the table. Combines with any mode |
 
 `Space` rolls the dice when it is your turn. Click a square to see its details.
+`F11` switches full screen on and off; to start in full screen, run `finans --fullscreen`.

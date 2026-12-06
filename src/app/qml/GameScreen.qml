@@ -62,6 +62,13 @@ Page {
                         checked: boardView.tilt
                         onTriggered: boardView.tilt = checked
                     }
+                    KeyMenuItem {
+                        text: qsTr("Full screen")
+                        key: "F11"
+                        checkable: true
+                        checked: screen.ApplicationWindow.window ? screen.ApplicationWindow.window.fullScreen : false
+                        onTriggered: screen.ApplicationWindow.window.setFullScreen(checked)
+                    }
 
                     MenuSeparator {}
                     SectionLabel { text: qsTr("Language") }

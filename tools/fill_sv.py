@@ -67,6 +67,7 @@ SV = {
     "FINANSTIDNINGEN": "FINANSTIDNINGEN",
     "Follow": "Följ",
     "Free": "Fri",
+    "Full screen": "Helskärm",
     "Game over": "Spelet är slut",
     "Game over! %1 wins.": "Spelet är slut! %1 vinner.",
     "Games found on the local network:": "Spel i det lokala nätverket:",

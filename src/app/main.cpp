@@ -35,7 +35,8 @@ int main(int argc, char *argv[])
     QCommandLineOption logOpt(QStringLiteral("log-file"),
                               QStringLiteral("Append a JSON Lines log of games hosted by this app to <file>."),
                               QStringLiteral("file"));
-    parser.addOptions({demoOpt, shotOpt, delayOpt, logOpt});
+    QCommandLineOption fullScreenOpt(QStringLiteral("fullscreen"), QStringLiteral("Start in full screen mode (F11 toggles)."));
+    parser.addOptions({demoOpt, shotOpt, delayOpt, logOpt, fullScreenOpt});
     parser.process(app);
 
     // Fusion looks the same on Linux, Windows and macOS.
@@ -50,6 +51,9 @@ int main(int argc, char *argv[])
     auto *controller = engine.singletonInstance<GameController *>("Finans", "GameController");
     controller->attachEngine(&engine);
     controller->setLogFile(parser.value(logOpt));
+    if (parser.isSet(fullScreenOpt)
+        && !QMetaObject::invokeMethod(engine.rootObjects().constFirst(), "setFullScreen", Q_ARG(QVariant, true)))
+        qWarning("Could not switch to full screen");
 
     if (parser.isSet(demoOpt)) {
         const QStringList markers{QStringLiteral("car_blue"), QStringLiteral("train_red"), QStringLiteral("boat_teal"),
