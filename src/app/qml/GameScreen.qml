@@ -16,52 +16,66 @@ Page {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            // Camera toolbar
-            Rectangle {
+            // Menu button: view mode, tilt, language, leave and quit.
+            ToolButton {
+                id: menuButton
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.margins: 10
-                radius: 6
-                color: "#cc1b1b1b"
-                width: cameraRow.implicitWidth + 12
-                height: cameraRow.implicitHeight + 8
-                RowLayout {
-                    id: cameraRow
-                    anchors.centerIn: parent
-                    spacing: 2
-                    Repeater {
-                        model: [
-                            { mode: "overview", text: qsTr("Overview"), key: "1" },
-                            { mode: "follow", text: qsTr("Follow"), key: "2" },
-                            { mode: "director", text: qsTr("Director"), key: "3" },
-                            { mode: "free", text: qsTr("Free"), key: "4" }
-                        ]
-                        ToolButton {
-                            required property var modelData
-                            text: modelData.text
-                            checkable: true
-                            checked: boardView.mode === modelData.mode
-                            onClicked: boardView.setMode(modelData.mode)
-                            ToolTip.visible: hovered
-                            ToolTip.text: qsTr("Shortcut: %1").arg(modelData.key)
-                            palette.buttonText: "white"
+                width: 40
+                height: 40
+                down: gameMenu.visible
+                ToolTip.visible: hovered && !gameMenu.visible
+                ToolTip.text: qsTr("Menu")
+                Accessible.name: qsTr("Menu")
+                background: Rectangle {
+                    radius: 6
+                    color: menuButton.down ? "#ee333333" : menuButton.hovered ? "#dd2a2a2a" : "#cc1b1b1b"
+                }
+                contentItem: Item {
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: 4
+                        Repeater {
+                            model: 3
+                            Rectangle { width: 18; height: 2; radius: 1; color: "white" }
                         }
                     }
-                    ToolSeparator {}
-                    ToolButton {
+                }
+                onClicked: gameMenu.visible ? gameMenu.close() : gameMenu.open()
+
+                Menu {
+                    id: gameMenu
+                    y: menuButton.height + 4
+
+                    SectionLabel { text: qsTr("View") }
+                    // Items are written out: a Repeater inside a Menu re-creates its
+                    // items in the wrong place when the language changes.
+                    ViewMenuItem { mode: "overview"; text: qsTr("Overview"); key: "1" }
+                    ViewMenuItem { mode: "follow"; text: qsTr("Follow"); key: "2" }
+                    ViewMenuItem { mode: "director"; text: qsTr("Director"); key: "3" }
+                    ViewMenuItem { mode: "free"; text: qsTr("Free"); key: "4" }
+                    KeyMenuItem {
                         text: qsTr("Tilt")
+                        key: "T"
                         checkable: true
                         checked: boardView.tilt
-                        onClicked: boardView.tilt = !boardView.tilt
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("Shortcut: T")
-                        palette.buttonText: "white"
+                        onTriggered: boardView.tilt = checked
                     }
-                    ToolSeparator {}
-                    ToolButton {
-                        text: qsTr("Menu")
-                        palette.buttonText: "white"
-                        onClicked: leaveDialog.open()
+
+                    MenuSeparator {}
+                    SectionLabel { text: qsTr("Language") }
+                    LanguageMenuItem { language: "sv"; text: "Svenska" }
+                    LanguageMenuItem { language: "en"; text: "English" }
+
+                    MenuSeparator {}
+                    KeyMenuItem {
+                        text: qsTr("Leave game…")
+                        onTriggered: leaveDialog.open()
+                    }
+                    KeyMenuItem {
+                        text: qsTr("Quit")
+                        onTriggered: quitDialog.open()
                     }
                 }
             }
@@ -71,6 +85,64 @@ Page {
             Layout.preferredWidth: 340
             Layout.fillHeight: true
         }
+    }
+
+    ButtonGroup { id: viewGroup }
+    ButtonGroup { id: languageGroup }
+
+    // Small heading inside the menu.
+    component SectionLabel: Label {
+        leftPadding: 12
+        topPadding: 6
+        bottomPadding: 2
+        font.pixelSize: 12
+        font.bold: true
+        opacity: 0.6
+    }
+
+    // Menu entry with its keyboard shortcut shown on the right.
+    component KeyMenuItem: MenuItem {
+        id: item
+        property string key
+        contentItem: Item {
+            implicitWidth: row.implicitWidth + row.anchors.leftMargin
+            implicitHeight: row.implicitHeight
+            RowLayout {
+                id: row
+                anchors.fill: parent
+                anchors.leftMargin: item.indicator ? item.indicator.width + item.spacing : 0
+                spacing: 24
+                Label {
+                    Layout.fillWidth: true
+                    text: item.text
+                    font: item.font
+                    color: item.highlighted ? item.palette.highlightedText : item.palette.windowText
+                }
+                Label {
+                    visible: item.key !== ""
+                    text: item.key
+                    font: item.font
+                    opacity: 0.6
+                    color: item.highlighted ? item.palette.highlightedText : item.palette.windowText
+                }
+            }
+        }
+    }
+
+    component ViewMenuItem: KeyMenuItem {
+        required property string mode
+        checkable: true
+        ButtonGroup.group: viewGroup
+        checked: boardView.mode === mode
+        onTriggered: boardView.setMode(mode)
+    }
+
+    component LanguageMenuItem: KeyMenuItem {
+        required property string language
+        checkable: true
+        ButtonGroup.group: languageGroup
+        checked: GameController.language === language
+        onTriggered: GameController.language = language
     }
 
     Shortcut { sequence: "1"; onActivated: boardView.setMode("overview") }
@@ -100,6 +172,14 @@ Page {
             GameController.leaveGame()
             screen.StackView.view.replace(null, Qt.resolvedUrl("MainMenu.qml"))
         }
+    }
+
+    Dialog {
+        id: quitDialog
+        anchors.centerIn: parent
+        title: qsTr("Quit Finans?")
+        standardButtons: Dialog.Yes | Dialog.No
+        onAccepted: Qt.quit()
     }
 
     Rectangle {

@@ -77,8 +77,10 @@ SV = {
     "Join": "Anslut",
     "Join a LAN game": "Anslut till ett nätverksspel",
     "Join LAN game": "Anslut till nätverksspel",
+    "Language": "Språk",
     "Language:": "Språk:",
     "Leave": "Lämna",
+    "Leave game…": "Lämna spelet…",
     "Leave the game?": "Lämna spelet?",
     "Lobby": "Väntrum",
     "Marker:": "Spelpjäs:",
@@ -100,6 +102,7 @@ SV = {
     "Port:": "Port:",
     "Price: %1": "Pris: %1",
     "Quit": "Avsluta",
+    "Quit Finans?": "Avsluta Finans?",
     "Red train": "Rött tåg",
     "rent": "hyra",
     "Roll": "Slå",
@@ -119,6 +122,7 @@ SV = {
     "the bank": "banken",
     "The game has started.": "Spelet har börjat.",
     "Tilt": "Luta",
+    "View": "Visa",
     "Waiting for another player": "Väntar på en annan spelare",
     "Waiting for players on port %1": "Väntar på spelare på port %1",
     "Yellow car": "Gul bil",
@@ -126,7 +130,10 @@ SV = {
     "Your name:": "Ditt namn:",
 }
 
-MESSAGE = re.compile(r"(<source>)(.*?)(</source>.*?<translation)( type=\"unfinished\")?(>)(.*?)(</translation>)", re.S)
+# One <message>: the match must not run on into the next one. Entries that
+# lupdate marked vanished or obsolete are left alone.
+MESSAGE = re.compile(
+    r"(<source>)(.*?)(</source>(?:(?!</message>).)*?<translation)( type=\"(\w+)\")?(>)(.*?)(</translation>)", re.S)
 
 
 def main() -> int:
@@ -134,12 +141,14 @@ def main() -> int:
     missing = []
 
     def repl(m: re.Match) -> str:
+        if m.group(5) in ("vanished", "obsolete"):
+            return m.group(0)
         source = unescape(m.group(2), {"&apos;": "'", "&quot;": '"'})
         sv = SV.get(source)
         if sv is None:
             missing.append(source)
             return m.group(0)
-        return f"{m.group(1)}{m.group(2)}{m.group(3)}>{escape(sv)}{m.group(7)}"
+        return f"{m.group(1)}{m.group(2)}{m.group(3)}>{escape(sv)}{m.group(8)}"
 
     TS.write_text(MESSAGE.sub(repl, text), encoding="utf-8")
     for s in missing:

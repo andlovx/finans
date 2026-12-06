@@ -4,44 +4,44 @@
 <context>
     <name>BoardView</name>
     <message>
-        <location filename="../qml/BoardView.qml" line="204"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/BoardView.qml" line="203"/>
+        <location filename="../qml/BoardView.qml" line="205"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/BoardView.qml" line="205"/>
         <source>FINANSTIDNINGEN</source>
         <translation>FINANSTIDNINGEN</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="205"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/BoardView.qml" line="204"/>
+        <location filename="../qml/BoardView.qml" line="206"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/BoardView.qml" line="206"/>
         <source>BÖRSTIPS</source>
         <translation>BÖRSTIPS</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="232"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/BoardView.qml" line="231"/>
+        <location filename="../qml/BoardView.qml" line="233"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/BoardView.qml" line="233"/>
         <source>A player must complete one lap before taking a card for the first time</source>
         <translation>Spelare skall gå ett varv innan han får taga ett kort första gången</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="331"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/BoardView.qml" line="330"/>
+        <location filename="../qml/BoardView.qml" line="332"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/BoardView.qml" line="332"/>
         <source>Square %1</source>
         <translation>Ruta %1</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="334"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/BoardView.qml" line="333"/>
+        <location filename="../qml/BoardView.qml" line="335"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/BoardView.qml" line="335"/>
         <source>Price: %1</source>
         <translation>Pris: %1</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="338"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/BoardView.qml" line="337"/>
+        <location filename="../qml/BoardView.qml" line="339"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/BoardView.qml" line="339"/>
         <source>Owner: %1</source>
         <translation>Ägare: %1</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="341"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/BoardView.qml" line="340"/>
+        <location filename="../qml/BoardView.qml" line="342"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/BoardView.qml" line="342"/>
         <source>(Rule text not yet verified)</source>
         <translation>(Regeltexten är inte kontrollerad ännu)</translation>
     </message>
@@ -94,7 +94,7 @@
         <translation>Orange flygplan</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="157"/>
+        <location filename="../gamecontroller.cpp" line="155"/>
         <source>Disconnected from server</source>
         <translation>Frånkopplad från servern</translation>
     </message>
@@ -292,68 +292,96 @@
 <context>
     <name>GameScreen</name>
     <message>
-        <location filename="../qml/GameScreen.qml" line="34"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="34"/>
+        <location filename="../qml/GameScreen.qml" line="54"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="54"/>
         <source>Overview</source>
         <translation>Översikt</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="35"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="35"/>
+        <location filename="../qml/GameScreen.qml" line="55"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="55"/>
         <source>Follow</source>
         <translation>Följ</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="36"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="36"/>
+        <location filename="../qml/GameScreen.qml" line="56"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="56"/>
         <source>Director</source>
         <translation>Regi</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="37"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="37"/>
+        <location filename="../qml/GameScreen.qml" line="57"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="57"/>
         <source>Free</source>
         <translation>Fri</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="46"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="46"/>
         <source>Shortcut: %1</source>
-        <translation>Kortkommando: %1</translation>
+        <translation type="vanished">Kortkommando: %1</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="52"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="52"/>
+        <location filename="../qml/GameScreen.qml" line="59"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="70"/>
         <source>Tilt</source>
         <translation>Luta</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="57"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="57"/>
         <source>Shortcut: T</source>
-        <translation>Kortkommando: T</translation>
+        <translation type="vanished">Kortkommando: T</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="62"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="62"/>
+        <location filename="../qml/GameScreen.qml" line="29"/>
+        <location filename="../qml/GameScreen.qml" line="30"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="29"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="30"/>
         <source>Menu</source>
         <translation>Meny</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="97"/>
+        <location filename="../qml/GameScreen.qml" line="51"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="51"/>
+        <source>View</source>
+        <translation>Visa</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameScreen.qml" line="67"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="78"/>
+        <source>Language</source>
+        <translation>Språk</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameScreen.qml" line="73"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="93"/>
+        <source>Leave game…</source>
+        <translation>Lämna spelet…</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameScreen.qml" line="77"/>
         <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="97"/>
+        <source>Quit</source>
+        <translation>Avsluta</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameScreen.qml" line="169"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="173"/>
         <source>Leave the game?</source>
         <translation>Lämna spelet?</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="119"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="119"/>
+        <location filename="../qml/GameScreen.qml" line="180"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="184"/>
+        <source>Quit Finans?</source>
+        <translation>Avsluta Finans?</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameScreen.qml" line="199"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="203"/>
         <source>%1 wins!</source>
         <translation>%1 vinner!</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="126"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="126"/>
+        <location filename="../qml/GameScreen.qml" line="206"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/GameScreen.qml" line="210"/>
         <source>Back to menu</source>
         <translation>Till menyn</translation>
     </message>
@@ -673,8 +701,8 @@
         <translation> · i fängelse (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/SidePanel.qml" line="179"/>
-        <location filename="../../../build/debug/src/app/Finans/qml/SidePanel.qml" line="179"/>
+        <location filename="../qml/SidePanel.qml" line="181"/>
+        <location filename="../../../build/debug/src/app/Finans/qml/SidePanel.qml" line="181"/>
         <source>Events</source>
         <translation>Händelser</translation>
     </message>
