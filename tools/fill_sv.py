@@ -314,6 +314,19 @@ SV = {
     "in prison (%1)": "i fängelse (%1)",
     "to prison after this turn": "i fängelse efter draget",
     "ticket: %1": "biljett: %1",
+    "The other players may form a cartel against %1.": "De andra spelarna kan bilda en kartell mot %1.",
+    "Too few joined: no cartel.": "För få gick med: ingen kartell.",
+    "%1 form a cartel against %2. %3 is its director.": "%1 bildar en kartell mot %2. %3 är dess direktör.",
+    "The cartel is dissolved: each member gets %1, and %2 collects the salary of %3.": "Kartellen upplöses: varje medlem får %1, och %2 får lönen på %3.",
+    "The cartel cannot pay: all its members leave the game.": "Kartellen kan inte betala: alla dess medlemmar lämnar spelet.",
+    "Form a cartel against %1?": "Bilda en kartell mot %1?",
+    "%1 owns the 100 000 kr share or the industrial plots 41–43. Members hand their cash, shares and bonds to a director chosen by lot, who does all their business, and pay %2 towards the director's salary. When the director has gone two laps, the cartel sells its securities and what it bought to the bank and shares the cash equally. If it cannot pay its debts, all members leave the game.": "%1 äger aktien på 100 000 kr eller industritomterna 41–43. Medlemmarna lämnar sina kontanter, aktier och obligationer till en direktör som lottas fram och sköter alla deras affärer, och betalar %2 till direktörens lön. När direktören har gått två varv säljer kartellen sina värdepapper och det den köpt till banken och delar pengarna lika. Kan den inte betala sina skulder lämnar alla medlemmar spelet.",
+    "Join the cartel": "Gå med i kartellen",
+    "Stay out": "Stå utanför",
+    "Director of the cartel: the cash, shares and bonds below are the cartel's.": "Kartellens direktör: kontanterna, aktierna och obligationerna nedan är kartellens.",
+    "In the cartel: the director keeps this player's cash, shares and bonds.": "I kartellen: direktören förvaltar spelarens kontanter, aktier och obligationer.",
+    "cartel director": "kartelldirektör",
+    "in the cartel": "i kartellen",
 }
 
 # One <message>: the match must not run on into the next one. Entries that

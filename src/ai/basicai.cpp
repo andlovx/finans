@@ -57,6 +57,8 @@ std::optional<Command> BasicAi::decide(const GameState &state, const Board &boar
             option = QStringLiteral("plus");
         else if (c.kind == QLatin1StringView("moveDirection"))
             option = QStringLiteral("forward");
+        else if (c.kind == QLatin1StringView("joinCartel"))
+            option = QStringLiteral("join"); // against the leader
         else if (c.kind == QLatin1StringView("cabinShortcut"))
             option = QStringLiteral("stay");
         else

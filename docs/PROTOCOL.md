@@ -29,7 +29,7 @@ with JSON: `{name, port, players, maxPlayers, started, version}`.
 |-----------|------|---------|
 | C→S | `command` | `{command, player, args}`. `command` is one of `rollDice`, `buyProperty`, `declineProperty`, `endTurn`, `buyStock`, `build`, `deposit`, `withdraw`, `mortgage`, `redeem`, `sellToBank`, `buyBond`, `placeBid` and `choose` (see `src/core/command.h` for the args). `placeBid` and `choose` come from the player the auction or choice is waiting for, who need not be the current player |
 | S→C | `event` | `{event:{type, …}}`. See below |
-| S→C | `state` | `{state:{players, owners, buildings, currentIndex, currentPlayer, phase, lastDice, turn, pendingSquare, winner, ...}}`: the whole `GameState` (`src/core/state.cpp`), including the current player's offers (`purchases`, `builds`, `loans`, `sales`), the pending `choices`, the face-up `headline`, the entrance `pools` and the auction |
+| S→C | `state` | `{state:{players, owners, buildings, currentIndex, currentPlayer, phase, lastDice, turn, pendingSquare, winner, ...}}`: the whole `GameState` (`src/core/state.cpp`), including the current player's offers (`purchases`, `builds`, `loans`, `sales`), the pending `choices`, the face-up `headline`, the entrance `pools`, the `cartel` and the auction |
 
 The server sends a full `state` after every command it applies. Events always come
 before the state they lead to.

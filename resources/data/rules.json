@@ -14,5 +14,8 @@
   "gratuityPerPip": 1000,
   "interestPercent": 10,
   "smallDrawPrizes": [10000, 5000, 3000],
-  "vehicles": { "taxi": 2, "centralstation": 2, "hamn": 1 }
+  "vehicles": { "taxi": 2, "centralstation": 2, "hamn": 1 },
+  "cartel": true,
+  "cartelSalary": 1000,
+  "cartelLaps": 2
 }

@@ -67,6 +67,7 @@ struct Offer {
 // - ownPlot (Börstips): the squares
 // - bail (Börstips "Anhållen"): pay, prison
 // - buyBond (square 60 in "Goda tider", the other players): buy, skip
+// - joinCartel (the players asked to form a cartel): join, stayOut
 // data holds what the client needs to describe the choice (square, price, ...).
 struct Choice {
     QString kind;
@@ -76,6 +77,30 @@ struct Choice {
 
     QJsonObject toJson() const;
     static Choice fromJson(const QJsonObject &o);
+};
+
+// The cartel, an optional addition to the rules: players join against a
+// leader; the director keeps the members' cash, shares and bonds and does all
+// their business until the director has gone two laps.
+struct Cartel {
+    PlayerId director = NoPlayer;
+    QList<PlayerId> members;   // the director included
+    PlayerId target = NoPlayer;
+    int startLaps = 0;         // the director's laps when it was formed
+    Money salary = 0;          // the members' 1 000 kr each, held by the bank
+    QList<int> plots;          // plots bought while it existed
+    QList<int> buildings;      // squares built on while it existed
+    bool used = false;         // one cartel per game
+    bool dissolvePending = false;
+    PlayerId inviting = NoPlayer;  // target of the invitation being answered
+    QList<PlayerId> joined;        // who has said yes so far
+    QList<PlayerId> offered;       // targets the players have been asked about
+
+    bool active() const { return director != NoPlayer; }
+    bool has(PlayerId id) const { return active() && members.contains(id); }
+
+    QJsonObject toJson() const;
+    static Cartel fromJson(const QJsonObject &o);
 };
 
 struct GameState {
@@ -110,6 +135,7 @@ struct GameState {
     QString headline;
     QMap<int, Money> pools; // rule g: entrance money waiting on an amusement place
     PlayerId groupOwner = NoPlayer; // rule v: owner of the Koncernen deed (41–43)
+    Cartel cartel;
     PlayerId winner = NoPlayer;
 
     Player *findPlayer(PlayerId id);

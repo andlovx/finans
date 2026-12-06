@@ -54,7 +54,7 @@ refer to the sheet's "Bestämmelser".
 | v) The group (Koncernen, 41–43) | Needs the 100 000 kr share and an industrial plot; forces sale of 41–43 to the bank | ✔ Bought like a plot for 50 000 kr in all (decided by the owner of the game). All owners of 41–43, the buyer too, sell them to the bank first. Then rent, factories (125 000 kr) and buy-back come from the Koncernen deed, per plot. Not enforced: that it must be bought ”without waiting any throws” |
 | Square 46: bond auction | The bank sells one bond to the highest bidder | ✔ Every player bids once, in secret, at least 50 kr (the face value); ties go to the first bidder from the player on 46. With no bonds left nothing happens |
 | x) Passing 60 | Stop on square 1 whatever the dice say, take a Börstips | ✔ (`stopAtStart`; first-lap rule from the board). Also for cards and squares that move forward past 60 |
-| Cartel (optional addition) | Players may form a cartel against a dominant player | Not implemented (optional) |
+| Cartel (optional addition) | Players may form a cartel against a dominant player | ✔ See ”The cartel” below. Can be switched off with `"cartel": false` in `rules.json` |
 | Rent | From the deeds, with and without buildings | ✔ House, shop and industrial plots, the inherited plot and Koncernen. Traffic and amusement places sell tickets and charge entrance instead |
 
 Squares 55 and 56 hand out the free share and the free bond, which exist once each; nothing
@@ -66,6 +66,29 @@ choice (`Phase::AwaitChoice`), which may belong to a player other than the one w
 
 A lap is counted when a forward move reaches or passes square 1; moving back onto square 1 (square
 11) does not count.
+
+## The cartel
+
+The sheet leaves several points open; the engine reads them like this:
+
+- A cartel is offered once per player, as soon as that player owns the 100 000 kr share or all of
+  the industrial plots 41–43. Every other player who is not bankrupt or in prison is asked; it is
+  formed when at least two join. Only one cartel exists per game.
+- The director is chosen by lot. Each other member pays up to 1 000 kr (`cartelSalary`) into the
+  director's salary and hands over cash, shares and bonds. All members then move to square 1.
+- Members share one purse, held by the director: rents, dividends and prizes go into it and every
+  payment comes out of it. Payments between members cost nothing.
+- Only the director does business: buying, building, loans and sales, on all members' plots. The
+  others may not use the bank or bid at the auction on square 46. Nobody in the cartel may deposit
+  or withdraw; deposits made before stay with their owner, but interest on them goes to the cartel.
+- The cartel's shares do not count towards winning by owning all shares.
+- After the director's second lap (`cartelLaps`) the cartel is dissolved: shares are sold at the
+  bank's buy-back price (”Hausse” included) and bonds at face value. Plots and places bought during
+  the cartel are sold at their buy-back price (house plots, which have none, at their loan value),
+  minus any loan, and buildings put up during the cartel on members' own plots likewise. The total
+  is shared equally between the members; what cannot be split evenly (a few kronor) stays with
+  the bank. The director also keeps the salary. Everyone moves to square 1.
+- If the cartel cannot pay a debt, every member goes bankrupt.
 
 Board squares not covered by the sheet keep their printed text (`board.json`). Square 44
 ("Kontant inbetalning …") is also where the bank starts, so its effect and the gratuity both apply.

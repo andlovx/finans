@@ -253,10 +253,11 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
         if (m_state.phase == Phase::AwaitBuyDecision && (requested == 0 || requested == m_state.pendingSquare)) {
             // The Sports cabin, offered to the first player who lands on it.
             const Square &sq = m_board.square(m_state.pendingSquare);
-            if (p.cash < sq.price)
+            if (purse(p).cash < sq.price)
                 return Result::fail(QStringLiteral("Not enough cash"));
-            p.cash -= sq.price;
+            purse(p).cash -= sq.price;
             m_state.owners.insert(sq.number, p.id);
+            noteCartelPlot(p, sq.number);
             emitEvent(QStringLiteral("propertyBought"),
                       {{QStringLiteral("player"), p.id}, {QStringLiteral("square"), sq.number}, {QStringLiteral("price"), sq.price}});
             m_state.pendingSquare = 0;
@@ -276,6 +277,7 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
         } else {
             p.cash -= offer.price;
             m_state.owners.insert(requested, p.id);
+            noteCartelPlot(p, requested);
             emitEvent(QStringLiteral("propertyBought"),
                       {{QStringLiteral("player"), p.id}, {QStringLiteral("square"), requested}, {QStringLiteral("price"), offer.price}});
         }
@@ -308,6 +310,8 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
         const Offer offer = *o;
         p.cash -= offer.price;
         m_state.buildings.insert(square, 1);
+        if (m_state.cartel.has(p.id))
+            m_state.cartel.buildings.append(square);
         emitEvent(QStringLiteral("built"),
                   {{QStringLiteral("player"), p.id},
                    {QStringLiteral("square"), square},
@@ -416,6 +420,7 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
         break;
     }
     }
+    afterCommand();
     refreshOffers();
     emit stateChanged();
     return {};
@@ -445,7 +450,7 @@ GameEngine::Result GameEngine::choose(const Command &cmd)
     const QString option = cmd.args.value(QStringLiteral("option")).toString();
     if (!c.options.contains(option))
         return Result::fail(QStringLiteral("Invalid option"));
-    const Player *chooser = m_state.findPlayer(c.player);
+    const Player *chooser = &purse(*m_state.findPlayer(c.player));
     if (c.kind == QLatin1StringView("buyTicket") && option == kBuy
         && chooser->cash < c.data.value(QStringLiteral("price")).toInteger())
         return Result::fail(QStringLiteral("Not enough cash"));
@@ -462,6 +467,7 @@ GameEngine::Result GameEngine::choose(const Command &cmd)
     if (m_state.choices.isEmpty())
         m_state.phase = m_state.resumePhase;
     resolveChoice(c, option);
+    afterCommand();
     refreshOffers();
     emit stateChanged();
     return {};
@@ -527,13 +533,15 @@ void GameEngine::resolveChoice(const Choice &c, const QString &option)
         } else {
             sendToPrison(*p, depth);
         }
+    } else if (c.kind == QLatin1StringView("joinCartel")) {
+        answerCartel(p->id, option == QLatin1StringView("join"));
     } else if (c.kind == QLatin1StringView("buyBond")) {
         if (option != kBuy)
             return;
         const BondType *bond = bankBond();
-        if (!bond || p->cash < bond->face)
+        if (!bond || purse(*p).cash < bond->face)
             return;
-        p->cash -= bond->face;
+        purse(*p).cash -= bond->face;
         p->bonds.append(bond->id);
         emitEvent(QStringLiteral("bondBought"),
                   {{QStringLiteral("player"), p->id}, {QStringLiteral("bond"), bond->id}, {QStringLiteral("price"), bond->face}});
@@ -584,6 +592,9 @@ void GameEngine::movePlayer(Player &p, const QList<int> &path, const QString &re
     if (forward && path.contains(1) && from != 1) {
         ++p.laps;
         emitEvent(QStringLiteral("lapCompleted"), {{QStringLiteral("player"), p.id}, {QStringLiteral("laps"), p.laps}});
+        // The cartel ends when its director has gone two laps.
+        if (m_state.cartel.director == p.id && p.laps >= m_state.cartel.startLaps + m_rules.cartelLaps)
+            m_state.cartel.dissolvePending = true;
         // Börstips "Växel": falls due once square 60 has been passed.
         if (p.bill > 0) {
             p.billDue += p.bill;
@@ -759,7 +770,7 @@ void GameEngine::resolveLanding(Player &p, int depth)
         break;
     case SquareType::StockLevy: {
         Money levy = 0;
-        for (const QString &id : std::as_const(p.stocks)) {
+        for (const QString &id : std::as_const(purse(p).stocks)) {
             if (const StockType *st = m_securities.stock(id); st && (st->percent == 30 || st->percent == 40))
                 levy += st->face * sq.percent / 100;
         }
@@ -774,14 +785,14 @@ void GameEngine::resolveLanding(Player &p, int depth)
         // There is one free share ("Gratisaktie i Finanstidningen"); nothing
         // happens while another player holds it.
         if (const StockType *st = m_securities.freeStock(); st && !securityHeld(st->id)) {
-            p.stocks.append(st->id);
+            purse(p).stocks.append(st->id);
             emitEvent(QStringLiteral("stockReceived"), {{QStringLiteral("player"), p.id}, {QStringLiteral("stock"), st->id}});
         }
         break;
     case SquareType::FreeBond:
         // Likewise the free bond, number 1.
         if (const BondType *bt = m_securities.freeBond(); bt && !securityHeld(bt->id)) {
-            p.bonds.append(bt->id);
+            purse(p).bonds.append(bt->id);
             emitEvent(QStringLiteral("bondReceived"), {{QStringLiteral("player"), p.id}, {QStringLiteral("bond"), bt->id}});
         }
         break;
@@ -823,7 +834,7 @@ void GameEngine::landOnProperty(Player &p, const Square &sq, int depth)
         // cabin goes to the first player who lands on it (rule k).
         if (kind != QLatin1StringView("cabin") || !isCurrent)
             return;
-        if (p.cash >= sq.price) {
+        if (purse(p).cash >= sq.price) {
             m_state.pendingSquare = sq.number;
             setPhase(Phase::AwaitBuyDecision);
             emitEvent(QStringLiteral("buyOffered"),
@@ -966,7 +977,7 @@ void GameEngine::collectPool(Player &p, int square)
     const Money pool = m_state.pools.take(square);
     if (pool <= 0)
         return;
-    p.cash += pool;
+    purse(p).cash += pool;
     emitEvent(QStringLiteral("poolCollected"),
               {{QStringLiteral("player"), p.id}, {QStringLiteral("square"), square}, {QStringLiteral("amount"), pool}});
 }
@@ -1005,10 +1016,15 @@ void GameEngine::bankDay(Player &p)
     for (Player *o : who) {
         if (o->deposit > 0)
             bankPays(*o, o->deposit * m_rules.interestPercent / 100, QStringLiteral("interest"));
-        payBankDividends(*o);
+        // The cartel's shares pay once, to the director.
+        if (!forAll || !cartelMemberOnly(*o))
+            payBankDividends(*o);
         if (m_state.phase == Phase::GameOver)
             return;
     }
+    // In a cartel only the director buys.
+    if (forAll)
+        who.removeIf([this](const Player *o) { return cartelMemberOnly(*o); });
     const bool isCurrent = p.id == m_state.currentPlayerId();
     if (!forAll) {
         if (isCurrent)
@@ -1023,7 +1039,7 @@ void GameEngine::bankDay(Player &p)
         if (isCurrent)
             m_state.bondPurchase = true;
         for (Player *o : who) {
-            if (o == &p)
+            if (o == &p && isCurrent)
                 continue;
             Choice c;
             c.kind = QStringLiteral("buyBond");
@@ -1224,7 +1240,7 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
     } else if (is("payPerStock")) {
         const QJsonObject byPercent = e.value(QStringLiteral("byPercent")).toObject();
         Money total = 0;
-        for (const QString &id : std::as_const(p.stocks)) {
+        for (const QString &id : std::as_const(purse(p).stocks)) {
             const StockType *st = m_securities.stock(id);
             if (st && !(st->free && e.value(QStringLiteral("exceptFree")).toBool()))
                 total += byPercent.value(QString::number(st->percent)).toInteger();
@@ -1234,10 +1250,11 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
     } else if (is("forfeitStocks")) {
         const QList<int> percents = intList(e.value(QStringLiteral("percents")));
         QJsonArray lost;
-        for (qsizetype i = p.stocks.size() - 1; i >= 0; --i) {
-            const StockType *st = m_securities.stock(p.stocks.at(i));
+        QStringList &stocks = purse(p).stocks;
+        for (qsizetype i = stocks.size() - 1; i >= 0; --i) {
+            const StockType *st = m_securities.stock(stocks.at(i));
             if (st && !st->free && percents.contains(st->percent))
-                lost.append(p.stocks.takeAt(i));
+                lost.append(stocks.takeAt(i));
         }
         if (!lost.isEmpty())
             emitEvent(QStringLiteral("stocksForfeited"), {{QStringLiteral("player"), p.id}, {QStringLiteral("stocks"), lost}});
@@ -1263,7 +1280,7 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
         if (useImmunity(p))
             return;
         const Money bail = e.value(QStringLiteral("bail")).toInteger();
-        if (p.cash >= bail) {
+        if (purse(p).cash >= bail) {
             Choice c;
             c.kind = QStringLiteral("bail");
             c.player = p.id;
@@ -1343,7 +1360,7 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
             return;
         holder->bonds.removeOne(bond);
         emitEvent(QStringLiteral("freeBondWon"), {{QStringLiteral("player"), p.id}, {QStringLiteral("holder"), holder->id}, {QStringLiteral("bond"), bond}});
-        if (holder == &p)
+        if (holder == &purse(p))
             bankPays(p, e.value(QStringLiteral("prize")).toInteger(), QStringLiteral("bondPrize"));
         else
             transfer(p, holder, e.value(QStringLiteral("otherwisePayOwner")).toInteger(), QStringLiteral("freeBond"));
@@ -1384,20 +1401,22 @@ void GameEngine::changeCash(Player &p, Money delta, const QString &reason)
 {
     if (delta == 0 || p.bankrupt)
         return;
+    // A cartel member's money is the cartel's, kept by the director.
+    Player &w = purse(p);
     Money paid = 0;
     if (delta < 0) {
-        paid = collect(p, -delta);
-        p.cash -= paid;
+        paid = collect(w, -delta);
+        w.cash -= paid;
     } else {
-        p.cash += delta;
+        w.cash += delta;
     }
     emitEvent(QStringLiteral("cashChanged"),
               {{QStringLiteral("player"), p.id},
                {QStringLiteral("delta"), delta < 0 ? -paid : delta},
-               {QStringLiteral("cash"), p.cash},
+               {QStringLiteral("cash"), w.cash},
                {QStringLiteral("reason"), reason}});
     if (delta < 0 && paid < -delta)
-        declareBankrupt(p);
+        declareBankrupt(w);
 }
 
 bool GameEngine::bankPays(Player &p, Money amount, const QString &reason)
@@ -1418,11 +1437,16 @@ Money GameEngine::transfer(Player &from, Player *to, Money amount, const QString
 {
     if (amount <= 0 || from.bankrupt)
         return 0;
+    // Between members of the cartel no money changes hands.
+    Player &payer = purse(from);
+    Player *payee = to ? &purse(*to) : nullptr;
+    if (payee == &payer)
+        return amount;
     // Rule u: a creditor gets what the debtor has, no more.
-    const Money paid = collect(from, amount);
-    from.cash -= paid;
-    if (to)
-        to->cash += paid;
+    const Money paid = collect(payer, amount);
+    payer.cash -= paid;
+    if (payee)
+        payee->cash += paid;
     QJsonObject ev{{QStringLiteral("from"), from.id},
                    {QStringLiteral("to"), to ? to->id : NoPlayer},
                    {QStringLiteral("amount"), paid},
@@ -1431,7 +1455,7 @@ Money GameEngine::transfer(Player &from, Player *to, Money amount, const QString
         ev.insert(QStringLiteral("owed"), amount);
     emitEvent(QStringLiteral("cashTransferred"), ev);
     if (paid < amount)
-        declareBankrupt(from);
+        declareBankrupt(payer);
     return paid;
 }
 
@@ -1444,6 +1468,12 @@ Money GameEngine::collect(Player &p, Money amount)
 
 void GameEngine::raiseCash(Player &p, Money amount)
 {
+    // A cartel's debts may also be paid from the director's salary.
+    if (m_state.cartel.director == p.id && m_state.cartel.salary > 0) {
+        const Money use = qMin(m_state.cartel.salary, amount - p.cash);
+        m_state.cartel.salary -= use;
+        p.cash += use;
+    }
     // Use bank deposits first.
     if (p.deposit > 0) {
         const Money use = qMin(p.deposit, amount - p.cash);
@@ -1455,7 +1485,7 @@ void GameEngine::raiseCash(Player &p, Money amount)
         int square = 0;
         Money best = 0;
         for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
-            if (it.value() != p.id || m_state.mortgages.contains(it.key()))
+            if (!samePurse(it.value(), p.id) || m_state.mortgages.contains(it.key()))
                 continue;
             const Money v = mortgageValue(it.key());
             if (v > 0 && (best == 0 || v < best)) {
@@ -1476,7 +1506,7 @@ void GameEngine::raiseCash(Player &p, Money amount)
         QString stock;
         Money best = 0;
         for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
-            const Money v = it.value() == p.id ? saleValue(it.key()) - m_state.mortgages.value(it.key(), 0) : 0;
+            const Money v = samePurse(it.value(), p.id) ? saleValue(it.key()) - m_state.mortgages.value(it.key(), 0) : 0;
             if (v > 0 && (best == 0 || v < best)) {
                 best = v;
                 square = it.key();
@@ -1510,10 +1540,10 @@ void GameEngine::sellToBank(Player &p, int square, const QString &stock, Money a
         m_state.mortgages.remove(square);
         ev.insert(QStringLiteral("square"), square);
     } else {
-        p.stocks.removeOne(stock);
+        purse(p).stocks.removeOne(stock);
         ev.insert(QStringLiteral("stock"), stock);
     }
-    p.cash += amount;
+    purse(p).cash += amount;
     emitEvent(QStringLiteral("soldToBank"), ev);
     // Rule g: the owner takes the entrance money of a place the bank buys back.
     if (square)
@@ -1541,14 +1571,15 @@ void GameEngine::payBankDividends(Player &p, const QList<int> &exceptPercents, b
         return;
     }
     Money total = 0;
-    for (const QString &id : std::as_const(p.stocks)) {
+    QStringList &stocks = purse(p).stocks;
+    for (const QString &id : std::as_const(stocks)) {
         const StockType *st = m_securities.stock(id);
         if (st && !exceptPercents.contains(st->percent))
             total += st->dividend;
     }
     bankPays(p, total, QStringLiteral("dividend"));
     // The free share goes back after the bank has paid its dividend.
-    if (const StockType *free = m_securities.freeStock(); returnFreeShare && free && p.stocks.removeOne(free->id))
+    if (const StockType *free = m_securities.freeStock(); returnFreeShare && free && stocks.removeOne(free->id))
         emitEvent(QStringLiteral("stockReturned"), {{QStringLiteral("player"), p.id}, {QStringLiteral("stock"), free->id}});
 }
 
@@ -1618,7 +1649,7 @@ void GameEngine::startAuction(Player &p)
     const int n = static_cast<int>(m_state.players.size());
     for (int i = 0; i < n; ++i) {
         const Player &o = m_state.players[static_cast<std::size_t>((m_state.currentIndex + i) % n)];
-        if (!o.bankrupt)
+        if (!o.bankrupt && (!m_state.cartel.has(o.id) || m_state.cartel.director == o.id))
             m_state.auctionBidders.append(o.id);
     }
     setPhase(Phase::AwaitBids);
@@ -1639,6 +1670,7 @@ GameEngine::Result GameEngine::placeBid(const Command &cmd)
     emitEvent(QStringLiteral("bidPlaced"), {{QStringLiteral("player"), cmd.player}, {QStringLiteral("pass"), amount == 0}});
     if (m_state.auctionBidders.isEmpty())
         finishAuction();
+    afterCommand();
     refreshOffers();
     emit stateChanged();
     return {};
@@ -1727,6 +1759,20 @@ void GameEngine::declareBankrupt(Player &p)
 {
     if (p.bankrupt)
         return;
+    // A cartel that cannot pay: all its members leave the game.
+    if (m_state.cartel.has(p.id)) {
+        const QList<PlayerId> members = m_state.cartel.members;
+        emitEvent(QStringLiteral("cartelBankrupt"), {{QStringLiteral("director"), m_state.cartel.director}});
+        m_state.cartel.director = NoPlayer;
+        m_state.cartel.members.clear();
+        m_state.cartel.salary = 0;
+        m_state.cartel.dissolvePending = false;
+        for (PlayerId id : members) {
+            if (Player *m = m_state.findPlayer(id))
+                declareBankrupt(*m);
+        }
+        return;
+    }
     // Rule u: the bank takes over whatever is left.
     p.bankrupt = true;
     p.cash = 0;
@@ -1762,7 +1808,10 @@ void GameEngine::declareBankrupt(Player &p)
 
 void GameEngine::checkShareVictory(Player &p)
 {
-    // The object of the game: own every share except the free share.
+    // The object of the game: own every share except the free share. A
+    // cartel's shares are sold when it is dissolved, so they do not count.
+    if (m_state.cartel.has(p.id))
+        return;
     for (const StockType &st : m_securities.stocks) {
         if (!st.free && !p.stocks.contains(st.id))
             return;
@@ -1778,6 +1827,231 @@ void GameEngine::endGame(PlayerId winner, const QString &reason)
     m_state.phase = Phase::GameOver;
     m_state.choices.clear();
     emitEvent(QStringLiteral("gameOver"), {{QStringLiteral("winner"), winner}, {QStringLiteral("reason"), reason}});
+}
+
+// --- The cartel (optional addition) ---------------------------------------
+
+Player &GameEngine::purse(Player &p)
+{
+    if (m_state.cartel.has(p.id) && m_state.cartel.director != p.id) {
+        if (Player *d = m_state.findPlayer(m_state.cartel.director))
+            return *d;
+    }
+    return p;
+}
+
+const Player &GameEngine::purse(const Player &p) const
+{
+    if (m_state.cartel.has(p.id) && m_state.cartel.director != p.id) {
+        if (const Player *d = m_state.findPlayer(m_state.cartel.director))
+            return *d;
+    }
+    return p;
+}
+
+bool GameEngine::samePurse(PlayerId a, PlayerId b) const
+{
+    if (a == NoPlayer || b == NoPlayer)
+        return false;
+    return a == b || (m_state.cartel.has(a) && m_state.cartel.has(b));
+}
+
+void GameEngine::noteCartelPlot(const Player &p, int square)
+{
+    if (m_state.cartel.has(p.id) && !m_state.cartel.plots.contains(square))
+        m_state.cartel.plots.append(square);
+}
+
+void GameEngine::afterCommand()
+{
+    if (m_state.phase == Phase::GameOver || !m_state.choices.isEmpty()
+        || (m_state.phase != Phase::AwaitRoll && m_state.phase != Phase::AwaitEndTurn))
+        return;
+    if (m_state.cartel.dissolvePending)
+        dissolveCartel();
+    else
+        offerCartel();
+}
+
+void GameEngine::offerCartel()
+{
+    // When a player owns the industrial plots 41–43 or the 100 000 kr share,
+    // the others may join a cartel against that player; not those in prison.
+    Cartel &k = m_state.cartel;
+    if (!m_rules.cartel || k.used || k.inviting != NoPlayer)
+        return;
+    const Deed *g = groupDeed();
+    for (const Player &t : m_state.players) {
+        if (t.bankrupt || k.offered.contains(t.id))
+            continue;
+        bool leads = g && t.stocks.contains(g->requiresStock);
+        if (!leads && g) {
+            leads = std::all_of(g->squares.cbegin(), g->squares.cend(), [&](int s) { return m_state.ownerOf(s) == t.id; });
+        }
+        if (!leads)
+            continue;
+        QList<PlayerId> asked;
+        for (const Player &o : m_state.players) {
+            if (o.id != t.id && !o.bankrupt && !inPrison(o))
+                asked.append(o.id);
+        }
+        k.offered.append(t.id);
+        if (asked.size() < 2)
+            continue;
+        k.inviting = t.id;
+        k.joined.clear();
+        emitEvent(QStringLiteral("cartelProposed"), {{QStringLiteral("target"), t.id}});
+        for (PlayerId id : asked) {
+            Choice c;
+            c.kind = QStringLiteral("joinCartel");
+            c.player = id;
+            c.options = {QStringLiteral("join"), QStringLiteral("stayOut")};
+            c.data = {{QStringLiteral("target"), t.id}, {QStringLiteral("salary"), m_rules.cartelSalary}};
+            pushChoice(c);
+        }
+        return;
+    }
+}
+
+void GameEngine::answerCartel(PlayerId id, bool join)
+{
+    Cartel &k = m_state.cartel;
+    if (join)
+        k.joined.append(id);
+    for (const Choice &c : std::as_const(m_state.choices)) {
+        if (c.kind == QLatin1StringView("joinCartel"))
+            return; // still waiting for others
+    }
+    const PlayerId target = k.inviting;
+    k.inviting = NoPlayer;
+    if (k.joined.size() < 2) {
+        emitEvent(QStringLiteral("cartelNotFormed"), {{QStringLiteral("target"), target}});
+        k.joined.clear();
+        return;
+    }
+    // The director is chosen by lot; the others pay towards the salary and
+    // hand over all their cash, shares and bonds. Everyone to square 1.
+    k.members = k.joined;
+    k.joined.clear();
+    k.target = target;
+    k.director = k.members.at(static_cast<int>(m_rng.bounded(static_cast<quint32>(k.members.size()))));
+    k.used = true;
+    k.salary = 0;
+    k.plots.clear();
+    k.buildings.clear();
+    Player *d = m_state.findPlayer(k.director);
+    QJsonArray members;
+    for (PlayerId id : std::as_const(k.members)) {
+        Player *m = m_state.findPlayer(id);
+        members.append(id);
+        if (m == d)
+            continue;
+        const Money salary = qMin(qMax<Money>(0, m->cash), m_rules.cartelSalary);
+        m->cash -= salary;
+        k.salary += salary;
+        d->cash += m->cash;
+        m->cash = 0;
+        d->stocks.append(m->stocks);
+        d->bonds.append(m->bonds);
+        m->stocks.clear();
+        m->bonds.clear();
+    }
+    k.startLaps = d->laps;
+    emitEvent(QStringLiteral("cartelFormed"),
+              {{QStringLiteral("director"), k.director},
+               {QStringLiteral("target"), target},
+               {QStringLiteral("members"), members},
+               {QStringLiteral("salary"), k.salary}});
+    for (PlayerId id : std::as_const(k.members)) {
+        Player *m = m_state.findPlayer(id);
+        if (m->position != 1)
+            movePlayer(*m, {1}, QStringLiteral("jump"), false);
+    }
+}
+
+Money GameEngine::bankValue(const Deed &d, bool built) const
+{
+    // What the bank gives for a plot it takes back from a cartel: the
+    // buy-back value, or for plots it does not buy back, the loan value.
+    if (d.buyBack) {
+        if (const auto v = built ? d.buyBack->built : d.buyBack->plain)
+            return *v;
+    }
+    if (d.loan) {
+        if (const auto v = built && d.loan->built ? d.loan->built : d.loan->plain)
+            return *v;
+    }
+    return 0;
+}
+
+void GameEngine::dissolveCartel()
+{
+    Cartel &k = m_state.cartel;
+    k.dissolvePending = false;
+    Player *d = m_state.findPlayer(k.director);
+    if (!d)
+        return;
+    // Securities, and plots and buildings bought while it existed, are sold
+    // to the bank; then the cash is shared equally among the members.
+    Money sold = 0;
+    for (const QString &id : std::as_const(d->stocks)) {
+        if (const StockType *st = m_securities.stock(id))
+            sold += stockBuyBack(*st);
+    }
+    for (const QString &id : std::as_const(d->bonds)) {
+        if (const BondType *bt = m_securities.bond(id))
+            sold += bt->face;
+    }
+    d->stocks.clear();
+    d->bonds.clear();
+    for (int square : std::as_const(k.plots)) {
+        if (!samePurse(m_state.ownerOf(square), d->id))
+            continue;
+        const Deed *deed = deedAt(square);
+        const bool built = m_state.buildings.value(square, 0) > 0;
+        sold += qMax<Money>(0, (deed ? bankValue(*deed, built) : 0) - m_state.mortgages.value(square, 0));
+        if (Player *owner = m_state.findPlayer(m_state.ownerOf(square)))
+            collectPool(*owner, square);
+        m_state.owners.remove(square);
+        m_state.buildings.remove(square);
+        m_state.mortgages.remove(square);
+    }
+    for (int square : std::as_const(k.buildings)) {
+        if (!m_state.buildings.contains(square) || !samePurse(m_state.ownerOf(square), d->id))
+            continue;
+        if (const Deed *deed = deedAt(square))
+            sold += qMax<Money>(0, bankValue(*deed, true) - bankValue(*deed, false));
+        m_state.buildings.remove(square);
+    }
+    checkGroup();
+    const Money total = d->cash + sold;
+    const Money share = total / qMax<qsizetype>(1, k.members.size());
+    QJsonArray members;
+    for (PlayerId id : std::as_const(k.members)) {
+        Player *m = m_state.findPlayer(id);
+        members.append(id);
+        if (m && !m->bankrupt)
+            m->cash = share;
+    }
+    // The director's salary.
+    d->cash += k.salary;
+    emitEvent(QStringLiteral("cartelDissolved"),
+              {{QStringLiteral("director"), d->id},
+               {QStringLiteral("members"), members},
+               {QStringLiteral("sold"), sold},
+               {QStringLiteral("share"), share},
+               {QStringLiteral("salary"), k.salary}});
+    const QList<PlayerId> was = k.members;
+    k.director = NoPlayer;
+    k.members.clear();
+    k.salary = 0;
+    k.plots.clear();
+    k.buildings.clear();
+    for (PlayerId id : was) {
+        Player *m = m_state.findPlayer(id);
+        if (m && !m->bankrupt && m->position != 1)
+            movePlayer(*m, {1}, QStringLiteral("jump"), false);
+    }
 }
 
 // --- Koncernen (rule v) ----------------------------------------------------
@@ -1809,8 +2083,10 @@ void GameEngine::buyGroup(Player &p, Money price)
     }
     p.cash -= price;
     m_state.groupOwner = p.id;
-    for (int square : g->squares)
+    for (int square : g->squares) {
         m_state.owners.insert(square, p.id);
+        noteCartelPlot(p, square);
+    }
     emitEvent(QStringLiteral("groupBought"), {{QStringLiteral("player"), p.id}, {QStringLiteral("price"), price}});
 }
 
@@ -1855,7 +2131,7 @@ Money GameEngine::rentFor(const Player &payer, int square, int *discountPercent)
         return base;
     // Rule s: 10 % off per share the payer owns in a built-on property.
     int shares = 0;
-    for (const QString &id : payer.stocks) {
+    for (const QString &id : purse(payer).stocks) {
         const StockType *st = m_securities.stock(id);
         shares += st && st->squares.contains(square) ? 1 : 0;
     }
@@ -1877,13 +2153,19 @@ int GameEngine::buildingsLeft(const QString &type) const
 
 bool GameEngine::canDoBusiness(const Player &p) const
 {
-    return !p.bankrupt && p.id == m_state.currentPlayerId()
+    return !p.bankrupt && p.id == m_state.currentPlayerId() && !cartelMemberOnly(p)
         && (m_state.phase == Phase::AwaitRoll || m_state.phase == Phase::AwaitEndTurn);
+}
+
+bool GameEngine::cartelMemberOnly(const Player &p) const
+{
+    // The director alone does the cartel's business.
+    return m_state.cartel.has(p.id) && m_state.cartel.director != p.id;
 }
 
 bool GameEngine::inTurn(const Player &p) const
 {
-    return !p.bankrupt && p.id == m_state.currentPlayerId() && m_state.phase != Phase::Lobby
+    return !p.bankrupt && p.id == m_state.currentPlayerId() && !cartelMemberOnly(p) && m_state.phase != Phase::Lobby
         && m_state.phase != Phase::GameOver && m_state.phase != Phase::AwaitBids && m_state.phase != Phase::AwaitChoice;
 }
 
@@ -1965,7 +2247,7 @@ QList<Offer> GameEngine::computeLoans(const Player &p) const
     if (!inTurn(p))
         return offers;
     for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
-        if (it.value() != p.id)
+        if (!samePurse(it.value(), p.id))
             continue;
         Offer o;
         o.square = it.key();
@@ -2021,14 +2303,14 @@ QList<Offer> GameEngine::computeSales(const Player &p) const
 bool GameEngine::canDeposit(const Player &p) const
 {
     // Rule m: in the bank (or the branch) after the first lap, not again until a lap later.
-    return canDoBusiness(p) && m_rules.isBuySquare(p.position) && p.laps >= 1 && p.cash > 0
+    return canDoBusiness(p) && !m_state.cartel.has(p.id) && m_rules.isBuySquare(p.position) && p.laps >= 1 && p.cash > 0
         && (p.depositLap < 0 || p.laps > p.depositLap);
 }
 
 bool GameEngine::canWithdraw(const Player &p) const
 {
     // Rule b: a full lap between a deposit and a withdrawal.
-    return canDoBusiness(p) && m_rules.isBuySquare(p.position) && p.deposit > 0
+    return canDoBusiness(p) && !m_state.cartel.has(p.id) && m_rules.isBuySquare(p.position) && p.deposit > 0
         && (p.depositLap < 0 || p.laps > p.depositLap);
 }
 
@@ -2049,7 +2331,7 @@ QList<Offer> GameEngine::computeBuilds(const Player &p) const
         if (seen.contains(square))
             return;
         const Deed *d = deedAt(square);
-        if (!d || !kinds.contains(d->kind) || d->building.isEmpty() || m_state.ownerOf(square) != p.id
+        if (!d || !kinds.contains(d->kind) || d->building.isEmpty() || !samePurse(m_state.ownerOf(square), p.id)
             || m_state.buildings.value(square, 0) > 0 || m_state.mortgages.contains(square)
             || buildingsLeft(d->building) <= 0)
             return;

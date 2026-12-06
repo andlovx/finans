@@ -56,6 +56,30 @@ void place(GameEngine &e, PlayerId id, int square)
     e.refreshOffers();
 }
 
+// Three players; Anna holds the 100 000 kr share, Bertil and Cecilia form a
+// cartel against her after Anna's first throw (3 + 4: Rådhusgatan, 8).
+std::unique_ptr<GameEngine> makeCartel(QList<QList<int>> rolls)
+{
+    rolls.prepend({3, 4});
+    auto e = makeEngine(std::move(rolls));
+    e->addPlayer(QStringLiteral("Cecilia"), QStringLiteral("boat_green"), false);
+    e->start();
+    e->stateForTesting().players[0].stocks = {QStringLiteral("koncernen-100000")};
+    e->refreshOffers();
+    Command roll;
+    roll.type = CommandType::RollDice;
+    roll.player = 0;
+    e->apply(roll);
+    for (PlayerId id : {1, 2}) {
+        Command c;
+        c.type = CommandType::Choose;
+        c.player = id;
+        c.args.insert(QStringLiteral("option"), QStringLiteral("join"));
+        e->apply(c);
+    }
+    return e;
+}
+
 Money offerPrice(const QList<Offer> &offers, const QString &kind, const QString &stock)
 {
     for (const Offer &o : offers) {
@@ -791,21 +815,136 @@ private slots:
         QCOMPARE(e->state().players[1].cash, Money(13750));
     }
 
+    // --- Step 5: the cartel ------------------------------------------------
+
+    void cartelFormsAgainstTheLeader()
+    {
+        auto e = makeEngine({{3, 4}});
+        e->addPlayer(QStringLiteral("Cecilia"), QStringLiteral("boat_green"), false);
+        e->start();
+        e->stateForTesting().players[0].stocks = {QStringLiteral("koncernen-100000")};
+        e->stateForTesting().players[2].stocks = {QStringLiteral("sagverket-10000")};
+        e->refreshOffers();
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->state().phase == Phase::AwaitChoice);
+        QCOMPARE(e->state().choices.size(), 2);
+        QCOMPARE(e->state().choices.first().kind, QStringLiteral("joinCartel"));
+        QVERIFY(e->apply(choose(1, QStringLiteral("join"))).ok);
+        QVERIFY(e->apply(choose(2, QStringLiteral("join"))).ok);
+        const Cartel &k = e->state().cartel;
+        QVERIFY(k.active());
+        QCOMPARE(k.members, (QList<PlayerId>{1, 2}));
+        QCOMPARE(k.target, 0);
+        QCOMPARE(k.salary, Money(1000));
+        const Player &d = e->state().players[static_cast<std::size_t>(k.director)];
+        const Player &m = e->state().players[static_cast<std::size_t>(k.director == 1 ? 2 : 1)];
+        QCOMPARE(d.cash, Money(2 * 13750 - 1000));
+        QCOMPARE(d.stocks, QStringList{QStringLiteral("sagverket-10000")});
+        QCOMPARE(m.cash, Money(0));
+        QVERIFY(m.stocks.isEmpty());
+        QVERIFY(e->state().phase == Phase::AwaitEndTurn);
+    }
+
+    void noCartelWithoutTwoMembers()
+    {
+        auto e = makeEngine({{3, 4}});
+        e->addPlayer(QStringLiteral("Cecilia"), QStringLiteral("boat_green"), false);
+        e->start();
+        e->stateForTesting().players[0].stocks = {QStringLiteral("koncernen-100000")};
+        e->refreshOffers();
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->apply(choose(1, QStringLiteral("join"))).ok);
+        QVERIFY(e->apply(choose(2, QStringLiteral("stayOut"))).ok);
+        QVERIFY(!e->state().cartel.active());
+        // Not asked again about the same player.
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->state().choices.isEmpty());
+    }
+
+    void cartelMembersShareOneTill()
+    {
+        // Anna owns Rådhusgatan: Bertil's rent comes out of the cartel's money.
+        auto e = makeCartel({{3, 4}});
+        e->stateForTesting().owners.insert(8, 0);
+        const PlayerId director = e->state().cartel.director;
+        const Money before = e->state().players[static_cast<std::size_t>(director)].cash;
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
+        QCOMPARE(e->state().players[static_cast<std::size_t>(director)].cash, before - 500);
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 500));
+        // Only the director does business.
+        place(*e, 1, 50);
+        QCOMPARE(e->state().purchases.isEmpty(), director != 1);
+    }
+
+    void cartelIsDissolvedAfterTheDirectorsSecondLap()
+    {
+        auto e = makeCartel({{2, 2}});
+        GameState &s = e->stateForTesting();
+        const PlayerId director = s.cartel.director;
+        s.players[static_cast<std::size_t>(director)].laps = s.cartel.startLaps + 1;
+        s.players[static_cast<std::size_t>(director)].stocks = {QStringLiteral("sagverket-10000")};
+        s.owners.insert(14, director); // bought by the cartel
+        s.cartel.plots = {14};
+        s.currentIndex = director;
+        s.phase = Phase::AwaitRoll;
+        e->putCardOnTopForTesting(DeckType::Borstips, QStringLiteral("arvt-10000"));
+        place(*e, director, 57);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, director)).ok); // past 60 to 1
+        QVERIFY(!e->state().cartel.active());
+        QVERIFY(e->state().cartel.used);
+        // 26 500 kr + 10 000 kr inherited + 10 000 kr for the share + 4 000 kr
+        // loan value for Strandvägen (residential plots are not bought back).
+        const Money share = (2 * 13750 - 1000 + 10000 + 10000 + 4000) / 2;
+        for (PlayerId id : {1, 2}) {
+            const Player &m = e->state().players[static_cast<std::size_t>(id)];
+            QCOMPARE(m.cash, share + (id == director ? 1000 : 0));
+            QCOMPARE(m.position, 1);
+            QVERIFY(m.stocks.isEmpty());
+        }
+        QCOMPARE(e->state().ownerOf(14), NoPlayer);
+    }
+
+    void aBankruptCartelTakesAllItsMembers()
+    {
+        // Anna has a house on Rådhusgatan (5 000 kr); the cartel has only the salary.
+        auto e = makeCartel({{3, 4}});
+        GameState &s = e->stateForTesting();
+        s.owners.insert(8, 0);
+        s.buildings.insert(8, 1);
+        s.players[static_cast<std::size_t>(s.cartel.director)].cash = 0;
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
+        QVERIFY(e->state().players[1].bankrupt);
+        QVERIFY(e->state().players[2].bankrupt);
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 1000));
+        QVERIFY(e->state().phase == Phase::GameOver);
+        QCOMPARE(e->state().winner, 0);
+    }
+
     void basicAiPlaysWholeTurns_data()
     {
         QTest::addColumn<quint32>("seed");
+        QTest::addColumn<bool>("leader"); // Anna starts with the 100 000 kr share: a cartel
         for (quint32 seed : {1u, 2u, 3u, 42u, 1000u, 31337u})
-            QTest::addRow("seed %u", seed) << seed;
+            QTest::addRow("seed %u", seed) << seed << false;
+        for (quint32 seed : {7u, 8u, 9u, 10u})
+            QTest::addRow("cartel, seed %u", seed) << seed << true;
     }
 
     void basicAiPlaysWholeTurns()
     {
         QFETCH(quint32, seed);
+        QFETCH(bool, leader);
         Rules rules;
         auto e = GameEngine::createDefault(rules, seed);
         for (const char *name : {"Anna", "Bertil", "Cecilia"})
             e->addPlayer(QString::fromLatin1(name), QStringLiteral("car_blue"), true);
         e->start();
+        if (leader) {
+            e->stateForTesting().players[0].stocks = {QStringLiteral("koncernen-100000")};
+            e->refreshOffers();
+        }
         ai::BasicAi bot;
         QHash<QString, int> counts;
         connect(e.get(), &GameEngine::eventOccurred, this,

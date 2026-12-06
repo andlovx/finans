@@ -120,6 +120,60 @@ Choice Choice::fromJson(const QJsonObject &o)
 }
 
 namespace {
+QJsonArray intArray(const QList<int> &l)
+{
+    QJsonArray a;
+    for (int v : l)
+        a.append(v);
+    return a;
+}
+
+QList<int> intList(const QJsonValue &v)
+{
+    QList<int> out;
+    for (const QJsonValue &e : v.toArray())
+        out.append(e.toInt());
+    return out;
+}
+} // namespace
+
+QJsonObject Cartel::toJson() const
+{
+    return {
+        {QStringLiteral("director"), director},
+        {QStringLiteral("members"), intArray(members)},
+        {QStringLiteral("target"), target},
+        {QStringLiteral("startLaps"), startLaps},
+        {QStringLiteral("salary"), salary},
+        {QStringLiteral("plots"), intArray(plots)},
+        {QStringLiteral("buildings"), intArray(buildings)},
+        {QStringLiteral("used"), used},
+        {QStringLiteral("dissolvePending"), dissolvePending},
+        {QStringLiteral("inviting"), inviting},
+        {QStringLiteral("joined"), intArray(joined)},
+        {QStringLiteral("offered"), intArray(offered)},
+    };
+}
+
+Cartel Cartel::fromJson(const QJsonObject &o)
+{
+    Cartel c;
+    c.director = o.value(QStringLiteral("director")).toInt(NoPlayer);
+    c.members = intList(o.value(QStringLiteral("members")));
+    c.target = o.value(QStringLiteral("target")).toInt(NoPlayer);
+    c.startLaps = o.value(QStringLiteral("startLaps")).toInt();
+    c.salary = o.value(QStringLiteral("salary")).toInteger();
+    c.plots = intList(o.value(QStringLiteral("plots")));
+    c.buildings = intList(o.value(QStringLiteral("buildings")));
+    c.used = o.value(QStringLiteral("used")).toBool();
+    c.dissolvePending = o.value(QStringLiteral("dissolvePending")).toBool();
+    c.inviting = o.value(QStringLiteral("inviting")).toInt(NoPlayer);
+    c.joined = intList(o.value(QStringLiteral("joined")));
+    c.offered = intList(o.value(QStringLiteral("offered")));
+    return c;
+}
+
+namespace {
 QJsonArray toArray(const QList<Offer> &offers)
 {
     QJsonArray a;
@@ -234,6 +288,7 @@ QJsonObject GameState::toJson() const
         {QStringLiteral("headline"), headline},
         {QStringLiteral("pools"), poolMap},
         {QStringLiteral("groupOwner"), groupOwner},
+        {QStringLiteral("cartel"), cartel.toJson()},
     };
 }
 
@@ -280,6 +335,7 @@ GameState GameState::fromJson(const QJsonObject &o)
     for (auto it = poolMap.begin(); it != poolMap.end(); ++it)
         s.pools.insert(it.key().toInt(), it.value().toInteger());
     s.groupOwner = o.value(QStringLiteral("groupOwner")).toInt(NoPlayer);
+    s.cartel = Cartel::fromJson(o.value(QStringLiteral("cartel")).toObject());
     return s;
 }
 

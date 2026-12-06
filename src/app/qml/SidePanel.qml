@@ -112,7 +112,9 @@ Rectangle {
         // Green when there is something to buy or bank here.
         FinansButton {
             Layout.fillWidth: true
+            // Cartel members leave all business to the director.
             visible: panel.myTurn && (panel.phase === "awaitRoll" || panel.phase === "awaitEndTurn")
+                     && panel.current.cartel !== "member"
             readonly property bool inBank: GameController.purchases.length > 0 || GameController.canDeposit
                                            || GameController.canWithdraw
             text: inBank ? qsTr("Bank: buy and deposit…") : qsTr("Bank: loans and sales…")
@@ -226,7 +228,9 @@ Rectangle {
                 id: card
                 required property int index
                 readonly property var p: GameController.players[index] || ({})
-                readonly property string status: [card.p.skipTurns > 0 ? qsTr("in prison (%1)").arg(card.p.skipTurns) : "",
+                readonly property string status: [card.p.cartel === "director" ? qsTr("cartel director")
+                                                  : card.p.cartel === "member" ? qsTr("in the cartel") : "",
+                                                  card.p.skipTurns > 0 ? qsTr("in prison (%1)").arg(card.p.skipTurns) : "",
                                                   card.p.prisonPending ? qsTr("to prison after this turn") : "",
                                                   card.p.vehicle ? qsTr("ticket: %1").arg(card.p.vehicle) : ""]
                                                  .filter(s => s.length > 0).join(" · ")

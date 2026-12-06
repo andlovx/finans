@@ -156,6 +156,18 @@ Popup {
                 width: scroll.availableWidth - 32
                 spacing: 4
 
+                Text {
+                    Layout.fillWidth: true
+                    visible: !!popup.a.cartel
+                    wrapMode: Text.WordWrap
+                    text: popup.a.cartel === "director"
+                          ? qsTr("Director of the cartel: the cash, shares and bonds below are the cartel's.")
+                          : qsTr("In the cartel: the director keeps this player's cash, shares and bonds.")
+                    font.pixelSize: 12
+                    font.italic: true
+                    color: Theme.accent
+                }
+
                 // Money
                 AssetRow { label: qsTr("Cash"); value: GameController.formatMoney(popup.a.cash || 0); negative: (popup.a.cash || 0) < 0 }
                 AssetRow { label: qsTr("Deposited in the bank"); value: GameController.formatMoney(popup.a.deposit || 0) }

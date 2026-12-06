@@ -380,6 +380,8 @@ QVariantMap GameController::player(int id) const
     return {
         {QStringLiteral("vehicle"), vehicle ? deedName(vehicle) : QString()},
         {QStringLiteral("prisonPending"), p->prisonPending},
+        {QStringLiteral("cartel"), !m_state.cartel.has(p->id) ? QString()
+                                   : m_state.cartel.director == p->id ? QStringLiteral("director") : QStringLiteral("member")},
         {QStringLiteral("id"), p->id},
         {QStringLiteral("name"), p->name},
         {QStringLiteral("marker"), p->marker},
@@ -509,6 +511,8 @@ QVariantMap GameController::assets(int id) const
              return l;
          }()},
         {QStringLiteral("bill"), static_cast<double>(p->bill + p->billDue)},
+        {QStringLiteral("cartel"), !m_state.cartel.has(p->id) ? QString()
+                                   : m_state.cartel.director == p->id ? QStringLiteral("director") : QStringLiteral("member")},
         {QStringLiteral("plots"), plots},
         {QStringLiteral("stocks"), stocks},
         {QStringLiteral("bonds"), bonds},
@@ -793,6 +797,23 @@ QString GameController::describeEvent(const QJsonObject &ev) const
         return tr("Koncernen is dissolved.");
     if (type == QLatin1StringView("permitUsed"))
         return tr("%1 uses site permit %2; it goes back to the bank.").arg(who, ev.value(QStringLiteral("permit")).toString());
+    if (type == QLatin1StringView("cartelProposed"))
+        return tr("The other players may form a cartel against %1.").arg(playerName(ev.value(QStringLiteral("target")).toInt()));
+    if (type == QLatin1StringView("cartelNotFormed"))
+        return tr("Too few joined: no cartel.");
+    if (type == QLatin1StringView("cartelFormed")) {
+        QStringList names;
+        for (const QJsonValue &v : ev.value(QStringLiteral("members")).toArray())
+            names.append(playerName(v.toInt()));
+        return tr("%1 form a cartel against %2. %3 is its director.")
+            .arg(names.join(QStringLiteral(", ")), playerName(ev.value(QStringLiteral("target")).toInt()),
+                 playerName(ev.value(QStringLiteral("director")).toInt()));
+    }
+    if (type == QLatin1StringView("cartelDissolved"))
+        return tr("The cartel is dissolved: each member gets %1, and %2 collects the salary of %3.")
+            .arg(money("share"), playerName(ev.value(QStringLiteral("director")).toInt()), money("salary"));
+    if (type == QLatin1StringView("cartelBankrupt"))
+        return tr("The cartel cannot pay: all its members leave the game.");
     if (type == QLatin1StringView("bankrupt"))
         return tr("%1 is bankrupt!").arg(who);
     if (type == QLatin1StringView("gameOver")) {
@@ -1042,6 +1063,16 @@ QVariantMap GameController::choice() const
         text = tr("Put up %1 bail and you need not go to prison. A double on your next throw brings the money back.").arg(bail);
         option(QStringLiteral("pay"), tr("Pay %1 bail").arg(bail));
         option(QStringLiteral("prison"), tr("Go to prison"));
+    } else if (c.kind == QLatin1StringView("joinCartel")) {
+        const QString target = playerName(d.value(QStringLiteral("target")).toInt());
+        title = tr("Form a cartel against %1?").arg(target);
+        text = tr("%1 owns the 100 000 kr share or the industrial plots 41–43. Members hand their cash, shares and "
+                  "bonds to a director chosen by lot, who does all their business, and pay %2 towards the director's "
+                  "salary. When the director has gone two laps, the cartel sells its securities and what it bought to "
+                  "the bank and shares the cash equally. If it cannot pay its debts, all members leave the game.")
+                   .arg(target, finans::formatMoney(d.value(QStringLiteral("salary")).toInteger()));
+        option(QStringLiteral("join"), tr("Join the cartel"));
+        option(QStringLiteral("stayOut"), tr("Stay out"));
     } else if (c.kind == QLatin1StringView("buyBond")) {
         title = tr("Good times on square 60");
         text = tr("Every player may buy a bond. Buy one for %1?").arg(price);

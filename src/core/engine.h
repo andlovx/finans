@@ -130,6 +130,17 @@ private:
     const Deed *vehicleDeed(const Player &p) const;
     bool canDoBusiness(const Player &p) const;
     bool inTurn(const Player &p) const;
+    // The cartel (optional addition).
+    Player &purse(Player &p); // whose money a player uses: a member's is the director's
+    const Player &purse(const Player &p) const;
+    bool samePurse(PlayerId a, PlayerId b) const;
+    bool cartelMemberOnly(const Player &p) const; // a member, not the director
+    void noteCartelPlot(const Player &p, int square);
+    void afterCommand();
+    void offerCartel();
+    void answerCartel(PlayerId id, bool join);
+    void dissolveCartel();
+    Money bankValue(const Deed &d, bool built) const;
     QList<Offer> computePurchases(const Player &p) const;
     QList<Offer> computeBuilds(const Player &p) const;
     QList<Offer> computeLoans(const Player &p) const;

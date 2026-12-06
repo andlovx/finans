@@ -44,6 +44,9 @@ QJsonObject Rules::toJson() const
         {QStringLiteral("interestPercent"), interestPercent},
         {QStringLiteral("smallDrawPrizes"), prizes},
         {QStringLiteral("vehicles"), vehicleMap},
+        {QStringLiteral("cartel"), cartel},
+        {QStringLiteral("cartelSalary"), cartelSalary},
+        {QStringLiteral("cartelLaps"), cartelLaps},
     };
 }
 
@@ -74,6 +77,9 @@ Rules Rules::fromJson(const QJsonObject &o)
         for (const QJsonValue &m : v.toArray())
             r.smallDrawPrizes.append(m.toInteger());
     }
+    r.cartel = o.value(QStringLiteral("cartel")).toBool(r.cartel);
+    r.cartelSalary = o.value(QStringLiteral("cartelSalary")).toInteger(r.cartelSalary);
+    r.cartelLaps = o.value(QStringLiteral("cartelLaps")).toInt(r.cartelLaps);
     if (const QJsonValue v = o.value(QStringLiteral("vehicles")); v.isObject()) {
         r.vehicles.clear();
         const QJsonObject vehicleMap = v.toObject();

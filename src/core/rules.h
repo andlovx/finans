@@ -33,6 +33,10 @@ struct Rules {
     QList<Money> smallDrawPrizes = {10000, 5000, 3000};
     // Rule f: the vehicles in the box, per traffic place (deed id). The
     // Airport has none: its ticket is a flight straight to square 44.
+    // The cartel, the rule sheet's optional addition.
+    bool cartel = true;
+    Money cartelSalary = 1000; // per member, towards the director's salary
+    int cartelLaps = 2;        // the director's laps until it is dissolved
     QMap<QString, int> vehicles = {{QStringLiteral("taxi"), 2}, {QStringLiteral("centralstation"), 2}, {QStringLiteral("hamn"), 1}};
 
     // Rules a and b: purchases, deposits and withdrawals happen on these squares
