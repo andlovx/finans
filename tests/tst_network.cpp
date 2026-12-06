@@ -101,6 +101,11 @@ private slots:
         Command roll;
         roll.type = CommandType::RollDice;
         roll.player = 0;
+        Command outOfTurn = roll;
+        outOfTurn.player = 1;
+        QSignalSpy errors(&a, &net::GameClient::errorOccurred);
+        a.sendCommand(outOfTurn); // rejected by the engine: not player 1's turn
+        QVERIFY(errors.wait());
         const int before = events.count();
         a.sendCommand(roll);
         QTRY_VERIFY(events.count() > before);
@@ -110,6 +115,8 @@ private slots:
         QStringList kinds;
         QJsonObject started;
         QStringList eventTypes;
+        QList<QJsonObject> commands;
+        QList<QJsonObject> rejected;
         while (!f.atEnd()) {
             const QByteArray line = f.readLine().trimmed();
             QJsonParseError err;
@@ -120,6 +127,10 @@ private slots:
             kinds.append(kind);
             if (kind == QLatin1StringView("gameStarted"))
                 started = rec;
+            else if (kind == QLatin1StringView("command"))
+                commands.append(rec.value(QStringLiteral("command")).toObject());
+            else if (kind == QLatin1StringView("rejected"))
+                rejected.append(rec);
             else if (kind == QLatin1StringView("event"))
                 eventTypes.append(rec.value(QStringLiteral("event")).toObject().value(QStringLiteral("type")).toString());
         }
@@ -129,6 +140,16 @@ private slots:
         QVERIFY(started.value(QStringLiteral("rules")).isObject());
         QVERIFY(kinds.indexOf(QStringLiteral("gameStarted")) < kinds.indexOf(QStringLiteral("event")));
         QVERIFY(eventTypes.contains(QStringLiteral("diceRolled")));
+
+        QCOMPARE(commands.size(), 2);
+        QCOMPARE(commands.at(0).value(QStringLiteral("player")).toInt(), 1);
+        QCOMPARE(commands.at(1), roll.toJson());
+        QCOMPARE(rejected.size(), 1);
+        QCOMPARE(rejected.constFirst().value(QStringLiteral("command")).toObject().value(QStringLiteral("player")).toInt(), 1);
+        QVERIFY(!rejected.constFirst().value(QStringLiteral("error")).toString().isEmpty());
+        // The accepted roll comes before the dice it caused.
+        const int rollAt = kinds.lastIndexOf(QStringLiteral("command"));
+        QCOMPARE(kinds.at(rollAt + 1), QStringLiteral("event"));
     }
 };
 

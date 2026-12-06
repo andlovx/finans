@@ -49,6 +49,33 @@ private slots:
         QVERIFY(!e->apply(cmd(CommandType::RollDice, 1)).ok);
     }
 
+    void reportsCommandsBeforeTheirEvents()
+    {
+        auto e = makeEngine({{3, 4}});
+        e->start();
+        QStringList order;
+        connect(e.get(), &GameEngine::commandReceived, this, [&](const QJsonObject &c) {
+            order.append(QStringLiteral("command:") + c.value(QStringLiteral("command")).toString());
+        });
+        connect(e.get(), &GameEngine::commandRejected, this, [&](const QJsonObject &, const QString &) {
+            order.append(QStringLiteral("rejected"));
+        });
+        connect(e.get(), &GameEngine::eventOccurred, this, [&](const QJsonObject &ev) {
+            order.append(ev.value(QStringLiteral("type")).toString());
+        });
+
+        QVERIFY(!e->apply(cmd(CommandType::RollDice, 1)).ok);
+        QCOMPARE(order, (QStringList{QStringLiteral("command:") + toString(CommandType::RollDice),
+                                     QStringLiteral("rejected")}));
+
+        order.clear();
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(order.size() > 1);
+        QCOMPARE(order.constFirst(), QStringLiteral("command:") + toString(CommandType::RollDice));
+        QVERIFY(!order.contains(QStringLiteral("rejected")));
+        QVERIFY(order.contains(QStringLiteral("diceRolled")));
+    }
+
     void buyAndPayRent()
     {
         // 1 -> 8 (Rådhusgatan, 2000 kr) for both players.

@@ -56,9 +56,14 @@ public:
 
 signals:
     void eventOccurred(const QJsonObject &event);
+    // Every command passed to apply(), emitted before any events it causes.
+    void commandReceived(const QJsonObject &command);
+    // Emitted after commandReceived when apply() refuses the command.
+    void commandRejected(const QJsonObject &command, const QString &error);
     void stateChanged();
 
 private:
+    Result applyCommand(const Command &cmd);
     Player &current();
     void emitEvent(const QString &type, QJsonObject data = {});
     void setPhase(Phase phase);

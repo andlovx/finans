@@ -136,6 +136,16 @@ QList<int> GameEngine::rollDice()
 
 GameEngine::Result GameEngine::apply(const Command &cmd)
 {
+    const QJsonObject json = cmd.toJson();
+    emit commandReceived(json);
+    Result r = applyCommand(cmd);
+    if (!r.ok)
+        emit commandRejected(json, r.error);
+    return r;
+}
+
+GameEngine::Result GameEngine::applyCommand(const Command &cmd)
+{
     if (m_state.phase == Phase::Lobby)
         return Result::fail(QStringLiteral("Game has not started"));
     if (m_state.phase == Phase::GameOver)

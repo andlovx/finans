@@ -255,6 +255,12 @@ void GameServer::handleStart(ClientInfo &c)
                                              {QStringLiteral("rules"), m_rules.toJson()},
                                              {QStringLiteral("players"), players}});
 
+    connect(m_engine.get(), &GameEngine::commandReceived, this, [this](const QJsonObject &cmd) {
+        writeLog(QStringLiteral("command"), {{QStringLiteral("command"), cmd}});
+    });
+    connect(m_engine.get(), &GameEngine::commandRejected, this, [this](const QJsonObject &cmd, const QString &error) {
+        writeLog(QStringLiteral("rejected"), {{QStringLiteral("command"), cmd}, {QStringLiteral("error"), error}});
+    });
     connect(m_engine.get(), &GameEngine::eventOccurred, this, [this](const QJsonObject &ev) {
         writeLog(QStringLiteral("event"), {{QStringLiteral("event"), ev}});
         broadcast(makeMessage(Event, {{QStringLiteral("event"), ev}}));
@@ -299,6 +305,8 @@ void GameServer::handleCommand(ClientInfo &c, const QJsonObject &msg)
         return;
     }
     if (cmd->player < 0 || cmd->player >= m_seats.size() || m_seats[cmd->player].clientId != c.id) {
+        writeLog(QStringLiteral("rejected"), {{QStringLiteral("command"), cmd->toJson()},
+                                              {QStringLiteral("error"), QStringLiteral("Client %1 does not control that player").arg(c.id)}});
         sendError(c, QStringLiteral("You do not control that player"));
         return;
     }
