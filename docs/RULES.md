@@ -17,7 +17,7 @@ refer to the sheet's "Bestämmelser".
 | Board geometry | | Approximate (`board_layout.json`) |
 | Title deeds ("bevis"), 28 | `images/plots` | **Transcribed** in `deeds.json`: price, building cost, rent with and without the building, loan (= redemption) value, buy-back value, ticket and entrance prices, ticket moves, inheritance tax, permit texts, Koncernen |
 | Shares, 16 | `images/stocks` | **Transcribed** in `securities.json`, one entry per certificate (11 kinds) with face value, rate, dividend, buy-back and the squares they belong to. Two buy-back values look odd but are printed so (Sågverket 10 000 kr and AB Affärscentrum) |
-| Bonds, 12 (numbered 1–12, rule t) | `images/bonds` | **Transcribed** for 1–6: no. 1 is the free bond, 2–6 cost 50 kr. 7–12 are not photographed and marked `unverified` |
+| Bonds, 12 (numbered 1–12, rule t) | `images/bonds` | **Transcribed**: no. 1 is the free bond, 2–12 cost 50 kr (7–12 confirmed by the owner of the game, not photographed) |
 | Finanstidningen headlines, 12 | `images/finanstidningen` | **Transcribed** and translated in `finanstidningen.json`; cards that stay face up are marked `staysFaceUp` |
 | Börstips, 20 | `images/borstips` | **Transcribed** and translated in `borstips.json` |
 | Bank envelopes, 6 | `images/deposit` | Only printed ”Insatt kapital i banken av spelare nr 1–6”; no rules |

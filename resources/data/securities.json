@@ -4,7 +4,7 @@
     "Shares: face is the printed value ('à'), percent the printed dividend rate, dividend the printed dividend, buyBack what the bank pays ('Återköpes för'). squares are the board squares the share belongs to (rule s: rent reduction). One entry per certificate; a value printed on two certificates gets ids ending in -1 and -2.",
     "Two buy-back values look odd but are printed so: Sågverket 10 000 kr (10 000) and AB Affärscentrum 50 000 kr (10 000).",
     "free: the free share ('Gratisaktie i Finanstidningen'), given by square 55, returned after the bank pays its dividend, and not needed to win.",
-    "Bonds: number 1–12 (rule t). Only bonds 1–6 are photographed; 7–12 are assumed to look like 2–6."
+    "Bonds: number 1–12 (rule t)."
   ],
   "stocks": [
     { "id": "affarscentrum-50000-1",   "company": "AB Affärscentrum",  "squares": [35, 36, 37],  "face": 50000,  "percent": 50, "dividend": 25000, "buyBack": 10000 },
@@ -32,11 +32,11 @@
     { "id": "bond-4",  "number": 4,  "face": 50 },
     { "id": "bond-5",  "number": 5,  "face": 50 },
     { "id": "bond-6",  "number": 6,  "face": 50 },
-    { "id": "bond-7",  "number": 7,  "face": 50, "unverified": true },
-    { "id": "bond-8",  "number": 8,  "face": 50, "unverified": true },
-    { "id": "bond-9",  "number": 9,  "face": 50, "unverified": true },
-    { "id": "bond-10", "number": 10, "face": 50, "unverified": true },
-    { "id": "bond-11", "number": 11, "face": 50, "unverified": true },
-    { "id": "bond-12", "number": 12, "face": 50, "unverified": true }
+    { "id": "bond-7",  "number": 7,  "face": 50 },
+    { "id": "bond-8",  "number": 8,  "face": 50 },
+    { "id": "bond-9",  "number": 9,  "face": 50 },
+    { "id": "bond-10", "number": 10, "face": 50 },
+    { "id": "bond-11", "number": 11, "face": 50 },
+    { "id": "bond-12", "number": 12, "face": 50 }
   ]
 }
