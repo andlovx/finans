@@ -57,6 +57,47 @@ Player Player::fromJson(const QJsonObject &o)
     return p;
 }
 
+QJsonObject Offer::toJson() const
+{
+    QJsonObject o{{QStringLiteral("kind"), kind}, {QStringLiteral("price"), price}};
+    if (square)
+        o.insert(QStringLiteral("square"), square);
+    if (!stock.isEmpty())
+        o.insert(QStringLiteral("stock"), stock);
+    if (!building.isEmpty())
+        o.insert(QStringLiteral("building"), building);
+    return o;
+}
+
+Offer Offer::fromJson(const QJsonObject &o)
+{
+    Offer f;
+    f.kind = o.value(QStringLiteral("kind")).toString();
+    f.square = o.value(QStringLiteral("square")).toInt();
+    f.stock = o.value(QStringLiteral("stock")).toString();
+    f.building = o.value(QStringLiteral("building")).toString();
+    f.price = o.value(QStringLiteral("price")).toInteger();
+    return f;
+}
+
+namespace {
+QJsonArray toArray(const QList<Offer> &offers)
+{
+    QJsonArray a;
+    for (const Offer &f : offers)
+        a.append(f.toJson());
+    return a;
+}
+
+QList<Offer> toOffers(const QJsonValue &v)
+{
+    QList<Offer> out;
+    for (const QJsonValue &e : v.toArray())
+        out.append(Offer::fromJson(e.toObject()));
+    return out;
+}
+} // namespace
+
 Player *GameState::findPlayer(PlayerId id)
 {
     for (Player &p : players) {
@@ -110,6 +151,9 @@ QJsonObject GameState::toJson() const
     QJsonArray dice;
     for (int d : lastDice)
         dice.append(d);
+    QJsonArray passed;
+    for (int n : turnSquares)
+        passed.append(n);
     return {
         {QStringLiteral("players"), ps},
         {QStringLiteral("owners"), own},
@@ -121,6 +165,9 @@ QJsonObject GameState::toJson() const
         {QStringLiteral("turn"), turn},
         {QStringLiteral("pendingSquare"), pendingSquare},
         {QStringLiteral("winner"), winner},
+        {QStringLiteral("turnSquares"), passed},
+        {QStringLiteral("purchases"), toArray(purchases)},
+        {QStringLiteral("builds"), toArray(builds)},
     };
 }
 
@@ -142,6 +189,10 @@ GameState GameState::fromJson(const QJsonObject &o)
     s.turn = o.value(QStringLiteral("turn")).toInt();
     s.pendingSquare = o.value(QStringLiteral("pendingSquare")).toInt();
     s.winner = o.value(QStringLiteral("winner")).toInt(NoPlayer);
+    for (const QJsonValue &v : o.value(QStringLiteral("turnSquares")).toArray())
+        s.turnSquares.append(v.toInt());
+    s.purchases = toOffers(o.value(QStringLiteral("purchases")));
+    s.builds = toOffers(o.value(QStringLiteral("builds")));
     return s;
 }
 

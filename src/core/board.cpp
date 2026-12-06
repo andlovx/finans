@@ -50,7 +50,6 @@ Board Board::fromJson(const QByteArray &json, QString *error)
         s.noteEn = o.value(QStringLiteral("noteEn")).toString(s.noteSv);
         s.group = o.value(QStringLiteral("group")).toString();
         s.price = o.value(QStringLiteral("price")).toInteger();
-        s.rent = o.value(QStringLiteral("rent")).toInteger();
         s.target = o.value(QStringLiteral("target")).toInt();
         s.thenMoveTo = o.value(QStringLiteral("thenMoveTo")).toInt();
         s.direction = moveDirectionFromString(o.value(QStringLiteral("direction")).toString(QStringLiteral("forward")));

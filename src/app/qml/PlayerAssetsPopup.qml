@@ -171,7 +171,7 @@ Popup {
                         required property var modelData
                         number: modelData.number
                         label: modelData.name
-                               + (modelData.houses > 0 ? " · " + qsTr("Houses: %1").arg(modelData.houses) : "")
+                               + (modelData.building ? " · " + modelData.building : "")
                         value: GameController.formatMoney(modelData.price)
                     }
                 }
@@ -231,7 +231,7 @@ Popup {
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: qsTr("Plots at purchase price, shares and bonds at face value. Houses are not included.")
+                    text: qsTr("Plots and buildings at cost, shares and bonds at face value.")
                     font.pixelSize: 11
                     color: Theme.surfaceTextDim
                 }

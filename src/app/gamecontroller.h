@@ -2,6 +2,7 @@
 
 #include "boardlayout.h"
 #include "core/board.h"
+#include "core/deeds.h"
 #include "core/securities.h"
 #include "core/state.h"
 #include "net/discovery.h"
@@ -44,6 +45,10 @@ class GameController : public QObject
     Q_PROPERTY(QVariantList lastDice READ lastDice NOTIFY stateChanged)
     Q_PROPERTY(int pendingSquare READ pendingSquare NOTIFY stateChanged)
     Q_PROPERTY(QVariantMap owners READ owners NOTIFY stateChanged)
+    Q_PROPERTY(QVariantMap buildings READ buildings NOTIFY stateChanged)
+    // What the current player may buy from the bank, and where they may build.
+    Q_PROPERTY(QVariantList purchases READ purchases NOTIFY stateChanged)
+    Q_PROPERTY(QVariantList builds READ builds NOTIFY stateChanged)
     Q_PROPERTY(bool localTurn READ localTurn NOTIFY stateChanged)
     Q_PROPERTY(int winnerId READ winnerId NOTIFY stateChanged)
     Q_PROPERTY(int diceCount READ diceCount NOTIFY stateChanged)
@@ -77,6 +82,9 @@ public:
     QVariantList lastDice() const;
     int pendingSquare() const { return m_state.pendingSquare; }
     QVariantMap owners() const;
+    QVariantMap buildings() const;
+    QVariantList purchases() const;
+    QVariantList builds() const;
     bool localTurn() const;
     int winnerId() const { return m_state.winner; }
     int diceCount() const;
@@ -101,7 +109,10 @@ public:
 
     // Turn actions (routed to the connection that controls the current player)
     Q_INVOKABLE void rollDice();
-    Q_INVOKABLE void buyProperty();
+    // square 0: the square on offer (the Sports cabin).
+    Q_INVOKABLE void buyProperty(int square = 0);
+    Q_INVOKABLE void buyStock(const QString &stock);
+    Q_INVOKABLE void build(int square);
     Q_INVOKABLE void declineProperty();
     Q_INVOKABLE void endTurn();
 
@@ -146,7 +157,10 @@ private:
 
     net::GameClient *primary() const;
     net::GameClient *clientFor(finans::PlayerId id) const;
-    void sendFor(finans::CommandType type);
+    void sendFor(finans::CommandType type, const QJsonObject &args = {});
+    enum class BuildingPhrase { With, On, Rent };
+    QString buildingPhrase(const QString &building, BuildingPhrase phrase, const QString &arg = {}) const;
+    QString stockName(const QString &id) const;
     void connectClient(net::GameClient *client, bool isPrimary);
     void connectNextLocal();
     void setStatus(const QString &status);
@@ -165,6 +179,7 @@ private:
     QString m_language;
 
     finans::Board m_board;
+    finans::Deeds m_deeds;
     finans::Securities m_securities;
     BoardLayout m_layout;
 

@@ -32,17 +32,33 @@ struct Player {
     static Player fromJson(const QJsonObject &o);
 };
 
+// Something the current player may do now, worked out by the engine so that
+// clients and computer players need not know the rules.
+struct Offer {
+    QString kind;      // "plot", "stock" or "build"
+    int square = 0;    // plot and build
+    QString stock;     // stock: share id
+    QString building;  // build: house, shop or factory
+    Money price = 0;
+
+    QJsonObject toJson() const;
+    static Offer fromJson(const QJsonObject &o);
+};
+
 struct GameState {
     // std::vector rather than QList: the engine hands out references while it
     // emits signals, and implicit sharing could otherwise invalidate them.
     std::vector<Player> players;
     QMap<int, PlayerId> owners;  // square -> owner
-    QMap<int, int> buildings;    // square -> number of houses
+    QMap<int, int> buildings;    // square -> 1 when built on (one building per plot)
     int currentIndex = 0;
     Phase phase = Phase::Lobby;
     QList<int> lastDice;
     int turn = 0;
-    int pendingSquare = 0; // square offered for purchase
+    int pendingSquare = 0; // square offered for purchase (Sports cabin)
+    QList<int> turnSquares; // squares the current player passed or stopped on this turn
+    QList<Offer> purchases; // what the current player may buy from the bank now
+    QList<Offer> builds;    // where the current player may build now
     PlayerId winner = NoPlayer;
 
     Player *findPlayer(PlayerId id);

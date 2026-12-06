@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "comment": "Transcribed from photos of the original board. Squares marked unverified need checking against the rule book. Prices in kr. 'rent' is optional; when 0 the engine uses Rules.rentPercent of the price as a placeholder.",
+  "comment": "Transcribed from photos of the original board. Squares marked unverified need checking against the rule book. Prices in kr; everything else about a plot is on its deed (deeds.json).",
   "squares": [
     { "n": 1,  "type": "start", "sv": "GÅ", "en": "GO", "noteSv": "Stanna på ruta 1 och tag ett börstips", "noteEn": "Stop on square 1 and take a stock tip" },
     { "n": 2,  "type": "prison", "sv": "Fängelse – stå över 2 kast", "en": "Prison – miss 2 throws", "skipTurns": 2 },

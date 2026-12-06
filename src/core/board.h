@@ -18,7 +18,6 @@ struct Square {
     QString noteEn;
     QString group;
     Money price = 0;
-    Money rent = 0;
     int target = 0; // MoveTo / DepositCheck
     int thenMoveTo = 0;
     MoveDirection direction = MoveDirection::Forward;

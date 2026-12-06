@@ -13,6 +13,7 @@ Rectangle {
     readonly property string phase: GameController.phase
 
     PlayerAssetsPopup { id: assetsPopup }
+    BankPopup { id: bankPopup }
 
     Connections {
         target: GameController
@@ -70,6 +71,78 @@ Rectangle {
                 disabledTextColor: Theme.surfaceTextDim
                 enabled: panel.myTurn && panel.phase === "awaitRoll" && !diceView.rolling
                 onClicked: GameController.rollDice()
+            }
+        }
+
+        // Rule a: buying from the bank on squares 44–60 and 30, before throwing.
+        FinansButton {
+            Layout.fillWidth: true
+            visible: panel.myTurn && GameController.purchases.length > 0
+            text: qsTr("Buy from the bank…")
+            tint: Theme.arrowGreen
+            onClicked: bankPopup.open()
+        }
+
+        // Rule a: building on your own plots passed or stopped on this turn.
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: buildColumn.implicitHeight + 20
+            visible: panel.myTurn && GameController.builds.length > 0
+            radius: 6
+            color: Theme.surfaceRaised
+            border.color: Theme.surfaceBorder
+            ColumnLayout {
+                id: buildColumn
+                anchors.fill: parent
+                anchors.margins: 10
+                spacing: 6
+                Text {
+                    text: qsTr("Build")
+                    font.pixelSize: 13
+                    font.bold: true
+                    color: Theme.surfaceTextDim
+                }
+                Repeater {
+                    model: GameController.builds
+                    RowLayout {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        spacing: 8
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+                            Text {
+                                Layout.fillWidth: true
+                                text: modelData.label
+                                elide: Text.ElideRight
+                                font.pixelSize: 14
+                                font.bold: true
+                                color: Theme.surfaceText
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: qsTr("Rent then %1").arg(GameController.formatMoney(modelData.rent))
+                                elide: Text.ElideRight
+                                font.pixelSize: 12
+                                color: Theme.surfaceTextDim
+                            }
+                        }
+                        FinansButton {
+                            text: GameController.formatMoney(modelData.price)
+                            font.pixelSize: 13
+                            padding: 6
+                            tint: Theme.arrowGreen
+                            disabledColor: Theme.surfaceRaised
+                            disabledTextColor: Theme.surfaceTextDim
+                            Layout.preferredWidth: 92
+                            enabled: modelData.affordable
+                            onClicked: GameController.build(modelData.square)
+                            ToolTip.visible: hovered
+                            ToolTip.delay: 500
+                            ToolTip.text: qsTr("Build")
+                        }
+                    }
+                }
             }
         }
 

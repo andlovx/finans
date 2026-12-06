@@ -1,12 +1,27 @@
 #include "core/rules.h"
 
 #include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
 
 namespace finans {
 
+QList<int> Rules::defaultBuySquares()
+{
+    QList<int> squares{30};
+    for (int n = 44; n <= 60; ++n)
+        squares.append(n);
+    return squares;
+}
+
 QJsonObject Rules::toJson() const
 {
+    QJsonArray buy;
+    for (int n : buySquares)
+        buy.append(n);
+    QJsonObject supply;
+    for (auto it = buildingSupply.cbegin(); it != buildingSupply.cend(); ++it)
+        supply.insert(it.key(), it.value());
     return {
         {QStringLiteral("diceCount"), diceCount},
         {QStringLiteral("minPlayers"), minPlayers},
@@ -14,8 +29,10 @@ QJsonObject Rules::toJson() const
         {QStringLiteral("startCash"), startCash},
         {QStringLiteral("stopAtStart"), stopAtStart},
         {QStringLiteral("lapBeforeCards"), lapBeforeCards},
-        {QStringLiteral("rentPercent"), rentPercent},
         {QStringLiteral("maxMoveChain"), maxMoveChain},
+        {QStringLiteral("buySquares"), buy},
+        {QStringLiteral("buildingSupply"), supply},
+        {QStringLiteral("shareDiscountPercent"), shareDiscountPercent},
     };
 }
 
@@ -28,8 +45,16 @@ Rules Rules::fromJson(const QJsonObject &o)
     r.startCash = o.value(QStringLiteral("startCash")).toInteger(r.startCash);
     r.stopAtStart = o.value(QStringLiteral("stopAtStart")).toBool(r.stopAtStart);
     r.lapBeforeCards = o.value(QStringLiteral("lapBeforeCards")).toBool(r.lapBeforeCards);
-    r.rentPercent = o.value(QStringLiteral("rentPercent")).toInt(r.rentPercent);
     r.maxMoveChain = o.value(QStringLiteral("maxMoveChain")).toInt(r.maxMoveChain);
+    if (const QJsonValue v = o.value(QStringLiteral("buySquares")); v.isArray()) {
+        r.buySquares.clear();
+        for (const QJsonValue &n : v.toArray())
+            r.buySquares.append(n.toInt());
+    }
+    const QJsonObject supply = o.value(QStringLiteral("buildingSupply")).toObject();
+    for (auto it = supply.begin(); it != supply.end(); ++it)
+        r.buildingSupply.insert(it.key(), it.value().toInt());
+    r.shareDiscountPercent = o.value(QStringLiteral("shareDiscountPercent")).toInt(r.shareDiscountPercent);
     return r;
 }
 

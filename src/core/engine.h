@@ -3,6 +3,7 @@
 #include "core/board.h"
 #include "core/cards.h"
 #include "core/command.h"
+#include "core/deeds.h"
 #include "core/rules.h"
 #include "core/securities.h"
 #include "core/state.h"
@@ -31,10 +32,10 @@ public:
     };
     using DiceProvider = std::function<QList<int>(int count)>;
 
-    GameEngine(Board board, Deck finanstidningen, Deck borstips, Securities securities,
+    GameEngine(Board board, Deeds deeds, Deck finanstidningen, Deck borstips, Securities securities,
                Rules rules, quint32 seed, QObject *parent = nullptr);
 
-    // Engine with the bundled board, cards and securities.
+    // Engine with the bundled board, deeds, cards and securities.
     static std::unique_ptr<GameEngine> createDefault(const Rules &rules, quint32 seed,
                                                      QString *error = nullptr);
 
@@ -48,6 +49,10 @@ public:
     const Board &board() const { return m_board; }
     const Rules &rules() const { return m_rules; }
     const Securities &securities() const { return m_securities; }
+    const Deeds &deeds() const { return m_deeds; }
+    // For tests that need a particular position; call refreshOffers() after changing it.
+    GameState &stateForTesting() { return m_state; }
+    void refreshOffers();
 
     // Dividend a player would receive for their shares. stockPercentFilter
     // restricts to shares with that printed percentage (0 = all shares);
@@ -55,6 +60,10 @@ public:
     Money stockDividend(const Player &p, int stockPercentFilter = 0, int overridePercent = 0) const;
     // True while a player still in the game holds this share or bond.
     bool securityHeld(const QString &id) const;
+    // Rent `payer` owes for landing on `square` (rule s discount included).
+    Money rentFor(const Player &payer, int square, int *discountPercent = nullptr) const;
+    // Buildings of this type (house, shop, factory) still in the bank.
+    int buildingsLeft(const QString &type) const;
 
 signals:
     void eventOccurred(const QJsonObject &event);
@@ -75,12 +84,21 @@ private:
     void resolveLanding(Player &p, int depth);
     void drawCard(Player &p, DeckType deck, int depth);
     void applyCardEffect(Player &p, const Card &card, int depth);
+    QList<Offer> computePurchases(const Player &p) const;
+    QList<Offer> computeBuilds(const Player &p) const;
     void changeCash(Player &p, Money delta, const QString &reason);
     void transfer(Player &from, Player *to, Money amount, const QString &reason);
-    void checkBankruptcy(Player &p);
+    // How much of `amount` the player can pay, after selling to the bank if needed.
+    Money collect(Player &p, Money amount);
+    void raiseCash(Player &p, Money amount);
+    Money saleValue(int square) const;
+    void declareBankrupt(Player &p);
+    void checkShareVictory(Player &p);
+    void endGame(PlayerId winner, const QString &reason);
     QList<int> rollDice();
 
     Board m_board;
+    Deeds m_deeds;
     Deck m_finanstidningen;
     Deck m_borstips;
     Securities m_securities;

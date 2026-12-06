@@ -23,6 +23,7 @@ qt_add_qml_module(finans
         qml/FinansButton.qml
         qml/PlayerAssetsPopup.qml
         qml/RulesPopup.qml
+        qml/BankPopup.qml
     SOURCES
         gamecontroller.h gamecontroller.cpp
         boardlayout.h boardlayout.cpp

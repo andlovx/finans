@@ -8,7 +8,9 @@
 
 namespace finans {
 
-enum class CommandType { RollDice, BuyProperty, DeclineProperty, EndTurn };
+// BuyProperty: args.square, or the square on offer (Sports cabin).
+// BuyStock: args.stock, a share id. Build: args.square.
+enum class CommandType { RollDice, BuyProperty, DeclineProperty, EndTurn, BuyStock, Build };
 
 QString toString(CommandType t);
 

@@ -2,6 +2,39 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="sv_SE">
 <context>
+    <name>BankPopup</name>
+    <message>
+        <location filename="../qml/BankPopup.qml" line="55"/>
+        <source>Buy from the bank</source>
+        <translation>Köp av banken</translation>
+    </message>
+    <message>
+        <location filename="../qml/BankPopup.qml" line="62"/>
+        <source>Cash: %1</source>
+        <translation>Kontanter: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/BankPopup.qml" line="72"/>
+        <source>Close</source>
+        <translation>Stäng</translation>
+    </message>
+    <message>
+        <location filename="../qml/BankPopup.qml" line="92"/>
+        <source>Plots and places</source>
+        <translation>Tomter och platser</translation>
+    </message>
+    <message>
+        <location filename="../qml/BankPopup.qml" line="105"/>
+        <source>Shares</source>
+        <translation>Aktier</translation>
+    </message>
+    <message>
+        <location filename="../qml/BankPopup.qml" line="159"/>
+        <source>Buy</source>
+        <translation>Köp</translation>
+    </message>
+</context>
+<context>
     <name>BoardView</name>
     <message>
         <location filename="../qml/BoardView.qml" line="205"/>
@@ -19,22 +52,22 @@
         <translation>Spelare skall gå ett varv innan han får taga ett kort första gången</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="336"/>
+        <location filename="../qml/BoardView.qml" line="337"/>
         <source>Square %1</source>
         <translation>Ruta %1</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="339"/>
+        <location filename="../qml/BoardView.qml" line="340"/>
         <source>Price: %1</source>
         <translation>Pris: %1</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="343"/>
+        <location filename="../qml/BoardView.qml" line="344"/>
         <source>Owner: %1</source>
         <translation>Ägare: %1</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="346"/>
+        <location filename="../qml/BoardView.qml" line="347"/>
         <source>(Rule text not yet verified)</source>
         <translation>(Regeltexten är inte kontrollerad ännu)</translation>
     </message>
@@ -85,202 +118,313 @@
         <translation>Orange flygplan</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="163"/>
+        <location filename="../gamecontroller.cpp" line="166"/>
         <source>Disconnected from server</source>
         <translation>Frånkopplad från servern</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="184"/>
+        <location filename="../gamecontroller.cpp" line="187"/>
         <source>Could not start server: %1</source>
         <translation>Kunde inte starta servern: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="199"/>
+        <location filename="../gamecontroller.cpp" line="202"/>
         <source>Starting local server...</source>
         <translation>Startar lokal server...</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="216"/>
+        <location filename="../gamecontroller.cpp" line="219"/>
         <source>Waiting for players on port %1</source>
         <translation>Väntar på spelare på port %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="220"/>
+        <location filename="../gamecontroller.cpp" line="223"/>
         <source>Spectator</source>
         <translation>Åskådare</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="245"/>
+        <location filename="../gamecontroller.cpp" line="248"/>
         <source>Connected. Waiting for the host to start the game.</source>
         <translation>Ansluten. Väntar på att värden startar spelet.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="247"/>
+        <location filename="../gamecontroller.cpp" line="250"/>
         <source>Connecting to %1:%2...</source>
         <translation>Ansluter till %1:%2...</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="496"/>
+        <location filename="../gamecontroller.cpp" line="508"/>
         <source>the bank</source>
         <translation>banken</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="498"/>
+        <location filename="../gamecontroller.cpp" line="510"/>
         <source>Player %1</source>
         <translation>Spelare %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="504"/>
+        <location filename="../gamecontroller.cpp" line="516"/>
         <source>rent</source>
         <translation>hyra</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="506"/>
+        <location filename="../gamecontroller.cpp" line="518"/>
         <source>dividend</source>
         <translation>utdelning</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="508"/>
+        <location filename="../gamecontroller.cpp" line="520"/>
         <source>cash call</source>
         <translation>kontant inbetalning</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="510"/>
+        <location filename="../gamecontroller.cpp" line="522"/>
         <source>card</source>
         <translation>kort</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="522"/>
+        <location filename="../gamecontroller.cpp" line="534"/>
         <source>The game has started.</source>
         <translation>Spelet har börjat.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="524"/>
+        <location filename="../gamecontroller.cpp" line="536"/>
         <source>%1&apos;s turn.</source>
         <translation>%1s tur.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="529"/>
+        <location filename="../gamecontroller.cpp" line="541"/>
         <source>%1 rolled %2.</source>
         <translation>%1 slog %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="532"/>
+        <location filename="../gamecontroller.cpp" line="544"/>
         <source>%1 moved to %2.</source>
         <translation>%1 flyttade till %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="534"/>
+        <location filename="../gamecontroller.cpp" line="546"/>
         <source>%1 completed lap %2.</source>
         <translation>%1 fullbordade varv %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="536"/>
+        <location filename="../gamecontroller.cpp" line="548"/>
         <source>%1 may buy %2 for %3.</source>
         <translation>%1 får köpa %2 för %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="538"/>
+        <location filename="../gamecontroller.cpp" line="550"/>
         <source>%1 bought %2 for %3.</source>
         <translation>%1 köpte %2 för %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="540"/>
+        <location filename="../gamecontroller.cpp" line="552"/>
+        <source>%1 bought a share: %2.</source>
+        <translation>%1 köpte en aktie: %2.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="558"/>
+        <source>%1 built a shop on %2 for %3.</source>
+        <translation>%1 byggde en affär på %2 för %3.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="560"/>
+        <source>%1 built a factory on %2 for %3.</source>
+        <translation>%1 byggde en fabrik på %2 för %3.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="561"/>
+        <source>%1 built a house on %2 for %3.</source>
+        <translation>%1 byggde ett hus på %2 för %3.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="567"/>
+        <source>%1 owns shares in %2 and gets %3 % off the rent.</source>
+        <translation>%1 äger aktier i %2 och får %3 % avdrag på hyran.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="571"/>
+        <location filename="../gamecontroller.cpp" line="572"/>
+        <source>%1 sold %2 to the bank for %3.</source>
+        <translation>%1 sålde %2 till banken för %3.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="575"/>
         <source>%1 declined to buy %2.</source>
         <translation>%1 avstod från att köpa %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="542"/>
+        <location filename="../gamecontroller.cpp" line="577"/>
         <source>%1 cannot afford %2.</source>
         <translation>%1 har inte råd med %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="544"/>
+        <location filename="../gamecontroller.cpp" line="579"/>
         <source>%1 paid %2 to %3 (%4).</source>
         <translation>%1 betalade %2 till %3 (%4).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="550"/>
+        <location filename="../gamecontroller.cpp" line="585"/>
         <source>%1 received %2 (%3).</source>
         <translation>%1 fick %2 (%3).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="551"/>
+        <location filename="../gamecontroller.cpp" line="586"/>
         <source>%1 paid %2 (%3).</source>
         <translation>%1 betalade %2 (%3).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="556"/>
+        <location filename="../gamecontroller.cpp" line="591"/>
         <source>Börstips</source>
         <translation>Börstips</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="556"/>
+        <location filename="../gamecontroller.cpp" line="591"/>
         <source>Finanstidningen</source>
         <translation>Finanstidningen</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="557"/>
+        <location filename="../gamecontroller.cpp" line="592"/>
         <source>%1 drew %2: %3</source>
         <translation>%1 tog %2: %3</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="560"/>
+        <location filename="../gamecontroller.cpp" line="595"/>
         <source>%1 must complete a lap before taking cards.</source>
         <translation>%1 måste gå ett varv innan kort får tas.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="562"/>
+        <location filename="../gamecontroller.cpp" line="597"/>
         <source>%1 is in prison and misses %2 throws.</source>
         <translation>%1 sitter i fängelse och står över %2 kast.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="564"/>
+        <location filename="../gamecontroller.cpp" line="599"/>
         <source>%1 misses a throw.</source>
         <translation>%1 står över ett kast.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="566"/>
+        <location filename="../gamecontroller.cpp" line="601"/>
         <source>%1 throws again.</source>
         <translation>%1 slår igen.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="568"/>
+        <location filename="../gamecontroller.cpp" line="603"/>
         <source>%1 received site permit %2.</source>
         <translation>%1 fick platsbevis %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="570"/>
+        <location filename="../gamecontroller.cpp" line="605"/>
         <source>%1 received a share.</source>
         <translation>%1 fick en aktie.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="572"/>
+        <location filename="../gamecontroller.cpp" line="607"/>
         <source>%1 received a bond.</source>
         <translation>%1 fick en obligation.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="575"/>
+        <location filename="../gamecontroller.cpp" line="610"/>
         <source>(This card&apos;s effect is not implemented yet.)</source>
         <translation>(Kortets effekt är inte implementerad ännu.)</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="576"/>
+        <location filename="../gamecontroller.cpp" line="611"/>
         <source>(Square %1: rule not implemented yet.)</source>
         <translation>(Ruta %1: regeln är inte implementerad ännu.)</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="579"/>
+        <location filename="../gamecontroller.cpp" line="614"/>
         <source>%1 is bankrupt!</source>
         <translation>%1 har gått i konkurs!</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="581"/>
+        <location filename="../gamecontroller.cpp" line="618"/>
+        <source>Game over! %1 owns all the shares and wins.</source>
+        <translation>Spelet är slut! %1 äger alla aktier och vinner.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="619"/>
         <source>Game over! %1 wins.</source>
         <translation>Spelet är slut! %1 vinner.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="621"/>
+        <location filename="../gamecontroller.cpp" line="674"/>
+        <source>%1 % · dividend %2</source>
+        <translation>%1 % · utdelning %2</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="680"/>
+        <source>Rent %1</source>
+        <translation>Hyra %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="684"/>
+        <source>Ticket %1</source>
+        <translation>Biljett %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="686"/>
+        <source>Entrance %1</source>
+        <translation>Inträde %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="720"/>
+        <source>with a shop</source>
+        <translation>med affär</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="720"/>
+        <source>with a factory</source>
+        <translation>med fabrik</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="720"/>
+        <source>with a house</source>
+        <translation>med hus</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="722"/>
+        <source>A shop on %1</source>
+        <translation>En affär på %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="722"/>
+        <source>A factory on %1</source>
+        <translation>En fabrik på %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="722"/>
+        <source>A house on %1</source>
+        <translation>Ett hus på %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="724"/>
+        <source>Rent with a shop: %1</source>
+        <translation>Hyra med affär: %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="724"/>
+        <source>Rent with a factory: %1</source>
+        <translation>Hyra med fabrik: %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="725"/>
+        <source>Rent with a house: %1</source>
+        <translation>Hyra med hus: %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="736"/>
+        <source>Free share in %1</source>
+        <translation>Gratisaktie i %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="737"/>
+        <source>%1, %2</source>
+        <translation>%1, %2</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="753"/>
         <source>square %1</source>
         <translation>ruta %1</translation>
     </message>
@@ -607,9 +751,13 @@
         <translation>Tomter (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/PlayerAssetsPopup.qml" line="174"/>
+        <location filename="../qml/PlayerAssetsPopup.qml" line="234"/>
+        <source>Plots and buildings at cost, shares and bonds at face value.</source>
+        <translation>Tomter och byggnader till inköpspris, aktier och obligationer till nominellt värde.</translation>
+    </message>
+    <message>
         <source>Houses: %1</source>
-        <translation>Hus: %1</translation>
+        <translation type="vanished">Hus: %1</translation>
     </message>
     <message>
         <location filename="../qml/PlayerAssetsPopup.qml" line="182"/>
@@ -651,9 +799,8 @@
         <translation>Totalt</translation>
     </message>
     <message>
-        <location filename="../qml/PlayerAssetsPopup.qml" line="234"/>
         <source>Plots at purchase price, shares and bonds at face value. Houses are not included.</source>
-        <translation>Tomter till inköpspris, aktier och obligationer till nominellt värde. Hus ingår inte.</translation>
+        <translation type="vanished">Tomter till inköpspris, aktier och obligationer till nominellt värde. Hus ingår inte.</translation>
     </message>
     <message>
         <location filename="../qml/PlayerAssetsPopup.qml" line="287"/>
@@ -677,77 +824,93 @@
 <context>
     <name>SidePanel</name>
     <message>
-        <location filename="../qml/SidePanel.qml" line="45"/>
+        <location filename="../qml/SidePanel.qml" line="46"/>
         <source>Game over</source>
         <translation>Spelet är slut</translation>
     </message>
     <message>
-        <location filename="../qml/SidePanel.qml" line="46"/>
+        <location filename="../qml/SidePanel.qml" line="47"/>
         <source>%1&apos;s turn</source>
         <translation>%1s tur</translation>
     </message>
     <message>
-        <location filename="../qml/SidePanel.qml" line="52"/>
+        <location filename="../qml/SidePanel.qml" line="53"/>
         <source>Computer is thinking...</source>
         <translation>Datorn tänker...</translation>
     </message>
     <message>
-        <location filename="../qml/SidePanel.qml" line="53"/>
+        <location filename="../qml/SidePanel.qml" line="54"/>
         <source>Your move</source>
         <translation>Ditt drag</translation>
     </message>
     <message>
-        <location filename="../qml/SidePanel.qml" line="53"/>
+        <location filename="../qml/SidePanel.qml" line="54"/>
         <source>Waiting for another player</source>
         <translation>Väntar på en annan spelare</translation>
     </message>
     <message>
-        <location filename="../qml/SidePanel.qml" line="68"/>
+        <location filename="../qml/SidePanel.qml" line="69"/>
         <source>Roll</source>
         <translation>Slå</translation>
     </message>
     <message>
-        <location filename="../qml/SidePanel.qml" line="91"/>
+        <location filename="../qml/SidePanel.qml" line="81"/>
+        <source>Buy from the bank…</source>
+        <translation>Köp av banken…</translation>
+    </message>
+    <message>
+        <location filename="../qml/SidePanel.qml" line="100"/>
+        <location filename="../qml/SidePanel.qml" line="142"/>
+        <source>Build</source>
+        <translation>Bygg</translation>
+    </message>
+    <message>
+        <location filename="../qml/SidePanel.qml" line="124"/>
+        <source>Rent then %1</source>
+        <translation>Hyran blir då %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/SidePanel.qml" line="164"/>
         <source>Buy %1 for %2?</source>
         <translation>Köpa %1 för %2?</translation>
     </message>
     <message>
-        <location filename="../qml/SidePanel.qml" line="97"/>
+        <location filename="../qml/SidePanel.qml" line="170"/>
         <source>Buy</source>
         <translation>Köp</translation>
     </message>
     <message>
-        <location filename="../qml/SidePanel.qml" line="98"/>
+        <location filename="../qml/SidePanel.qml" line="171"/>
         <source>No thanks</source>
         <translation>Nej tack</translation>
     </message>
     <message>
-        <location filename="../qml/SidePanel.qml" line="105"/>
+        <location filename="../qml/SidePanel.qml" line="178"/>
         <source>End turn</source>
         <translation>Avsluta tur</translation>
     </message>
     <message>
-        <location filename="../qml/SidePanel.qml" line="111"/>
+        <location filename="../qml/SidePanel.qml" line="184"/>
         <source>Players</source>
         <translation>Spelare</translation>
     </message>
     <message>
-        <location filename="../qml/SidePanel.qml" line="135"/>
+        <location filename="../qml/SidePanel.qml" line="208"/>
         <source>Show assets</source>
         <translation>Visa tillgångar</translation>
     </message>
     <message>
-        <location filename="../qml/SidePanel.qml" line="153"/>
+        <location filename="../qml/SidePanel.qml" line="226"/>
         <source>Plots %1 · Shares %2 · Bonds %3</source>
         <translation>Tomter %1 · Aktier %2 · Obligationer %3</translation>
     </message>
     <message>
-        <location filename="../qml/SidePanel.qml" line="154"/>
+        <location filename="../qml/SidePanel.qml" line="227"/>
         <source> · in prison (%1)</source>
         <translation> · i fängelse (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/SidePanel.qml" line="197"/>
+        <location filename="../qml/SidePanel.qml" line="270"/>
         <source>Events</source>
         <translation>Händelser</translation>
     </message>

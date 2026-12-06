@@ -1,11 +1,13 @@
 {
-  "comment": "Default rule parameters. Values marked TODO are guesses until the rule book is transcribed.",
+  "comment": "Rule parameters, from the rule sheet (resources/rules). Squares and amounts on the deeds and cards are in their own files.",
   "diceCount": 2,
   "minPlayers": 2,
   "maxPlayers": 6,
-  "startCash": 30000,
+  "startCash": 13750,
   "stopAtStart": true,
   "lapBeforeCards": true,
-  "rentPercent": 10,
-  "maxMoveChain": 8
+  "maxMoveChain": 8,
+  "buySquares": [30, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60],
+  "buildingSupply": { "house": 8, "shop": 6, "factory": 3 },
+  "shareDiscountPercent": 10
 }
