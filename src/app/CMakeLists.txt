@@ -47,6 +47,8 @@ qt_add_resources(finans "finans_assets"
         "${PROJECT_SOURCE_DIR}/resources/buildings/house_black.svg"
         "${PROJECT_SOURCE_DIR}/resources/rules/rules_sv.md"
         "${PROJECT_SOURCE_DIR}/resources/rules/rules_en.md"
+        "${PROJECT_SOURCE_DIR}/resources/fonts/IBMPlexSansCondensed-Bold.ttf"
+        "${PROJECT_SOURCE_DIR}/resources/fonts/IBMPlexSansCondensed-SemiBold.ttf"
 )
 
 # qt_add_qml_module adds a finans_tooling target that holds copies of the QML files in

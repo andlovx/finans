@@ -1,6 +1,7 @@
 #include "gamecontroller.h"
 
 #include <QCommandLineParser>
+#include <QFontDatabase>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
@@ -19,6 +20,11 @@ int main(int argc, char *argv[])
     QGuiApplication::setApplicationName(QStringLiteral("Finans"));
     QGuiApplication::setOrganizationName(QStringLiteral("Finans"));
     QGuiApplication::setApplicationVersion(QStringLiteral(FINANS_VERSION));
+    // The condensed print of the board (see resources/fonts/OFL.txt).
+    for (const char *font : {"IBMPlexSansCondensed-Bold.ttf", "IBMPlexSansCondensed-SemiBold.ttf"}) {
+        if (QFontDatabase::addApplicationFont(QStringLiteral(":/finans/fonts/") + QLatin1StringView(font)) < 0)
+            qWarning("Could not load font %s", font);
+    }
 
     QCommandLineParser parser;
     parser.addHelpOption();

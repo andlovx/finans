@@ -180,6 +180,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     text: "BANK"
+                    font.family: Theme.printFont
                     font.pixelSize: 64
                     font.bold: true
                     font.letterSpacing: 4
@@ -193,6 +194,7 @@ Item {
                 y: 450 - height / 2
                 rotation: -90
                 text: "FINANS"
+                font.family: Theme.printFont
                 font.pixelSize: 56
                 font.bold: true
                 font.letterSpacing: 6

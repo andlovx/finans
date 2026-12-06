@@ -34,3 +34,8 @@ packaging, development aids and the repository layout.
 the side panel to see everything they own.
 `F11` switches full screen on and off; to start in full screen, run `finans --fullscreen`.
 `F1` shows the rules of the original game, in Swedish or English (also in the main menu and the game menu).
+
+## Third-party assets
+
+The board print uses IBM Plex Sans Condensed (Bold and SemiBold), © IBM Corp., under the SIL Open
+Font License 1.1; see `resources/fonts/OFL.txt`.

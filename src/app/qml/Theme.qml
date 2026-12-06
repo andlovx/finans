@@ -4,10 +4,10 @@ import QtQuick
 // Colours lifted from the original 1950s board.
 QtObject {
     readonly property color table: "#3a2a1f"
-    readonly property color boardBase: "#1f2633"
-    readonly property color boardEdge: "#3d5f8f"
+    readonly property color boardBase: "#121519" // the black print between the squares
+    readonly property color boardEdge: "#4f6f96"
     readonly property color paper: "#f3e9cf"
-    readonly property color ink: "#1b1b1b"
+    readonly property color ink: "#13151a"
     readonly property color accent: "#e0662a"
     readonly property color navy: "#24324a"
     readonly property color panel: "#f4ecd8"
@@ -24,13 +24,18 @@ QtObject {
     readonly property color surfaceTextDim: "#9aa4b4"
     readonly property color surfaceNegative: "#ff8a7a"
 
-    readonly property color plotYellow: "#f1c84b"
-    readonly property color tidningOrange: "#d9822b"
-    readonly property color tipsPink: "#f2b5a5"
-    readonly property color arrowGreen: "#5e9e6e"
-    readonly property color dividendBlue: "#5b8cc9"
-    readonly property color bankRed: "#d64933"
-    readonly property color cream: "#f5efe0"
+    // Taken from photos in warm indoor light, then shifted towards blue.
+    readonly property color plotYellow: "#eec94c"
+    readonly property color stripYellow: "#f4d04c"
+    readonly property color tidningOrange: "#d07b3c"
+    readonly property color tipsPink: "#e9aba4"
+    readonly property color arrowGreen: "#3f8a6c"
+    readonly property color dividendBlue: "#4a7bbf"
+    readonly property color bankRed: "#cc4a3c"
+    readonly property color cream: "#eeeadc"
+
+    // The condensed sans-serif of the board print, bundled in resources/fonts.
+    readonly property string printFont: "IBM Plex Sans Condensed"
 
     function squareColor(type, kind) {
         switch (type) {
@@ -39,7 +44,7 @@ QtObject {
         case "borstips": return tipsPink
         case "moveTo":
         case "extraThrow": return arrowGreen
-        case "prison": return "#c77a3a"
+        case "prison": return "#b57444"
         case "start": return plotYellow
         case "stockDividendAll":
         case "stockLevy":
@@ -62,9 +67,9 @@ QtObject {
     // Coloured street band, like on the original plots.
     function groupColor(kind) {
         switch (kind) {
-        case "residential": return "#3f8f63"
-        case "commercial": return "#c8413a"
-        case "industrial": return "#3b6fb6"
+        case "residential": return "#357a64"
+        case "commercial": return "#b4443a"
+        case "industrial": return "#3a67ad"
         default: return "transparent"
         }
     }

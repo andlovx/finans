@@ -1198,6 +1198,9 @@ QVariantMap GameController::square(int number) const
     QVariantList poly;
     for (const QPointF &p : g.polygon)
         poly.append(p);
+    QVariantList strip;
+    for (const QPointF &p : g.strip)
+        strip.append(p);
     return {
         {QStringLiteral("number"), s.number},
         {QStringLiteral("type"), toString(s.type)},
@@ -1208,6 +1211,11 @@ QVariantMap GameController::square(int number) const
         {QStringLiteral("price"), static_cast<double>(s.price)},
         {QStringLiteral("verified"), s.verified},
         {QStringLiteral("polygon"), poly},
+        {QStringLiteral("strip"), strip},
+        {QStringLiteral("numberX"), g.numberCenter.x()},
+        {QStringLiteral("numberY"), g.numberCenter.y()},
+        {QStringLiteral("numberRotation"), g.numberRotation},
+        {QStringLiteral("numberSize"), g.numberSize},
         {QStringLiteral("arc"), g.arc},
         {QStringLiteral("x"), g.bounds.x()},
         {QStringLiteral("y"), g.bounds.y()},

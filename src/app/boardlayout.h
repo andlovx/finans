@@ -7,10 +7,15 @@
 #include <QVariantList>
 
 // Board geometry for rendering, read from :/finans/data/board_layout.json.
-// Each square gets a polygon outline, a label box and a marker anchor point.
+// Each square gets a polygon outline, a label box and a marker anchor point,
+// and a piece of the yellow number strip that runs beside the track.
 struct SquareGeometry {
     int number = 0;
-    QList<QPointF> polygon;
+    QList<QPointF> polygon; // the square without its strip piece
+    QList<QPointF> strip;   // empty when the segment has no strip
+    QPointF numberCenter;
+    qreal numberRotation = 0;
+    qreal numberSize = 0; // strip thickness
     QPointF labelCenter;
     QSizeF labelSize;
     qreal labelRotation = 0;
