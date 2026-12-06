@@ -31,6 +31,8 @@ public:
 
 private:
     void act();
+    // The AI player that should act now, or NoPlayer.
+    PlayerId nextActor() const;
 
     GameEngine *m_engine;
     QHash<PlayerId, std::shared_ptr<AiStrategy>> m_strategies;

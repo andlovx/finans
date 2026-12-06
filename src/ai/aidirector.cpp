@@ -28,12 +28,25 @@ void AiDirector::release(PlayerId id)
     m_strategies.remove(id);
 }
 
-void AiDirector::poke()
+PlayerId AiDirector::nextActor() const
 {
     const GameState &s = m_engine->state();
-    if (m_scheduled || s.phase == Phase::Lobby || s.phase == Phase::GameOver)
-        return;
-    if (!m_strategies.contains(s.currentPlayerId()))
+    if (s.phase == Phase::Lobby || s.phase == Phase::GameOver)
+        return NoPlayer;
+    // In the bond auction every player bids, not only the current one.
+    if (s.phase == Phase::AwaitBids) {
+        for (PlayerId id : s.auctionBidders) {
+            if (m_strategies.contains(id))
+                return id;
+        }
+        return NoPlayer;
+    }
+    return m_strategies.contains(s.currentPlayerId()) ? s.currentPlayerId() : NoPlayer;
+}
+
+void AiDirector::poke()
+{
+    if (m_scheduled || nextActor() == NoPlayer)
         return;
     m_scheduled = true;
     const int delay = m_delayMs + m_pendingSteps * m_stepMs;
@@ -45,7 +58,7 @@ void AiDirector::act()
 {
     m_scheduled = false;
     const GameState &s = m_engine->state();
-    const PlayerId id = s.currentPlayerId();
+    const PlayerId id = nextActor();
     auto it = m_strategies.constFind(id);
     if (it == m_strategies.constEnd())
         return;

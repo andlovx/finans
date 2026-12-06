@@ -19,6 +19,9 @@ QJsonObject Rules::toJson() const
     QJsonArray buy;
     for (int n : buySquares)
         buy.append(n);
+    QJsonArray prizes;
+    for (Money m : smallDrawPrizes)
+        prizes.append(m);
     QJsonObject supply;
     for (auto it = buildingSupply.cbegin(); it != buildingSupply.cend(); ++it)
         supply.insert(it.key(), it.value());
@@ -33,6 +36,10 @@ QJsonObject Rules::toJson() const
         {QStringLiteral("buySquares"), buy},
         {QStringLiteral("buildingSupply"), supply},
         {QStringLiteral("shareDiscountPercent"), shareDiscountPercent},
+        {QStringLiteral("bankEntrySquare"), bankEntrySquare},
+        {QStringLiteral("gratuityPerPip"), gratuityPerPip},
+        {QStringLiteral("interestPercent"), interestPercent},
+        {QStringLiteral("smallDrawPrizes"), prizes},
     };
 }
 
@@ -55,6 +62,14 @@ Rules Rules::fromJson(const QJsonObject &o)
     for (auto it = supply.begin(); it != supply.end(); ++it)
         r.buildingSupply.insert(it.key(), it.value().toInt());
     r.shareDiscountPercent = o.value(QStringLiteral("shareDiscountPercent")).toInt(r.shareDiscountPercent);
+    r.bankEntrySquare = o.value(QStringLiteral("bankEntrySquare")).toInt(r.bankEntrySquare);
+    r.gratuityPerPip = o.value(QStringLiteral("gratuityPerPip")).toInteger(r.gratuityPerPip);
+    r.interestPercent = o.value(QStringLiteral("interestPercent")).toInt(r.interestPercent);
+    if (const QJsonValue v = o.value(QStringLiteral("smallDrawPrizes")); v.isArray()) {
+        r.smallDrawPrizes.clear();
+        for (const QJsonValue &m : v.toArray())
+            r.smallDrawPrizes.append(m.toInteger());
+    }
     return r;
 }
 

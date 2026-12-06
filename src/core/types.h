@@ -43,7 +43,8 @@ enum class PropertyKind {
 
 enum class MoveDirection { Forward, Back, Jump };
 
-enum class Phase { Lobby, AwaitRoll, AwaitBuyDecision, AwaitEndTurn, GameOver };
+// AwaitBids: the bond auction on square 46; every player still in the game bids.
+enum class Phase { Lobby, AwaitRoll, AwaitBuyDecision, AwaitEndTurn, GameOver, AwaitBids };
 
 enum class DeckType { Finanstidningen, Borstips };
 

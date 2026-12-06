@@ -8,6 +8,7 @@
 #include "core/securities.h"
 #include "core/state.h"
 
+#include <QHash>
 #include <QObject>
 #include <QRandomGenerator>
 
@@ -64,6 +65,10 @@ public:
     Money rentFor(const Player &payer, int square, int *discountPercent = nullptr) const;
     // Buildings of this type (house, shop, factory) still in the bank.
     int buildingsLeft(const QString &type) const;
+    // What the bank lends on a plot (rules c and n); 0 if it cannot be mortgaged.
+    Money mortgageValue(int square) const;
+    // What the bank pays for a plot it buys back (rule b), before any loan is repaid.
+    Money saleValue(int square) const;
 
 signals:
     void eventOccurred(const QJsonObject &event);
@@ -84,14 +89,25 @@ private:
     void resolveLanding(Player &p, int depth);
     void drawCard(Player &p, DeckType deck, int depth);
     void applyCardEffect(Player &p, const Card &card, int depth);
+    bool canDoBusiness(const Player &p) const;
     QList<Offer> computePurchases(const Player &p) const;
     QList<Offer> computeBuilds(const Player &p) const;
+    QList<Offer> computeLoans(const Player &p) const;
+    QList<Offer> computeSales(const Player &p) const;
+    bool canDeposit(const Player &p) const;
+    bool canWithdraw(const Player &p) const;
+    Result placeBid(const Command &cmd);
+    void startAuction(Player &p);
+    void finishAuction();
+    void runBondDraw(const QList<Money> &prizes, const QString &kind);
+    void payGratuity(Player &p);
+    void payBankDividends(Player &p);
+    void sellToBank(Player &p, int square, const QString &stock, Money amount);
     void changeCash(Player &p, Money delta, const QString &reason);
     void transfer(Player &from, Player *to, Money amount, const QString &reason);
     // How much of `amount` the player can pay, after selling to the bank if needed.
     Money collect(Player &p, Money amount);
     void raiseCash(Player &p, Money amount);
-    Money saleValue(int square) const;
     void declareBankrupt(Player &p);
     void checkShareVictory(Player &p);
     void endGame(PlayerId winner, const QString &reason);
@@ -106,6 +122,7 @@ private:
     QRandomGenerator m_rng;
     DiceProvider m_diceProvider;
     GameState m_state;
+    QHash<PlayerId, Money> m_bids; // sealed: not part of the published state
 };
 
 } // namespace finans

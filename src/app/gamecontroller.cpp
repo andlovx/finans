@@ -293,7 +293,11 @@ void GameController::refreshServers()
 
 void GameController::sendFor(CommandType type, const QJsonObject &args)
 {
-    const PlayerId id = m_state.currentPlayerId();
+    sendAs(m_state.currentPlayerId(), type, args);
+}
+
+void GameController::sendAs(PlayerId id, CommandType type, const QJsonObject &args)
+{
     net::GameClient *c = clientFor(id);
     if (!c)
         return;
@@ -311,6 +315,23 @@ void GameController::buyProperty(int square)
 }
 void GameController::buyStock(const QString &stock) { sendFor(CommandType::BuyStock, {{QStringLiteral("stock"), stock}}); }
 void GameController::build(int square) { sendFor(CommandType::Build, {{QStringLiteral("square"), square}}); }
+void GameController::buyBond(const QString &bond) { sendFor(CommandType::BuyBond, {{QStringLiteral("bond"), bond}}); }
+void GameController::deposit(double amount)
+{
+    sendFor(CommandType::Deposit, {{QStringLiteral("amount"), static_cast<qint64>(amount)}});
+}
+void GameController::withdraw(double amount)
+{
+    sendFor(CommandType::Withdraw, {{QStringLiteral("amount"), static_cast<qint64>(amount)}});
+}
+void GameController::mortgage(int square) { sendFor(CommandType::Mortgage, {{QStringLiteral("square"), square}}); }
+void GameController::redeem(int square) { sendFor(CommandType::Redeem, {{QStringLiteral("square"), square}}); }
+void GameController::sellPlot(int square) { sendFor(CommandType::SellToBank, {{QStringLiteral("square"), square}}); }
+void GameController::sellStock(const QString &stock) { sendFor(CommandType::SellToBank, {{QStringLiteral("stock"), stock}}); }
+void GameController::placeBid(int playerId, double amount)
+{
+    sendAs(playerId, CommandType::PlaceBid, {{QStringLiteral("amount"), static_cast<qint64>(amount)}});
+}
 void GameController::declineProperty() { sendFor(CommandType::DeclineProperty); }
 void GameController::endTurn() { sendFor(CommandType::EndTurn); }
 
@@ -401,6 +422,7 @@ QVariantMap GameController::assets(int id) const
 
     QVariantList plots;
     Money plotValue = 0;
+    Money loanTotal = 0;
     for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
         if (it.value() != id || it.key() < 1 || it.key() > m_board.size())
             continue;
@@ -408,13 +430,16 @@ QVariantMap GameController::assets(int id) const
         const Deed *deed = m_deeds.forSquare(sq.number);
         const bool built = m_state.buildings.value(sq.number, 0) > 0 && deed;
         const Money value = sq.price + (built ? deed->buildCost : 0);
+        const Money loan = m_state.mortgages.value(sq.number, 0);
         plotValue += value;
+        loanTotal += loan;
         plots.append(QVariantMap{
             {QStringLiteral("number"), sq.number},
             {QStringLiteral("name"), sv ? sq.nameSv : sq.nameEn},
             {QStringLiteral("group"), sq.group},
             {QStringLiteral("price"), static_cast<double>(value)},
             {QStringLiteral("building"), built ? buildingPhrase(deed->building, BuildingPhrase::With) : QString()},
+            {QStringLiteral("mortgaged"), loan > 0},
         });
     }
 
@@ -469,7 +494,8 @@ QVariantMap GameController::assets(int id) const
         {QStringLiteral("plotValue"), static_cast<double>(plotValue)},
         {QStringLiteral("stockValue"), static_cast<double>(stockValue)},
         {QStringLiteral("bondValue"), static_cast<double>(bondValue)},
-        {QStringLiteral("total"), static_cast<double>(p->cash + p->deposit + plotValue + stockValue + bondValue)},
+        {QStringLiteral("loans"), static_cast<double>(loanTotal)},
+        {QStringLiteral("total"), static_cast<double>(p->cash + p->deposit + plotValue + stockValue + bondValue - loanTotal)},
     };
 }
 
@@ -520,6 +546,12 @@ QString GameController::reasonText(const QString &reason) const
         return tr("cash call");
     if (reason == QLatin1StringView("card"))
         return tr("card");
+    if (reason == QLatin1StringView("gratuity"))
+        return tr("gratuity");
+    if (reason == QLatin1StringView("interest"))
+        return tr("interest");
+    if (reason == QLatin1StringView("bondPrize"))
+        return tr("bond prize");
     return reason;
 }
 
@@ -571,6 +603,50 @@ QString GameController::describeEvent(const QJsonObject &ev) const
             return tr("%1 sold %2 to the bank for %3.").arg(who, stockName(ev.value(QStringLiteral("stock")).toString()), money("amount"));
         return tr("%1 sold %2 to the bank for %3.").arg(who, squareName(sq), money("amount"));
     }
+    if (type == QLatin1StringView("deposited"))
+        return tr("%1 deposited %2 in the bank.").arg(who, money("amount"));
+    if (type == QLatin1StringView("withdrew")) {
+        if (ev.value(QStringLiteral("interest")).toInteger() > 0)
+            return tr("%1 withdrew %2 from the bank, with %3 interest.").arg(who, money("amount"), money("interest"));
+        return tr("%1 withdrew %2 from the bank.").arg(who, money("amount"));
+    }
+    if (type == QLatin1StringView("gratuity")) {
+        QStringList d;
+        for (const QJsonValue &v : ev.value(QStringLiteral("dice")).toArray())
+            d << QString::number(v.toInt());
+        return tr("%1 enters the bank and throws %2 for the gratuity.").arg(who, d.join(QStringLiteral(" + ")));
+    }
+    if (type == QLatin1StringView("mortgaged"))
+        return tr("%1 mortgaged %2 for %3.").arg(who, squareName(sq), money("amount"));
+    if (type == QLatin1StringView("redeemed"))
+        return tr("%1 redeemed %2 for %3.").arg(who, squareName(sq), money("amount"));
+    if (type == QLatin1StringView("noRentMortgaged"))
+        return tr("%1 is mortgaged: no rent.").arg(squareName(sq));
+    if (type == QLatin1StringView("bondBought"))
+        return tr("%1 bought %2.").arg(who, bondName(ev.value(QStringLiteral("bond")).toString()));
+    if (type == QLatin1StringView("bondDraw")) {
+        QStringList n;
+        for (const QJsonValue &v : ev.value(QStringLiteral("numbers")).toArray())
+            n << QString::number(v.toInt());
+        const bool great = ev.value(QStringLiteral("kind")).toString() == QLatin1StringView("great");
+        return great ? tr("The great bond draw: numbers %1 win.").arg(n.join(QStringLiteral(", ")))
+                     : tr("The small bond draw: numbers %1 win.").arg(n.join(QStringLiteral(", ")));
+    }
+    if (type == QLatin1StringView("bondWon"))
+        return tr("%1 wins %2 with bond no. %3.").arg(who, money("prize")).arg(ev.value(QStringLiteral("number")).toInt());
+    if (type == QLatin1StringView("auctionStarted"))
+        return tr("The bank auctions %1. Everyone bids, at least %2.")
+            .arg(bondName(ev.value(QStringLiteral("bond")).toString()), money("minimum"));
+    if (type == QLatin1StringView("bidPlaced"))
+        return ev.value(QStringLiteral("pass")).toBool() ? tr("%1 passes.").arg(who) : tr("%1 has bid.").arg(who);
+    if (type == QLatin1StringView("auctionWon"))
+        return tr("%1 buys %2 for %3.").arg(who, bondName(ev.value(QStringLiteral("bond")).toString()), money("amount"));
+    if (type == QLatin1StringView("auctionUnsold"))
+        return tr("Nobody bid. The bond stays in the bank.");
+    if (type == QLatin1StringView("auctionNoBonds"))
+        return tr("The bank has no bonds left to auction.");
+    if (type == QLatin1StringView("stockReturned"))
+        return tr("%1 returns the free share to the bank.").arg(who);
     if (type == QLatin1StringView("propertyDeclined"))
         return tr("%1 declined to buy %2.").arg(who, squareName(sq));
     if (type == QLatin1StringView("cannotAfford"))
@@ -654,6 +730,14 @@ QVariantMap GameController::buildings() const
     return m;
 }
 
+QVariantMap GameController::mortgages() const
+{
+    QVariantMap m;
+    for (auto it = m_state.mortgages.cbegin(); it != m_state.mortgages.cend(); ++it)
+        m.insert(QString::number(it.key()), static_cast<double>(it.value()));
+    return m;
+}
+
 QVariantList GameController::purchases() const
 {
     // Offers are for the current player; only show them at that player's computer.
@@ -666,7 +750,10 @@ QVariantList GameController::purchases() const
         QVariantMap m{{QStringLiteral("kind"), o.kind},
                       {QStringLiteral("price"), static_cast<double>(o.price)},
                       {QStringLiteral("affordable"), cash >= o.price}};
-        if (o.kind == QLatin1StringView("stock")) {
+        if (o.kind == QLatin1StringView("bond")) {
+            m.insert(QStringLiteral("bond"), o.stock);
+            m.insert(QStringLiteral("name"), bondName(o.stock));
+        } else if (o.kind == QLatin1StringView("stock")) {
             const StockType *st = m_securities.stock(o.stock);
             m.insert(QStringLiteral("stock"), o.stock);
             m.insert(QStringLiteral("name"), stockName(o.stock));
@@ -725,6 +812,70 @@ QString GameController::buildingPhrase(const QString &building, BuildingPhrase p
                     : tr("Rent with a house: %1").arg(arg);
     }
     return {};
+}
+
+QVariantList GameController::loans() const
+{
+    if (!localTurn())
+        return {};
+    const Player *p = m_state.currentPlayer();
+    const Money cash = p ? p->cash : 0;
+    QVariantList l;
+    for (const Offer &o : m_state.loans) {
+        l.append(QVariantMap{
+            {QStringLiteral("kind"), o.kind},
+            {QStringLiteral("square"), o.square},
+            {QStringLiteral("name"), squareName(o.square)},
+            {QStringLiteral("price"), static_cast<double>(o.price)},
+            {QStringLiteral("affordable"), o.kind == QLatin1StringView("mortgage") || cash >= o.price},
+        });
+    }
+    return l;
+}
+
+QVariantList GameController::sales() const
+{
+    if (!localTurn())
+        return {};
+    QVariantList l;
+    for (const Offer &o : m_state.sales) {
+        const bool stock = o.kind == QLatin1StringView("sellStock");
+        l.append(QVariantMap{
+            {QStringLiteral("kind"), o.kind},
+            {QStringLiteral("square"), o.square},
+            {QStringLiteral("stock"), o.stock},
+            {QStringLiteral("name"), stock ? stockName(o.stock) : squareName(o.square)},
+            {QStringLiteral("price"), static_cast<double>(o.price)},
+            {QStringLiteral("affordable"), true},
+        });
+    }
+    return l;
+}
+
+int GameController::localBidder() const
+{
+    if (m_state.phase != Phase::AwaitBids)
+        return -1;
+    for (PlayerId id : m_state.auctionBidders) {
+        const Player *p = m_state.findPlayer(id);
+        if (p && !p->ai && clientFor(id))
+            return id;
+    }
+    return -1;
+}
+
+int GameController::auctionBondNumber() const
+{
+    const BondType *b = m_securities.bond(m_state.auctionBond);
+    return b ? b->number : 0;
+}
+
+QString GameController::bondName(const QString &id) const
+{
+    const BondType *b = m_securities.bond(id);
+    if (!b)
+        return id;
+    return b->free ? tr("Free bond no. %1").arg(b->number) : tr("Bond no. %1").arg(b->number);
 }
 
 QString GameController::stockName(const QString &id) const

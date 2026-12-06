@@ -4,10 +4,12 @@ namespace finans::ai {
 
 namespace {
 // The most expensive offer the player can take and still keep `reserve`.
-const Offer *bestAffordable(const QList<Offer> &offers, Money cash, Money reserve)
+const Offer *bestAffordable(const QList<Offer> &offers, Money cash, Money reserve, const char *kind = nullptr)
 {
     const Offer *best = nullptr;
     for (const Offer &o : offers) {
+        if (kind && o.kind != QLatin1StringView(kind))
+            continue;
         if (cash - o.price >= reserve && (!best || o.price > best->price))
             best = &o;
     }
@@ -18,20 +20,48 @@ const Offer *bestAffordable(const QList<Offer> &offers, Money cash, Money reserv
 std::optional<Command> BasicAi::decide(const GameState &state, const Board &board, PlayerId self)
 {
     const Player *me = state.findPlayer(self);
-    if (!me || state.currentPlayerId() != self)
+    if (!me)
         return std::nullopt;
 
     Command cmd;
     cmd.player = self;
+
+    // The bond auction: a modest sealed bid if there is money to spare.
+    if (state.phase == Phase::AwaitBids) {
+        if (!state.auctionBidders.contains(self))
+            return std::nullopt;
+        const Money spare = me->cash - m_reserve;
+        cmd.type = CommandType::PlaceBid;
+        cmd.args.insert(QStringLiteral("amount"), spare >= state.auctionMinimum ? qMin<Money>(spare, 2000) : 0);
+        return cmd;
+    }
+    if (state.currentPlayerId() != self)
+        return std::nullopt;
+
     switch (state.phase) {
     case Phase::AwaitRoll:
-    case Phase::AwaitEndTurn:
-        // Build first (buildings multiply the rent), then buy from the bank.
+    case Phase::AwaitEndTurn: {
+        // Redeem mortgages when comfortably off (only offered before throwing).
+        if (const Offer *o = bestAffordable(state.loans, me->cash, 2 * m_reserve, "redeem")) {
+            cmd.type = CommandType::Redeem;
+            cmd.args.insert(QStringLiteral("square"), o->square);
+            return cmd;
+        }
+        // Build first (buildings multiply the rent).
         if (const Offer *o = bestAffordable(state.builds, me->cash, m_reserve)) {
             cmd.type = CommandType::Build;
             cmd.args.insert(QStringLiteral("square"), o->square);
             return cmd;
         }
+        // A bond is cheap and may win in the draws.
+        for (const Offer &o : state.purchases) {
+            if (o.kind == QLatin1StringView("bond") && me->cash - o.price >= 0) {
+                cmd.type = CommandType::BuyBond;
+                cmd.args.insert(QStringLiteral("bond"), o.stock);
+                return cmd;
+            }
+        }
+        // Then buy from the bank, most expensive first.
         if (const Offer *o = bestAffordable(state.purchases, me->cash, m_reserve)) {
             if (o->kind == QLatin1StringView("stock")) {
                 cmd.type = CommandType::BuyStock;
@@ -42,13 +72,26 @@ std::optional<Command> BasicAi::decide(const GameState &state, const Board &boar
             }
             return cmd;
         }
+        // Take the deposit out when short of cash, put spare cash in otherwise.
+        if (state.canWithdraw && me->cash < 2 * m_reserve) {
+            cmd.type = CommandType::Withdraw;
+            cmd.args.insert(QStringLiteral("amount"), me->deposit);
+            return cmd;
+        }
+        if (state.canDeposit && me->cash > 4 * m_reserve) {
+            cmd.type = CommandType::Deposit;
+            cmd.args.insert(QStringLiteral("amount"), me->cash - 2 * m_reserve);
+            return cmd;
+        }
         cmd.type = state.phase == Phase::AwaitRoll ? CommandType::RollDice : CommandType::EndTurn;
         return cmd;
+    }
     case Phase::AwaitBuyDecision: {
         const Square &sq = board.square(state.pendingSquare);
         cmd.type = me->cash - sq.price >= 0 ? CommandType::BuyProperty : CommandType::DeclineProperty;
         return cmd;
     }
+    case Phase::AwaitBids:
     case Phase::Lobby:
     case Phase::GameOver:
         break;

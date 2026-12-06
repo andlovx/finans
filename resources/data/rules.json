@@ -9,5 +9,9 @@
   "maxMoveChain": 8,
   "buySquares": [30, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60],
   "buildingSupply": { "house": 8, "shop": 6, "factory": 3 },
-  "shareDiscountPercent": 10
+  "shareDiscountPercent": 10,
+  "bankEntrySquare": 44,
+  "gratuityPerPip": 1000,
+  "interestPercent": 10,
+  "smallDrawPrizes": [10000, 5000, 3000]
 }

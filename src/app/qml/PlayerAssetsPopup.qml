@@ -172,6 +172,7 @@ Popup {
                         number: modelData.number
                         label: modelData.name
                                + (modelData.building ? " · " + modelData.building : "")
+                               + (modelData.mortgaged ? " · " + qsTr("mortgaged") : "")
                         value: GameController.formatMoney(modelData.price)
                     }
                 }
@@ -221,6 +222,15 @@ Popup {
                 }
                 NoneText { visible: !popup.a.permits || popup.a.permits.length === 0 }
 
+                // Bank loans (mortgages)
+                AssetRow {
+                    visible: (popup.a.loans || 0) > 0
+                    Layout.topMargin: 10
+                    label: qsTr("Bank loans")
+                    value: "−" + GameController.formatMoney(popup.a.loans || 0)
+                    negative: true
+                }
+
                 // Total
                 Rectangle { Layout.fillWidth: true; Layout.topMargin: 10; height: 2; color: Theme.surfaceBorder }
                 AssetRow {
@@ -231,7 +241,7 @@ Popup {
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: qsTr("Plots and buildings at cost, shares and bonds at face value.")
+                    text: qsTr("Plots and buildings at cost, shares and bonds at face value, less bank loans.")
                     font.pixelSize: 11
                     color: Theme.surfaceTextDim
                 }

@@ -10,6 +10,7 @@ Shape {
     property int owner: -1
     property color ownerColor: "transparent"
     property bool built: false
+    property bool mortgaged: false // rule c: the deed is turned face down
     property bool highlighted: false
     readonly property bool hovered: hover.hovered
     signal activated(int number)
@@ -94,6 +95,23 @@ Shape {
                 font.pixelSize: Math.max(5, Math.min(11, label.height * 0.2))
                 text: GameController.formatMoney(root.sq.price)
                 color: Theme.ink
+            }
+        }
+
+        // Mortgaged: the plot is greyed over.
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -2
+            visible: root.mortgaged
+            radius: 3
+            color: Qt.rgba(0.1, 0.1, 0.12, 0.45)
+            Text {
+                anchors.centerIn: parent
+                rotation: -30
+                text: qsTr("Mortgaged")
+                font.pixelSize: Math.max(5, Math.min(12, parent.width * 0.16))
+                font.bold: true
+                color: Theme.paper
             }
         }
 

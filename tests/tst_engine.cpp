@@ -258,19 +258,20 @@ private slots:
 
     void bankruptcyGivesTheCreditorTheCash()
     {
-        // Rule u: Bertil cannot pay 5 000 kr; Anna gets his 300 kr.
+        // Rule u: Bertil cannot pay 5 000 kr. His house plot is mortgaged for
+        // 4 000 kr (rule c), and Anna gets all he has: 4 300 kr.
         auto e = makeEngine({{2, 2}, {3, 4}});
         e->start();
         GameState &s = e->stateForTesting();
         s.owners.insert(8, 0);
         s.buildings.insert(8, 1);
-        s.owners.insert(14, 1); // not bought back by the bank: worth nothing here
+        s.owners.insert(14, 1); // Strandvägen: lent on, but not bought back
         s.players[1].cash = 300;
         QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
         QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
         QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
         QVERIFY(e->state().players[1].bankrupt);
-        QCOMPARE(e->state().players[0].cash, Money(13750 + 300));
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 4300));
         QCOMPARE(e->state().ownerOf(14), NoPlayer);
         QVERIFY(e->state().phase == Phase::GameOver);
         QCOMPARE(e->state().winner, 0);
@@ -297,27 +298,212 @@ private slots:
         QCOMPARE(e->state().currentPlayerId(), 1);
     }
 
-    void basicAiPlaysWholeTurns()
+    void gratuityWhenMovingIntoTheBank()
+    {
+        // Rule o: 40 -> 46 passes into the bank; the extra throw 3 + 2 pays 5 000 kr.
+        auto e = makeEngine({{3, 3}, {3, 2}});
+        e->start();
+        e->stateForTesting().players[0].position = 40;
+        e->stateForTesting().players[1].cash = 0; // no bids in the auction on 46
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 46);
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 5000));
+    }
+
+    void depositsNeedALapAndPayInterestOnFullWithdrawal()
     {
         auto e = makeEngine({});
-        e->setDiceProvider({}); // random dice from the seed
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.players[0].position = 50;
+        e->refreshOffers();
+        QVERIFY(!e->state().canDeposit); // not before the first lap (rule m)
+        s.players[0].laps = 1;
+        e->refreshOffers();
+        QVERIFY(e->state().canDeposit);
+        Command dep = cmd(CommandType::Deposit, 0);
+        dep.args.insert(QStringLiteral("amount"), 10000);
+        QVERIFY(e->apply(dep).ok);
+        QCOMPARE(e->state().players[0].deposit, Money(10000));
+        QCOMPARE(e->state().players[0].cash, Money(3750));
+        QVERIFY(!e->state().canWithdraw); // a lap must pass (rule b)
+        QVERIFY(!e->apply(dep).ok);
+        s.players[0].laps = 2;
+        e->refreshOffers();
+        Command wd = cmd(CommandType::Withdraw, 0);
+        wd.args.insert(QStringLiteral("amount"), 4000);
+        QVERIFY(e->apply(wd).ok); // part: no interest
+        QCOMPARE(e->state().players[0].cash, Money(7750));
+        wd.args.insert(QStringLiteral("amount"), 6000);
+        QVERIFY(e->apply(wd).ok); // the rest: 10 % interest on it
+        QCOMPARE(e->state().players[0].cash, Money(7750 + 6000 + 600));
+        QCOMPARE(e->state().players[0].deposit, Money(0));
+    }
+
+    void mortgagedPlotsPayNoRentAndAreRedeemedBeforeThrowing()
+    {
+        auto e = makeEngine({{2, 2}, {3, 4}, {2, 2}});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.owners.insert(8, 0);
+        s.buildings.insert(8, 1);
+        e->refreshOffers();
+        QCOMPARE(e->mortgageValue(8), Money(4000));
+        Command m = cmd(CommandType::Mortgage, 0);
+        m.args.insert(QStringLiteral("square"), 8);
+        QVERIFY(e->apply(m).ok);
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 4000));
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        Command red = cmd(CommandType::Redeem, 0);
+        red.args.insert(QStringLiteral("square"), 8);
+        QVERIFY(!e->apply(red).ok); // only before throwing (rule b)
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
+        QCOMPARE(e->state().players[1].position, 8);
+        QCOMPARE(e->state().players[1].cash, Money(13750)); // no rent (rule c)
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 1)).ok);
+        QVERIFY(e->apply(red).ok);
+        QCOMPARE(e->state().players[0].cash, Money(13750));
+        QVERIFY(e->state().mortgages.isEmpty());
+        // A shop plot: the plot is lent on, the shop is not (rule n).
+        s.owners.insert(17, 0);
+        s.buildings.insert(17, 1);
+        QCOMPARE(e->mortgageValue(17), Money(3000));
+    }
+
+    void theBankBuysBackAtDeedPrices()
+    {
+        auto e = makeEngine({});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.owners.insert(41, 0);
+        s.buildings.insert(41, 1);
+        s.owners.insert(14, 0); // "Återköpes ej"
+        s.players[0].stocks = {QStringLiteral("jarnverket-20000-1")};
+        e->refreshOffers();
+        QCOMPARE(e->state().sales.size(), 2);
+        Command sell = cmd(CommandType::SellToBank, 0);
+        sell.args.insert(QStringLiteral("square"), 41);
+        QVERIFY(e->apply(sell).ok);
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 30000));
+        QCOMPARE(e->state().ownerOf(41), NoPlayer);
+        QVERIFY(!e->state().buildings.contains(41));
+        sell.args = {{QStringLiteral("stock"), QStringLiteral("jarnverket-20000-1")}};
+        QVERIFY(e->apply(sell).ok);
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 30000 + 10000));
+        sell.args = {{QStringLiteral("square"), 14}};
+        QVERIFY(!e->apply(sell).ok);
+    }
+
+    void squareSixtyPaysInterestAndDividendsAndSellsABond()
+    {
+        // 57 -> 60 by "Continue to square 60"; no gratuity (already in the bank).
+        auto e = makeEngine({{1, 1}, {4, 4}});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.players[0].position = 55;
+        s.players[0].deposit = 5000;
+        s.players[0].stocks = {QStringLiteral("jarnverket-10000"), QStringLiteral("gratisaktie")};
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 60);
+        // 500 kr interest, 4 000 + 5 000 kr dividends; the free share goes back.
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 500 + 9000));
+        QCOMPARE(e->state().players[0].stocks, QStringList{QStringLiteral("jarnverket-10000")});
+        QVERIFY(e->state().bondPurchase);
+        Command bb = cmd(CommandType::BuyBond, 0);
+        bb.args.insert(QStringLiteral("bond"), QStringLiteral("bond-7"));
+        QVERIFY(e->apply(bb).ok);
+        QCOMPARE(e->state().players[0].bonds, QStringList{QStringLiteral("bond-7")});
+        bb.args.insert(QStringLiteral("bond"), QStringLiteral("bond-8"));
+        QVERIFY(!e->apply(bb).ok); // one bond only
+    }
+
+    void smallDrawPaysByDiceNumbers()
+    {
+        // 55 -> 59 lands on the small draw; the banker throws 4 + 3:
+        // no. 7 wins 10 000, no. 4 wins 5 000, no. 3 wins 3 000.
+        auto e = makeEngine({{2, 2}, {4, 3}});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.players[0].position = 55;
+        s.players[0].bonds = {QStringLiteral("bond-7"), QStringLiteral("bond-5")};
+        s.players[1].bonds = {QStringLiteral("bond-3")};
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 59);
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 10000));
+        QCOMPARE(e->state().players[0].bonds, QStringList{QStringLiteral("bond-5")});
+        QCOMPARE(e->state().players[1].cash, Money(13750 + 3000));
+        QVERIFY(e->state().players[1].bonds.isEmpty());
+        QVERIFY(e->state().bondPurchase);
+    }
+
+    void equalDiceGiveTheLowestPrizeToTheNumberBelow()
+    {
+        // Two 1s: 2 wins the top prize, 1 the second and 12 the lowest.
+        auto e = makeEngine({{2, 2}, {1, 1}});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.players[0].position = 55;
+        s.players[1].bonds = {QStringLiteral("bond-12")};
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[1].cash, Money(13750 + 3000));
+    }
+
+    void bondAuctionGoesToTheHighestSealedBid()
+    {
+        // 40 -> 46: gratuity throw 1 + 1, then everyone bids.
+        auto e = makeEngine({{3, 3}, {1, 1}});
+        e->start();
+        e->stateForTesting().players[0].position = 40;
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->state().phase == Phase::AwaitBids);
+        QCOMPARE(e->state().auctionBond, QStringLiteral("bond-2"));
+        QCOMPARE(e->state().auctionBidders, (QList<PlayerId>{0, 1}));
+        QVERIFY(!e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        Command bid = cmd(CommandType::PlaceBid, 1);
+        bid.args.insert(QStringLiteral("amount"), 20);
+        QVERIFY(!e->apply(bid).ok); // below the bond's 50 kr
+        bid.args.insert(QStringLiteral("amount"), 1500);
+        QVERIFY(e->apply(bid).ok);
+        QVERIFY(!e->apply(bid).ok); // one bid each
+        Command mine = cmd(CommandType::PlaceBid, 0);
+        mine.args.insert(QStringLiteral("amount"), 1000);
+        QVERIFY(e->apply(mine).ok);
+        QVERIFY(e->state().phase == Phase::AwaitEndTurn);
+        QCOMPARE(e->state().players[1].bonds, QStringList{QStringLiteral("bond-2")});
+        QCOMPARE(e->state().players[1].cash, Money(13750 - 1500));
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 2000));
+    }
+
+    void basicAiPlaysWholeTurns_data()
+    {
+        QTest::addColumn<quint32>("seed");
+        for (quint32 seed : {1u, 2u, 3u, 42u, 1000u, 31337u})
+            QTest::addRow("seed %u", seed) << seed;
+    }
+
+    void basicAiPlaysWholeTurns()
+    {
+        QFETCH(quint32, seed);
+        Rules rules;
+        auto e = GameEngine::createDefault(rules, seed);
+        for (const char *name : {"Anna", "Bertil", "Cecilia"})
+            e->addPlayer(QString::fromLatin1(name), QStringLiteral("car_blue"), true);
         e->start();
         ai::BasicAi bot;
-        int bought = 0;
-        connect(e.get(), &GameEngine::eventOccurred, this, [&](const QJsonObject &ev) {
-            const QString t = ev.value(QStringLiteral("type")).toString();
-            bought += t == QLatin1StringView("propertyBought") || t == QLatin1StringView("stockBought");
-        });
-        for (int i = 0; i < 1500 && e->state().phase != Phase::GameOver; ++i) {
-            const PlayerId id = e->state().currentPlayerId();
-            const auto c = bot.decide(e->state(), e->board(), id);
+        QHash<QString, int> counts;
+        connect(e.get(), &GameEngine::eventOccurred, this,
+                [&](const QJsonObject &ev) { ++counts[ev.value(QStringLiteral("type")).toString()]; });
+        int commands = 0;
+        for (; commands < 4000 && e->state().phase != Phase::GameOver; ++commands) {
+            const GameState &s = e->state();
+            const PlayerId id = s.phase == Phase::AwaitBids ? s.auctionBidders.constFirst() : s.currentPlayerId();
+            const auto c = bot.decide(s, e->board(), id);
             QVERIFY(c.has_value());
             const auto r = e->apply(*c);
             QVERIFY2(r.ok, qPrintable(r.error));
         }
-        // Building depends on income the bank pays from step 3 on (gratuity,
-        // interest), so only buying is checked here.
-        QVERIFY(bought > 0);
+        QVERIFY(counts.value(QStringLiteral("propertyBought")) + counts.value(QStringLiteral("stockBought")) > 0);
     }
 };
 

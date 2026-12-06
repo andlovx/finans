@@ -14,6 +14,7 @@ Rectangle {
 
     PlayerAssetsPopup { id: assetsPopup }
     BankPopup { id: bankPopup }
+    AuctionPopup { }
 
     Connections {
         target: GameController
@@ -74,13 +75,16 @@ Rectangle {
             }
         }
 
-        // Rule a: buying from the bank on squares 44–60 and 30, before throwing.
+        // The bank: buying (rule a), deposits, loans and sales (rule b).
+        // Green when there is something to buy or bank here.
         FinansButton {
             Layout.fillWidth: true
-            visible: panel.myTurn && GameController.purchases.length > 0
-            text: qsTr("Buy from the bank…")
-            tint: Theme.arrowGreen
-            onClicked: bankPopup.open()
+            visible: panel.myTurn && (panel.phase === "awaitRoll" || panel.phase === "awaitEndTurn")
+            readonly property bool inBank: GameController.purchases.length > 0 || GameController.canDeposit
+                                           || GameController.canWithdraw
+            text: inBank ? qsTr("Bank: buy and deposit…") : qsTr("Bank: loans and sales…")
+            tint: inBank ? Theme.arrowGreen : "#56606f"
+            onClicked: bankPopup.show()
         }
 
         // Rule a: building on your own plots passed or stopped on this turn.

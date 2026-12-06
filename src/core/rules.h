@@ -23,7 +23,17 @@ struct Rules {
     QMap<QString, int> buildingSupply = {{QStringLiteral("house"), 8}, {QStringLiteral("shop"), 6}, {QStringLiteral("factory"), 3}};
     // Rule s: rent reduction per share the payer owns in a built plot.
     int shareDiscountPercent = 10;
+    // Rule o: moving into the bank (square 44 onward) pays 1 000 kr per pip
+    // of an extra throw.
+    int bankEntrySquare = 44;
+    Money gratuityPerPip = 1000;
+    // Rule m: interest on deposits, on full withdrawal and on square 60.
+    int interestPercent = 10;
+    // Rule t: prizes of the small draw (square 59); the great draw's are on its card.
+    QList<Money> smallDrawPrizes = {10000, 5000, 3000};
 
+    // Rules a and b: purchases, deposits and withdrawals happen on these squares
+    // (the bank, 44–60, and the bank branch, 30).
     bool isBuySquare(int square) const { return buySquares.contains(square); }
 
     QJsonObject toJson() const;

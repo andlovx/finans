@@ -6,13 +6,20 @@
 namespace finans {
 
 namespace {
-constexpr std::array<std::pair<CommandType, const char *>, 6> kCommands{{
+constexpr std::array<std::pair<CommandType, const char *>, 13> kCommands{{
     {CommandType::RollDice, "rollDice"},
     {CommandType::BuyProperty, "buyProperty"},
     {CommandType::DeclineProperty, "declineProperty"},
     {CommandType::EndTurn, "endTurn"},
     {CommandType::BuyStock, "buyStock"},
     {CommandType::Build, "build"},
+    {CommandType::Deposit, "deposit"},
+    {CommandType::Withdraw, "withdraw"},
+    {CommandType::Mortgage, "mortgage"},
+    {CommandType::Redeem, "redeem"},
+    {CommandType::SellToBank, "sellToBank"},
+    {CommandType::BuyBond, "buyBond"},
+    {CommandType::PlaceBid, "placeBid"},
 }};
 } // namespace
 

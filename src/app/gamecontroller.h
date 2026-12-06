@@ -46,9 +46,18 @@ class GameController : public QObject
     Q_PROPERTY(int pendingSquare READ pendingSquare NOTIFY stateChanged)
     Q_PROPERTY(QVariantMap owners READ owners NOTIFY stateChanged)
     Q_PROPERTY(QVariantMap buildings READ buildings NOTIFY stateChanged)
+    Q_PROPERTY(QVariantMap mortgages READ mortgages NOTIFY stateChanged)
     // What the current player may buy from the bank, and where they may build.
     Q_PROPERTY(QVariantList purchases READ purchases NOTIFY stateChanged)
     Q_PROPERTY(QVariantList builds READ builds NOTIFY stateChanged)
+    Q_PROPERTY(QVariantList loans READ loans NOTIFY stateChanged)
+    Q_PROPERTY(QVariantList sales READ sales NOTIFY stateChanged)
+    Q_PROPERTY(bool canDeposit READ canDeposit NOTIFY stateChanged)
+    Q_PROPERTY(bool canWithdraw READ canWithdraw NOTIFY stateChanged)
+    // Bond auction: the first player at this computer who still has to bid, or -1.
+    Q_PROPERTY(int localBidder READ localBidder NOTIFY stateChanged)
+    Q_PROPERTY(int auctionBondNumber READ auctionBondNumber NOTIFY stateChanged)
+    Q_PROPERTY(double auctionMinimum READ auctionMinimum NOTIFY stateChanged)
     Q_PROPERTY(bool localTurn READ localTurn NOTIFY stateChanged)
     Q_PROPERTY(int winnerId READ winnerId NOTIFY stateChanged)
     Q_PROPERTY(int diceCount READ diceCount NOTIFY stateChanged)
@@ -83,8 +92,16 @@ public:
     int pendingSquare() const { return m_state.pendingSquare; }
     QVariantMap owners() const;
     QVariantMap buildings() const;
+    QVariantMap mortgages() const;
     QVariantList purchases() const;
     QVariantList builds() const;
+    QVariantList loans() const;
+    QVariantList sales() const;
+    bool canDeposit() const { return localTurn() && m_state.canDeposit; }
+    bool canWithdraw() const { return localTurn() && m_state.canWithdraw; }
+    int localBidder() const;
+    int auctionBondNumber() const;
+    double auctionMinimum() const { return static_cast<double>(m_state.auctionMinimum); }
     bool localTurn() const;
     int winnerId() const { return m_state.winner; }
     int diceCount() const;
@@ -113,6 +130,15 @@ public:
     Q_INVOKABLE void buyProperty(int square = 0);
     Q_INVOKABLE void buyStock(const QString &stock);
     Q_INVOKABLE void build(int square);
+    Q_INVOKABLE void buyBond(const QString &bond);
+    Q_INVOKABLE void deposit(double amount);
+    Q_INVOKABLE void withdraw(double amount);
+    Q_INVOKABLE void mortgage(int square);
+    Q_INVOKABLE void redeem(int square);
+    Q_INVOKABLE void sellPlot(int square);
+    Q_INVOKABLE void sellStock(const QString &stock);
+    // Bids come from any player, not only the one whose turn it is.
+    Q_INVOKABLE void placeBid(int playerId, double amount);
     Q_INVOKABLE void declineProperty();
     Q_INVOKABLE void endTurn();
 
@@ -158,6 +184,8 @@ private:
     net::GameClient *primary() const;
     net::GameClient *clientFor(finans::PlayerId id) const;
     void sendFor(finans::CommandType type, const QJsonObject &args = {});
+    void sendAs(finans::PlayerId id, finans::CommandType type, const QJsonObject &args = {});
+    QString bondName(const QString &id) const;
     enum class BuildingPhrase { With, On, Rent };
     QString buildingPhrase(const QString &building, BuildingPhrase phrase, const QString &arg = {}) const;
     QString stockName(const QString &id) const;

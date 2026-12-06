@@ -29,6 +29,7 @@ QJsonObject Player::toJson() const
         {QStringLiteral("position"), position},
         {QStringLiteral("cash"), cash},
         {QStringLiteral("deposit"), deposit},
+        {QStringLiteral("depositLap"), depositLap},
         {QStringLiteral("skipTurns"), skipTurns},
         {QStringLiteral("laps"), laps},
         {QStringLiteral("bankrupt"), bankrupt},
@@ -48,6 +49,7 @@ Player Player::fromJson(const QJsonObject &o)
     p.position = o.value(QStringLiteral("position")).toInt(1);
     p.cash = o.value(QStringLiteral("cash")).toInteger();
     p.deposit = o.value(QStringLiteral("deposit")).toInteger();
+    p.depositLap = o.value(QStringLiteral("depositLap")).toInt(-1);
     p.skipTurns = o.value(QStringLiteral("skipTurns")).toInt();
     p.laps = o.value(QStringLiteral("laps")).toInt();
     p.bankrupt = o.value(QStringLiteral("bankrupt")).toBool();
@@ -154,6 +156,12 @@ QJsonObject GameState::toJson() const
     QJsonArray passed;
     for (int n : turnSquares)
         passed.append(n);
+    QJsonObject mort;
+    for (auto it = mortgages.cbegin(); it != mortgages.cend(); ++it)
+        mort.insert(QString::number(it.key()), it.value());
+    QJsonArray bidders;
+    for (PlayerId id : auctionBidders)
+        bidders.append(id);
     return {
         {QStringLiteral("players"), ps},
         {QStringLiteral("owners"), own},
@@ -168,6 +176,15 @@ QJsonObject GameState::toJson() const
         {QStringLiteral("turnSquares"), passed},
         {QStringLiteral("purchases"), toArray(purchases)},
         {QStringLiteral("builds"), toArray(builds)},
+        {QStringLiteral("loans"), toArray(loans)},
+        {QStringLiteral("sales"), toArray(sales)},
+        {QStringLiteral("canDeposit"), canDeposit},
+        {QStringLiteral("canWithdraw"), canWithdraw},
+        {QStringLiteral("bondPurchase"), bondPurchase},
+        {QStringLiteral("mortgages"), mort},
+        {QStringLiteral("auctionBond"), auctionBond},
+        {QStringLiteral("auctionBidders"), bidders},
+        {QStringLiteral("auctionMinimum"), auctionMinimum},
     };
 }
 
@@ -193,6 +210,18 @@ GameState GameState::fromJson(const QJsonObject &o)
         s.turnSquares.append(v.toInt());
     s.purchases = toOffers(o.value(QStringLiteral("purchases")));
     s.builds = toOffers(o.value(QStringLiteral("builds")));
+    s.loans = toOffers(o.value(QStringLiteral("loans")));
+    s.sales = toOffers(o.value(QStringLiteral("sales")));
+    s.canDeposit = o.value(QStringLiteral("canDeposit")).toBool();
+    s.canWithdraw = o.value(QStringLiteral("canWithdraw")).toBool();
+    s.bondPurchase = o.value(QStringLiteral("bondPurchase")).toBool();
+    const QJsonObject mort = o.value(QStringLiteral("mortgages")).toObject();
+    for (auto it = mort.begin(); it != mort.end(); ++it)
+        s.mortgages.insert(it.key().toInt(), it.value().toInteger());
+    s.auctionBond = o.value(QStringLiteral("auctionBond")).toString();
+    for (const QJsonValue &v : o.value(QStringLiteral("auctionBidders")).toArray())
+        s.auctionBidders.append(v.toInt());
+    s.auctionMinimum = o.value(QStringLiteral("auctionMinimum")).toInteger();
     return s;
 }
 

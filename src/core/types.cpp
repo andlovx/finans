@@ -71,12 +71,13 @@ constexpr Table<MoveDirection, 3> kDirections{{
     {MoveDirection::Jump, "jump"},
 }};
 
-constexpr Table<Phase, 5> kPhases{{
+constexpr Table<Phase, 6> kPhases{{
     {Phase::Lobby, "lobby"},
     {Phase::AwaitRoll, "awaitRoll"},
     {Phase::AwaitBuyDecision, "awaitBuyDecision"},
     {Phase::AwaitEndTurn, "awaitEndTurn"},
     {Phase::GameOver, "gameOver"},
+    {Phase::AwaitBids, "awaitBids"},
 }};
 
 constexpr Table<DeckType, 2> kDecks{{

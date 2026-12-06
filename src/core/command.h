@@ -10,7 +10,13 @@ namespace finans {
 
 // BuyProperty: args.square, or the square on offer (Sports cabin).
 // BuyStock: args.stock, a share id. Build: args.square.
-enum class CommandType { RollDice, BuyProperty, DeclineProperty, EndTurn, BuyStock, Build };
+// Deposit, Withdraw: args.amount. Mortgage, Redeem: args.square.
+// SellToBank: args.square or args.stock. BuyBond: args.bond.
+// PlaceBid: args.amount, 0 to pass; sent by any bidder, not only the current player.
+enum class CommandType {
+    RollDice, BuyProperty, DeclineProperty, EndTurn, BuyStock, Build,
+    Deposit, Withdraw, Mortgage, Redeem, SellToBank, BuyBond, PlaceBid,
+};
 
 QString toString(CommandType t);
 
