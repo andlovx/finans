@@ -33,7 +33,8 @@ public:
     void addAi(const QString &name, const QString &marker);
     void startGame();
     void sendCommand(const Command &cmd);
-    void sendChat(const QString &text);
+    // To everyone when `to` is empty, else to those players only.
+    void sendChat(const QString &text, const QList<PlayerId> &to = {});
 
 signals:
     void welcomed(bool host);
@@ -44,6 +45,7 @@ signals:
     void seatsReceived(const QList<PlayerId> &players);
     void stateReceived(const QJsonObject &state);
     void eventReceived(const QJsonObject &event);
+    void chatReceived(const QJsonObject &message);
 
 private:
     void onMessage(const QJsonObject &msg);

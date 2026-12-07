@@ -4,6 +4,8 @@
 
 #include <QJsonArray>
 
+#include <QJsonArray>
+
 namespace finans::net {
 
 GameClient::GameClient(QObject *parent)
@@ -79,10 +81,14 @@ void GameClient::sendCommand(const Command &cmd)
         m_connection->send(protocol::makeMessage(protocol::CommandMsg, cmd.toJson()));
 }
 
-void GameClient::sendChat(const QString &text)
+void GameClient::sendChat(const QString &text, const QList<PlayerId> &to)
 {
+    QJsonArray recipients;
+    for (PlayerId id : to)
+        recipients.append(id);
     if (m_connection)
-        m_connection->send(protocol::makeMessage(protocol::Chat, {{QStringLiteral("text"), text}}));
+        m_connection->send(protocol::makeMessage(protocol::Chat, {{QStringLiteral("text"), text},
+                                                                  {QStringLiteral("to"), recipients}}));
 }
 
 void GameClient::onMessage(const QJsonObject &msg)
@@ -105,6 +111,8 @@ void GameClient::onMessage(const QJsonObject &msg)
         emit stateReceived(msg.value(QStringLiteral("state")).toObject());
     } else if (type == protocol::Event) {
         emit eventReceived(msg.value(QStringLiteral("event")).toObject());
+    } else if (type == protocol::Chat) {
+        emit chatReceived(msg);
     } else if (type == protocol::Error) {
         emit errorOccurred(msg.value(QStringLiteral("message")).toString());
     }

@@ -74,6 +74,7 @@ private:
     void handleJoin(ClientInfo &c, const QJsonObject &msg, bool ai);
     void handleStart(ClientInfo &c);
     void handleCommand(ClientInfo &c, const QJsonObject &msg);
+    void handleChat(ClientInfo &c, const QJsonObject &msg);
 
     QString validateSeat(const QString &name, const QString &marker) const;
     void sendError(ClientInfo &c, const QString &message);
@@ -86,6 +87,7 @@ private:
     QTcpServer m_tcp;
     QHash<int, ClientInfo> m_clients;
     int m_nextClientId = 1;
+    int m_nextChatId = 1;
     QList<Seat> m_seats;
     Rules m_rules;
     quint32 m_seed;

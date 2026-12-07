@@ -319,23 +319,10 @@ Rectangle {
             }
         }
 
-        // Event log
-        Text { text: qsTr("Events"); font.pixelSize: 13; font.bold: true; color: Theme.surfaceTextDim }
-        ListView {
+        // Chat and the event log
+        MessagesPanel {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            clip: true
-            model: GameController.log
-            spacing: 2
-            delegate: Text {
-                required property string modelData
-                required property int index
-                width: ListView.view.width
-                wrapMode: Text.WordWrap
-                text: modelData
-                font.pixelSize: 12
-                color: index === 0 ? Theme.surfaceText : Theme.surfaceTextDim
-            }
         }
     }
 }

@@ -74,6 +74,55 @@ private slots:
         QVERIFY(events.wait());
     }
 
+    void chatReachesItsRecipients()
+    {
+        server::GameServer srv;
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+        net::GameClient clients[3];
+        const QStringList names{QStringLiteral("Anna"), QStringLiteral("Bertil"), QStringLiteral("Cecilia")};
+        const QStringList markers{QStringLiteral("car_blue"), QStringLiteral("train_red"), QStringLiteral("boat_teal")};
+        for (int i = 0; i < 3; ++i) {
+            QSignalSpy welcome(&clients[i], &net::GameClient::welcomed);
+            clients[i].connectToServer(QStringLiteral("127.0.0.1"), srv.port(), names[i]);
+            QVERIFY(welcome.wait());
+            QSignalSpy joined(&clients[i], &net::GameClient::joined);
+            clients[i].join(names[i], markers[i]);
+            QVERIFY(joined.wait());
+        }
+        QSignalSpy a(&clients[0], &net::GameClient::chatReceived);
+        QSignalSpy b(&clients[1], &net::GameClient::chatReceived);
+        QSignalSpy c(&clients[2], &net::GameClient::chatReceived);
+
+        // To Bertil only: Bertil gets it, Anna gets her own copy, Cecilia nothing.
+        clients[0].sendChat(QStringLiteral("  Psst, Bertil  "), {1});
+        QVERIFY(b.wait());
+        QTRY_COMPARE(a.count(), 1);
+        const QJsonObject msg = b.constFirst().constFirst().toJsonObject();
+        QCOMPARE(msg.value(QStringLiteral("text")).toString(), QStringLiteral("Psst, Bertil"));
+        QCOMPARE(msg.value(QStringLiteral("from")).toInt(), 0);
+        QCOMPARE(msg.value(QStringLiteral("fromName")).toString(), QStringLiteral("Anna"));
+        QCOMPARE(msg.value(QStringLiteral("to")).toArray(), QJsonArray{1});
+
+        // To everyone.
+        clients[2].sendChat(QStringLiteral("Hello all"));
+        QVERIFY(c.wait());
+        QTRY_COMPARE(a.count(), 2);
+        QTRY_COMPARE(b.count(), 2);
+        QCOMPARE(c.count(), 1);
+        QVERIFY(a.last().constFirst().toJsonObject().value(QStringLiteral("id")).toInt()
+                > msg.value(QStringLiteral("id")).toInt());
+
+        // An unknown recipient is refused, and an empty message dropped.
+        QSignalSpy error(&clients[1], &net::GameClient::errorOccurred);
+        clients[1].sendChat(QStringLiteral("Hi"), {7});
+        QVERIFY(error.wait());
+        clients[1].sendChat(QStringLiteral("   "));
+        clients[1].sendChat(QStringLiteral("Done"), {0});
+        QTRY_COMPARE(a.count(), 3);
+        QCOMPARE(a.last().constFirst().toJsonObject().value(QStringLiteral("text")).toString(), QStringLiteral("Done"));
+        QCOMPARE(c.count(), 1);
+    }
+
     void logFileRecordsGame()
     {
         QTemporaryDir dir;

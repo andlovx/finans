@@ -172,6 +172,8 @@ void GameController::connectClient(net::GameClient *client, bool isPrimary)
         setStatus(e);
         emit notify(e);
     });
+    // Private messages only reach the connection of the player they are for.
+    connect(client, &net::GameClient::chatReceived, this, &GameController::onChat);
     if (!isPrimary)
         return;
     connect(client, &net::GameClient::welcomed, this, &GameController::connectionChanged);
@@ -287,6 +289,9 @@ void GameController::leaveGame()
     m_players.clear();
     m_lobbySeats.clear();
     m_log.clear();
+    m_chat.clear();
+    m_chatIds.clear();
+    emit chatChanged();
     setInGame(false);
     emit lobbyChanged();
     emit playerCountChanged();
@@ -352,6 +357,63 @@ void GameController::choose(const QString &option)
 }
 void GameController::declineProperty() { sendFor(CommandType::DeclineProperty); }
 void GameController::endTurn() { sendFor(CommandType::EndTurn); }
+
+// Chat goes out as the player whose turn it is when that player sits here
+// (several may, in a hot-seat game), else as the first player here.
+net::GameClient *GameController::chatClient() const
+{
+    if (net::GameClient *c = clientFor(m_state.currentPlayerId()))
+        return c;
+    for (const auto &c : m_clients) {
+        if (!c->players().isEmpty())
+            return c.get();
+    }
+    return primary();
+}
+
+int GameController::chatSender() const
+{
+    const net::GameClient *c = chatClient();
+    return c && !c->players().isEmpty() ? c->players().constFirst() : NoPlayer;
+}
+
+void GameController::sendChat(const QString &text, const QVariantList &to)
+{
+    QList<PlayerId> ids;
+    for (const QVariant &v : to)
+        ids.append(v.toInt());
+    if (net::GameClient *c = chatClient(); c && !text.trimmed().isEmpty())
+        c->sendChat(text.trimmed(), ids);
+}
+
+void GameController::onChat(const QJsonObject &message)
+{
+    const int id = message.value(QStringLiteral("id")).toInt();
+    if (m_chatIds.contains(id))
+        return;
+    m_chatIds.insert(id);
+    const int from = message.value(QStringLiteral("from")).toInt(NoPlayer);
+    QVariantList to;
+    QStringList toNames;
+    for (const QJsonValue &v : message.value(QStringLiteral("to")).toArray()) {
+        to.append(v.toInt());
+        toNames.append(playerName(v.toInt()));
+    }
+    const Player *p = m_state.findPlayer(from);
+    m_chat.append(QVariantMap{
+        {QStringLiteral("id"), id},
+        {QStringLiteral("from"), from},
+        {QStringLiteral("fromName"), message.value(QStringLiteral("fromName")).toString()},
+        {QStringLiteral("text"), message.value(QStringLiteral("text")).toString()},
+        {QStringLiteral("to"), to},
+        {QStringLiteral("toNames"), toNames.join(QStringLiteral(", "))},
+        {QStringLiteral("color"), p ? markerColor(p->marker) : QString()},
+        {QStringLiteral("own"), from != NoPlayer && clientFor(from) != nullptr},
+    });
+    while (m_chat.size() > 300)
+        m_chat.removeFirst();
+    emit chatChanged();
+}
 
 bool GameController::localTurn() const
 {

@@ -25,6 +25,7 @@ qt_add_qml_module(finans
         qml/PlayerMarker.qml
         qml/DiceView.qml
         qml/SidePanel.qml
+        qml/MessagesPanel.qml
         qml/CardPopup.qml
         qml/MiniMap.qml
         qml/FinansButton.qml

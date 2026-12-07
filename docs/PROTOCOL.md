@@ -21,7 +21,8 @@ with JSON: `{name, port, players, maxPlayers, started, version}`.
 | S→C | `lobby` | `{seats:[{name, marker, ai, clientId}], started, serverName, maxPlayers}` |
 | S→C | `seats` | `{players:[playerId…]}`. Sent at game start: the players this connection controls |
 | S→C | `error` | `{message}` |
-| both | `chat` | `{text}` (server adds `from`) |
+| C→S | `chat` | `{text, to}`. `to` is a list of player ids; leave it out or empty to send to everyone. At most 500 characters; an empty text is dropped and an unknown player refused with an error |
+| S→C | `chat` | `{id, from, fromName, text, to}`. Sent to everyone, or only to the connections of the players in `to` and the sender's own. `from` is the sender's player id, -1 for a spectator. A connection gets each message once; a client with several local players drops the copies with an `id` it has seen. Chat is not written to the game log |
 
 ## Game
 

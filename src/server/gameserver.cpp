@@ -162,9 +162,57 @@ void GameServer::onMessage(int clientId, const QJsonObject &msg)
     else if (type == CommandMsg)
         handleCommand(c, msg);
     else if (type == Chat)
-        broadcast(makeMessage(Chat, {{QStringLiteral("from"), c.name}, {QStringLiteral("text"), msg.value(QStringLiteral("text"))}}));
+        handleChat(c, msg);
     else
         sendError(c, QStringLiteral("Unknown message type '%1'").arg(type));
+}
+
+// A chat message goes to everyone, or to the players in "to" (and back to the
+// sender). It is sent once per connection: a client with several local
+// players tells copies apart by the id. Chat is not written to the game log.
+void GameServer::handleChat(ClientInfo &c, const QJsonObject &msg)
+{
+    const QString text = msg.value(QStringLiteral("text")).toString().trimmed().left(MaxChatLength);
+    if (text.isEmpty())
+        return;
+    int from = -1;
+    QString fromName = c.name;
+    for (int i = 0; i < m_seats.size(); ++i) {
+        if (m_seats[i].clientId == c.id && !m_seats[i].ai) {
+            from = i;
+            fromName = m_seats[i].name;
+            break;
+        }
+    }
+    QList<int> to;
+    for (const QJsonValue &v : msg.value(QStringLiteral("to")).toArray()) {
+        const int seat = v.toInt(-1);
+        if (seat < 0 || seat >= m_seats.size()) {
+            sendError(c, QStringLiteral("No such player: %1").arg(seat));
+            return;
+        }
+        if (!to.contains(seat))
+            to.append(seat);
+    }
+    QJsonArray toJson;
+    for (int seat : std::as_const(to))
+        toJson.append(seat);
+    const QJsonObject out = makeMessage(Chat, {{QStringLiteral("id"), m_nextChatId++},
+                                               {QStringLiteral("from"), from},
+                                               {QStringLiteral("fromName"), fromName},
+                                               {QStringLiteral("text"), text},
+                                               {QStringLiteral("to"), toJson}});
+    if (to.isEmpty()) {
+        broadcast(out);
+        return;
+    }
+    for (const ClientInfo &o : std::as_const(m_clients)) {
+        bool receives = o.id == c.id;
+        for (int seat : std::as_const(to))
+            receives = receives || m_seats[seat].clientId == o.id;
+        if (o.welcomed && receives)
+            o.connection->send(out);
+    }
 }
 
 void GameServer::handleHello(ClientInfo &c, const QJsonObject &msg)

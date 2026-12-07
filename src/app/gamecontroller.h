@@ -10,9 +10,10 @@
 #include "net/gameclient.h"
 #include "server/gameserver.h"
 
-#include <QObject>
 #include <QColor>
+#include <QObject>
 #include <QQmlEngine>
+#include <QSet>
 #include <QTranslator>
 #include <QVariantList>
 
@@ -74,6 +75,10 @@ class GameController : public QObject
     Q_PROPERTY(QVariantMap boardExtras READ boardExtras CONSTANT)
     Q_PROPERTY(QVariantList markers READ markers CONSTANT)
     Q_PROPERTY(QStringList log READ log NOTIFY logChanged)
+    // Chat messages, oldest first: {id, from, fromName, text, to, toNames, color, own}
+    Q_PROPERTY(QVariantList chat READ chat NOTIFY chatChanged)
+    // The player chat is sent as from this screen, or -1 (a spectator).
+    Q_PROPERTY(int chatSender READ chatSender NOTIFY stateChanged)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
 
 public:
@@ -124,6 +129,8 @@ public:
     QVariantMap boardExtras() const { return m_layout.extras(); }
     QVariantList markers() const;
     QStringList log() const { return m_log; }
+    QVariantList chat() const { return m_chat; }
+    int chatSender() const;
     QString language() const { return m_language; }
     void setLanguage(const QString &language);
 
@@ -157,6 +164,8 @@ public:
     Q_INVOKABLE void choose(const QString &option);
     Q_INVOKABLE void declineProperty();
     Q_INVOKABLE void endTurn();
+    // To everyone when `to` is empty, else to those players only.
+    Q_INVOKABLE void sendChat(const QString &text, const QVariantList &to = {});
 
     // Helpers for QML
     Q_INVOKABLE QString formatMoney(double amount) const;
@@ -182,6 +191,7 @@ signals:
     void stateChanged();
     void playerCountChanged();
     void logChanged();
+    void chatChanged();
     void languageChanged();
 
     // Fine-grained events for animation
@@ -199,6 +209,8 @@ private:
 
     net::GameClient *primary() const;
     net::GameClient *clientFor(finans::PlayerId id) const;
+    net::GameClient *chatClient() const;
+    void onChat(const QJsonObject &message);
     void sendFor(finans::CommandType type, const QJsonObject &args = {});
     void sendAs(finans::PlayerId id, finans::CommandType type, const QJsonObject &args = {});
     QString bondName(const QString &id) const;
@@ -252,4 +264,6 @@ private:
     finans::GameState m_state;
     QVariantList m_players;
     QStringList m_log;
+    QVariantList m_chat;
+    QSet<int> m_chatIds; // copies of a message reach every local player's connection
 };
