@@ -6,7 +6,7 @@ import Finans
 // The board with a camera.
 //
 // Camera modes:
-//   "overview" - the whole board, fitted to the window
+//   "overview" - the whole board, fitted to the window (the default)
 //   "follow"   - zoomed in, tracking the active player's marker
 //   "director" - automatic: overview between turns, follows markers while they
 //                move, then eases back out
@@ -24,7 +24,7 @@ Item {
     layer.enabled: true
     layer.samples: 4
 
-    property string mode: "director"
+    property string mode: "overview"
     property bool tiltWanted: false
     readonly property bool fill: mode === "fill"
     readonly property bool tilt: tiltWanted && !fill

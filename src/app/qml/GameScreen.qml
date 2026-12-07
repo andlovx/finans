@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -6,6 +7,29 @@ import Finans
 Page {
     id: screen
     background: Rectangle { color: Theme.table }
+
+    // The view mode and tilt last chosen, kept for the next start. Not for
+    // screenshot runs: those always start from the defaults.
+    readonly property bool remember: !Qt.application.arguments.some(a => a.startsWith("--screenshot"))
+    Settings {
+        id: viewSettings
+        category: "view"
+        property string mode: "overview"
+        property bool tilt: false
+    }
+    Component.onCompleted: {
+        if (!remember)
+            return
+        if (["overview", "follow", "director", "free", "fill"].includes(viewSettings.mode))
+            boardView.setMode(viewSettings.mode)
+        boardView.tiltWanted = viewSettings.tilt
+    }
+    Connections {
+        target: boardView
+        enabled: screen.remember
+        function onModeChanged() { viewSettings.mode = boardView.mode }
+        function onTiltWantedChanged() { viewSettings.tilt = boardView.tiltWanted }
+    }
 
     RowLayout {
         anchors.fill: parent

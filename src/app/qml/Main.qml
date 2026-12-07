@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import QtQuick.Controls
 import Finans
@@ -27,6 +28,27 @@ ApplicationWindow {
         }
     }
     function toggleFullScreen() { setFullScreen(!fullScreen) }
+
+    // Full screen is kept for the next start (not for screenshot runs).
+    readonly property bool remember: !Qt.application.arguments.some(a => a.startsWith("--screenshot"))
+    Settings {
+        id: windowSettings
+        category: "window"
+        property bool fullScreen: false
+    }
+    // Nothing is saved until the setting has been applied: the window shows
+    // itself (windowed) before that.
+    property bool restored: false
+    Component.onCompleted: {
+        if (remember && windowSettings.fullScreen)
+            setFullScreen(true)
+        restored = true
+    }
+    // Closing hides the window first; that is not leaving full screen.
+    onVisibilityChanged: {
+        if (remember && restored && visibility !== Window.Hidden && visibility !== Window.Minimized)
+            windowSettings.fullScreen = fullScreen
+    }
 
     Shortcut { sequence: "F11"; onActivated: window.toggleFullScreen() }
 
