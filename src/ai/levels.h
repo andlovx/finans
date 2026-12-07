@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ai/aistrategy.h"
+#include "ai/network.h"
 
 #include <QStringList>
 
@@ -9,17 +10,25 @@
 namespace finans::ai {
 
 // How well a computer player plays. Easy makes careless mistakes, Normal is
-// the rule-based BasicAi; Hard and Expert (a trained network) are added later.
-enum class Level { Easy, Normal };
+// the rule-based BasicAi, Hard looks one command ahead with a trained value
+// network (resources/ai/hard.json, made by finans-train).
+enum class Level { Easy, Normal, Hard };
 
-// The levels a player can choose, weakest first, as their ids ("easy", ...).
+// The levels a player can choose now, weakest first, as their ids ("easy",
+// ...). Hard is only there when its network has been loaded.
 QStringList levelIds();
 QString toString(Level level);
-// std::nullopt for an unknown id.
+// std::nullopt for an unknown id or a level that is not available.
 std::optional<Level> levelFromString(const QString &id);
 inline constexpr Level DefaultLevel = Level::Normal;
 
-// A computer player of that level. `seed` makes its random slips repeatable.
+// The network Hard plays with: the bundled one unless another was set.
+std::shared_ptr<const ValueNetwork> levelNetwork(Level level);
+// Plays Hard with this network instead (finans-arena, finans-train, tests);
+// nullptr goes back to the bundled one.
+void setLevelNetwork(Level level, std::shared_ptr<const ValueNetwork> network);
+
+// A computer player of that level. `seed` makes its random choices repeatable.
 std::shared_ptr<AiStrategy> createAi(Level level, quint32 seed);
 
 } // namespace finans::ai

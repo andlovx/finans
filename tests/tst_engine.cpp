@@ -1,6 +1,8 @@
 #include "ai/features.h"
 #include "ai/levels.h"
+#include "ai/network.h"
 #include "ai/strategies/basicai.h"
+#include "ai/strategies/neuralai.h"
 #include "core/engine.h"
 
 #include <QJsonDocument>
@@ -933,7 +935,9 @@ private slots:
         QTest::addColumn<QString>("level");
         QTest::addColumn<quint32>("seed");
         for (const QString &level : ai::levelIds()) {
-            for (quint32 seed : {5u, 23u, 1000u})
+            // Hard looks ahead and is slow in a debug build: one game.
+            const QList<quint32> seeds = level == QLatin1StringView("hard") ? QList<quint32>{5u} : QList<quint32>{5u, 23u, 1000u};
+            for (quint32 seed : seeds)
                 QTest::addRow("%s, seed %u", qPrintable(level), seed) << level << seed;
         }
     }
@@ -953,11 +957,8 @@ private slots:
         }
         e->start();
         for (int n = 0; n < 50000 && e->state().phase != Phase::GameOver; ++n) {
-            const GameState &s = e->state();
-            const PlayerId id = s.phase == Phase::AwaitBids  ? s.auctionBidders.constFirst()
-                : s.phase == Phase::AwaitChoice             ? s.choices.constFirst().player
-                                                            : s.currentPlayerId();
-            const auto c = bots.at(id)->decide(s, e->board(), id);
+            const PlayerId id = e->state().actor();
+            const auto c = bots.at(id)->decide(*e, id);
             QVERIFY(c.has_value());
             const auto r = e->apply(*c);
             QVERIFY2(r.ok, qPrintable(r.error));
@@ -1075,6 +1076,63 @@ private slots:
             }
             QVERIFY(e->apply(*bot.decide(e->state(), e->board(), e->state().actor())).ok);
         }
+    }
+
+    void networkRoundTrips()
+    {
+        const ai::ValueNetwork net(20, 6, 3);
+        QVERIFY(net.isValid());
+        std::vector<float> x(20, 0.0f);
+        x[2] = 1.0f;
+        x[7] = -0.5f;
+        const float v = net.evaluate(x);
+        QVERIFY(v > 0.0f && v < 1.0f);
+        const auto copy = ai::ValueNetwork::fromJson(net.toJson());
+        QVERIFY(copy.has_value());
+        QVERIFY(std::abs(copy->evaluate(x) - v) < 1e-4f); // weights are saved to five decimals
+        QVERIFY(!ai::ValueNetwork::fromJson(QJsonObject{{QStringLiteral("inputs"), 20}}).has_value());
+
+        // Training moves the estimate towards the target.
+        ai::ValueNetwork learner(20, 6, 3);
+        for (int i = 0; i < 200; ++i)
+            learner.train(x, 1.0f, 0.05f);
+        QVERIFY(learner.evaluate(x) > 0.9f);
+    }
+
+    // Even with an untrained network, the neural player only issues legal
+    // commands and keeps the game moving: it cannot undo its own business
+    // in a turn or go round in circles.
+    void neuralAiKeepsTheGameMoving()
+    {
+        Rules rules;
+        auto e = GameEngine::createDefault(rules, 77);
+        for (const char *name : {"Anna", "Bertil"})
+            e->addPlayer(QString::fromLatin1(name), QStringLiteral("car_blue"), true);
+        e->start();
+        const ai::FeatureEncoder encoder(*e);
+        auto net = std::make_shared<const ai::ValueNetwork>(encoder.size(), 8, 5);
+        ai::NeuralAi neural(net, {}, 9);
+        ai::BasicAi basic;
+        QVERIFY(!neural.decide(e->state(), e->board(), 0).has_value()); // needs the engine
+        int business = 0;
+        int lastTurn = 0;
+        for (int step = 0; step < 4000 && e->state().phase != Phase::GameOver; ++step) {
+            const PlayerId id = e->state().actor();
+            const auto c = id == 0 ? neural.decide(*e, id) : basic.decide(e->state(), e->board(), id);
+            QVERIFY(c.has_value());
+            if (id == 0 && e->state().turn == lastTurn && c->type != CommandType::RollDice && c->type != CommandType::EndTurn
+                && c->type != CommandType::Choose && c->type != CommandType::PlaceBid && c->type != CommandType::DeclineProperty)
+                QVERIFY2(++business <= 13, "too much business in one turn");
+            if (e->state().turn != lastTurn) {
+                lastTurn = e->state().turn;
+                business = 0;
+            }
+            const auto r = e->apply(*c);
+            QVERIFY2(r.ok, qPrintable(r.error));
+        }
+        QVERIFY(e->state().phase == Phase::GameOver || e->state().turn > 100);
+        const float v = neural.value(*e, 0);
+        QVERIFY(v >= 0.0f && v <= 1.0f);
     }
 
     void levelIdsRoundTrip()

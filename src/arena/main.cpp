@@ -9,13 +9,17 @@
 #include "core/engine.h"
 
 #include <QCommandLineParser>
+#include <QThread>
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QHash>
 #include <QJsonObject>
 
+#include <atomic>
 #include <cmath>
 #include <cstdio>
+#include <thread>
+#include <vector>
 
 using namespace finans;
 
@@ -59,7 +63,7 @@ Game play(const QList<ai::Level> &seats, const Rules &rules, quint32 seed, int m
     for (int n = 0; n < maxCommands && engine->state().phase != Phase::GameOver; ++n) {
         const GameState &s = engine->state();
         const PlayerId id = s.actor();
-        const auto cmd = players.at(id)->decide(s, engine->board(), id);
+        const auto cmd = players.at(id)->decide(*engine, id);
         if (!cmd) {
             result.error = QStringLiteral("player %1 had nothing to do in %2").arg(id).arg(toString(s.phase));
             return result;
@@ -97,8 +101,22 @@ int main(int argc, char *argv[])
                                QStringLiteral("2"));
     QCommandLineOption maxOpt(QStringLiteral("max-commands"), QStringLiteral("A game still going after this many commands counts as unfinished."),
                               QStringLiteral("n"), QStringLiteral("50000"));
-    parser.addOptions({playersOpt, gamesOpt, seedOpt, diceOpt, maxOpt});
+    QCommandLineOption threadsOpt(QStringLiteral("threads"), QStringLiteral("Games played at the same time."),
+                                  QStringLiteral("n"), QString::number(QThread::idealThreadCount()));
+    QCommandLineOption networkOpt(QStringLiteral("network"), QStringLiteral("Play Hard with this network file instead of the bundled one."),
+                                  QStringLiteral("file"));
+    parser.addOptions({playersOpt, gamesOpt, seedOpt, diceOpt, maxOpt, threadsOpt, networkOpt});
     parser.process(app);
+
+    if (parser.isSet(networkOpt)) {
+        QString error;
+        auto network = ai::ValueNetwork::load(parser.value(networkOpt), &error);
+        if (!network) {
+            std::fprintf(stderr, "%s\n", qPrintable(error));
+            return 2;
+        }
+        ai::setLevelNetwork(ai::Level::Hard, std::make_shared<const ai::ValueNetwork>(std::move(*network)));
+    }
 
     QList<ai::Level> levels;
     for (const QString &id : parser.value(playersOpt).split(QLatin1Char(','), Qt::SkipEmptyParts)) {
@@ -129,13 +147,27 @@ int main(int argc, char *argv[])
     qint64 turns = 0;
     QElapsedTimer timer;
     timer.start();
-    for (int g = 0; g < games; ++g) {
-        // Seat i is played by entry (i + g) % n.
+    // Seat i of game g is played by entry (i + g) % n.
+    const auto seatsOf = [&](int g) {
         QList<ai::Level> seats;
         for (int i = 0; i < n; ++i)
             seats.append(levels[(i + g) % n]);
+        return seats;
+    };
+    std::vector<Game> results(static_cast<std::size_t>(games));
+    std::atomic<int> next = 0;
+    std::vector<std::thread> workers;
+    for (int t = 0; t < std::max(1, parser.value(threadsOpt).toInt()); ++t) {
+        workers.emplace_back([&] {
+            for (int g = next++; g < games; g = next++)
+                results[static_cast<std::size_t>(g)] = play(seatsOf(g), rules, firstSeed + static_cast<quint32>(g), maxCommands);
+        });
+    }
+    for (std::thread &w : workers)
+        w.join();
+    for (int g = 0; g < games; ++g) {
         const quint32 seed = firstSeed + static_cast<quint32>(g);
-        const Game r = play(seats, rules, seed, maxCommands);
+        const Game &r = results[static_cast<std::size_t>(g)];
         if (!r.error.isEmpty()) {
             ++errors;
             std::fprintf(stderr, "game %d (seed %u): %s\n", g, seed, qPrintable(r.error));

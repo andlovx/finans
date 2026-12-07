@@ -62,12 +62,11 @@ void AiDirector::poke()
 void AiDirector::act()
 {
     m_scheduled = false;
-    const GameState &s = m_engine->state();
     const PlayerId id = nextActor();
     auto it = m_strategies.constFind(id);
     if (it == m_strategies.constEnd())
         return;
-    const std::optional<Command> cmd = (*it)->decide(s, m_engine->board(), id);
+    const std::optional<Command> cmd = (*it)->decide(*m_engine, id);
     if (!cmd)
         return;
     const GameEngine::Result r = m_engine->apply(*cmd);

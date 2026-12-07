@@ -2,6 +2,7 @@
 
 #include "core/board.h"
 #include "core/command.h"
+#include "core/engine.h"
 #include "core/state.h"
 
 #include <optional>
@@ -19,6 +20,13 @@ public:
     // Called when it is `self`'s turn to act. Return the command to play,
     // or std::nullopt to do nothing.
     virtual std::optional<Command> decide(const GameState &state, const Board &board, PlayerId self) = 0;
+    // The same with the whole engine at hand, for strategies that look
+    // ahead on copies of the game (GameEngine::clone()). This is what the
+    // AI driver calls; by default it asks the one above.
+    virtual std::optional<Command> decide(const GameEngine &engine, PlayerId self)
+    {
+        return decide(engine.state(), engine.board(), self);
+    }
 };
 
 } // namespace finans::ai

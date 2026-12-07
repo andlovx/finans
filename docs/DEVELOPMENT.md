@@ -61,9 +61,11 @@ record. For example, to list the event types of a game: `jq -r 'select(.kind=="e
 
 ## Computer players and the arena
 
-A computer player has a level: `easy` (BasicAi with careless slips) or `normal` (BasicAi).
-`ai::createAi()` in `src/ai/levels.cpp` makes the strategy for a level; the strategies
-live in `src/ai/strategies`. To see how the levels compare, play them against each other:
+A computer player has a level: `easy` (BasicAi with careless slips), `normal` (BasicAi)
+or `hard` (NeuralAi, a trained value network). `ai::createAi()` in `src/ai/levels.cpp`
+makes the strategy for a level; the strategies live in `src/ai/strategies`. Hard is only
+offered when its network, `resources/ai/hard.json`, is built in. To see how the levels
+compare, play them against each other:
 
 ```
 build/debug/src/arena/finans-arena --players easy,normal,normal --games 2000
@@ -81,17 +83,55 @@ few representative amounts for bids and the bank). `ai::FeatureEncoder` turns a 
 into a fixed-length list of numbers seen from one player, the input of a neural network.
 In Release, copying, applying a command and encoding the result takes about 25 µs.
 
+### The Hard level and finans-train
+
+`ai::ValueNetwork` is a small network (the features, 64 tanh units, a sigmoid) that
+estimates a player's chance of winning from a position. `NeuralAi` tries every legal
+command on a copy of the game (a throw of the dice on four sampled throws) and rates the
+position after it. It plays what BasicAi would play unless another command rates better
+by a margin (0.03): the network only has to improve on sound play where it is sure, and
+need not judge every odd line well. Business has to beat rolling or ending the turn by a
+little, at most 12 business commands are made in a turn, and a mortgage, redemption,
+deposit or withdrawal is never undone in the same turn, so it cannot go round in circles.
+
+`finans-train` trains a network by self-play with TD(λ): each iteration plays a batch of
+2–4 player games in parallel (most seats the network, a quarter rule-based), records the
+positions, moves each estimate towards a blend of the later estimates and the result,
+and every few iterations plays Hard against Normal, keeping the best network. The first
+iterations (`--warmup`) learn from rule-based games only. Build it in Release:
+
+```
+cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/opt/qt/6.7.2/gcc_64 \
+      -DFINANS_BUILD_CLIENT=OFF -DFINANS_BUILD_TESTS=OFF
+cmake --build build/release -j16 --target finans-train finans-arena
+build/release/src/train/finans-train --iterations 160 --warmup 10 --out run1.json
+build/release/src/train/finans-train --init run1.json --iterations 80 --eval-games 400 --out hard.json
+build/release/src/arena/finans-arena --players hard,normal --games 2000 --threads 16 --network hard.json
+```
+
+`--help` lists the other settings (games per iteration, λ, learning rate, exploration,
+threads, seed). With 16 threads the two runs above take about an hour; copy the result to
+`resources/ai/hard.json` and rebuild. The bundled network was trained exactly that way.
+Arena results on fresh seeds (2 dice):
+
+| Players | Games | Hard | Normal |
+| --- | --- | --- | --- |
+| hard, normal | 2 000 | 65.3 % ± 2.1 | 34.4 % ± 2.1 |
+| hard, normal, normal | 3 000 | 48.6 % ± 1.8 | 25.7 % and 25.0 % |
+| hard, hard, normal, normal | 2 000 | 32.7 % and 34.5 % | 15.2 % and 17.0 % |
+
 ## Repository layout
 
 ```
 src/core     rules engine, board/cards/securities data model (no GUI, no network)
 src/net      framing, connections, client, LAN discovery
 src/ai       computer players: strategy interface, skill levels, the AI driver, features
-src/ai/strategies  the strategies themselves (rule-based BasicAi, CarelessAi for Easy)
+src/ai/strategies  the strategies themselves (rule-based BasicAi, CarelessAi for Easy, NeuralAi for Hard)
 src/server   GameServer (used in-process by the app and by finans-server)
 src/arena    finans-arena: plays computer levels against each other
+src/train    finans-train: trains the Hard level's network by self-play
 src/app      QML client: GameController bridge, board layout, QML UI
-resources    board/cards/rules data (JSON), marker and building artwork (SVG)
+resources    board/cards/rules data (JSON), marker and building artwork (SVG), the AI network
 tests        Qt Test unit and integration tests
 tools        generators for marker SVGs and Swedish translations
 docs         development, architecture, protocol, glossary and rules transcription status

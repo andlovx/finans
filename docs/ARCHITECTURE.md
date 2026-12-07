@@ -28,8 +28,9 @@
   parameters are JSON files in `resources/data`, compiled into `finans_core`. Rendering
   geometry (`board_layout.json`) belongs to the app only.
 - **AI runs on the server.** `AiStrategy::decide(state, board, self)` is a pure function
-  of the visible state. That makes strategies easy to test and to train offline by
-  self-play against `GameEngine` with no UI or network. `AiDirector` calls them after a
+  of the visible state; strategies that look ahead override `decide(engine, self)` and
+  try commands on a copy of the engine made for their seat. That makes strategies easy
+  to test and to train offline by self-play against `GameEngine` with no UI or network. `AiDirector` calls them after a
   short delay, scaled by the number of squares just walked, so clients can finish
   animating. If a human disconnects mid-game, an AI takes over their seat.
 
