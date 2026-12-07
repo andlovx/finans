@@ -78,12 +78,14 @@ Page {
                     ViewMenuItem { mode: "follow"; text: qsTr("Follow"); key: "2" }
                     ViewMenuItem { mode: "director"; text: qsTr("Director"); key: "3" }
                     ViewMenuItem { mode: "free"; text: qsTr("Free"); key: "4" }
+                    ViewMenuItem { mode: "fill"; text: qsTr("Fill window"); key: "5" }
                     KeyMenuItem {
                         text: qsTr("Tilt")
                         key: "T"
                         checkable: true
+                        enabled: !boardView.fill
                         checked: boardView.tilt
-                        onTriggered: boardView.tilt = checked
+                        onTriggered: boardView.tiltWanted = checked
                     }
                     KeyMenuItem {
                         text: qsTr("Full screen")
@@ -195,7 +197,8 @@ Page {
     Shortcut { sequence: "2"; onActivated: boardView.setMode("follow") }
     Shortcut { sequence: "3"; onActivated: boardView.setMode("director") }
     Shortcut { sequence: "4"; onActivated: boardView.setMode("free") }
-    Shortcut { sequence: "T"; onActivated: boardView.tilt = !boardView.tilt }
+    Shortcut { sequence: "5"; onActivated: boardView.setMode("fill") }
+    Shortcut { sequence: "T"; enabled: !boardView.fill; onActivated: boardView.tiltWanted = !boardView.tiltWanted }
     Shortcut { sequence: "+"; onActivated: boardView.zoomBy(1.25, boardView.width / 2, boardView.height / 2) }
     Shortcut { sequence: "-"; onActivated: boardView.zoomBy(0.8, boardView.width / 2, boardView.height / 2) }
     Shortcut { sequence: "Space"; onActivated: if (GameController.localTurn && GameController.phase === "awaitRoll") GameController.rollDice() }

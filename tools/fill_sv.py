@@ -168,6 +168,7 @@ SV = {
     "(This card's effect is not implemented yet.)": "(Kortets effekt är inte implementerad ännu.)",
     "Ticket %1": "Biljett %1",
     "Tilt": "Luta",
+    "Fill window": "Fyll fönstret",
     "Total": "Totalt",
     "View": "Visa",
     "Waiting for another player": "Väntar på en annan spelare",

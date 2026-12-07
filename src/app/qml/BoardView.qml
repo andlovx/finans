@@ -12,7 +12,10 @@ import Finans
 //                move, then eases back out
 //   "free"     - pan (drag), zoom (wheel / pinch), double-click a square to
 //                zoom to it; a minimap shows where you are
-// "tilt" leans the board back like sitting at the table; combines with any mode.
+//   "fill"     - the whole board, its width and height stretched apart to
+//                fill the view; no tilt
+// "tilt" leans the board back like sitting at the table; combines with any
+// mode but "fill".
 Item {
     id: view
     clip: true
@@ -22,12 +25,26 @@ Item {
     layer.samples: 4
 
     property string mode: "director"
-    property bool tilt: false
+    property bool tiltWanted: false
+    readonly property bool fill: mode === "fill"
+    readonly property bool tilt: tiltWanted && !fill
     property real followZoomFactor: 2.4
     property real directorZoomFactor: 1.8
 
     // Tilted, the near edge of the board grows, so pull back a little.
-    readonly property real fitZoom: Math.min(width, height) / 1060 * (tilt ? 0.8 : 1)
+    // Filling, the blue rim (14 units out from the squares, black for the
+    // inner 8) is left just outside the view: only a thin black edge shows.
+    readonly property real fitZoom: Math.min(width, height) / (fill ? 1010 : 1060) * (tilt ? 0.8 : 1)
+    // Filling, the board is stretched along the view's longer side; zoom
+    // times these is the scale across and down.
+    readonly property real fillX: fill && height > 0 ? Math.max(1, width / height) : 1
+    readonly property real fillY: fill && width > 0 ? Math.max(1, height / width) : 1
+    property real shownFillX: fillX
+    property real shownFillY: fillY
+    Behavior on shownFillX { NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
+    Behavior on shownFillY { NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
+    readonly property real zoomX: shownZoom * shownFillX
+    readonly property real zoomY: shownZoom * shownFillY
     readonly property var activeMarker: markerFor(GameController.currentPlayerId)
     readonly property bool anyMoving: {
         for (let i = 0; i < markers.count; ++i) {
@@ -66,8 +83,8 @@ Item {
     Behavior on shownY { enabled: view.smooth; SmoothedAnimation { velocity: 1400 } }
     Behavior on shownZoom { enabled: view.smooth; NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
 
-    readonly property rect visibleRect: Qt.rect(shownX - width / 2 / shownZoom, shownY - height / 2 / shownZoom,
-                                                width / shownZoom, height / shownZoom)
+    readonly property rect visibleRect: Qt.rect(shownX - width / 2 / zoomX, shownY - height / 2 / zoomY,
+                                                width / zoomX, height / zoomY)
 
     function markerFor(id) {
         for (let i = 0; i < markers.count; ++i) {
@@ -113,13 +130,12 @@ Item {
         setMode("free")
         smooth = false
         // keep the board point under the cursor fixed
-        const bx = shownX + (px - width / 2) / shownZoom
-        const by = shownY + (py - height / 2) / shownZoom
+        const bx = shownX + (px - width / 2) / zoomX
+        const by = shownY + (py - height / 2) / zoomY
         const z = Math.max(fitZoom * 0.7, Math.min(fitZoom * 7, freeZoom * factor))
         freeZoom = z
-        freeX = bx - (px - width / 2) / z
-        freeY = by - (py - height / 2) / z
-        shownX = freeX; shownY = freeY; shownZoom = freeZoom
+        freeX = bx - (px - width / 2) / (z * shownFillX)
+        freeY = by - (py - height / 2) / (z * shownFillY)
         smooth = true
     }
 
@@ -153,10 +169,9 @@ Item {
             id: board
             width: 1000
             height: 1000
-            transformOrigin: Item.TopLeft
-            scale: view.shownZoom
-            x: view.width / 2 - view.shownX * view.shownZoom
-            y: view.height / 2 - view.shownY * view.shownZoom
+            transform: Scale { xScale: view.zoomX; yScale: view.zoomY }
+            x: view.width / 2 - view.shownX * view.zoomX
+            y: view.height / 2 - view.shownY * view.zoomY
 
             // Board base with the blue rim of the original
             Rectangle {
@@ -312,6 +327,13 @@ Item {
                     required property int index
                     readonly property var p: GameController.players[index] || ({})
                     playerId: index
+                    // The pieces keep their shape on a stretched board.
+                    transform: Scale {
+                        origin.x: pm.width / 2
+                        origin.y: pm.height / 2
+                        xScale: 1 / view.shownFillX
+                        yScale: 1 / view.shownFillY
+                    }
                     markerId: p.marker || ""
                     active: GameController.currentPlayerId === index && GameController.inGame
                     bankrupt: p.bankrupt === true
@@ -346,10 +368,8 @@ Item {
         onTranslationChanged: {
             if (!active)
                 return
-            view.freeX = startX - translation.x / view.shownZoom
-            view.freeY = startY - translation.y / view.shownZoom
-            view.shownX = view.freeX
-            view.shownY = view.freeY
+            view.freeX = startX - translation.x / view.zoomX
+            view.freeY = startY - translation.y / view.zoomY
         }
     }
     WheelHandler {

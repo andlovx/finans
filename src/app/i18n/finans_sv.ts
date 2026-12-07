@@ -190,37 +190,37 @@
 <context>
     <name>BoardView</name>
     <message>
-        <location filename="../qml/BoardView.qml" line="225"/>
+        <location filename="../qml/BoardView.qml" line="241"/>
         <source>FINANSTIDNINGEN</source>
         <translation>FINANSTIDNINGEN</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="226"/>
+        <location filename="../qml/BoardView.qml" line="242"/>
         <source>BÖRSTIPS</source>
         <translation>BÖRSTIPS</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="269"/>
+        <location filename="../qml/BoardView.qml" line="285"/>
         <source>A player must complete one lap before taking a card for the first time</source>
         <translation>Spelare skall gå ett varv innan han får taga ett kort första gången</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="389"/>
+        <location filename="../qml/BoardView.qml" line="412"/>
         <source>Square %1</source>
         <translation>Ruta %1</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="392"/>
+        <location filename="../qml/BoardView.qml" line="415"/>
         <source>Price: %1</source>
         <translation>Pris: %1</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="396"/>
+        <location filename="../qml/BoardView.qml" line="419"/>
         <source>Owner: %1</source>
         <translation>Ägare: %1</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="399"/>
+        <location filename="../qml/BoardView.qml" line="422"/>
         <source>(Rule text not yet verified)</source>
         <translation>(Regeltexten är inte kontrollerad ännu)</translation>
     </message>
@@ -1142,7 +1142,7 @@
         <translation type="vanished">Kortkommando: %1</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="82"/>
+        <location filename="../qml/GameScreen.qml" line="83"/>
         <source>Tilt</source>
         <translation>Luta</translation>
     </message>
@@ -1162,47 +1162,52 @@
         <translation>Visa</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="89"/>
+        <location filename="../qml/GameScreen.qml" line="81"/>
+        <source>Fill window</source>
+        <translation>Fyll fönstret</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameScreen.qml" line="91"/>
         <source>Full screen</source>
         <translation>Helskärm</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="97"/>
+        <location filename="../qml/GameScreen.qml" line="99"/>
         <source>Language</source>
         <translation>Språk</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="103"/>
+        <location filename="../qml/GameScreen.qml" line="105"/>
         <source>Rules</source>
         <translation>Regler</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="108"/>
+        <location filename="../qml/GameScreen.qml" line="110"/>
         <source>Leave game…</source>
         <translation>Lämna spelet…</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="112"/>
+        <location filename="../qml/GameScreen.qml" line="114"/>
         <source>Quit</source>
         <translation>Avsluta</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="215"/>
+        <location filename="../qml/GameScreen.qml" line="218"/>
         <source>Leave the game?</source>
         <translation>Lämna spelet?</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="226"/>
+        <location filename="../qml/GameScreen.qml" line="229"/>
         <source>Quit Finans?</source>
         <translation>Avsluta Finans?</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="245"/>
+        <location filename="../qml/GameScreen.qml" line="248"/>
         <source>%1 wins!</source>
         <translation>%1 vinner!</translation>
     </message>
     <message>
-        <location filename="../qml/GameScreen.qml" line="252"/>
+        <location filename="../qml/GameScreen.qml" line="255"/>
         <source>Back to menu</source>
         <translation>Till menyn</translation>
     </message>
@@ -1685,27 +1690,27 @@
 <context>
     <name>SquareFace</name>
     <message>
-        <location filename="../qml/SquareFace.qml" line="72"/>
+        <location filename="../qml/SquareFace.qml" line="76"/>
         <source>House plot</source>
         <translation>Hustomt</translation>
     </message>
     <message>
-        <location filename="../qml/SquareFace.qml" line="73"/>
+        <location filename="../qml/SquareFace.qml" line="77"/>
         <source>Shop plot</source>
         <translation>Affärstomt</translation>
     </message>
     <message>
-        <location filename="../qml/SquareFace.qml" line="74"/>
+        <location filename="../qml/SquareFace.qml" line="78"/>
         <source>Industrial plot</source>
         <translation>Industritomt</translation>
     </message>
     <message>
-        <location filename="../qml/SquareFace.qml" line="302"/>
+        <location filename="../qml/SquareFace.qml" line="380"/>
         <source>Site permit</source>
         <translation>Platsbevis</translation>
     </message>
     <message>
-        <location filename="../qml/SquareFace.qml" line="316"/>
+        <location filename="../qml/SquareFace.qml" line="394"/>
         <source>to the first player to get here</source>
         <translation>till den som först kommer hit</translation>
     </message>
