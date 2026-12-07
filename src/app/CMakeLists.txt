@@ -19,6 +19,9 @@ qt_add_qml_module(finans
         qml/BuildingSketch.qml
         qml/BlockArrow.qml
         qml/Zigzag.qml
+        qml/Skyline.qml
+        qml/Figure.qml
+        qml/BankHall.qml
         qml/PlayerMarker.qml
         qml/DiceView.qml
         qml/SidePanel.qml

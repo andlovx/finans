@@ -167,74 +167,124 @@ Item {
                 Rectangle { anchors.fill: parent; anchors.margins: 6; color: Theme.boardBase; radius: 3 }
             }
 
-            // The bank's floor inside the number strip: a horseshoe open to
-            // the right edge of the board, as on the original.
-            Shape {
-                ShapePath {
-                    fillColor: "#c9d8e8"
-                    strokeColor: "transparent"
-                    PathPolyline { path: GameController.boardExtras.bankFloor }
+            // The middle of the board, as on the original: the inner track's
+            // black panel framed in blue, the evening sky with the city's
+            // skyline, FINANS round the bank, and the banking hall.
+            Rectangle {
+                x: 0; y: 144; width: 410; height: 686
+                color: "#5d80ae"
+            }
+            // The panel's edge is as close to 14–17 and 18–26 as to 27–30.
+            Rectangle {
+                x: 0; y: 158; width: 380; height: 636
+                radius: 12
+                color: Theme.boardBase
+                // Square on the left, where the panel meets the board's edge.
+                Rectangle { width: 20; height: parent.height; color: parent.color }
+            }
+            Skyline {
+                // Upright it is 686 long and 143 high; turned, the ground faces the bank.
+                width: 686
+                height: 143
+                blueEnd: 0.12
+                x: 463.5 - width / 2
+                y: 487 - height / 2
+                rotation: -90
+            }
+
+            // FINANS, twice, round the outside of the fan
+            Repeater {
+                model: {
+                    const bank = GameController.boardExtras.bank
+                    const out = []
+                    for (const from of [206, 124]) {
+                        for (let i = 0; i < 6; ++i) {
+                            const a = from + i * 5.9
+                            const r = 372
+                            out.push({ letter: "FINANS"[i], angle: a,
+                                       x: bank.cx + r * Math.cos(a * Math.PI / 180), y: bank.cy + r * Math.sin(a * Math.PI / 180) })
+                        }
+                    }
+                    return out
+                }
+                Text {
+                    required property var modelData
+                    x: modelData.x - width / 2
+                    y: modelData.y - height / 2
+                    rotation: modelData.angle + 90 // the top of the letters away from the bank
+                    text: modelData.letter
+                    font.family: Theme.printFont
+                    font.pixelSize: 54
+                    font.bold: true
+                    color: "#5e9a7d"
                 }
             }
-            Text {
-                readonly property var bank: GameController.boardExtras.bank
-                x: bank.cx + 20 - width / 2
-                y: bank.cy - height / 2
-                text: "BANK"
-                font.family: Theme.printFont
-                font.pixelSize: 64
-                font.bold: true
-                font.letterSpacing: 4
-                color: Theme.navy
-            }
 
-            // FINANS lettering
-            Text {
-                x: 440 - width / 2
-                y: 450 - height / 2
-                rotation: -90
-                text: "FINANS"
-                font.family: Theme.printFont
-                font.pixelSize: 56
-                font.bold: true
-                font.letterSpacing: 6
-                color: "#5f9e8a"
-            }
-
-            // Card piles
+            // Card piles, with their names on a label strip, and the rule
+            // for taking cards in a framed box.
             Repeater {
                 model: [
                     { key: "finanstidningen", color: Theme.tidningOrange, text: qsTr("FINANSTIDNINGEN") },
                     { key: "borstips", color: Theme.tipsPink, text: qsTr("BÖRSTIPS") }
                 ]
                 Rectangle {
+                    id: pile
                     required property var modelData
                     readonly property var r: GameController.boardExtras.decks[modelData.key]
                     x: r[0]; y: r[1]; width: r[2]; height: r[3]
                     color: modelData.color
                     border.color: Theme.ink
-                    border.width: 1.5
-                    radius: 3
-                    Text {
-                        anchors.centerIn: parent
-                        width: parent.height - 10
-                        rotation: -90
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.WrapAnywhere
-                        text: parent.modelData.text
-                        font.pixelSize: 11
-                        font.bold: true
-                        color: Theme.ink
+                    border.width: 1
+                    Rectangle {
+                        width: parent.width * 0.14
+                        height: parent.height
+                        color: Theme.cream
+                        border.color: Theme.ink
+                        border.width: 1
+                        Text {
+                            anchors.centerIn: parent
+                            rotation: -90
+                            text: pile.modelData.text
+                            font.family: Theme.printFont
+                            font.pixelSize: Math.min(parent.width * 0.6, pile.height * 0.9 / Math.max(1, text.length) * 1.7)
+                            font.bold: true
+                            color: Theme.ink
+                        }
                     }
                 }
             }
-            Text {
-                x: 20; y: 455; width: 240
-                wrapMode: Text.WordWrap
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("A player must complete one lap before taking a card for the first time")
-                font.pixelSize: 12
-                color: Theme.paper
+            Rectangle {
+                readonly property var r: GameController.boardExtras.note
+                x: r[0]; y: r[1]; width: r[2]; height: r[3]
+                color: "transparent"
+                border.color: Theme.stripYellow
+                border.width: 2
+                Text {
+                    anchors.centerIn: parent
+                    width: parent.height - 16
+                    height: parent.width - 8
+                    rotation: -90
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    wrapMode: Text.WordWrap
+                    fontSizeMode: Text.Fit
+                    text: qsTr("A player must complete one lap before taking a card for the first time")
+                    font.family: Theme.printFont
+                    font.weight: Font.DemiBold
+                    font.pixelSize: 15
+                    color: Theme.cream
+                }
+            }
+
+            // The banking hall inside the horseshoe: upright it is 392 wide
+            // and 334 high, and it faces a player at the right edge.
+            BankHall {
+                readonly property var bank: GameController.boardExtras.bank
+                width: 2 * bank.r
+                height: 1000 - (bank.cx - bank.r)
+                x: (bank.cx - bank.r + 1000) / 2 - width / 2
+                y: bank.cy - height / 2
+                rotation: -90
             }
 
             Repeater {

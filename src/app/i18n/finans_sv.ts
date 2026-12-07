@@ -182,7 +182,7 @@
 <context>
     <name>BoardSquare</name>
     <message>
-        <location filename="../qml/BoardSquare.qml" line="101"/>
+        <location filename="../qml/BoardSquare.qml" line="100"/>
         <source>Mortgaged</source>
         <translation>Belånad</translation>
     </message>
@@ -190,37 +190,37 @@
 <context>
     <name>BoardView</name>
     <message>
-        <location filename="../qml/BoardView.qml" line="207"/>
+        <location filename="../qml/BoardView.qml" line="225"/>
         <source>FINANSTIDNINGEN</source>
         <translation>FINANSTIDNINGEN</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="208"/>
+        <location filename="../qml/BoardView.qml" line="226"/>
         <source>BÖRSTIPS</source>
         <translation>BÖRSTIPS</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="235"/>
+        <location filename="../qml/BoardView.qml" line="269"/>
         <source>A player must complete one lap before taking a card for the first time</source>
         <translation>Spelare skall gå ett varv innan han får taga ett kort första gången</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="341"/>
+        <location filename="../qml/BoardView.qml" line="389"/>
         <source>Square %1</source>
         <translation>Ruta %1</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="344"/>
+        <location filename="../qml/BoardView.qml" line="392"/>
         <source>Price: %1</source>
         <translation>Pris: %1</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="348"/>
+        <location filename="../qml/BoardView.qml" line="396"/>
         <source>Owner: %1</source>
         <translation>Ägare: %1</translation>
     </message>
     <message>
-        <location filename="../qml/BoardView.qml" line="351"/>
+        <location filename="../qml/BoardView.qml" line="399"/>
         <source>(Rule text not yet verified)</source>
         <translation>(Regeltexten är inte kontrollerad ännu)</translation>
     </message>
@@ -1685,27 +1685,27 @@
 <context>
     <name>SquareFace</name>
     <message>
-        <location filename="../qml/SquareFace.qml" line="71"/>
+        <location filename="../qml/SquareFace.qml" line="72"/>
         <source>House plot</source>
         <translation>Hustomt</translation>
     </message>
     <message>
-        <location filename="../qml/SquareFace.qml" line="72"/>
+        <location filename="../qml/SquareFace.qml" line="73"/>
         <source>Shop plot</source>
         <translation>Affärstomt</translation>
     </message>
     <message>
-        <location filename="../qml/SquareFace.qml" line="73"/>
+        <location filename="../qml/SquareFace.qml" line="74"/>
         <source>Industrial plot</source>
         <translation>Industritomt</translation>
     </message>
     <message>
-        <location filename="../qml/SquareFace.qml" line="250"/>
+        <location filename="../qml/SquareFace.qml" line="302"/>
         <source>Site permit</source>
         <translation>Platsbevis</translation>
     </message>
     <message>
-        <location filename="../qml/SquareFace.qml" line="264"/>
+        <location filename="../qml/SquareFace.qml" line="316"/>
         <source>to the first player to get here</source>
         <translation>till den som först kommer hit</translation>
     </message>

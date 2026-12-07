@@ -3,9 +3,10 @@
   "size": [1000, 1000],
   "bank": { "cx": 862, "cy": 487, "r": 196 },
   "decks": {
-    "finanstidningen": [30, 300, 100, 140],
-    "borstips":        [150, 300, 100, 140]
+    "finanstidningen": [95, 500, 160, 115],
+    "borstips":        [95, 345, 160, 115]
   },
+  "note": [18, 340, 58, 290],
   "segments": [
     { "from": 1,  "to": 13, "shape": "row", "x": 923.08, "y": 830, "dx": -76.92, "dy": 0, "w": 76.92, "h": 170, "labelRotation": 0, "strip": "bottom", "stripSize": 24 },
     { "from": 14, "to": 17, "shape": "row", "x": 0, "y": 677, "dx": 68.5, "dy": 0, "w": 68.5, "h": 113, "labelRotation": 0, "strip": "bottom", "stripSize": 20 },

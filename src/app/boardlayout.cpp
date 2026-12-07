@@ -357,6 +357,7 @@ BoardLayout BoardLayout::load(const QString &path, int squareCount, QString *err
         {QStringLiteral("bank"), root.value(QStringLiteral("bank")).toObject().toVariantMap()},
         {QStringLiteral("bankFloor"), bankFloor}, // outline, as points
         {QStringLiteral("decks"), root.value(QStringLiteral("decks")).toObject().toVariantMap()},
+        {QStringLiteral("note"), root.value(QStringLiteral("note")).toArray().toVariantList()},
     };
     return layout;
 }
