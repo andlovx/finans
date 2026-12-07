@@ -58,9 +58,7 @@ Game play(const QList<ai::Level> &seats, const Rules &rules, quint32 seed, int m
     }
     for (int n = 0; n < maxCommands && engine->state().phase != Phase::GameOver; ++n) {
         const GameState &s = engine->state();
-        const PlayerId id = s.phase == Phase::AwaitBids     ? s.auctionBidders.constFirst()
-                            : s.phase == Phase::AwaitChoice ? s.choices.constFirst().player
-                                                            : s.currentPlayerId();
+        const PlayerId id = s.actor();
         const auto cmd = players.at(id)->decide(s, engine->board(), id);
         if (!cmd) {
             result.error = QStringLiteral("player %1 had nothing to do in %2").arg(id).arg(toString(s.phase));

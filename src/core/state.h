@@ -142,6 +142,10 @@ struct GameState {
     const Player *findPlayer(PlayerId id) const;
     const Player *currentPlayer() const;
     PlayerId currentPlayerId() const;
+    // The player the game waits for: the first bidder still to bid, the
+    // player a choice belongs to, else the current player; NoPlayer when
+    // the game has not started or is over.
+    PlayerId actor() const;
     PlayerId ownerOf(int square) const { return owners.value(square, NoPlayer); }
     int activePlayerCount() const;
 

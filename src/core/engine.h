@@ -46,6 +46,20 @@ public:
     Result start();
     Result apply(const Command &cmd);
 
+    // For computer players that look ahead.
+    // A copy of the game to try commands on, with dice of its own from
+    // `seed`. Made for `viewer`, it knows no more than that player: both
+    // decks are shuffled again and the other players' sealed bids dropped.
+    // Without a viewer it is an exact copy (but for the dice). The copy
+    // sends no signals anyone listens to.
+    std::unique_ptr<GameEngine> clone(quint32 seed, PlayerId viewer = NoPlayer) const;
+    // Every command `who` may send now; empty when the game waits for
+    // someone else. Business (buying, building, the bank) comes first,
+    // then rolling or ending the turn. Bids, deposits and withdrawals are
+    // given in a few representative amounts.
+    QList<Command> legalCommands(PlayerId who) const;
+    const Deck &deck(DeckType type) const { return type == DeckType::Finanstidningen ? m_finanstidningen : m_borstips; }
+
     const GameState &state() const { return m_state; }
     const Board &board() const { return m_board; }
     const Rules &rules() const { return m_rules; }

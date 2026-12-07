@@ -74,12 +74,19 @@ so a run can be repeated. It prints each player's win rate with a 95 % margin, h
 games ended, and any command the engine refused (exit code 1). Build in Release for speed:
 2 000 three-player games take about 45 s.
 
+For players that look ahead, the engine gives `clone()` (a copy to try commands on; made
+for a player it shuffles the decks again and drops the others' sealed bids, so it knows no
+more than that player) and `legalCommands()` (everything a player may send now, with a
+few representative amounts for bids and the bank). `ai::FeatureEncoder` turns a position
+into a fixed-length list of numbers seen from one player, the input of a neural network.
+In Release, copying, applying a command and encoding the result takes about 25 µs.
+
 ## Repository layout
 
 ```
 src/core     rules engine, board/cards/securities data model (no GUI, no network)
 src/net      framing, connections, client, LAN discovery
-src/ai       computer players: strategy interface, skill levels, the AI driver
+src/ai       computer players: strategy interface, skill levels, the AI driver, features
 src/ai/strategies  the strategies themselves (rule-based BasicAi, CarelessAi for Easy)
 src/server   GameServer (used in-process by the app and by finans-server)
 src/arena    finans-arena: plays computer levels against each other

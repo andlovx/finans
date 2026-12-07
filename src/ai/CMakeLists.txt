@@ -1,6 +1,7 @@
 qt_add_library(finans_ai STATIC
     aistrategy.h
     levels.h levels.cpp
+    features.h features.cpp
     aidirector.h aidirector.cpp
     # The computer players themselves, one strategy each.
     strategies/basicai.h strategies/basicai.cpp

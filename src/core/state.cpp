@@ -216,6 +216,21 @@ const Player *GameState::currentPlayer() const
     return &players[static_cast<std::size_t>(currentIndex)];
 }
 
+PlayerId GameState::actor() const
+{
+    switch (phase) {
+    case Phase::Lobby:
+    case Phase::GameOver:
+        return NoPlayer;
+    case Phase::AwaitBids:
+        return auctionBidders.isEmpty() ? NoPlayer : auctionBidders.constFirst();
+    case Phase::AwaitChoice:
+        return choices.isEmpty() ? NoPlayer : choices.constFirst().player;
+    default:
+        return currentPlayerId();
+    }
+}
+
 PlayerId GameState::currentPlayerId() const
 {
     const Player *p = currentPlayer();

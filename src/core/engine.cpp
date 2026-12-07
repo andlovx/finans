@@ -59,6 +59,131 @@ GameEngine::GameEngine(Board board, Deeds deeds, Deck finanstidningen, Deck bors
     }
 }
 
+std::unique_ptr<GameEngine> GameEngine::clone(quint32 seed, PlayerId viewer) const
+{
+    auto copy = std::make_unique<GameEngine>(m_board, m_deeds, m_finanstidningen, m_borstips, m_securities, m_rules, seed);
+    copy->m_state = m_state;
+    copy->m_bids = m_bids;
+    copy->m_noFinanstidningen = m_noFinanstidningen;
+    if (viewer != NoPlayer) {
+        copy->m_finanstidningen.shuffle(copy->m_rng);
+        copy->m_borstips.shuffle(copy->m_rng);
+        for (auto it = copy->m_bids.begin(); it != copy->m_bids.end();)
+            it = it.key() == viewer ? std::next(it) : copy->m_bids.erase(it);
+    }
+    return copy;
+}
+
+QList<Command> GameEngine::legalCommands(PlayerId who) const
+{
+    QList<Command> out;
+    // A player who has just gone bankrupt still ends the turn; the engine
+    // offers no business to a bankrupt player.
+    const Player *p = m_state.findPlayer(who);
+    if (!p)
+        return out;
+    const auto add = [&](CommandType type, QJsonObject args = {}) {
+        Command c;
+        c.type = type;
+        c.player = who;
+        c.args = std::move(args);
+        out.append(c);
+    };
+    const auto amount = [](Money m) { return QJsonObject{{QStringLiteral("amount"), m}}; };
+
+    switch (m_state.phase) {
+    case Phase::Lobby:
+    case Phase::GameOver:
+        return out;
+    case Phase::AwaitBids: {
+        if (!m_state.auctionBidders.contains(who))
+            return out;
+        add(CommandType::PlaceBid, amount(0));
+        // The minimum, and a few steps up to everything the bidder has.
+        const Money min = m_state.auctionMinimum;
+        QList<Money> bids{min, min + 1000, min + 3000, min + 6000, p->cash};
+        Money last = 0;
+        for (Money b : std::as_const(bids)) {
+            if (b > 0 && b >= min && b <= p->cash && b > last) {
+                add(CommandType::PlaceBid, amount(b));
+                last = b;
+            }
+        }
+        return out;
+    }
+    case Phase::AwaitChoice: {
+        if (m_state.choices.isEmpty() || m_state.choices.first().player != who)
+            return out;
+        const Choice &c = m_state.choices.first();
+        const Money cash = purse(*p).cash;
+        for (const QString &option : c.options) {
+            if (((c.kind == QLatin1StringView("buyTicket") || c.kind == QLatin1StringView("buyBond")) && option == kBuy
+                 && cash < c.data.value(QStringLiteral("price")).toInteger())
+                || (c.kind == QLatin1StringView("bail") && option == QLatin1StringView("pay")
+                    && cash < c.data.value(QStringLiteral("bail")).toInteger()))
+                continue;
+            add(CommandType::Choose, {{QStringLiteral("option"), option}});
+        }
+        return out;
+    }
+    case Phase::AwaitBuyDecision:
+        if (who != m_state.currentPlayerId())
+            return out;
+        if (purse(*p).cash >= m_board.square(m_state.pendingSquare).price)
+            add(CommandType::BuyProperty);
+        add(CommandType::DeclineProperty);
+        return out;
+    case Phase::AwaitRoll:
+    case Phase::AwaitEndTurn:
+        break;
+    }
+    if (who != m_state.currentPlayerId())
+        return out;
+
+    // The offers are worked out for the current player after every command.
+    for (const Offer &o : m_state.purchases) {
+        if (p->cash < o.price)
+            continue;
+        if (o.kind == QLatin1StringView("stock"))
+            add(CommandType::BuyStock, {{QStringLiteral("stock"), o.stock}});
+        else if (o.kind == QLatin1StringView("bond"))
+            add(CommandType::BuyBond, {{QStringLiteral("bond"), o.stock}});
+        else
+            add(CommandType::BuyProperty, {{QStringLiteral("square"), o.square}});
+    }
+    for (const Offer &o : m_state.builds) {
+        if (p->cash >= o.price)
+            add(CommandType::Build, {{QStringLiteral("square"), o.square}});
+    }
+    for (const Offer &o : m_state.loans) {
+        if (o.kind == QLatin1StringView("mortgage"))
+            add(CommandType::Mortgage, {{QStringLiteral("square"), o.square}});
+        else if (p->cash >= o.price)
+            add(CommandType::Redeem, {{QStringLiteral("square"), o.square}});
+    }
+    for (const Offer &o : m_state.sales) {
+        if (o.kind == QLatin1StringView("sellStock"))
+            add(CommandType::SellToBank, {{QStringLiteral("stock"), o.stock}});
+        else
+            add(CommandType::SellToBank, {{QStringLiteral("square"), o.square}});
+    }
+    if (m_state.canDeposit) {
+        // Half the cash, or all but a little for the road.
+        for (Money m : {p->cash / 2, p->cash - 3000}) {
+            if (m > 0 && (out.isEmpty() || out.last().type != CommandType::Deposit
+                          || out.last().args.value(QStringLiteral("amount")).toInteger() != m))
+                add(CommandType::Deposit, amount(m));
+        }
+    }
+    if (m_state.canWithdraw) {
+        add(CommandType::Withdraw, amount(p->deposit)); // everything, with interest (rule m)
+        if (p->deposit >= 2)
+            add(CommandType::Withdraw, amount(p->deposit / 2));
+    }
+    add(m_state.phase == Phase::AwaitRoll ? CommandType::RollDice : CommandType::EndTurn);
+    return out;
+}
+
 std::unique_ptr<GameEngine> GameEngine::createDefault(const Rules &rules, quint32 seed, QString *error)
 {
     QString err;

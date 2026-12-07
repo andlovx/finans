@@ -1,10 +1,13 @@
+#include "ai/features.h"
 #include "ai/levels.h"
 #include "ai/strategies/basicai.h"
 #include "core/engine.h"
 
+#include <QJsonDocument>
 #include <QSignalSpy>
 
 #include <algorithm>
+#include <cmath>
 #include <QTest>
 
 using namespace finans;
@@ -960,6 +963,118 @@ private slots:
             QVERIFY2(r.ok, qPrintable(r.error));
         }
         QVERIFY(e->state().phase == Phase::GameOver);
+    }
+
+    void cloneIsAnIndependentCopy()
+    {
+        Rules rules;
+        auto e = GameEngine::createDefault(rules, 3);
+        for (const char *name : {"Anna", "Bertil", "Cecilia"})
+            e->addPlayer(QString::fromLatin1(name), QStringLiteral("car_blue"), true);
+        e->start();
+        ai::BasicAi bot;
+        for (int i = 0; i < 300 && e->state().phase != Phase::GameOver; ++i)
+            QVERIFY(e->apply(*bot.decide(e->state(), e->board(), e->state().actor())).ok);
+
+        // An exact copy plays on exactly like the original, given the same dice.
+        auto copy = e->clone(77);
+        QCOMPARE(copy->state().toJson(), e->state().toJson());
+        auto twin = e->clone(77);
+        for (int i = 0; i < 200 && copy->state().phase != Phase::GameOver; ++i) {
+            const auto c = bot.decide(copy->state(), copy->board(), copy->state().actor());
+            QVERIFY(copy->apply(*c).ok);
+            QVERIFY(twin->apply(*c).ok);
+        }
+        QCOMPARE(copy->state().toJson(), twin->state().toJson());
+        // ... and leaves the original as it was.
+        QVERIFY(copy->state().toJson() != e->state().toJson());
+
+        // Made for a player, the decks are shuffled again: no peeking at the next card.
+        auto view = e->clone(77, 0);
+        QCOMPARE(view->state().toJson(), e->state().toJson());
+        const auto order = [](const GameEngine &g, DeckType t) {
+            QStringList ids;
+            for (const Card &c : g.deck(t).cards())
+                ids.append(c.id);
+            return ids;
+        };
+        QVERIFY(order(*view, DeckType::Borstips) != order(*e, DeckType::Borstips)
+                || order(*view, DeckType::Finanstidningen) != order(*e, DeckType::Finanstidningen));
+    }
+
+    // Throughout whole games, every command listed as legal is accepted, the
+    // player the game waits for always has one, and what the basic player
+    // does is among them.
+    void legalCommandsAreAccepted_data()
+    {
+        QTest::addColumn<quint32>("seed");
+        for (quint32 seed : {2u, 17u, 99u})
+            QTest::addRow("seed %u", seed) << seed;
+    }
+
+    void legalCommandsAreAccepted()
+    {
+        QFETCH(quint32, seed);
+        Rules rules;
+        auto e = GameEngine::createDefault(rules, seed);
+        for (const char *name : {"Anna", "Bertil", "Cecilia"})
+            e->addPlayer(QString::fromLatin1(name), QStringLiteral("car_blue"), true);
+        e->start();
+        ai::BasicAi bot;
+        QSet<CommandType> seen;
+        for (int step = 0; step < 50000 && e->state().phase != Phase::GameOver; ++step) {
+            const PlayerId actor = e->state().actor();
+            const QList<Command> legal = e->legalCommands(actor);
+            QVERIFY2(!legal.isEmpty(), qPrintable(QStringLiteral("nothing legal in %1").arg(toString(e->state().phase))));
+            for (const Player &p : e->state().players) {
+                if (p.id != actor && e->state().phase != Phase::AwaitBids)
+                    QVERIFY(e->legalCommands(p.id).isEmpty());
+            }
+            if (step % 4 == 0) {
+                for (const Command &c : legal) {
+                    seen.insert(c.type);
+                    auto copy = e->clone(seed);
+                    const auto r = copy->apply(c);
+                    QVERIFY2(r.ok, qPrintable(QStringLiteral("%1 %2 refused in %3: %4")
+                                                  .arg(toString(c.type), QString::fromUtf8(QJsonDocument(c.args).toJson(QJsonDocument::Compact)),
+                                                       toString(e->state().phase), r.error)));
+                }
+            }
+            const auto c = bot.decide(e->state(), e->board(), actor);
+            QVERIFY(c.has_value());
+            QVERIFY2(std::any_of(legal.cbegin(), legal.cend(), [&](const Command &l) { return l.type == c->type; }),
+                     qPrintable(toString(c->type)));
+            QVERIFY(e->apply(*c).ok);
+        }
+        QVERIFY(e->state().phase == Phase::GameOver);
+        for (CommandType t : {CommandType::RollDice, CommandType::EndTurn, CommandType::BuyProperty, CommandType::Build,
+                              CommandType::BuyStock, CommandType::Choose})
+            QVERIFY2(seen.contains(t), qPrintable(toString(t)));
+    }
+
+    void featuresHaveAFixedLayout()
+    {
+        Rules rules;
+        auto e = GameEngine::createDefault(rules, 11);
+        for (const char *name : {"Anna", "Bertil", "Cecilia", "David"})
+            e->addPlayer(QString::fromLatin1(name), QStringLiteral("car_blue"), true);
+        e->start();
+        const ai::FeatureEncoder encoder(*e);
+        QVERIFY(encoder.size() > 500);
+        ai::BasicAi bot;
+        for (int step = 0; step < 3000 && e->state().phase != Phase::GameOver; ++step) {
+            if (step % 50 == 0) {
+                for (const Player &p : e->state().players) {
+                    const std::vector<float> f = encoder.encode(*e, p.id);
+                    QCOMPARE(static_cast<int>(f.size()), encoder.size());
+                    for (float v : f)
+                        QVERIFY(std::isfinite(v) && v >= -5.0f && v <= 5.0f);
+                }
+                // Each player sees the game from their own seat.
+                QVERIFY(encoder.encode(*e, 0) != encoder.encode(*e, 1));
+            }
+            QVERIFY(e->apply(*bot.decide(e->state(), e->board(), e->state().actor())).ok);
+        }
     }
 
     void levelIdsRoundTrip()
