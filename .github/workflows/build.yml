@@ -11,7 +11,9 @@ jobs:
       matrix:
         # Not ubuntu-latest: its GCC 15 fails to link against Qt 6.7.2
         # (multiple definition of QtPrivate::IsFloatType_v<_Float16>).
-        os: [ubuntu-24.04, windows-latest, macos-latest]
+        # Not windows-latest: on its VS 2026 image tst_network fails
+        # silently at startup.
+        os: [ubuntu-24.04, windows-2022, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -37,3 +39,13 @@ jobs:
         run: ctest --test-dir build -C Release --output-on-failure
         env:
           QT_QPA_PLATFORM: offscreen
+
+      - name: Diagnose tst_network on Windows
+        if: failure() && runner.os == 'Windows'
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          & build\Release\tst_network.exe -v2
+          $code = $LASTEXITCODE
+          Write-Host ("tst_network exit code: {0} (0x{0:X8})" -f $code)
