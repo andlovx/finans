@@ -30,7 +30,8 @@ public:
     bool controls(PlayerId id) const { return m_players.contains(id); }
 
     void join(const QString &name, const QString &marker);
-    void addAi(const QString &name, const QString &marker);
+    // `level` empty: the server's default level.
+    void addAi(const QString &name, const QString &marker, const QString &level = {});
     void startGame();
     void sendCommand(const Command &cmd);
     // To everyone when `to` is empty, else to those players only.

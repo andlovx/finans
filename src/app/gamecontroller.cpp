@@ -1,5 +1,6 @@
 #include "gamecontroller.h"
 
+#include "ai/levels.h"
 #include "core/money.h"
 #include "core/protocol.h"
 
@@ -210,7 +211,7 @@ void GameController::startLocalGame(const QVariantList &seats, bool lan, int por
     for (const QVariant &v : seats) {
         const QVariantMap m = v.toMap();
         Pending p{m.value(QStringLiteral("name")).toString(), m.value(QStringLiteral("marker")).toString(),
-                  m.value(QStringLiteral("ai")).toBool()};
+                  m.value(QStringLiteral("ai")).toBool(), m.value(QStringLiteral("level")).toString()};
         (p.ai ? m_pendingAi : m_pendingLocal).append(p);
     }
     m_autoStart = !lan;
@@ -226,7 +227,7 @@ void GameController::connectNextLocal()
     if (m_pendingLocal.isEmpty() && !needSpectator) {
         net::GameClient *host = primary();
         for (const Pending &p : std::as_const(m_pendingAi))
-            host->addAi(p.name, p.marker);
+            host->addAi(p.name, p.marker, p.level);
         m_pendingAi.clear();
         if (m_autoStart)
             host->startGame();
@@ -235,7 +236,7 @@ void GameController::connectNextLocal()
         return;
     }
 
-    const Pending next = needSpectator ? Pending{tr("Spectator"), {}, false} : m_pendingLocal.takeFirst();
+    const Pending next = needSpectator ? Pending{tr("Spectator"), {}, false, {}} : m_pendingLocal.takeFirst();
     auto client = std::make_unique<net::GameClient>();
     net::GameClient *c = client.get();
     const bool isPrimary = m_clients.empty();
@@ -266,10 +267,10 @@ void GameController::joinGame(const QString &host, int port, const QString &name
     c->connectToServer(host, static_cast<quint16>(port), name);
 }
 
-void GameController::addAiPlayer(const QString &name, const QString &marker)
+void GameController::addAiPlayer(const QString &name, const QString &marker, const QString &level)
 {
     if (primary())
-        primary()->addAi(name, marker);
+        primary()->addAi(name, marker, level);
 }
 
 void GameController::startGame()
@@ -1316,6 +1317,32 @@ QVariantList GameController::squares() const
     for (int n = 1; n <= m_board.size(); ++n)
         l.append(square(n));
     return l;
+}
+
+QString GameController::aiLevelName(const QString &level) const
+{
+    if (level == QLatin1StringView("easy"))
+        return tr("Easy");
+    if (level == QLatin1StringView("normal"))
+        return tr("Normal");
+    if (level == QLatin1StringView("hard"))
+        return tr("Hard");
+    if (level == QLatin1StringView("expert"))
+        return tr("Expert");
+    return level;
+}
+
+QVariantList GameController::aiLevels() const
+{
+    QVariantList out;
+    for (const QString &id : ai::levelIds())
+        out.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("label"), aiLevelName(id)}});
+    return out;
+}
+
+QString GameController::defaultAiLevel() const
+{
+    return ai::toString(ai::DefaultLevel);
 }
 
 QVariantList GameController::markers() const

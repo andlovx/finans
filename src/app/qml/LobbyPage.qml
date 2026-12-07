@@ -38,7 +38,11 @@ Page {
                     spacing: 10
                     Image { source: GameController.markerSource(modelData.marker); sourceSize: Qt.size(55, 31) }
                     Text { text: modelData.name; font.pixelSize: 18; color: Theme.ink }
-                    Text { text: modelData.ai ? qsTr("(computer)") : ""; color: "#7a6a55" }
+                    Text {
+                        text: !modelData.ai ? "" : modelData.level ? qsTr("(computer, %1)").arg(GameController.aiLevelName(modelData.level).toLowerCase())
+                                                                   : qsTr("(computer)")
+                        color: "#7a6a55"
+                    }
                 }
             }
 

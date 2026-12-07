@@ -1,6 +1,5 @@
 #include "server/gameserver.h"
 
-#include "ai/basicai.h"
 #include "core/protocol.h"
 
 #include <QDateTime>
@@ -122,7 +121,8 @@ void GameServer::onDisconnected(int clientId)
             if (m_seats[i].clientId == clientId && !m_seats[i].ai) {
                 m_seats[i].ai = true;
                 m_seats[i].clientId = -1;
-                m_ai->control(i, std::make_shared<ai::BasicAi>());
+                m_seats[i].level = ai::DefaultLevel;
+                m_ai->control(i, ai::createAi(ai::DefaultLevel, m_seed + static_cast<quint32>(i)));
                 emit logMessage(QStringLiteral("Player %1 is now computer controlled").arg(i));
             }
         }
@@ -264,10 +264,19 @@ void GameServer::handleJoin(ClientInfo &c, const QJsonObject &msg, bool ai)
         sendError(c, err);
         return;
     }
-    m_seats.append({name, marker, ai, ai ? -1 : c.id});
+    auto level = ai::DefaultLevel;
+    if (ai && msg.contains(QStringLiteral("level"))) {
+        const auto chosen = ai::levelFromString(msg.value(QStringLiteral("level")).toString());
+        if (!chosen) {
+            sendError(c, QStringLiteral("Unknown computer level '%1'").arg(msg.value(QStringLiteral("level")).toString()));
+            return;
+        }
+        level = *chosen;
+    }
+    m_seats.append({name, marker, ai, ai ? -1 : c.id, level});
     if (!ai) // computer seats are announced through the lobby only
         c.connection->send(makeMessage(Joined, {{QStringLiteral("seat"), static_cast<int>(m_seats.size() - 1)}}));
-    emit logMessage(QStringLiteral("%1 joined as %2%3").arg(name, marker, ai ? QStringLiteral(" (AI)") : QString()));
+    emit logMessage(QStringLiteral("%1 joined as %2%3").arg(name, marker, ai ? QStringLiteral(" (AI, %1)").arg(ai::toString(level)) : QString()));
     broadcastLobby();
 }
 
@@ -295,9 +304,10 @@ void GameServer::handleStart(ClientInfo &c)
 
     QJsonArray players;
     for (const Seat &s : std::as_const(m_seats)) {
-        players.append(QJsonObject{{QStringLiteral("name"), s.name},
-                                   {QStringLiteral("marker"), s.marker},
-                                   {QStringLiteral("ai"), s.ai}});
+        QJsonObject player{{QStringLiteral("name"), s.name}, {QStringLiteral("marker"), s.marker}, {QStringLiteral("ai"), s.ai}};
+        if (s.ai)
+            player.insert(QStringLiteral("level"), ai::toString(s.level));
+        players.append(player);
     }
     writeLog(QStringLiteral("gameStarted"), {{QStringLiteral("seed"), static_cast<qint64>(m_seed)},
                                              {QStringLiteral("rules"), m_rules.toJson()},
@@ -335,7 +345,7 @@ void GameServer::handleStart(ClientInfo &c)
     }
     for (int i = 0; i < m_seats.size(); ++i) {
         if (m_seats[i].ai)
-            m_ai->control(i, std::make_shared<ai::BasicAi>());
+            m_ai->control(i, ai::createAi(m_seats[i].level, m_seed + static_cast<quint32>(i)));
     }
     broadcastLobby();
     emit logMessage(QStringLiteral("Game started with %1 players").arg(m_seats.size()));
@@ -380,10 +390,13 @@ QJsonObject GameServer::lobbyMessage() const
 {
     QJsonArray seats;
     for (const Seat &s : m_seats) {
-        seats.append(QJsonObject{{QStringLiteral("name"), s.name},
-                                 {QStringLiteral("marker"), s.marker},
-                                 {QStringLiteral("ai"), s.ai},
-                                 {QStringLiteral("clientId"), s.clientId}});
+        QJsonObject seat{{QStringLiteral("name"), s.name},
+                         {QStringLiteral("marker"), s.marker},
+                         {QStringLiteral("ai"), s.ai},
+                         {QStringLiteral("clientId"), s.clientId}};
+        if (s.ai)
+            seat.insert(QStringLiteral("level"), ai::toString(s.level));
+        seats.append(seat);
     }
     return makeMessage(Lobby, {{QStringLiteral("seats"), seats},
                                {QStringLiteral("started"), gameStarted()},

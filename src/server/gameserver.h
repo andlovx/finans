@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ai/aidirector.h"
+#include "ai/levels.h"
 #include "core/engine.h"
 #include "core/rules.h"
 #include "net/connection.h"
@@ -64,6 +65,7 @@ private:
         QString marker;
         bool ai = false;
         int clientId = -1;
+        ai::Level level = ai::DefaultLevel; // computer players only
     };
 
     void onNewConnection();

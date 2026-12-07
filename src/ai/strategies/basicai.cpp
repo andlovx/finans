@@ -1,4 +1,4 @@
-#include "ai/basicai.h"
+#include "ai/strategies/basicai.h"
 
 namespace finans::ai {
 

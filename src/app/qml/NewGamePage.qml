@@ -27,7 +27,7 @@ Page {
             return
         const n = seats.count + 1
         seats.append({ name: ai ? qsTr("Computer %1").arg(n) : qsTr("Player %1").arg(n),
-                       marker: freeMarker(), ai: ai })
+                       marker: freeMarker(), ai: ai, level: GameController.defaultAiLevel })
     }
 
     Component.onCompleted: {
@@ -74,6 +74,7 @@ Page {
                     required property string name
                     required property string marker
                     required property bool ai
+                    required property string level
                     width: ListView.view.width
                     spacing: 8
 
@@ -93,7 +94,8 @@ Page {
                         model: GameController.markers
                         textRole: "label"
                         valueRole: "id"
-                        currentIndex: indexOfValue(seatRow.marker)
+                        // indexOfValue() is not bound to the model: look again once it has entries.
+                        currentIndex: count > 0 ? indexOfValue(seatRow.marker) : -1
                         onActivated: seats.setProperty(seatRow.index, "marker", currentValue)
                     }
                     ComboBox {
@@ -101,6 +103,17 @@ Page {
                         model: [qsTr("Human"), qsTr("Computer")]
                         currentIndex: seatRow.ai ? 1 : 0
                         onActivated: seats.setProperty(seatRow.index, "ai", currentIndex === 1)
+                    }
+                    // How well the computer plays; kept while switching to human and back.
+                    ComboBox {
+                        Layout.preferredWidth: 110
+                        opacity: seatRow.ai ? 1 : 0
+                        enabled: seatRow.ai
+                        model: GameController.aiLevels
+                        textRole: "label"
+                        valueRole: "id"
+                        currentIndex: count > 0 ? indexOfValue(seatRow.level) : -1
+                        onActivated: seats.setProperty(seatRow.index, "level", currentValue)
                     }
                     ToolButton {
                         text: "✕"
@@ -128,7 +141,7 @@ Page {
                         const list = []
                         for (let i = 0; i < seats.count; ++i) {
                             const s = seats.get(i)
-                            list.push({ name: s.name, marker: s.marker, ai: s.ai })
+                            list.push({ name: s.name, marker: s.marker, ai: s.ai, level: s.level })
                         }
                         GameController.startLocalGame(list, page.lan, port.value)
                         if (page.lan)

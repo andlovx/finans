@@ -123,6 +123,34 @@ private slots:
         QCOMPARE(c.count(), 1);
     }
 
+    void computerLevelsReachTheLobby()
+    {
+        server::GameServer srv;
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+        net::GameClient host;
+        QSignalSpy welcome(&host, &net::GameClient::welcomed);
+        host.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("host"));
+        QVERIFY(welcome.wait());
+
+        QSignalSpy lobby(&host, &net::GameClient::lobbyReceived);
+        host.addAi(QStringLiteral("Easy one"), QStringLiteral("car_blue"), QStringLiteral("easy"));
+        host.addAi(QStringLiteral("Plain"), QStringLiteral("train_red"));
+        // The welcome's own lobby message may come first.
+        const auto seatsNow = [&lobby] {
+            return lobby.isEmpty() ? QJsonArray()
+                                   : lobby.last().constFirst().toJsonObject().value(QStringLiteral("seats")).toArray();
+        };
+        QTRY_COMPARE(seatsNow().size(), 2);
+        const QJsonArray seats = seatsNow();
+        QCOMPARE(seats.at(0).toObject().value(QStringLiteral("level")).toString(), QStringLiteral("easy"));
+        QCOMPARE(seats.at(1).toObject().value(QStringLiteral("level")).toString(), QStringLiteral("normal"));
+
+        QSignalSpy error(&host, &net::GameClient::errorOccurred);
+        host.addAi(QStringLiteral("Cheat"), QStringLiteral("boat_teal"), QStringLiteral("godlike"));
+        QVERIFY(error.wait());
+        QVERIFY(error.constFirst().constFirst().toString().contains(QStringLiteral("godlike")));
+    }
+
     void logFileRecordsGame()
     {
         QTemporaryDir dir;

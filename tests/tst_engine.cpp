@@ -1,4 +1,5 @@
-#include "ai/basicai.h"
+#include "ai/levels.h"
+#include "ai/strategies/basicai.h"
 #include "core/engine.h"
 
 #include <QSignalSpy>
@@ -920,6 +921,54 @@ private slots:
         QCOMPARE(e->state().players[0].cash, Money(13750 + 1000));
         QVERIFY(e->state().phase == Phase::GameOver);
         QCOMPARE(e->state().winner, 0);
+    }
+
+    // Every level plays whole games to the end, and the engine accepts every
+    // command, including the careless ones.
+    void everyLevelPlaysWholeGames_data()
+    {
+        QTest::addColumn<QString>("level");
+        QTest::addColumn<quint32>("seed");
+        for (const QString &level : ai::levelIds()) {
+            for (quint32 seed : {5u, 23u, 1000u})
+                QTest::addRow("%s, seed %u", qPrintable(level), seed) << level << seed;
+        }
+    }
+
+    void everyLevelPlaysWholeGames()
+    {
+        QFETCH(QString, level);
+        QFETCH(quint32, seed);
+        const auto l = ai::levelFromString(level);
+        QVERIFY(l.has_value());
+        Rules rules;
+        auto e = GameEngine::createDefault(rules, seed);
+        QList<std::shared_ptr<ai::AiStrategy>> bots;
+        for (int i = 0; i < 3; ++i) {
+            e->addPlayer(QStringLiteral("P%1").arg(i), QStringLiteral("car_blue"), true);
+            bots.append(ai::createAi(*l, seed + static_cast<quint32>(i)));
+        }
+        e->start();
+        for (int n = 0; n < 50000 && e->state().phase != Phase::GameOver; ++n) {
+            const GameState &s = e->state();
+            const PlayerId id = s.phase == Phase::AwaitBids  ? s.auctionBidders.constFirst()
+                : s.phase == Phase::AwaitChoice             ? s.choices.constFirst().player
+                                                            : s.currentPlayerId();
+            const auto c = bots.at(id)->decide(s, e->board(), id);
+            QVERIFY(c.has_value());
+            const auto r = e->apply(*c);
+            QVERIFY2(r.ok, qPrintable(r.error));
+        }
+        QVERIFY(e->state().phase == Phase::GameOver);
+    }
+
+    void levelIdsRoundTrip()
+    {
+        QCOMPARE(ai::levelIds().first(), QStringLiteral("easy"));
+        for (const QString &id : ai::levelIds())
+            QCOMPARE(ai::toString(*ai::levelFromString(id)), id);
+        QVERIFY(!ai::levelFromString(QStringLiteral("godlike")).has_value());
+        QCOMPARE(ai::toString(ai::DefaultLevel), QStringLiteral("normal"));
     }
 
     void basicAiPlaysWholeTurns_data()

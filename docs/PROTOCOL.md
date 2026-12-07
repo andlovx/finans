@@ -16,9 +16,9 @@ with JSON: `{name, port, players, maxPlayers, started, version}`.
 | S→C | `welcome` | `{clientId, host, serverName}`. The first client becomes host |
 | C→S | `join` | `{name, marker}`. Takes a seat for a human player |
 | S→C | `joined` | `{seat}`. Reply to `join` only |
-| C→S | `addAi` | `{name, marker}`. Host only |
+| C→S | `addAi` | `{name, marker, level}`. Host only. `level` is `easy` or `normal` (the default); an unknown level is refused |
 | C→S | `start` | `{}`. Host only |
-| S→C | `lobby` | `{seats:[{name, marker, ai, clientId}], started, serverName, maxPlayers}` |
+| S→C | `lobby` | `{seats:[{name, marker, ai, clientId, level}], started, serverName, maxPlayers}`. `level` only for computer players |
 | S→C | `seats` | `{players:[playerId…]}`. Sent at game start: the players this connection controls |
 | S→C | `error` | `{message}` |
 | C→S | `chat` | `{text, to}`. `to` is a list of player ids; leave it out or empty to send to everyone. At most 500 characters; an empty text is dropped and an unknown player refused with an error |

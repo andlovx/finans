@@ -59,13 +59,30 @@ else's game writes nothing. Every record has `time` (UTC, ISO 8601) and `kind`:
 The file is appended to, so several games can share one file; each starts with a `gameStarted`
 record. For example, to list the event types of a game: `jq -r 'select(.kind=="event") | .event.type' game.jsonl`.
 
+## Computer players and the arena
+
+A computer player has a level: `easy` (BasicAi with careless slips) or `normal` (BasicAi).
+`ai::createAi()` in `src/ai/levels.cpp` makes the strategy for a level; the strategies
+live in `src/ai/strategies`. To see how the levels compare, play them against each other:
+
+```
+build/debug/src/arena/finans-arena --players easy,normal,normal --games 2000
+```
+
+Seats rotate from game to game and every game has its own seed (`--seed` gives the first),
+so a run can be repeated. It prints each player's win rate with a 95 % margin, how the
+games ended, and any command the engine refused (exit code 1). Build in Release for speed:
+2 000 three-player games take about 45 s.
+
 ## Repository layout
 
 ```
 src/core     rules engine, board/cards/securities data model (no GUI, no network)
 src/net      framing, connections, client, LAN discovery
-src/ai       AI strategy interface, a basic rule-based AI, the AI driver
+src/ai       computer players: strategy interface, skill levels, the AI driver
+src/ai/strategies  the strategies themselves (rule-based BasicAi, CarelessAi for Easy)
 src/server   GameServer (used in-process by the app and by finans-server)
+src/arena    finans-arena: plays computer levels against each other
 src/app      QML client: GameController bridge, board layout, QML UI
 resources    board/cards/rules data (JSON), marker and building artwork (SVG)
 tests        Qt Test unit and integration tests

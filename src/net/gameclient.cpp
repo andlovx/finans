@@ -62,11 +62,13 @@ void GameClient::join(const QString &name, const QString &marker)
             {{QStringLiteral("name"), name}, {QStringLiteral("marker"), marker}}));
 }
 
-void GameClient::addAi(const QString &name, const QString &marker)
+void GameClient::addAi(const QString &name, const QString &marker, const QString &level)
 {
+    QJsonObject msg{{QStringLiteral("name"), name}, {QStringLiteral("marker"), marker}};
+    if (!level.isEmpty())
+        msg.insert(QStringLiteral("level"), level);
     if (m_connection)
-        m_connection->send(protocol::makeMessage(protocol::AddAi,
-            {{QStringLiteral("name"), name}, {QStringLiteral("marker"), marker}}));
+        m_connection->send(protocol::makeMessage(protocol::AddAi, msg));
 }
 
 void GameClient::startGame()

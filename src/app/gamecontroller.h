@@ -74,6 +74,9 @@ class GameController : public QObject
     Q_PROPERTY(QVariantList squares READ squares NOTIFY languageChanged)
     Q_PROPERTY(QVariantMap boardExtras READ boardExtras CONSTANT)
     Q_PROPERTY(QVariantList markers READ markers CONSTANT)
+    // The computer levels to choose from, weakest first: {id, label}
+    Q_PROPERTY(QVariantList aiLevels READ aiLevels NOTIFY languageChanged)
+    Q_PROPERTY(QString defaultAiLevel READ defaultAiLevel CONSTANT)
     Q_PROPERTY(QStringList log READ log NOTIFY logChanged)
     // Chat messages, oldest first: {id, from, fromName, text, to, toNames, color, own}
     Q_PROPERTY(QVariantList chat READ chat NOTIFY chatChanged)
@@ -128,6 +131,9 @@ public:
     QVariantList squares() const;
     QVariantMap boardExtras() const { return m_layout.extras(); }
     QVariantList markers() const;
+    QVariantList aiLevels() const;
+    QString defaultAiLevel() const;
+    Q_INVOKABLE QString aiLevelName(const QString &level) const;
     QStringList log() const { return m_log; }
     QVariantList chat() const { return m_chat; }
     int chatSender() const;
@@ -140,7 +146,7 @@ public:
 
     Q_INVOKABLE void startLocalGame(const QVariantList &seats, bool lan, int port);
     Q_INVOKABLE void joinGame(const QString &host, int port, const QString &name, const QString &marker);
-    Q_INVOKABLE void addAiPlayer(const QString &name, const QString &marker);
+    Q_INVOKABLE void addAiPlayer(const QString &name, const QString &marker, const QString &level = {});
     Q_INVOKABLE void startGame();
     Q_INVOKABLE void leaveGame();
     Q_INVOKABLE void refreshServers();
@@ -205,6 +211,7 @@ private:
         QString name;
         QString marker;
         bool ai = false;
+        QString level; // computer players
     };
 
     net::GameClient *primary() const;

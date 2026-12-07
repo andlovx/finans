@@ -16,7 +16,7 @@ inline const QByteArray DiscoveryQuery = QByteArrayLiteral("FINANS_DISCOVER_V1")
 // Client -> server
 inline const QString Hello = QStringLiteral("hello");        // {version, name}
 inline const QString Join = QStringLiteral("join");          // {name, marker}
-inline const QString AddAi = QStringLiteral("addAi");        // {name, marker}  (host only)
+inline const QString AddAi = QStringLiteral("addAi");        // {name, marker, level}  (host only; level: "easy", "normal", ...)
 inline const QString Start = QStringLiteral("start");        // {}              (host only)
 inline const QString CommandMsg = QStringLiteral("command"); // {command, player, args}
 inline const QString Chat = QStringLiteral("chat");          // {text, to:[playerId...]}  (no or empty "to": everyone)
@@ -25,7 +25,7 @@ inline constexpr int MaxChatLength = 500;
 // Server -> client
 inline const QString Welcome = QStringLiteral("welcome");    // {clientId, host, serverName}
 inline const QString Joined = QStringLiteral("joined");      // {seat}  (reply to join, not to addAi)
-inline const QString Lobby = QStringLiteral("lobby");        // {seats:[{name, marker, ai, clientId}], started}
+inline const QString Lobby = QStringLiteral("lobby");        // {seats:[{name, marker, ai, clientId, level}], started}
 inline const QString Seats = QStringLiteral("seats");        // {players:[playerId...]} - sent at game start
 inline const QString Event = QStringLiteral("event");        // {event:{type,...}}
 inline const QString State = QStringLiteral("state");        // {state:{...}}
