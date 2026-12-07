@@ -23,6 +23,8 @@ Shape {
     height: sq.height
     containsMode: Shape.FillContains
 
+    // A card square that moves you on is printed as a move square.
+    readonly property color baseColor: sq.movesOn ? Theme.arrowGreen : Theme.squareColor(sq.type, sq.kind)
     readonly property var points: {
         const pts = sq.polygon.map(p => Qt.point(p.x - sq.x, p.y - sq.y))
         pts.push(pts[0])
@@ -37,8 +39,8 @@ Shape {
     }
 
     ShapePath {
-        fillColor: root.highlighted ? Qt.lighter(Theme.squareColor(root.sq.type, root.sq.kind), 1.25)
-                                    : Theme.squareColor(root.sq.type, root.sq.kind)
+        fillColor: root.highlighted ? Qt.lighter(root.baseColor, 1.25)
+                                    : root.baseColor
         strokeColor: Theme.ink
         strokeWidth: 1.5
         joinStyle: ShapePath.MiterJoin
@@ -73,86 +75,22 @@ Shape {
     // Label box, rotated like the print on the original board.
     Item {
         id: label
-        width: root.sq.labelWidth * 0.92
-        height: root.sq.labelHeight * 0.88
+        width: root.sq.labelWidth
+        height: root.sq.labelHeight
         x: root.sq.labelX - root.sq.x - width / 2
         y: root.sq.labelY - root.sq.y - height / 2
         rotation: root.sq.labelRotation
 
-        Rectangle {
-            visible: root.sq.type === "property"
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: parent.height * 0.08
-            height: Math.max(4, parent.height * 0.16)
-            color: Theme.groupColor(root.sq.kind)
-        }
-
-        Column {
-            anchors.centerIn: parent
-            width: parent.width
-            spacing: 1
-            // Squares without a strip piece show their number here.
-            Text {
-                visible: root.stripPoints.length === 0
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: root.sq.number
-                font.family: Theme.printFont
-                font.pixelSize: Math.max(6, Math.min(14, label.height * 0.26))
-                font.bold: true
-                color: Theme.textColor(root.sq.type)
-            }
-            Text {
-                width: parent.width
-                height: label.height * 0.42
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                wrapMode: Text.Wrap
-                fontSizeMode: Text.Fit
-                minimumPixelSize: 4
-                font.pixelSize: Math.max(5, Math.min(12, label.height * 0.22))
-                maximumLineCount: 4
-                elide: Text.ElideRight
-                font.family: Theme.printFont
-                font.weight: Font.DemiBold
-                text: root.sq.name
-                color: Theme.textColor(root.sq.type)
-            }
-            Text {
-                visible: root.sq.price > 0 && root.pool <= 0
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                font.pixelSize: Math.max(5, Math.min(11, label.height * 0.2))
-                font.family: Theme.printFont
-                font.weight: Font.DemiBold
-                text: GameController.formatMoney(root.sq.price)
-                color: Theme.ink
-            }
-            // Entrance money waiting on the place (rule g), instead of the price.
-            Rectangle {
-                visible: root.pool > 0
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: poolText.implicitWidth + 8
-                height: poolText.implicitHeight + 2
-                radius: height / 2
-                color: Theme.ink
-                Text {
-                    id: poolText
-                    anchors.centerIn: parent
-                    text: GameController.formatMoney(root.pool)
-                    font.pixelSize: Math.max(5, Math.min(11, label.height * 0.2))
-                    font.bold: true
-                    color: Theme.paper
-                }
-            }
+        SquareFace {
+            anchors.fill: parent
+            sq: root.sq
+            pool: root.pool
         }
 
         // Mortgaged: the plot is greyed over.
         Rectangle {
             anchors.fill: parent
-            anchors.margins: -2
+            anchors.margins: 1
             visible: root.mortgaged
             radius: 3
             color: Qt.rgba(0.1, 0.1, 0.12, 0.45)
@@ -192,7 +130,7 @@ Shape {
         // Owner frame
         Rectangle {
             anchors.fill: parent
-            anchors.margins: -2
+            anchors.margins: 1.5
             visible: root.owner >= 0
             color: "transparent"
             radius: 3

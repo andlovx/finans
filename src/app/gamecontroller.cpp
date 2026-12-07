@@ -1216,6 +1216,11 @@ QVariantMap GameController::square(int number) const
         {QStringLiteral("numberY"), g.numberCenter.y()},
         {QStringLiteral("numberRotation"), g.numberRotation},
         {QStringLiteral("numberSize"), g.numberSize},
+        {QStringLiteral("stripSide"), g.stripSide},
+        {QStringLiteral("permit"), s.permit},
+        {QStringLiteral("movesOn"), s.thenMoveTo > 0}, // e.g. take a card, then go to another square
+        {QStringLiteral("forwardSide"), g.forwardSide},
+        {QStringLiteral("movesBack"), s.type == SquareType::MoveTo && s.direction == MoveDirection::Back},
         {QStringLiteral("arc"), g.arc},
         {QStringLiteral("x"), g.bounds.x()},
         {QStringLiteral("y"), g.bounds.y()},

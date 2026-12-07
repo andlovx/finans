@@ -327,6 +327,11 @@ SV = {
     "In the cartel: the director keeps this player's cash, shares and bonds.": "I kartellen: direktören förvaltar spelarens kontanter, aktier och obligationer.",
     "cartel director": "kartelldirektör",
     "in the cartel": "i kartellen",
+    "House plot": "Hustomt",
+    "Shop plot": "Affärstomt",
+    "Industrial plot": "Industritomt",
+    "Site permit": "Platsbevis",
+    "to the first player to get here": "till den som först kommer hit",
 }
 
 # One <message>: the match must not run on into the next one. Entries that

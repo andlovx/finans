@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Shapes
 import Finans
 
 // The board with a camera.
@@ -166,26 +167,25 @@ Item {
                 Rectangle { anchors.fill: parent; anchors.margins: 6; color: Theme.boardBase; radius: 3 }
             }
 
-            // Bank in the middle of the spiral
-            Rectangle {
-                readonly property var bank: GameController.boardExtras.bank
-                x: bank.cx - bank.r
-                y: bank.cy - bank.r
-                width: bank.r * 2
-                height: width
-                radius: width / 2
-                color: "#c9d8e8"
-                border.color: Theme.ink
-                border.width: 2
-                Text {
-                    anchors.centerIn: parent
-                    text: "BANK"
-                    font.family: Theme.printFont
-                    font.pixelSize: 64
-                    font.bold: true
-                    font.letterSpacing: 4
-                    color: Theme.navy
+            // The bank's floor inside the number strip: a horseshoe open to
+            // the right edge of the board, as on the original.
+            Shape {
+                ShapePath {
+                    fillColor: "#c9d8e8"
+                    strokeColor: "transparent"
+                    PathPolyline { path: GameController.boardExtras.bankFloor }
                 }
+            }
+            Text {
+                readonly property var bank: GameController.boardExtras.bank
+                x: bank.cx + 20 - width / 2
+                y: bank.cy - height / 2
+                text: "BANK"
+                font.family: Theme.printFont
+                font.pixelSize: 64
+                font.bold: true
+                font.letterSpacing: 4
+                color: Theme.navy
             }
 
             // FINANS lettering

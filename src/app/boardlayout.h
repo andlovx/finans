@@ -16,6 +16,8 @@ struct SquareGeometry {
     QPointF numberCenter;
     qreal numberRotation = 0;
     qreal numberSize = 0; // strip thickness
+    QString stripSide;    // the side of the label box next to the strip: top, bottom, left, right or empty
+    QString forwardSide;  // the side of the label box facing the way the players move
     QPointF labelCenter;
     QSizeF labelSize;
     qreal labelRotation = 0;

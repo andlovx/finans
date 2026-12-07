@@ -15,6 +15,10 @@ qt_add_qml_module(finans
         qml/GameScreen.qml
         qml/BoardView.qml
         qml/BoardSquare.qml
+        qml/SquareFace.qml
+        qml/BuildingSketch.qml
+        qml/BlockArrow.qml
+        qml/Zigzag.qml
         qml/PlayerMarker.qml
         qml/DiceView.qml
         qml/SidePanel.qml

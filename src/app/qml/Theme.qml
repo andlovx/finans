@@ -45,7 +45,7 @@ QtObject {
         case "moveTo":
         case "extraThrow": return arrowGreen
         case "prison": return "#b57444"
-        case "start": return plotYellow
+        case "start": return "#cddbe8"
         case "stockDividendAll":
         case "stockLevy":
         case "payDividendToOthers":
