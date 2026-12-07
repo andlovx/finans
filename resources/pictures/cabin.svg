@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="340" viewBox="0 0 100 85">
+  <path d="M0 50 L0 34 L6 24 L12 34 L18 20 L26 34 L32 26 L40 34 L70 34 L76 22 L84 34 L90 26 L100 36 L100 50 Z" fill="#3d7656"/>
+  <path d="M0 48 Q50 42 100 46 L100 85 L0 85 Z" fill="#5f9a6e"/>
+  <path d="M44 60 Q48 72 34 85 L50 85 Q58 72 52 60 Z" fill="#d9c79a"/>
+  <path d="M14 28 L80 28 L88 38 L8 38 Z" fill="#13151a" stroke="#13151a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12 38 L84 38 L84 62 L12 62 Z" fill="#cc4a3c" stroke="#13151a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12 38 L15 38 L15 62 L12 62 Z" fill="#f4f1e8"/>
+  <path d="M81 38 L84 38 L84 62 L81 62 Z" fill="#f4f1e8"/>
+  <path d="M22 42 L38 42 L38 54 L22 54 Z" fill="#f4f1e8" stroke="#13151a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M24 44 L36 44 L36 52 L24 52 Z" fill="#9cbbe0" stroke="#13151a" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M30 44 L30 52" fill="none" stroke="#f4f1e8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46 44 L56 44 L56 62 L46 62 Z" fill="#7c3a2a" stroke="#13151a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M64 42 L74 42 L74 52 L64 52 Z" fill="#f4f1e8" stroke="#13151a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M66 44 L72 44 L72 50 L66 50 Z" fill="#9cbbe0" stroke="#13151a" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M68 20 L74 20 L74 29 L68 29 Z" fill="#cc4a3c" stroke="#13151a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M92 62 L92 8" fill="none" stroke="#13151a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M92 8 L100 8 L100 13.4 L92 13.4 Z" fill="#5b86bf"/>
+  <path d="M94.5 8 L96.3 8 L96.3 13.4 L94.5 13.4 Z" fill="#f2cd52"/>
+  <path d="M92 9.8 L100 9.8 L100 11.6 L92 11.6 Z" fill="#f2cd52"/>
+</svg>

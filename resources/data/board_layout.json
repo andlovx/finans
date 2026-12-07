@@ -7,6 +7,8 @@
     "borstips":        [95, 345, 160, 115]
   },
   "note": [18, 340, 58, 290],
+  "pictures": { "1": "go", "2": "prison", "6": "inherited", "7": "taxi", "10": "station", "13": "airport",
+                "21": "cinema", "22": "tivoli", "23": "racecourse", "31": "harbour", "39": "cabin", "45": "hand" },
   "segments": [
     { "from": 1,  "to": 13, "shape": "row", "x": 923.08, "y": 830, "dx": -76.92, "dy": 0, "w": 76.92, "h": 170, "labelRotation": 0, "strip": "bottom", "stripSize": 24 },
     { "from": 14, "to": 17, "shape": "row", "x": 0, "y": 677, "dx": 68.5, "dy": 0, "w": 68.5, "h": 113, "labelRotation": 0, "strip": "bottom", "stripSize": 20 },

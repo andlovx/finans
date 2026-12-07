@@ -42,6 +42,10 @@ Item {
             return "bank"
         case "start":
             return "start"
+        case "prison":
+            return sq.picture ? "prison" : "text"
+        case "goToPrison":
+            return sq.picture ? "hand" : "text"
         default:
             return "text"
         }
@@ -183,6 +187,23 @@ Item {
         }
     }
 
+    // One of our drawings (resources/pictures), fitted into its box.
+    component Picture: Image {
+        property rect box
+        property real inset: face.pad * 0.5
+        x: box.x + inset
+        y: box.y + inset
+        width: Math.max(1, box.width - 2 * inset)
+        height: Math.max(1, box.height - 2 * inset)
+        source: face.sq.picture || ""
+        fillMode: Image.PreserveAspectFit
+        // Drawn sharp enough for the closest camera.
+        sourceSize: Qt.size(Math.ceil(width * 5), Math.ceil(height * 5))
+        smooth: true
+        mipmap: true
+        asynchronous: true
+    }
+
     // Not sized to the face: a Loader would resize its item and override the
     // size each face works out for itself.
     Loader {
@@ -196,6 +217,8 @@ Item {
             case "bankDay": return bankDay
             case "bank": return bank
             case "start": return start
+            case "prison": return prison
+            case "hand": return hand
             default: return plain
             }
         }
@@ -244,16 +267,71 @@ Item {
         }
     }
 
-    // A traffic or amusement place: the name, room for its picture, the price.
+    // A traffic or amusement place: the name, its picture, the price. On a
+    // squat square (the amusement places) the picture comes first and the
+    // name and price sit together by the strip, as on the original.
     Component {
         id: place
         Item {
+            readonly property bool squat: !face.sideways && face.height < face.width * 1.4
+            readonly property bool drawn: !!face.sq.picture && !face.sideways
             Print {
-                box: face.sideways ? face.part(0, 0.5) : face.part(0, 0.26)
+                box: face.sideways ? face.part(0, 0.5)
+                                   : !parent.drawn ? face.part(0, 0.26)
+                                   : parent.squat ? face.part(0.56, 0.8) : face.part(0, 0.22)
                 text: face.print(face.sq.name.toUpperCase())
                 font.weight: Font.Bold
             }
+            Picture {
+                visible: parent.drawn
+                box: parent.squat ? face.part(0.02, 0.58)
+                                  : face.sq.price > 0 ? face.part(0.21, 0.8) : face.part(0.21, 0.97)
+            }
             PriceTag { box: face.sideways ? face.part(0.5, 1) : face.part(0.8, 1) }
+        }
+    }
+
+    // The prison: a barred window in a brick wall, the text on the bricks.
+    Component {
+        id: prison
+        Item {
+            width: face.width
+            height: face.height
+            clip: true
+            Image {
+                anchors.fill: parent
+                source: face.sq.picture
+                fillMode: Image.PreserveAspectCrop
+                verticalAlignment: Image.AlignTop
+                sourceSize: Qt.size(Math.ceil(face.width * 5), Math.ceil(face.width * 5))
+                smooth: true
+                mipmap: true
+                asynchronous: true
+            }
+            Print {
+                box: face.part(0.48, 1)
+                text: face.print(face.sq.name.replace(" – ", "\n"))
+                font.weight: Font.Bold
+                color: Theme.ink
+            }
+        }
+    }
+
+    // Go to prison: what to do, the pointing hand, and the comfort after it.
+    Component {
+        id: hand
+        Item {
+            readonly property var parts: face.sq.name.split(/,\s*/)
+            Print {
+                box: face.part(0, 0.32)
+                text: face.print(parent.parts[0].toUpperCase())
+                font.weight: Font.Bold
+            }
+            Picture { box: face.part(0.32, 0.58) }
+            Print {
+                box: face.part(0.58, 1)
+                text: face.print(parent.parts.slice(1).join(", "))
+            }
         }
     }
 
@@ -373,14 +451,30 @@ Item {
         }
     }
 
-    // Start: big letters.
+    // Start: the walking couple, and big letters over them.
     Component {
         id: start
+        Item {
+        width: face.width
+        height: face.height
+        clip: true
+        Image {
+            visible: !!face.sq.picture
+            anchors.fill: parent
+            source: face.sq.picture || ""
+            fillMode: Image.PreserveAspectCrop
+            verticalAlignment: Image.AlignBottom
+            horizontalAlignment: Image.AlignHCenter
+            sourceSize: Qt.size(Math.ceil(face.width * 5), Math.ceil(face.width * 5))
+            smooth: true
+            mipmap: true
+            asynchronous: true
+        }
         Text {
             x: face.pad
             y: face.pad
             width: face.width - 2 * face.pad
-            height: face.height - 2 * face.pad
+            height: (face.sq.picture ? face.height * 0.42 : face.height) - 2 * face.pad
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             fontSizeMode: Text.Fit
@@ -388,9 +482,10 @@ Item {
             font.family: Theme.printFont
             font.bold: true
             text: face.sq.name
-            color: Theme.stripYellow
+            color: face.sq.picture ? Theme.cream : Theme.stripYellow
             style: Text.Outline
             styleColor: Theme.ink
+        }
         }
     }
 

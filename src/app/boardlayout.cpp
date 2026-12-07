@@ -352,6 +352,12 @@ BoardLayout BoardLayout::load(const QString &path, int squareCount, QString *err
             return {};
         }
     }
+    const QJsonObject pictures = root.value(QStringLiteral("pictures")).toObject();
+    for (auto it = pictures.begin(); it != pictures.end(); ++it) {
+        const int n = it.key().toInt();
+        if (n >= 1 && n <= squareCount)
+            squares[n - 1].picture = it.value().toString();
+    }
     layout.m_squares = squares;
     layout.m_extras = QVariantMap{
         {QStringLiteral("bank"), root.value(QStringLiteral("bank")).toObject().toVariantMap()},

@@ -1220,6 +1220,7 @@ QVariantMap GameController::square(int number) const
         {QStringLiteral("permit"), s.permit},
         {QStringLiteral("movesOn"), s.thenMoveTo > 0}, // e.g. take a card, then go to another square
         {QStringLiteral("forwardSide"), g.forwardSide},
+        {QStringLiteral("picture"), g.picture.isEmpty() ? QString() : QStringLiteral("qrc:/finans/pictures/%1.svg").arg(g.picture)},
         {QStringLiteral("movesBack"), s.type == SquareType::MoveTo && s.direction == MoveDirection::Back},
         {QStringLiteral("arc"), g.arc},
         {QStringLiteral("x"), g.bounds.x()},
