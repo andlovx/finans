@@ -82,6 +82,9 @@ public:
 
     // Needed for runtime language switching (QQmlEngine::retranslate()).
     void attachEngine(QQmlEngine *engine);
+    // Use the language saved last time, and save it whenever it changes.
+    // Off by default (tests, screenshot runs): the language follows the system.
+    void rememberLanguage();
 
     QString status() const { return m_status; }
     bool connected() const;
@@ -220,6 +223,7 @@ private:
     void applyLanguage();
 
     QQmlEngine *m_engine = nullptr;
+    bool m_rememberLanguage = false;
     QTranslator m_translator;
     QString m_language;
 

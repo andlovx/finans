@@ -57,6 +57,9 @@ int main(int argc, char *argv[])
     auto *controller = engine.singletonInstance<GameController *>("Finans", "GameController");
     controller->attachEngine(&engine);
     controller->setLogFile(parser.value(logOpt));
+    // Screenshot runs take the language from the system (LC_ALL), not from last time.
+    if (!parser.isSet(shotOpt))
+        controller->rememberLanguage();
     if (parser.isSet(fullScreenOpt)
         && !QMetaObject::invokeMethod(engine.rootObjects().constFirst(), "setFullScreen", Q_ARG(QVariant, true)))
         qWarning("Could not switch to full screen");

@@ -9,6 +9,7 @@
 #include <QFont>
 #include <QJsonArray>
 #include <QLocale>
+#include <QSettings>
 #include <QSysInfo>
 #include <QTextBlock>
 #include <QTextCursor>
@@ -91,11 +92,21 @@ void GameController::attachEngine(QQmlEngine *engine)
 
 // ---------------------------------------------------------------- language
 
+void GameController::rememberLanguage()
+{
+    const QString saved = QSettings().value(QStringLiteral("language")).toString();
+    if (saved == QLatin1StringView("sv") || saved == QLatin1StringView("en"))
+        setLanguage(saved);
+    m_rememberLanguage = true;
+}
+
 void GameController::setLanguage(const QString &language)
 {
     if (language == m_language)
         return;
     m_language = language;
+    if (m_rememberLanguage)
+        QSettings().setValue(QStringLiteral("language"), language);
     applyLanguage();
     emit languageChanged();
     emit stateChanged();
