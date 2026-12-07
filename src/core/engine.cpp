@@ -26,6 +26,10 @@ const Offer *findOffer(const QList<Offer> &offers, std::initializer_list<const c
     }
     return nullptr;
 }
+// The result points into `offers`, so they must outlive it: keep the list
+// in a variable, not a temporary.
+const Offer *findOffer(QList<Offer> &&offers, std::initializer_list<const char *> kinds, int square,
+                       const QString &id = {}) = delete;
 bool isDouble(const QList<int> &dice)
 {
     return dice.size() >= 2 && dice.at(0) == dice.at(1);
@@ -411,7 +415,8 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
     }
     case CommandType::BuyStock: {
         const QString id = cmd.args.value(QStringLiteral("stock")).toString();
-        const Offer *o = findOffer(computePurchases(p), {"stock"}, 0, id);
+        const QList<Offer> offers = computePurchases(p);
+        const Offer *o = findOffer(offers, {"stock"}, 0, id);
         if (!o)
             return Result::fail(QStringLiteral("You cannot buy that now"));
         if (p.cash < o->price)
@@ -427,7 +432,8 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
     }
     case CommandType::Build: {
         const int square = cmd.args.value(QStringLiteral("square")).toInt(0);
-        const Offer *o = findOffer(computeBuilds(p), {"build"}, square);
+        const QList<Offer> offers = computeBuilds(p);
+        const Offer *o = findOffer(offers, {"build"}, square);
         if (!o)
             return Result::fail(QStringLiteral("You cannot build there now"));
         if (p.cash < o->price)
@@ -478,7 +484,8 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
     case CommandType::Redeem: {
         const int square = cmd.args.value(QStringLiteral("square")).toInt();
         const bool mortgage = cmd.type == CommandType::Mortgage;
-        const Offer *o = findOffer(computeLoans(p), {mortgage ? "mortgage" : "redeem"}, square);
+        const QList<Offer> offers = computeLoans(p);
+        const Offer *o = findOffer(offers, {mortgage ? "mortgage" : "redeem"}, square);
         if (!o)
             return Result::fail(mortgage ? QStringLiteral("You cannot mortgage that")
                                          : QStringLiteral("You cannot redeem that now"));
@@ -499,7 +506,8 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
     case CommandType::SellToBank: {
         const int square = cmd.args.value(QStringLiteral("square")).toInt();
         const QString stock = cmd.args.value(QStringLiteral("stock")).toString();
-        const Offer *o = findOffer(computeSales(p), {"sellPlot", "sellStock"}, square, stock);
+        const QList<Offer> offers = computeSales(p);
+        const Offer *o = findOffer(offers, {"sellPlot", "sellStock"}, square, stock);
         if (!o)
             return Result::fail(QStringLiteral("The bank does not buy that"));
         sellToBank(p, square, stock, o->price);
@@ -507,7 +515,8 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
     }
     case CommandType::BuyBond: {
         const QString id = cmd.args.value(QStringLiteral("bond")).toString();
-        const Offer *o = findOffer(computePurchases(p), {"bond"}, 0, id);
+        const QList<Offer> offers = computePurchases(p);
+        const Offer *o = findOffer(offers, {"bond"}, 0, id);
         if (!o)
             return Result::fail(QStringLiteral("You cannot buy that bond now"));
         if (p.cash < o->price)
