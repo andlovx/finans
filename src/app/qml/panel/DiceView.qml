@@ -5,6 +5,9 @@ Row {
     id: dice
     property var values: [1, 1]
     property bool rolling: rollTimer.running
+    // Rolling, or just stopped: the dice turn upright and the result shows
+    // for a moment before a marker starts to walk.
+    readonly property bool busy: rolling || settleTimer.running
     property real dieSize: 46
     spacing: 12
 
@@ -25,6 +28,7 @@ Row {
             dice.ticks++
             if (dice.ticks > 9) {
                 stop()
+                settleTimer.start()
                 dice.values = dice.target
                 return
             }
@@ -34,6 +38,8 @@ Row {
             dice.values = v
         }
     }
+
+    Timer { id: settleTimer; interval: 300 }
 
     Repeater {
         model: dice.values.length

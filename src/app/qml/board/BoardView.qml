@@ -58,6 +58,8 @@ Item {
         return false
     }
     property var movingMarker: null
+    // Markers wait for the dice to stop before they walk.
+    property bool diceRolling: false
 
     // Director keeps following for a moment after a walk ends.
     Timer { id: directorHold; interval: 1400 }
@@ -248,6 +250,7 @@ Item {
                     markerId: p.marker || ""
                     active: GameController.currentPlayerId === index && GameController.inGame
                     bankrupt: p.bankrupt === true
+                    held: view.diceRolling
                     readonly property int modelPosition: p.position || 1
                     onModelPositionChanged: if (!moving) place(view.anchorFor(modelPosition, playerId))
                     onWalkFinished: directorHold.restart()

@@ -10,6 +10,9 @@ Item {
     property bool active: false
     property bool bankrupt: false
     property int stepDuration: 230
+    // While true, a walk waits (queued) until it turns false: the dice are
+    // still rolling.
+    property bool held: false
     readonly property bool moving: stepAnim.running || queue.length > 0
     readonly property real centerX: x + width / 2
     readonly property real centerY: y + height / 2
@@ -33,11 +36,15 @@ Item {
 
     function walk(points) {
         queue = queue.concat(points)
-        if (!stepAnim.running)
+        if (!stepAnim.running && !held)
             nextStep()
     }
 
+    onHeldChanged: if (!held && !stepAnim.running && queue.length > 0) nextStep()
+
     function nextStep() {
+        if (held)
+            return
         if (queue.length === 0) {
             walkFinished()
             return

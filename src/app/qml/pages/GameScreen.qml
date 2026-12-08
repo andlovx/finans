@@ -39,6 +39,7 @@ Page {
             id: boardView
             Layout.fillWidth: true
             Layout.fillHeight: true
+            diceRolling: sidePanel.dice.busy
             dimmed: cardPopup.visible || sidePanel.assetsShown || GameController.phase === "gameOver"
 
             // Menu button: view mode, tilt, language, leave and quit.
