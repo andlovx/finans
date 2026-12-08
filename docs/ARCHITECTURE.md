@@ -59,7 +59,12 @@ where the player takes a Börstips card.
   are used only to send commands for their own players.
 - `BoardLayout` expands `board_layout.json` (rows, explicit rectangles, arc segments)
   into polygons, label boxes and marker anchor points.
-- `BoardView.qml` holds the camera (see the README for the view modes). The board is
+- The QML is in `src/app/qml`, one folder per purpose: `pages/` (main menu, new game,
+  lobby, the game screen), `board/` (the board and its camera, squares, playing pieces;
+  `board/faces/` has one file per kind of square face, `board/art/` the drawings),
+  `panel/` (the side panel), `popups/` and `controls/` (small reusable controls). All
+  of it is one module, `Finans`, so types are used by name whatever their folder.
+- `board/BoardView.qml` holds the camera (see the README for the view modes). The board is
   1000×1000 units and the camera is a centre point plus a zoom level. The tilt is a
   perspective `Rotation`. The view is rendered as a layer so the 3D transform can't
   interfere with the rest of the scene.

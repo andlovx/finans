@@ -62,8 +62,17 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: 14
-        Tab { tab: "chat"; text: qsTr("Chat"); badge: messages.unread }
-        Tab { tab: "events"; text: qsTr("Events") }
+        PanelTab {
+            text: qsTr("Chat")
+            badge: messages.unread
+            current: messages.chatShown
+            onClicked: { settings.tab = "chat"; messages.unread = 0 }
+        }
+        PanelTab {
+            text: qsTr("Events")
+            current: !messages.chatShown
+            onClicked: { settings.tab = "events"; messages.unread = 0 }
+        }
         Item { Layout.fillWidth: true }
     }
 
@@ -197,67 +206,6 @@ ColumnLayout {
             text: modelData
             font.pixelSize: 12
             color: index === 0 ? Theme.surfaceText : Theme.surfaceTextDim
-        }
-    }
-
-    component Tab: AbstractButton {
-        id: tabButton
-        required property string tab
-        property int badge: 0
-        readonly property bool current: tab === "chat" ? messages.chatShown : !messages.chatShown
-        onClicked: {
-            settings.tab = tab
-            messages.unread = 0
-        }
-        contentItem: Row {
-            spacing: 5
-            Text {
-                text: tabButton.text
-                font.pixelSize: 13
-                font.bold: true
-                color: tabButton.current ? Theme.surfaceText : Theme.surfaceTextDim
-            }
-            Rectangle {
-                visible: tabButton.badge > 0
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.max(height, badgeText.implicitWidth + 8)
-                height: 16
-                radius: 8
-                color: Theme.accent
-                Text {
-                    id: badgeText
-                    anchors.centerIn: parent
-                    text: tabButton.badge
-                    font.pixelSize: 10
-                    font.bold: true
-                    color: "#fff8ec"
-                }
-            }
-        }
-        background: Rectangle {
-            y: parent.height + 1
-            height: 2
-            color: tabButton.current ? Theme.accent : "transparent"
-        }
-    }
-
-    component Chip: AbstractButton {
-        id: chip
-        property bool selected: false
-        property color tint: Theme.accent
-        font.pixelSize: 12
-        padding: 4
-        leftPadding: 9
-        rightPadding: 9
-        contentItem: Text {
-            text: chip.text
-            font: chip.font
-            color: chip.selected ? "#fff8ec" : Theme.surfaceTextDim
-        }
-        background: Rectangle {
-            radius: height / 2
-            color: chip.selected ? Qt.darker(chip.tint, 1.15) : chip.hovered ? Theme.surfaceHover : Theme.surfaceRaised
-            border.color: chip.selected ? Qt.darker(chip.tint, 1.5) : Theme.surfaceBorder
         }
     }
 }

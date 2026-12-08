@@ -1,0 +1,29 @@
+import QtQuick
+import Finans
+
+// The prison: a barred window in a brick wall, the text on the bricks.
+Item {
+    id: root
+    required property Item face // the SquareFace: the square and its helpers
+
+    width: face.width
+    height: face.height
+    clip: true
+    Image {
+        anchors.fill: parent
+        source: face.sq.picture
+        fillMode: Image.PreserveAspectCrop
+        verticalAlignment: Image.AlignTop
+        sourceSize: Qt.size(Math.ceil(face.width * 5), Math.ceil(face.width * 5))
+        smooth: true
+        mipmap: true
+        asynchronous: true
+    }
+    BoardPrint {
+        face: root.face
+        box: face.part(0.48, 1)
+        text: face.print(face.sq.name.replace(" – ", "\n"))
+        font.weight: Font.Bold
+        color: Theme.ink
+    }
+}

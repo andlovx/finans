@@ -18,6 +18,22 @@ qt_add_qml_module(finans
         qml/board/SquareFace.qml
         qml/board/PlayerMarker.qml
         qml/board/MiniMap.qml
+        qml/board/BoardCentre.qml
+        qml/board/BuildingMark.qml
+        qml/board/faces/BoardPrint.qml
+        qml/board/faces/FacePicture.qml
+        qml/board/faces/FacePriceTag.qml
+        qml/board/faces/PlotFace.qml
+        qml/board/faces/PlaceFace.qml
+        qml/board/faces/PrisonFace.qml
+        qml/board/faces/HandFace.qml
+        qml/board/faces/ArrowFace.qml
+        qml/board/faces/CardFace.qml
+        qml/board/faces/PermitFace.qml
+        qml/board/faces/BankDayFace.qml
+        qml/board/faces/BankFace.qml
+        qml/board/faces/StartFace.qml
+        qml/board/faces/PlainFace.qml
         qml/board/art/BuildingSketch.qml
         qml/board/art/BankHall.qml
         qml/board/art/Skyline.qml
@@ -33,8 +49,12 @@ qt_add_qml_module(finans
         qml/popups/BankPopup.qml
         qml/popups/PlayerAssetsPopup.qml
         qml/popups/RulesPopup.qml
+        qml/popups/SquareInfoPopup.qml
         qml/controls/FinansButton.qml
         qml/controls/SkillBadge.qml
+        qml/controls/KeyMenuItem.qml
+        qml/controls/PanelTab.qml
+        qml/controls/Chip.qml
     SOURCES
         gamecontroller.h gamecontroller.cpp
         boardlayout.h boardlayout.cpp
