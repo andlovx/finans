@@ -8,6 +8,9 @@ The rule sheet itself is transcribed in [resources/rules/rules_sv.md](../resourc
 Players can read it in the game (`F1`, the main menu or the game menu). Rule letters below (a, b, …)
 refer to the sheet's "Bestämmelser".
 
+Game data in `resources/data` that has not yet been checked against the photos is marked
+`"unverified": true`, or `"placeholder": true` where it is made up for now.
+
 ## Components
 
 | Area | Photos | Status |

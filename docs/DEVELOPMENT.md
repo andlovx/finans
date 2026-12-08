@@ -34,7 +34,11 @@ finans --demo 4                                    # start a game between 4 comp
 finans --demo 3 --screenshot shot.png --screenshot-delay 5000
 ```
 
-After changing user-visible strings, refresh the Swedish translation with:
+The demo gives each computer player a random level. Without a display (over SSH, in CI),
+run with `QT_QPA_PLATFORM=offscreen` to take screenshots.
+
+User-visible strings use `qsTr` (QML) or `tr` (C++) with English source text. After
+changing them, refresh the Swedish translation with:
 
 ```sh
 cmake --build build/debug --target update_translations
