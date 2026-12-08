@@ -26,6 +26,9 @@ Item {
 
     property string mode: "overview"
     property bool tiltWanted: false
+    // Darkens the board while something is shown over it (a card, a
+    // player's assets, the winner).
+    property bool dimmed: false
     readonly property bool fill: mode === "fill"
     readonly property bool tilt: tiltWanted && !fill
     property real followZoomFactor: 2.4
@@ -299,6 +302,14 @@ Item {
         viewport: view.visibleRect
         visible: !view.tilt && view.shownZoom > view.fitZoom * 1.3
         onJumpTo: (bx, by) => { view.setMode("free"); view.freeX = bx; view.freeY = by }
+    }
+
+    // The board in the shade while something is shown over it. It takes no
+    // input, so the board can still be moved and clicked.
+    Shade {
+        anchors.fill: parent
+        opacity: view.dimmed ? 1 : 0
+        visible: opacity > 0
     }
 
     // Square details on click

@@ -55,6 +55,7 @@ qt_add_qml_module(finans
         qml/controls/KeyMenuItem.qml
         qml/controls/PanelTab.qml
         qml/controls/Chip.qml
+        qml/controls/Shade.qml
     SOURCES
         gamecontroller.h gamecontroller.cpp
         boardlayout.h boardlayout.cpp

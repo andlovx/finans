@@ -43,6 +43,7 @@ Popup {
     height: Math.min(640, parent ? parent.height - 60 : 640)
     modal: true
     dim: true
+    Overlay.modal: Shade {}
     focus: true
     padding: 0
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside

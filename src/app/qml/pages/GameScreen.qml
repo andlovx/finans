@@ -39,6 +39,7 @@ Page {
             id: boardView
             Layout.fillWidth: true
             Layout.fillHeight: true
+            dimmed: cardPopup.visible || sidePanel.assetsShown || GameController.phase === "gameOver"
 
             // Menu button: view mode, tilt, language, leave and quit.
             ToolButton {
@@ -143,6 +144,7 @@ Page {
         }
 
         SidePanel {
+            id: sidePanel
             Layout.preferredWidth: 340
             Layout.fillHeight: true
         }
@@ -199,6 +201,8 @@ Page {
     Dialog {
         id: leaveDialog
         anchors.centerIn: parent
+        modal: true
+        Overlay.modal: Shade {}
         title: qsTr("Leave the game?")
         standardButtons: Dialog.Yes | Dialog.No
         onAccepted: {
@@ -210,6 +214,8 @@ Page {
     Dialog {
         id: quitDialog
         anchors.centerIn: parent
+        modal: true
+        Overlay.modal: Shade {}
         title: qsTr("Quit Finans?")
         standardButtons: Dialog.Yes | Dialog.No
         onAccepted: Qt.quit()

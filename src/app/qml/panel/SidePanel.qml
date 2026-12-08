@@ -13,6 +13,7 @@ Rectangle {
     readonly property string phase: GameController.phase
 
     PlayerAssetsPopup { id: assetsPopup }
+    readonly property bool assetsShown: assetsPopup.visible
     BankPopup { id: bankPopup }
     AuctionPopup { }
     ChoicePopup { }

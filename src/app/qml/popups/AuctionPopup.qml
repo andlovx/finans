@@ -20,6 +20,7 @@ Popup {
     width: Math.min(420, parent ? parent.width - 40 : 420)
     modal: true
     dim: true
+    Overlay.modal: Shade {}
     padding: 16
     closePolicy: Popup.NoAutoClose
 
