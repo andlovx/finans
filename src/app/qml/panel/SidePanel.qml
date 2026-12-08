@@ -76,34 +76,44 @@ Rectangle {
             }
         }
 
-        // The Finanstidningen headline lying face up (rule d).
+        // The Finanstidningen headline lying face up (rule d), in the dark
+        // style with the newspaper's orange.
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: headlineColumn.implicitHeight + 16
+            Layout.preferredHeight: headlineColumn.implicitHeight + 20
             visible: GameController.headline.title !== undefined
-            radius: 6
-            color: "#f3ead2"
-            border.color: "#b88a3a"
+            radius: 8
+            color: Theme.surfaceRaised
+            border.color: Theme.tidningOrange
             border.width: 2
             ColumnLayout {
                 id: headlineColumn
                 anchors.fill: parent
-                anchors.margins: 8
-                spacing: 2
+                anchors.margins: 10
+                spacing: 3
+                Text {
+                    Layout.fillWidth: true
+                    text: "FINANSTIDNINGEN"
+                    font.pixelSize: 10
+                    font.bold: true
+                    font.letterSpacing: 1.5
+                    color: Theme.tidningOrange
+                }
                 Text {
                     Layout.fillWidth: true
                     text: GameController.headline.title || ""
+                    wrapMode: Text.WordWrap
                     font.pixelSize: 15
                     font.bold: true
                     font.family: "serif"
-                    color: Theme.ink
+                    color: Theme.surfaceText
                 }
                 Text {
                     Layout.fillWidth: true
                     text: GameController.headline.text || ""
                     wrapMode: Text.WordWrap
                     font.pixelSize: 11
-                    color: Theme.ink
+                    color: Theme.surfaceTextDim
                 }
             }
         }

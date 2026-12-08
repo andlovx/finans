@@ -176,8 +176,9 @@ panels of the start pages (main menu, new game, join, lobby).
 - **Behind a dialog:** a modal dialog darkens the whole window (`Overlay.modal: Shade {}`).
   One that leaves the game usable darkens only the board (`BoardView.dimmed`).
 - **Exception:** things that show a piece of the original game keep its printed colours.
-  That means the drawn Finanstidningen and Börstips cards, the newspaper headline, the
-  banknotes and the board itself.
+  That means the drawn Finanstidningen and Börstips cards, the banknotes and the board
+  itself. The headline in the side panel is in the dark style, with the newspaper's
+  orange as its accent.
 
 ## Repository layout
 
