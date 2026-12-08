@@ -198,26 +198,18 @@ Page {
         }
     }
 
-    Dialog {
+    ConfirmDialog {
         id: leaveDialog
-        anchors.centerIn: parent
-        modal: true
-        Overlay.modal: Shade {}
         title: qsTr("Leave the game?")
-        standardButtons: Dialog.Yes | Dialog.No
         onAccepted: {
             GameController.leaveGame()
             screen.StackView.view.replace(null, Qt.resolvedUrl("MainMenu.qml"))
         }
     }
 
-    Dialog {
+    ConfirmDialog {
         id: quitDialog
-        anchors.centerIn: parent
-        modal: true
-        Overlay.modal: Shade {}
         title: qsTr("Quit Finans?")
-        standardButtons: Dialog.Yes | Dialog.No
         onAccepted: Qt.quit()
     }
 

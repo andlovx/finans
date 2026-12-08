@@ -173,6 +173,8 @@ SV = {
     "Easy": "Lätt",
     "Normal": "Normal",
     "Hard": "Svår",
+    "Yes": "Ja",
+    "No": "Nej",
     "Assets · Computer": "Tillgångar · Dator",
     "Computer (%1) is thinking...": "Datorn (%1) tänker...",
     "Computer": "Dator",

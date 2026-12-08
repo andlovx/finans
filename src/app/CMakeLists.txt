@@ -56,6 +56,7 @@ qt_add_qml_module(finans
         qml/controls/PanelTab.qml
         qml/controls/Chip.qml
         qml/controls/Shade.qml
+        qml/controls/ConfirmDialog.qml
     SOURCES
         gamecontroller.h gamecontroller.cpp
         boardlayout.h boardlayout.cpp
