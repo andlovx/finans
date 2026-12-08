@@ -151,8 +151,10 @@ Item {
             if (!m)
                 return
             view.movingMarker = m
-            const pts = path.map(n => view.anchorFor(n, playerId))
-            m.walk(pts)
+            // A throw walks square by square; a square, card or ticket that
+            // sends the player elsewhere moves the marker there in one go.
+            const squares = reason === "dice" ? path : path.slice(-1)
+            m.walk(squares.map(n => view.anchorFor(n, playerId)))
         }
     }
 

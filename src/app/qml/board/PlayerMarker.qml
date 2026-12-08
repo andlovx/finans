@@ -57,7 +57,7 @@ Item {
         if (Math.abs(tx - x) > 1)
             facingLeft = tx < x
         const dist = Math.hypot(tx - x, ty - y)
-        // Long walks ("continue to square 51") run faster.
+        // Long walks run faster.
         const speed = queue.length > 8 ? 0.4 : 1
         const d = stepDuration * speed * Math.max(1, Math.min(4, dist / 90))
         animX.to = tx
