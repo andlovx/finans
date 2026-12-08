@@ -124,11 +124,22 @@ Popup {
                         font.pixelSize: 19
                         font.bold: true
                     }
-                    Text {
+                    RowLayout {
                         Layout.fillWidth: true
-                        text: qsTr("Assets")
-                        color: Theme.surfaceTextDim
-                        font.pixelSize: 13
+                        spacing: 8
+                        Text {
+                            text: popup.a.ai ? qsTr("Assets · Computer") : qsTr("Assets")
+                            color: Theme.surfaceTextDim
+                            font.pixelSize: 13
+                        }
+                        SkillBadge {
+                            visible: popup.a.ai === true && (popup.a.levelRank || 0) > 0
+                            rank: popup.a.levelRank || 0
+                            label: popup.a.levelName || ""
+                            tint: popup.playerColor
+                            barHeight: 12
+                        }
+                        Item { Layout.fillWidth: true }
                     }
                 }
                 ToolButton {

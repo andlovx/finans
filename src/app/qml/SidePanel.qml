@@ -52,7 +52,8 @@ Rectangle {
                         font.bold: true
                     }
                     Text {
-                        text: panel.current.ai ? qsTr("Computer is thinking...")
+                        text: panel.current.ai ? (panel.current.levelName ? qsTr("Computer (%1) is thinking...").arg(panel.current.levelName)
+                                                                          : qsTr("Computer is thinking..."))
                               : panel.myTurn ? qsTr("Your move") : qsTr("Waiting for another player")
                         color: Theme.surfaceTextDim
                         font.pixelSize: 13
@@ -262,11 +263,25 @@ Rectangle {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 0
-                        Text {
-                            text: (card.p.name || "") + (card.p.ai ? " 🤖" : "") + (card.p.local && !card.p.ai ? "" : "")
-                            font.bold: true
-                            font.strikeout: card.p.bankrupt === true
-                            color: Theme.surfaceText
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+                            Text {
+                                Layout.maximumWidth: implicitWidth
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                text: card.p.name || ""
+                                font.bold: true
+                                font.strikeout: card.p.bankrupt === true
+                                color: Theme.surfaceText
+                            }
+                            SkillBadge {
+                                visible: card.p.ai === true
+                                rank: card.p.levelRank || 0
+                                label: card.p.levelName || ""
+                                tint: card.p.color || Theme.accent
+                            }
+                            Item { Layout.fillWidth: true }
                         }
                         Text {
                             text: qsTr("Plots %1 · Shares %2 · Bonds %3").arg(card.p.properties || 0).arg(card.p.stocks || 0).arg(card.p.bonds || 0)

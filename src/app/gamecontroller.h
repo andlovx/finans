@@ -227,6 +227,8 @@ private:
     // The deed that applies to a square: Koncernen's for 41–43 while it is owned.
     const finans::Deed *deedAt(int square) const;
     QString deedName(const finans::Deed *deed) const;
+    // A computer player's level from the lobby seats: level, levelName, levelRank (1-4).
+    void addLevel(QVariantMap &map, int id, bool ai) const;
     QString cardTitle(const QString &id) const;
     void connectClient(net::GameClient *client, bool isPrimary);
     void connectNextLocal();

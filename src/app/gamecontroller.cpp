@@ -427,6 +427,9 @@ void GameController::onLobby(const QJsonObject &lobby)
 {
     m_lobbySeats = lobby.value(QStringLiteral("seats")).toArray().toVariantList();
     emit lobbyChanged();
+    // The players' levels come from the seats.
+    if (m_state.phase != Phase::Lobby)
+        emit stateChanged();
 }
 
 void GameController::onState(const QJsonObject &state)
@@ -442,6 +445,17 @@ void GameController::onState(const QJsonObject &state)
     setInGame(m_state.phase != Phase::Lobby);
 }
 
+void GameController::addLevel(QVariantMap &map, int id, bool ai) const
+{
+    // The seats are in player order; a person's seat taken over by the
+    // computer has no level.
+    const QString level = ai ? m_lobbySeats.value(id).toMap().value(QStringLiteral("level")).toString() : QString();
+    static const QStringList order{QStringLiteral("easy"), QStringLiteral("normal"), QStringLiteral("hard"), QStringLiteral("expert")};
+    map.insert(QStringLiteral("level"), level);
+    map.insert(QStringLiteral("levelName"), level.isEmpty() ? QString() : aiLevelName(level));
+    map.insert(QStringLiteral("levelRank"), static_cast<int>(order.indexOf(level) + 1));
+}
+
 QVariantMap GameController::player(int id) const
 {
     const Player *p = m_state.findPlayer(id);
@@ -451,7 +465,7 @@ QVariantMap GameController::player(int id) const
     for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it)
         owned += it.value() == id ? 1 : 0;
     const Deed *vehicle = p->vehicle.isEmpty() ? nullptr : m_deeds.byId(p->vehicle);
-    return {
+    QVariantMap map{
         {QStringLiteral("vehicle"), vehicle ? deedName(vehicle) : QString()},
         {QStringLiteral("prisonPending"), p->prisonPending},
         {QStringLiteral("cartel"), !m_state.cartel.has(p->id) ? QString()
@@ -473,6 +487,8 @@ QVariantMap GameController::player(int id) const
         {QStringLiteral("permits"), p->permits.join(QStringLiteral(", "))},
         {QStringLiteral("properties"), owned},
     };
+    addLevel(map, id, p->ai);
+    return map;
 }
 
 QString GameController::rulesText() const
@@ -570,7 +586,7 @@ QVariantMap GameController::assets(int id) const
         });
     }
 
-    return {
+    QVariantMap map{
         {QStringLiteral("id"), p->id},
         {QStringLiteral("name"), p->name},
         {QStringLiteral("marker"), p->marker},
@@ -596,7 +612,10 @@ QVariantMap GameController::assets(int id) const
         {QStringLiteral("loans"), static_cast<double>(loanTotal)},
         {QStringLiteral("total"), static_cast<double>(p->cash + p->deposit + plotValue + stockValue + bondValue - loanTotal
                                                       - p->bill - p->billDue)},
+        {QStringLiteral("ai"), p->ai},
     };
+    addLevel(map, id, p->ai);
+    return map;
 }
 
 void GameController::onEvent(const QJsonObject &ev)

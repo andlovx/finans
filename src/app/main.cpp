@@ -1,3 +1,4 @@
+#include "ai/levels.h"
 #include "gamecontroller.h"
 
 #include <QCommandLineParser>
@@ -6,6 +7,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QRandomGenerator>
 #include <QSurfaceFormat>
 #include <QTimer>
 
@@ -30,7 +32,7 @@ int main(int argc, char *argv[])
     parser.addHelpOption();
     parser.addVersionOption();
     QCommandLineOption demoOpt(QStringLiteral("demo"),
-                               QStringLiteral("Start a local game with <n> computer players (development aid)."),
+                               QStringLiteral("Start a local game with <n> computer players of random levels (development aid)."),
                                QStringLiteral("n"));
     QCommandLineOption shotOpt(QStringLiteral("screenshot"),
                                QStringLiteral("Save a screenshot to <file> and quit (development aid)."),
@@ -68,11 +70,14 @@ int main(int argc, char *argv[])
         const QStringList markers{QStringLiteral("car_blue"), QStringLiteral("train_red"), QStringLiteral("boat_teal"),
                                   QStringLiteral("plane_orange"), QStringLiteral("car_yellow"), QStringLiteral("train_clear")};
         const int n = qBound(2, parser.value(demoOpt).toInt(), 6);
+        // Each computer player gets a random level, from those available.
+        const QStringList levels = finans::ai::levelIds();
         QVariantList seats;
         for (int i = 0; i < n; ++i) {
             seats.append(QVariantMap{{QStringLiteral("name"), QStringLiteral("AI %1").arg(i + 1)},
                                      {QStringLiteral("marker"), markers.at(i)},
-                                     {QStringLiteral("ai"), true}});
+                                     {QStringLiteral("ai"), true},
+                                     {QStringLiteral("level"), levels.at(QRandomGenerator::global()->bounded(static_cast<int>(levels.size())))}});
         }
         controller->startLocalGame(seats, false, 0);
     }

@@ -34,6 +34,7 @@ qt_add_qml_module(finans
         qml/BankPopup.qml
         qml/AuctionPopup.qml
         qml/ChoicePopup.qml
+        qml/SkillBadge.qml
     SOURCES
         gamecontroller.h gamecontroller.cpp
         boardlayout.h boardlayout.cpp
