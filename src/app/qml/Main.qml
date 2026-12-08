@@ -13,6 +13,34 @@ ApplicationWindow {
     title: "Finans"
     color: Theme.table
 
+    // Dark controls everywhere (text fields, combo boxes and their lists,
+    // spin boxes, dialogs), to go with the dark dialogs. See "Dialogs" in
+    // docs/DEVELOPMENT.md.
+    palette {
+        window: "#1b212b"
+        windowText: Theme.surfaceText
+        base: "#232a36"
+        alternateBase: "#1b212b"
+        text: Theme.surfaceText
+        button: "#2a313d"
+        buttonText: Theme.surfaceText
+        brightText: "#ffffff"
+        highlight: Theme.accent
+        highlightedText: "#ffffff"
+        placeholderText: Theme.surfaceTextDim
+        toolTipBase: "#1b212b"
+        toolTipText: Theme.surfaceText
+        link: Theme.accent
+        light: "#3a4250"
+        midlight: "#323946"
+        mid: "#262c36"
+        dark: "#141820"
+        shadow: "#000000"
+        disabled.windowText: "#6c7584"
+        disabled.text: "#6c7584"
+        disabled.buttonText: "#6c7584"
+    }
+
     // Full screen: F11, --fullscreen or the game menu. Leaving restores the
     // window as it was before (normal or maximized).
     readonly property bool fullScreen: visibility === Window.FullScreen

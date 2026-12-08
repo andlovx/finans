@@ -24,12 +24,7 @@ Popup {
     padding: 16
     closePolicy: Popup.NoAutoClose
 
-    background: Rectangle {
-        radius: 10
-        color: Theme.surface
-        border.color: popup.p.color || Theme.surfaceBorder
-        border.width: 3
-    }
+    background: DialogBackground { accent: popup.p.color || Theme.surfaceBorder }
 
     contentItem: ColumnLayout {
         spacing: 10
@@ -87,8 +82,6 @@ Popup {
                 Layout.fillWidth: true
                 text: qsTr("Bid")
                 tint: Theme.arrowGreen
-                disabledColor: Theme.surfaceRaised
-                disabledTextColor: Theme.surfaceTextDim
                 readonly property double amount: Number(amountField.text)
                 enabled: amountField.acceptableInput && amount >= popup.minimum && amount <= (popup.p.cash || 0)
                 onClicked: GameController.placeBid(popup.bidder, amount)

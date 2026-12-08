@@ -71,8 +71,6 @@ Rectangle {
             Item { Layout.fillWidth: true }
             FinansButton {
                 text: qsTr("Roll")
-                disabledColor: Theme.surfaceRaised
-                disabledTextColor: Theme.surfaceTextDim
                 enabled: panel.myTurn && panel.phase === "awaitRoll" && !diceView.rolling
                 onClicked: GameController.rollDice()
             }
@@ -174,8 +172,6 @@ Rectangle {
                             font.pixelSize: 13
                             padding: 6
                             tint: Theme.arrowGreen
-                            disabledColor: Theme.surfaceRaised
-                            disabledTextColor: Theme.surfaceTextDim
                             Layout.preferredWidth: 92
                             enabled: modelData.affordable
                             onClicked: GameController.build(modelData.square)

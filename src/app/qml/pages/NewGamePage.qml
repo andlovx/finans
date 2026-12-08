@@ -35,12 +35,10 @@ Page {
         addSeat(true)
     }
 
-    Rectangle {
+    DialogBackground {
         anchors.centerIn: parent
         width: Math.min(parent.width - 40, 720)
         height: Math.min(parent.height - 40, 640)
-        radius: 6
-        color: Theme.paper
 
         ColumnLayout {
             anchors.fill: parent
@@ -51,12 +49,12 @@ Page {
                 text: page.lan ? qsTr("Host a LAN game") : qsTr("New local game")
                 font.pixelSize: 30
                 font.bold: true
-                color: Theme.navy
+                color: Theme.surfaceText
             }
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                color: Theme.ink
+                color: Theme.surfaceText
                 text: page.lan
                       ? qsTr("Add the players sitting at this computer and any computer players. Others join over the network from their own computers.")
                       : qsTr("Players take turns at this computer. Computer players move on their own.")
@@ -128,12 +126,12 @@ Page {
                 FinansButton { text: qsTr("Add player"); enabled: seats.count < 6; onClicked: page.addSeat(false) }
                 FinansButton { text: qsTr("Add computer"); enabled: seats.count < 6; tint: Theme.arrowGreen; onClicked: page.addSeat(true) }
                 Item { Layout.fillWidth: true }
-                Text { visible: page.lan; text: qsTr("Port:"); color: Theme.ink }
+                Text { visible: page.lan; text: qsTr("Port:"); color: Theme.surfaceText }
                 SpinBox { id: port; visible: page.lan; from: 1024; to: 65535; value: 45454; editable: true }
             }
 
             RowLayout {
-                FinansButton { text: qsTr("Back"); tint: "#6b5b47"; onClicked: page.StackView.view.pop() }
+                FinansButton { text: qsTr("Back"); tint: Theme.buttonNeutral; onClicked: page.StackView.view.pop() }
                 Item { Layout.fillWidth: true }
                 FinansButton {
                     text: page.lan ? qsTr("Open table") : qsTr("Start game")

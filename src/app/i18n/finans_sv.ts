@@ -4,32 +4,32 @@
 <context>
     <name>AuctionPopup</name>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="47"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="42"/>
         <source>Bond auction</source>
         <translation>Obligationsauktion</translation>
     </message>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="54"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="49"/>
         <source>%1, your bid</source>
         <translation>%1, ditt bud</translation>
     </message>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="63"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="58"/>
         <source>The bank sells bond no. %1 to the highest bidder. Bids are secret; the lowest bid is %2. You have %3.</source>
         <translation>Banken säljer obligation nr %1 till högstbjudande. Buden är hemliga; lägsta bud är %2. Du har %3.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="74"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="69"/>
         <source>Amount</source>
         <translation>Belopp</translation>
     </message>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="88"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="83"/>
         <source>Bid</source>
         <translation>Bjud</translation>
     </message>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="98"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="91"/>
         <source>Pass</source>
         <translation>Avstå</translation>
     </message>
@@ -45,136 +45,136 @@
         <translation type="vanished">Kontanter: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="71"/>
+        <location filename="../qml/popups/BankPopup.qml" line="66"/>
         <source>Bank</source>
         <translation>Bank</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="78"/>
+        <location filename="../qml/popups/BankPopup.qml" line="73"/>
         <source>Cash: %1 · Deposited: %2</source>
         <translation>Kontant: %1 · Insatt: %2</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="89"/>
+        <location filename="../qml/popups/BankPopup.qml" line="84"/>
         <source>Close</source>
         <translation>Stäng</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="102"/>
+        <location filename="../qml/popups/BankPopup.qml" line="97"/>
         <source>Deposits</source>
         <translation>Insättningar</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="102"/>
+        <location filename="../qml/popups/BankPopup.qml" line="97"/>
         <source>Loans</source>
         <translation>Lån</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="102"/>
-        <location filename="../qml/popups/BankPopup.qml" line="274"/>
+        <location filename="../qml/popups/BankPopup.qml" line="97"/>
+        <location filename="../qml/popups/BankPopup.qml" line="269"/>
         <source>Sell</source>
         <translation>Sälj</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="138"/>
+        <location filename="../qml/popups/BankPopup.qml" line="133"/>
         <source>Plots and places</source>
         <translation>Tomter och platser</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="152"/>
+        <location filename="../qml/popups/BankPopup.qml" line="147"/>
         <source>Shares</source>
         <translation>Aktier</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="165"/>
+        <location filename="../qml/popups/BankPopup.qml" line="160"/>
         <source>Bonds (one)</source>
         <translation>Obligationer (en)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="179"/>
+        <location filename="../qml/popups/BankPopup.qml" line="174"/>
         <source>Plots, places and shares are bought on the bank squares 44–60 and on square 30, before throwing. Bonds are bought on squares 59 and 60.</source>
         <translation>Tomter, platser och aktier köps på bankrutorna 44–60 och på ruta 30, före kastet. Obligationer köps på rutorna 59 och 60.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="186"/>
+        <location filename="../qml/popups/BankPopup.qml" line="181"/>
         <source>Money can be deposited after the first lap, in the bank (squares 44–60) or the branch (square 30). A full lap must pass between a deposit and a withdrawal. Interest of 10 % is paid when everything is withdrawn, and on square 60.</source>
         <translation>Pengar kan sättas in efter första varvet, i banken (rutorna 44–60) eller avdelningskontoret (ruta 30). Ett helt varv måste gå mellan insättning och uttag. Ränta på 10 % betalas när allt tas ut, och på ruta 60.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="196"/>
+        <location filename="../qml/popups/BankPopup.qml" line="191"/>
         <source>Amount</source>
         <translation>Belopp</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="204"/>
+        <location filename="../qml/popups/BankPopup.qml" line="199"/>
         <source>Deposit</source>
         <translation>Sätt in</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="210"/>
+        <location filename="../qml/popups/BankPopup.qml" line="205"/>
         <source>Withdraw</source>
         <translation>Ta ut</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="219"/>
+        <location filename="../qml/popups/BankPopup.qml" line="214"/>
         <source>Withdraw everything, with %1 interest</source>
         <translation>Ta ut allt, med %1 i ränta</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="225"/>
+        <location filename="../qml/popups/BankPopup.qml" line="220"/>
         <source>You cannot deposit or withdraw here and now.</source>
         <translation>Du kan inte sätta in eller ta ut här och nu.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="231"/>
+        <location filename="../qml/popups/BankPopup.qml" line="226"/>
         <source>Mortgage</source>
         <translation>Belåna</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="239"/>
+        <location filename="../qml/popups/BankPopup.qml" line="234"/>
         <source>No rent while mortgaged</source>
         <translation>Ingen hyra medan den är belånad</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="241"/>
+        <location filename="../qml/popups/BankPopup.qml" line="236"/>
         <source>Borrow</source>
         <translation>Låna</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="245"/>
+        <location filename="../qml/popups/BankPopup.qml" line="240"/>
         <source>Redeem</source>
         <translation>Lös in</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="255"/>
+        <location filename="../qml/popups/BankPopup.qml" line="250"/>
         <source>Repay</source>
         <translation>Betala</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="260"/>
+        <location filename="../qml/popups/BankPopup.qml" line="255"/>
         <source>House and shop plots, and houses, can be mortgaged at any time; see the deeds. A mortgage is repaid before you throw.</source>
         <translation>Hus- och affärstomter, och hus, kan belånas när som helst; se lagfarterna. Ett lån betalas tillbaka före kastet.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="272"/>
+        <location filename="../qml/popups/BankPopup.qml" line="267"/>
         <source>Any loan is repaid from the price</source>
         <translation>Eventuellt lån dras från priset</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="281"/>
+        <location filename="../qml/popups/BankPopup.qml" line="276"/>
         <source>The bank buys back at the prices on the deeds and shares. Residential plots are not bought back.</source>
         <translation>Banken köper tillbaka till priserna på lagfarterna och aktierna. Hustomter köps inte tillbaka.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="282"/>
+        <location filename="../qml/popups/BankPopup.qml" line="277"/>
         <source>You own nothing the bank buys back.</source>
         <translation>Du äger inget som banken köper tillbaka.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="102"/>
-        <location filename="../qml/popups/BankPopup.qml" line="148"/>
-        <location filename="../qml/popups/BankPopup.qml" line="161"/>
-        <location filename="../qml/popups/BankPopup.qml" line="173"/>
+        <location filename="../qml/popups/BankPopup.qml" line="97"/>
+        <location filename="../qml/popups/BankPopup.qml" line="143"/>
+        <location filename="../qml/popups/BankPopup.qml" line="156"/>
+        <location filename="../qml/popups/BankPopup.qml" line="168"/>
         <source>Buy</source>
         <translation>Köp</translation>
     </message>
@@ -252,12 +252,12 @@
 <context>
     <name>ConfirmDialog</name>
     <message>
-        <location filename="../qml/controls/ConfirmDialog.qml" line="13"/>
+        <location filename="../qml/controls/ConfirmDialog.qml" line="28"/>
         <source>Yes</source>
         <translation>Ja</translation>
     </message>
     <message>
-        <location filename="../qml/controls/ConfirmDialog.qml" line="17"/>
+        <location filename="../qml/controls/ConfirmDialog.qml" line="32"/>
         <source>No</source>
         <translation>Nej</translation>
     </message>
@@ -1246,12 +1246,12 @@
         <translation>Avsluta Finans?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="230"/>
+        <location filename="../qml/pages/GameScreen.qml" line="227"/>
         <source>%1 wins!</source>
         <translation>%1 vinner!</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="237"/>
+        <location filename="../qml/pages/GameScreen.qml" line="234"/>
         <source>Back to menu</source>
         <translation>Till menyn</translation>
     </message>
@@ -1259,62 +1259,62 @@
 <context>
     <name>JoinGamePage</name>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="25"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="23"/>
         <source>Join a LAN game</source>
         <translation>Anslut till ett nätverksspel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="26"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="24"/>
         <source>Games found on the local network:</source>
         <translation>Spel i det lokala nätverket:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="37"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="35"/>
         <source>%1 — %2:%3 (%4 players%5)</source>
         <translation>%1 — %2:%3 (%4 spelare%5)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="39"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="37"/>
         <source>, started</source>
         <translation>, startat</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="45"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="43"/>
         <source>Searching...</source>
         <translation>Söker...</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="53"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="51"/>
         <source>Server:</source>
         <translation>Server:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="55"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="53"/>
         <source>Port:</source>
         <translation>Port:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="57"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="55"/>
         <source>Your name:</source>
         <translation>Ditt namn:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="58"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="56"/>
         <source>Player</source>
         <translation>Spelare</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="59"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="57"/>
         <source>Marker:</source>
         <translation>Spelpjäs:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="71"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="69"/>
         <source>Back</source>
         <translation>Tillbaka</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="74"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="72"/>
         <source>Join</source>
         <translation>Anslut</translation>
     </message>
@@ -1322,32 +1322,32 @@
 <context>
     <name>LobbyPage</name>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="22"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="20"/>
         <source>Lobby</source>
         <translation>Väntrum</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="25"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="23"/>
         <source>Others can join on port %1.</source>
         <translation>Andra kan ansluta på port %1.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="42"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="40"/>
         <source>(computer, %1)</source>
         <translation>(dator, %1)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="43"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="41"/>
         <source>(computer)</source>
         <translation>(dator)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="51"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="49"/>
         <source>Leave</source>
         <translation>Lämna</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="58"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="56"/>
         <source>Start game</source>
         <translation>Starta spelet</translation>
     </message>
@@ -1355,37 +1355,37 @@
 <context>
     <name>MainMenu</name>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="51"/>
+        <location filename="../qml/pages/MainMenu.qml" line="47"/>
         <source>Plots, shares and bonds</source>
         <translation>Tomter, aktier och obligationer</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="58"/>
+        <location filename="../qml/pages/MainMenu.qml" line="54"/>
         <source>New local game</source>
         <translation>Nytt spel på den här datorn</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="63"/>
+        <location filename="../qml/pages/MainMenu.qml" line="59"/>
         <source>Host LAN game</source>
         <translation>Starta nätverksspel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="69"/>
+        <location filename="../qml/pages/MainMenu.qml" line="65"/>
         <source>Join LAN game</source>
         <translation>Anslut till nätverksspel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="77"/>
+        <location filename="../qml/pages/MainMenu.qml" line="73"/>
         <source>Language:</source>
         <translation>Språk:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="88"/>
+        <location filename="../qml/pages/MainMenu.qml" line="84"/>
         <source>Rules</source>
         <translation>Regler</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="94"/>
+        <location filename="../qml/pages/MainMenu.qml" line="90"/>
         <source>Quit</source>
         <translation>Avsluta</translation>
     </message>
@@ -1451,62 +1451,62 @@
         <translation>Spelare %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="51"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="49"/>
         <source>Host a LAN game</source>
         <translation>Var värd för ett nätverksspel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="51"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="49"/>
         <source>New local game</source>
         <translation>Nytt spel på den här datorn</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="61"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="59"/>
         <source>Add the players sitting at this computer and any computer players. Others join over the network from their own computers.</source>
         <translation>Lägg till spelarna vid den här datorn och eventuella datorspelare. Andra ansluter över nätverket från sina egna datorer.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="62"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="60"/>
         <source>Players take turns at this computer. Computer players move on their own.</source>
         <translation>Spelarna turas om vid den här datorn. Datorspelare flyttar själva.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="103"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="101"/>
         <source>Human</source>
         <translation>Människa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="103"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="101"/>
         <source>Computer</source>
         <translation>Dator</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="128"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="126"/>
         <source>Add player</source>
         <translation>Lägg till spelare</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="129"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="127"/>
         <source>Add computer</source>
         <translation>Lägg till dator</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="131"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="129"/>
         <source>Port:</source>
         <translation>Port:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="136"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="134"/>
         <source>Back</source>
         <translation>Tillbaka</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="139"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="137"/>
         <source>Open table</source>
         <translation>Öppna bordet</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="139"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="137"/>
         <source>Start game</source>
         <translation>Starta spelet</translation>
     </message>
@@ -1527,52 +1527,52 @@
 <context>
     <name>PlayerAssetsPopup</name>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="131"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="127"/>
         <source>Assets</source>
         <translation>Tillgångar</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="131"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="127"/>
         <source>Assets · Computer</source>
         <translation>Tillgångar · Dator</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="150"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="146"/>
         <source>Close</source>
         <translation>Stäng</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="175"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="171"/>
         <source>Director of the cartel: the cash, shares and bonds below are the cartel&apos;s.</source>
         <translation>Kartellens direktör: kontanterna, aktierna och obligationerna nedan är kartellens.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="176"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="172"/>
         <source>In the cartel: the director keeps this player&apos;s cash, shares and bonds.</source>
         <translation>I kartellen: direktören förvaltar spelarens kontanter, aktier och obligationer.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="183"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="179"/>
         <source>Cash</source>
         <translation>Kontanter</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="184"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="180"/>
         <source>Deposited in the bank</source>
         <translation>Insatt i banken</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="188"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="184"/>
         <source>Plots (%1)</source>
         <translation>Tomter (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="198"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="194"/>
         <source>mortgaged</source>
         <translation>belånad</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="285"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="281"/>
         <source>Plots and buildings at cost, shares and bonds at face value, less bank loans and bills.</source>
         <translation>Tomter och byggnader till inköpspris, aktier och obligationer till nominellt värde, minus banklån och växlar.</translation>
     </message>
@@ -1589,27 +1589,27 @@
         <translation type="vanished">Hus: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="206"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="202"/>
         <source>Shares</source>
         <translation>Aktier</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="214"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="210"/>
         <source>%1 × %2, %3 (%4 % dividend)</source>
         <translation>%1 × %2, %3 (%4 % utdelning)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="224"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="220"/>
         <source>Bonds</source>
         <translation>Obligationer</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="232"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="228"/>
         <source>No. %1 (free bond)</source>
         <translation>Nr %1 (gratisobligation)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="233"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="229"/>
         <source>No. %1</source>
         <translation>Nr %1</translation>
     </message>
@@ -1618,32 +1618,32 @@
         <translation type="vanished">%1 × %2</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="240"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="236"/>
         <source>Site permits</source>
         <translation>Platsbevis</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="252"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="248"/>
         <source>Ticket: %1</source>
         <translation>Biljett: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="256"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="252"/>
         <source>Card in hand: %1</source>
         <translation>Kort på hand: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="263"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="259"/>
         <source>Bank loans</source>
         <translation>Banklån</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="270"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="266"/>
         <source>Bill to the bank</source>
         <translation>Växel till banken</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="278"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="274"/>
         <source>Total</source>
         <translation>Totalt</translation>
     </message>
@@ -1652,7 +1652,7 @@
         <translation type="vanished">Tomter till inköpspris, aktier och obligationer till nominellt värde. Hus ingår inte.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="338"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="334"/>
         <source>None</source>
         <translation>Inga</translation>
     </message>
@@ -1660,12 +1660,12 @@
 <context>
     <name>RulesPopup</name>
     <message>
-        <location filename="../qml/popups/RulesPopup.qml" line="55"/>
+        <location filename="../qml/popups/RulesPopup.qml" line="50"/>
         <source>Rules</source>
         <translation>Regler</translation>
     </message>
     <message>
-        <location filename="../qml/popups/RulesPopup.qml" line="65"/>
+        <location filename="../qml/popups/RulesPopup.qml" line="60"/>
         <source>Close</source>
         <translation>Stäng</translation>
     </message>
@@ -1712,88 +1712,88 @@
         <translation type="vanished">Köp av banken…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="122"/>
+        <location filename="../qml/panel/SidePanel.qml" line="120"/>
         <source>Bank: buy and deposit…</source>
         <translation>Bank: köp och sätt in…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="122"/>
+        <location filename="../qml/panel/SidePanel.qml" line="120"/>
         <source>Bank: loans and sales…</source>
         <translation>Bank: lån och försäljning…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="141"/>
-        <location filename="../qml/panel/SidePanel.qml" line="184"/>
+        <location filename="../qml/panel/SidePanel.qml" line="139"/>
+        <location filename="../qml/panel/SidePanel.qml" line="180"/>
         <source>Build</source>
         <translation>Bygg</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="165"/>
+        <location filename="../qml/panel/SidePanel.qml" line="163"/>
         <source>Uses site permit %1</source>
         <translation>Använder platsbevis %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="166"/>
+        <location filename="../qml/panel/SidePanel.qml" line="164"/>
         <source>Rent then %1</source>
         <translation>Hyran blir då %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="206"/>
+        <location filename="../qml/panel/SidePanel.qml" line="202"/>
         <source>Buy %1 for %2?</source>
         <translation>Köpa %1 för %2?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="212"/>
+        <location filename="../qml/panel/SidePanel.qml" line="208"/>
         <source>Buy</source>
         <translation>Köp</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="213"/>
+        <location filename="../qml/panel/SidePanel.qml" line="209"/>
         <source>No thanks</source>
         <translation>Nej tack</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="220"/>
+        <location filename="../qml/panel/SidePanel.qml" line="216"/>
         <source>End turn</source>
         <translation>Avsluta tur</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="226"/>
+        <location filename="../qml/panel/SidePanel.qml" line="222"/>
         <source>Players</source>
         <translation>Spelare</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="233"/>
+        <location filename="../qml/panel/SidePanel.qml" line="229"/>
         <source>cartel director</source>
         <translation>kartelldirektör</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="234"/>
+        <location filename="../qml/panel/SidePanel.qml" line="230"/>
         <source>in the cartel</source>
         <translation>i kartellen</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="235"/>
+        <location filename="../qml/panel/SidePanel.qml" line="231"/>
         <source>in prison (%1)</source>
         <translation>i fängelse (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="236"/>
+        <location filename="../qml/panel/SidePanel.qml" line="232"/>
         <source>to prison after this turn</source>
         <translation>i fängelse efter draget</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="237"/>
+        <location filename="../qml/panel/SidePanel.qml" line="233"/>
         <source>ticket: %1</source>
         <translation>biljett: %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="256"/>
+        <location filename="../qml/panel/SidePanel.qml" line="252"/>
         <source>Show assets</source>
         <translation>Visa tillgångar</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="288"/>
+        <location filename="../qml/panel/SidePanel.qml" line="284"/>
         <source>Plots %1 · Shares %2 · Bonds %3</source>
         <translation>Tomter %1 · Aktier %2 · Obligationer %3</translation>
     </message>

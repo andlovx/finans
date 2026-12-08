@@ -10,20 +10,18 @@ Page {
     Component.onCompleted: GameController.refreshServers()
     Timer { interval: 3000; running: true; repeat: true; onTriggered: GameController.refreshServers() }
 
-    Rectangle {
+    DialogBackground {
         anchors.centerIn: parent
         width: Math.min(parent.width - 40, 640)
         height: Math.min(parent.height - 40, 600)
-        radius: 6
-        color: Theme.paper
 
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: 24
             spacing: 10
 
-            Text { text: qsTr("Join a LAN game"); font.pixelSize: 30; font.bold: true; color: Theme.navy }
-            Text { text: qsTr("Games found on the local network:"); color: Theme.ink }
+            Text { text: qsTr("Join a LAN game"); font.pixelSize: 30; font.bold: true; color: Theme.surfaceText }
+            Text { text: qsTr("Games found on the local network:"); color: Theme.surfaceText }
 
             ListView {
                 id: servers
@@ -43,20 +41,20 @@ Page {
                     anchors.centerIn: parent
                     visible: servers.count === 0
                     text: qsTr("Searching...")
-                    color: "#7a6a55"
+                    color: Theme.surfaceTextDim
                 }
             }
 
             GridLayout {
                 columns: 2
                 columnSpacing: 10
-                Text { text: qsTr("Server:"); color: Theme.ink }
+                Text { text: qsTr("Server:"); color: Theme.surfaceText }
                 TextField { id: host; Layout.fillWidth: true; placeholderText: "192.168.1.10" }
-                Text { text: qsTr("Port:"); color: Theme.ink }
+                Text { text: qsTr("Port:"); color: Theme.surfaceText }
                 SpinBox { id: portBox; from: 1024; to: 65535; value: 45454; editable: true }
-                Text { text: qsTr("Your name:"); color: Theme.ink }
+                Text { text: qsTr("Your name:"); color: Theme.surfaceText }
                 TextField { id: nameField; Layout.fillWidth: true; text: qsTr("Player") }
-                Text { text: qsTr("Marker:"); color: Theme.ink }
+                Text { text: qsTr("Marker:"); color: Theme.surfaceText }
                 ComboBox {
                     id: markerBox
                     Layout.fillWidth: true
@@ -68,7 +66,7 @@ Page {
 
             Item { Layout.fillHeight: true }
             RowLayout {
-                FinansButton { text: qsTr("Back"); tint: "#6b5b47"; onClicked: page.StackView.view.pop() }
+                FinansButton { text: qsTr("Back"); tint: Theme.buttonNeutral; onClicked: page.StackView.view.pop() }
                 Item { Layout.fillWidth: true }
                 FinansButton {
                     text: qsTr("Join")

@@ -145,6 +145,30 @@ Arena results on fresh seeds (2 dice, win rate with 95 % margin):
 
 For comparison, Easy wins 41 % heads-up against Normal.
 
+## Dialogs
+
+Decided 2026-12-08: every dialog and panel has one look, that of the player's assets
+popup. That covers the popups over the board, confirmations, the winner box, and the
+panels of the start pages (main menu, new game, join, lobby).
+
+- **Frame:** `controls/DialogBackground.qml`, a dark, slightly see-through surface
+  (`Theme.surface`) with rounded corners and a 3-pixel border. The border is
+  `Theme.surfaceBorder`, or a player's colour when the dialog belongs to a player, or
+  the accent for the winner. `opaque: true` for long text (the rules).
+- **Text:** `Theme.surfaceText` (light) and `Theme.surfaceTextDim`; problems in
+  `Theme.surfaceNegative`. No dark text on light paper.
+- **Buttons:** `FinansButton`. The main action uses the accent, going back or leaving
+  uses `Theme.buttonNeutral`.
+- **Qt controls** (text fields, combo boxes, spin boxes) take their colours from the dark
+  palette set on the window in `Main.qml`. Don't give them light colours of their own.
+- **Yes/no questions:** `controls/ConfirmDialog.qml`. Qt's standard buttons have no
+  Swedish translation.
+- **Behind a dialog:** a modal dialog darkens the whole window (`Overlay.modal: Shade {}`).
+  One that leaves the game usable darkens only the board (`BoardView.dimmed`).
+- **Exception:** things that show a piece of the original game keep its printed colours.
+  That means the drawn Finanstidningen and Börstips cards, the newspaper headline, the
+  banknotes and the board itself.
+
 ## Repository layout
 
 ```

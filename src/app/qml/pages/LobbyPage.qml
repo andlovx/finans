@@ -7,25 +7,23 @@ Page {
     id: page
     background: Rectangle { color: Theme.table }
 
-    Rectangle {
+    DialogBackground {
         anchors.centerIn: parent
         width: Math.min(parent.width - 40, 600)
         height: Math.min(parent.height - 40, 560)
-        radius: 6
-        color: Theme.paper
 
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: 24
             spacing: 10
 
-            Text { text: qsTr("Lobby"); font.pixelSize: 30; font.bold: true; color: Theme.navy }
+            Text { text: qsTr("Lobby"); font.pixelSize: 30; font.bold: true; color: Theme.surfaceText }
             Text {
                 visible: GameController.hostingLan
                 text: qsTr("Others can join on port %1.").arg(GameController.serverPort)
-                color: Theme.ink
+                color: Theme.surfaceText
             }
-            Text { text: GameController.status; color: "#7a3010"; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+            Text { text: GameController.status; color: Qt.lighter(Theme.accent, 1.3); wrapMode: Text.WordWrap; Layout.fillWidth: true }
 
             ListView {
                 Layout.fillWidth: true
@@ -37,11 +35,11 @@ Page {
                     required property var modelData
                     spacing: 10
                     Image { source: GameController.markerSource(modelData.marker); sourceSize: Qt.size(55, 31) }
-                    Text { text: modelData.name; font.pixelSize: 18; color: Theme.ink }
+                    Text { text: modelData.name; font.pixelSize: 18; color: Theme.surfaceText }
                     Text {
                         text: !modelData.ai ? "" : modelData.level ? qsTr("(computer, %1)").arg(GameController.aiLevelName(modelData.level).toLowerCase())
                                                                    : qsTr("(computer)")
-                        color: "#7a6a55"
+                        color: Theme.surfaceTextDim
                     }
                 }
             }
@@ -49,7 +47,7 @@ Page {
             RowLayout {
                 FinansButton {
                     text: qsTr("Leave")
-                    tint: "#6b5b47"
+                    tint: Theme.buttonNeutral
                     onClicked: { GameController.leaveGame(); page.StackView.view.pop(null) }
                 }
                 Item { Layout.fillWidth: true }

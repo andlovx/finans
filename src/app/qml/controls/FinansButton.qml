@@ -5,8 +5,8 @@ import Finans
 Button {
     id: control
     property color tint: Theme.accent
-    property color disabledColor: "#9b8f7d"
-    property color disabledTextColor: "#d8cbb5"
+    property color disabledColor: Theme.surfaceRaised
+    property color disabledTextColor: Theme.surfaceTextDim
     font.pixelSize: 16
     font.bold: true
     padding: 12

@@ -8,14 +8,10 @@ Page {
     background: Rectangle { color: Theme.table }
 
     // Striped border reminiscent of the box cover.
-    Rectangle {
+    DialogBackground {
         anchors.centerIn: parent
         width: Math.min(parent.width * 0.6, 560)
         height: Math.min(parent.height * 0.85, 640)
-        color: Theme.paper
-        radius: 4
-        border.color: Theme.navy
-        border.width: 3
 
         Repeater {
             model: 2
@@ -25,7 +21,7 @@ Page {
                 spacing: 6
                 Repeater {
                     model: Math.max(0, Math.floor((parent.parent.width - 20) / 10))
-                    Rectangle { width: 4; height: 24; color: Theme.navy }
+                    Rectangle { width: 4; height: 24; color: Theme.surfaceBorder }
                 }
             }
         }
@@ -51,7 +47,7 @@ Page {
                 text: qsTr("Plots, shares and bonds")
                 font.pixelSize: 18
                 font.italic: true
-                color: Theme.navy
+                color: Theme.surfaceTextDim
             }
             FinansButton {
                 Layout.fillWidth: true
@@ -74,7 +70,7 @@ Page {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 10
                 spacing: 8
-                Text { text: qsTr("Language:"); color: Theme.ink; font.pixelSize: 15 }
+                Text { text: qsTr("Language:"); color: Theme.surfaceText; font.pixelSize: 15 }
                 ComboBox {
                     model: [ { value: "sv", text: "Svenska" }, { value: "en", text: "English" } ]
                     textRole: "text"
@@ -86,13 +82,13 @@ Page {
             FinansButton {
                 Layout.fillWidth: true
                 text: qsTr("Rules")
-                tint: "#6b5b47"
+                tint: Theme.buttonNeutral
                 onClicked: page.ApplicationWindow.window.toggleRules()
             }
             FinansButton {
                 Layout.fillWidth: true
                 text: qsTr("Quit")
-                tint: "#6b5b47"
+                tint: Theme.buttonNeutral
                 onClicked: Qt.quit()
             }
         }

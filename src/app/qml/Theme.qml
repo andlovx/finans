@@ -23,6 +23,8 @@ QtObject {
     readonly property color surfaceText: "#ece7dc"
     readonly property color surfaceTextDim: "#9aa4b4"
     readonly property color surfaceNegative: "#ff8a7a"
+    // Buttons that go back or leave, beside the accent-coloured main action.
+    readonly property color buttonNeutral: "#4b5566"
 
     // Taken from photos in warm indoor light, then shifted towards blue.
     readonly property color plotYellow: "#eec94c"

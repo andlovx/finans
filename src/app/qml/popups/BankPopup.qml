@@ -48,12 +48,7 @@ Popup {
     padding: 0
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-    background: Rectangle {
-        radius: 10
-        color: Theme.surface
-        border.color: Theme.surfaceBorder
-        border.width: 3
-    }
+    background: DialogBackground {}
 
     contentItem: ColumnLayout {
         spacing: 0
@@ -319,8 +314,6 @@ Popup {
         font.pixelSize: 13
         padding: 6
         tint: Theme.arrowGreen
-        disabledColor: Theme.surfaceRaised
-        disabledTextColor: Theme.surfaceTextDim
     }
 
     component OfferRow: RowLayout {

@@ -213,15 +213,12 @@ Page {
         onAccepted: Qt.quit()
     }
 
-    Rectangle {
+    DialogBackground {
         anchors.centerIn: parent
         visible: GameController.phase === "gameOver"
         width: 420
         height: 160
-        radius: 10
-        color: Theme.paper
-        border.color: Theme.accent
-        border.width: 4
+        accent: Theme.accent
         Column {
             anchors.centerIn: parent
             spacing: 12

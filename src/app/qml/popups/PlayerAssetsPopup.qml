@@ -64,11 +64,7 @@ Popup {
 
     readonly property color playerColor: popup.a.marker ? GameController.markerColor(popup.a.marker) : Theme.surfaceBorder
 
-    background: Rectangle {
-        radius: 10
-        color: Theme.surface
-        border.color: Theme.surfaceBorder
-        border.width: 3
+    background: DialogBackground {
         // The popup is not modal, so presses on it also reach the board below,
         // whose DragHandler would take over the drag and pan the board. Hold on
         // to presses, and wheel events the content does not use.

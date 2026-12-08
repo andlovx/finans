@@ -35,12 +35,7 @@ Popup {
     padding: 0
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-    background: Rectangle {
-        radius: 10
-        // Nearly opaque: this is a lot of text to read.
-        color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.98)
-        border.color: Theme.surfaceBorder
-    }
+    background: DialogBackground { opaque: true } // a lot of text to read
 
     contentItem: ColumnLayout {
         spacing: 0
