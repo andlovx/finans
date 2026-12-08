@@ -935,8 +935,9 @@ private slots:
         QTest::addColumn<QString>("level");
         QTest::addColumn<quint32>("seed");
         for (const QString &level : ai::levelIds()) {
-            // Hard looks ahead and is slow in a debug build: one game.
-            const QList<quint32> seeds = level == QLatin1StringView("hard") ? QList<quint32>{5u} : QList<quint32>{5u, 23u, 1000u};
+            // Hard and Expert look ahead and are slow in a debug build: one game, one seat.
+            const bool slow = level == QLatin1StringView("hard") || level == QLatin1StringView("expert");
+            const QList<quint32> seeds = slow ? QList<quint32>{5u} : QList<quint32>{5u, 23u, 1000u};
             for (quint32 seed : seeds)
                 QTest::addRow("%s, seed %u", qPrintable(level), seed) << level << seed;
         }
@@ -951,9 +952,11 @@ private slots:
         Rules rules;
         auto e = GameEngine::createDefault(rules, seed);
         QList<std::shared_ptr<ai::AiStrategy>> bots;
+        // The slow levels that look ahead take one seat, Normal the others.
+        const bool slow = *l == ai::Level::Hard || *l == ai::Level::Expert;
         for (int i = 0; i < 3; ++i) {
             e->addPlayer(QStringLiteral("P%1").arg(i), QStringLiteral("car_blue"), true);
-            bots.append(ai::createAi(*l, seed + static_cast<quint32>(i)));
+            bots.append(ai::createAi(slow && i > 0 ? ai::Level::Normal : *l, seed + static_cast<quint32>(i)));
         }
         e->start();
         for (int n = 0; n < 50000 && e->state().phase != Phase::GameOver; ++n) {
@@ -1135,6 +1138,41 @@ private slots:
         QVERIFY(v >= 0.0f && v <= 1.0f);
     }
 
+    // Looking ahead over the dice (Expert) also plays only legal commands
+    // and leaves the game it looks at untouched.
+    void lookaheadLeavesTheGameAlone()
+    {
+        Rules rules;
+        auto e = GameEngine::createDefault(rules, 31);
+        for (const char *name : {"Anna", "Bertil", "Cecilia"})
+            e->addPlayer(QString::fromLatin1(name), QStringLiteral("car_blue"), true);
+        e->start();
+        const ai::FeatureEncoder encoder(*e);
+        auto net = std::make_shared<const ai::ValueNetwork>(encoder.size(), 8, 6);
+        ai::NeuralAi::Options o;
+        o.lookahead = 3;
+        o.window = 1.0f; // play out the whole shortlist every time
+        ai::NeuralAi expert(net, o, 4, std::make_shared<ai::BasicAi>());
+        QCOMPARE(expert.name(), QStringLiteral("expert"));
+        ai::BasicAi basic;
+        for (int step = 0; step < 1500 && e->state().phase != Phase::GameOver; ++step) {
+            const PlayerId id = e->state().actor();
+            std::optional<Command> c;
+            if (id == 0) {
+                const QJsonObject before = e->state().toJson();
+                c = expert.decide(*e, id);
+                QCOMPARE(e->state().toJson(), before);
+            } else {
+                c = basic.decide(e->state(), e->board(), id);
+            }
+            QVERIFY(c.has_value());
+            const auto r = e->apply(*c);
+            QVERIFY2(r.ok, qPrintable(r.error));
+        }
+        const float v = expert.value(*e, 0);
+        QVERIFY(v >= 0.0f && v <= 1.0f);
+    }
+
     void levelIdsRoundTrip()
     {
         QCOMPARE(ai::levelIds().first(), QStringLiteral("easy"));
@@ -1142,6 +1180,9 @@ private slots:
             QCOMPARE(ai::toString(*ai::levelFromString(id)), id);
         QVERIFY(!ai::levelFromString(QStringLiteral("godlike")).has_value());
         QCOMPARE(ai::toString(ai::DefaultLevel), QStringLiteral("normal"));
+        // The bundled network makes the strongest levels available.
+        QCOMPARE(ai::levelIds(), (QStringList{QStringLiteral("easy"), QStringLiteral("normal"), QStringLiteral("hard"),
+                                              QStringLiteral("expert")}));
     }
 
     void basicAiPlaysWholeTurns_data()

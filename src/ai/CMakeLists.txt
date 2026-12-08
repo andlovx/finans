@@ -12,11 +12,17 @@ qt_add_library(finans_ai STATIC
 target_include_directories(finans_ai PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
 target_link_libraries(finans_ai PUBLIC finans_core)
 
-# The trained network of the Hard level (made by finans-train).
-if(EXISTS "${PROJECT_SOURCE_DIR}/resources/ai/hard.json")
+# The trained networks of the Hard and Expert levels (made by finans-train).
+set(FINANS_AI_NETWORKS "")
+foreach(level hard expert)
+    if(EXISTS "${PROJECT_SOURCE_DIR}/resources/ai/${level}.json")
+        list(APPEND FINANS_AI_NETWORKS "${PROJECT_SOURCE_DIR}/resources/ai/${level}.json")
+    endif()
+endforeach()
+if(FINANS_AI_NETWORKS)
     qt_add_resources(finans_ai "finans_ai_networks"
         PREFIX "/finans"
         BASE "${PROJECT_SOURCE_DIR}/resources"
-        FILES "${PROJECT_SOURCE_DIR}/resources/ai/hard.json"
+        FILES ${FINANS_AI_NETWORKS}
     )
 endif()

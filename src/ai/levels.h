@@ -11,20 +11,22 @@ namespace finans::ai {
 
 // How well a computer player plays. Easy makes careless mistakes, Normal is
 // the rule-based BasicAi, Hard looks one command ahead with a trained value
-// network (resources/ai/hard.json, made by finans-train).
-enum class Level { Easy, Normal, Hard };
+// network (resources/ai/hard.json, made by finans-train), Expert also plays
+// its best few commands out over the dice (resources/ai/expert.json, else
+// Hard's network).
+enum class Level { Easy, Normal, Hard, Expert };
 
 // The levels a player can choose now, weakest first, as their ids ("easy",
-// ...). Hard is only there when its network has been loaded.
+// ...). Hard and Expert are only there when a network has been loaded.
 QStringList levelIds();
 QString toString(Level level);
 // std::nullopt for an unknown id or a level that is not available.
 std::optional<Level> levelFromString(const QString &id);
 inline constexpr Level DefaultLevel = Level::Normal;
 
-// The network Hard plays with: the bundled one unless another was set.
+// The network Hard or Expert plays with: the bundled one unless another was set.
 std::shared_ptr<const ValueNetwork> levelNetwork(Level level);
-// Plays Hard with this network instead (finans-arena, finans-train, tests);
+// Plays Hard or Expert with this network instead (finans-arena, finans-train, tests);
 // nullptr goes back to the bundled one.
 void setLevelNetwork(Level level, std::shared_ptr<const ValueNetwork> network);
 

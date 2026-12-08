@@ -105,17 +105,23 @@ int main(int argc, char *argv[])
                                   QStringLiteral("n"), QString::number(QThread::idealThreadCount()));
     QCommandLineOption networkOpt(QStringLiteral("network"), QStringLiteral("Play Hard with this network file instead of the bundled one."),
                                   QStringLiteral("file"));
-    parser.addOptions({playersOpt, gamesOpt, seedOpt, diceOpt, maxOpt, threadsOpt, networkOpt});
+    QCommandLineOption expertOpt(QStringLiteral("expert-network"), QStringLiteral("Play Expert with this network file instead of the bundled one."),
+                                 QStringLiteral("file"));
+    parser.addOptions({playersOpt, gamesOpt, seedOpt, diceOpt, maxOpt, threadsOpt, networkOpt, expertOpt});
     parser.process(app);
 
-    if (parser.isSet(networkOpt)) {
+    const std::pair<const QCommandLineOption *, ai::Level> networkFiles[] = {{&networkOpt, ai::Level::Hard},
+                                                                            {&expertOpt, ai::Level::Expert}};
+    for (const auto &[opt, level] : networkFiles) {
+        if (!parser.isSet(*opt))
+            continue;
         QString error;
-        auto network = ai::ValueNetwork::load(parser.value(networkOpt), &error);
+        auto network = ai::ValueNetwork::load(parser.value(*opt), &error);
         if (!network) {
             std::fprintf(stderr, "%s\n", qPrintable(error));
             return 2;
         }
-        ai::setLevelNetwork(ai::Level::Hard, std::make_shared<const ai::ValueNetwork>(std::move(*network)));
+        ai::setLevelNetwork(level, std::make_shared<const ai::ValueNetwork>(std::move(*network)));
     }
 
     QList<ai::Level> levels;

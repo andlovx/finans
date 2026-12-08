@@ -5,6 +5,7 @@
 #include "ai/strategies/carelessai.h"
 #include "ai/strategies/neuralai.h"
 
+#include <QFile>
 #include <QMutex>
 
 namespace finans::ai {
@@ -14,22 +15,30 @@ struct Entry {
     Level level;
     const char *id;
 };
-constexpr Entry Levels[] = {{Level::Easy, "easy"}, {Level::Normal, "normal"}, {Level::Hard, "hard"}};
+constexpr Entry Levels[] = {{Level::Easy, "easy"}, {Level::Normal, "normal"}, {Level::Hard, "hard"}, {Level::Expert, "expert"}};
 
 QMutex networkMutex;
-std::shared_ptr<const ValueNetwork> hardNetwork;
-bool hardLoaded = false;
+// The networks of Hard and Expert, loaded when first asked for.
+struct Networks {
+    std::shared_ptr<const ValueNetwork> hard, expert;
+    bool hardLoaded = false, expertLoaded = false;
+} networks;
 
-// The bundled network, if it fits the features of the bundled game data.
-std::shared_ptr<const ValueNetwork> loadBundled()
+// A bundled network, if there is one and it fits the features of the game data.
+std::shared_ptr<const ValueNetwork> loadBundled(const QString &name)
 {
-    QString error;
-    auto network = ValueNetwork::load(QStringLiteral(":/finans/ai/hard.json"), &error);
-    if (!network)
+    const QString path = QStringLiteral(":/finans/ai/%1.json").arg(name);
+    if (!QFile::exists(path))
         return nullptr;
+    QString error;
+    auto network = ValueNetwork::load(path, &error);
+    if (!network) {
+        qWarning("%s: %s", qPrintable(path), qPrintable(error));
+        return nullptr;
+    }
     auto engine = GameEngine::createDefault(Rules(), 1);
     if (!engine || network->inputs() != FeatureEncoder(*engine).size()) {
-        qWarning("The Hard network does not fit the game data; Hard is not available");
+        qWarning("%s does not fit the game data", qPrintable(path));
         return nullptr;
     }
     return std::make_shared<const ValueNetwork>(std::move(*network));
@@ -37,29 +46,39 @@ std::shared_ptr<const ValueNetwork> loadBundled()
 
 bool available(Level level)
 {
-    return level != Level::Hard || levelNetwork(Level::Hard) != nullptr;
+    return (level != Level::Hard && level != Level::Expert) || levelNetwork(level) != nullptr;
 }
 } // namespace
 
 std::shared_ptr<const ValueNetwork> levelNetwork(Level level)
 {
-    if (level != Level::Hard)
+    if (level != Level::Hard && level != Level::Expert)
         return nullptr;
     QMutexLocker lock(&networkMutex);
-    if (!hardLoaded) {
-        hardNetwork = loadBundled();
-        hardLoaded = true;
+    if (!networks.hardLoaded) {
+        networks.hard = loadBundled(QStringLiteral("hard"));
+        networks.hardLoaded = true;
     }
-    return hardNetwork;
+    if (level == Level::Hard)
+        return networks.hard;
+    if (!networks.expertLoaded) {
+        networks.expert = loadBundled(QStringLiteral("expert"));
+        networks.expertLoaded = true;
+    }
+    // Expert looks further ahead with Hard's network when it has none of its own.
+    return networks.expert ? networks.expert : networks.hard;
 }
 
 void setLevelNetwork(Level level, std::shared_ptr<const ValueNetwork> network)
 {
-    if (level != Level::Hard)
-        return;
     QMutexLocker lock(&networkMutex);
-    hardNetwork = std::move(network);
-    hardLoaded = hardNetwork != nullptr;
+    if (level == Level::Hard) {
+        networks.hard = std::move(network);
+        networks.hardLoaded = networks.hard != nullptr;
+    } else if (level == Level::Expert) {
+        networks.expert = std::move(network);
+        networks.expertLoaded = networks.expert != nullptr;
+    }
 }
 
 QStringList levelIds()
@@ -99,6 +118,13 @@ std::shared_ptr<AiStrategy> createAi(Level level, quint32 seed)
         // The network improves on the rule-based player's moves.
         if (auto network = levelNetwork(Level::Hard))
             return std::make_shared<NeuralAi>(network, NeuralAi::Options{}, seed, std::make_shared<BasicAi>());
+        break;
+    case Level::Expert:
+        if (auto network = levelNetwork(Level::Expert)) {
+            NeuralAi::Options o;
+            o.lookahead = 8;
+            return std::make_shared<NeuralAi>(network, o, seed, std::make_shared<BasicAi>());
+        }
         break;
     case Level::Normal:
         break;

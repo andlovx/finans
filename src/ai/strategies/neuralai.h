@@ -3,6 +3,7 @@
 #include "ai/aistrategy.h"
 #include "ai/features.h"
 #include "ai/network.h"
+#include "ai/strategies/basicai.h"
 
 #include <QRandomGenerator>
 
@@ -24,6 +25,13 @@ namespace finans::ai {
 // With a guide (the rule-based player) it plays the guide's command unless
 // another looks better by a margin: the network then only has to improve on
 // sound play where it is sure, and need not judge every odd line well.
+//
+// With `lookahead` > 0 (the Expert level) it then looks further over the
+// dice: the few commands that rate best, and the guide's, are each played
+// out that many times with random throws, everyone continuing as the
+// rule-based player until this player's next turn, and the network rates
+// where they end up. All commands share the same throws, so the comparison
+// is fair.
 class NeuralAi : public AiStrategy
 {
 public:
@@ -35,12 +43,16 @@ public:
         // With a guide (a rule-based player), play what the guide would
         // unless a command looks better by more than this margin.
         float guideMargin = 0.03f;
+        int lookahead = 0;            // play-outs per shortlisted command
+        int shortlist = 3;            // commands played out, besides the guide's
+        float lookaheadMargin = 0.01f; // the guide margin after playing out
+        float window = 0.05f;         // only commands rated this close to the best are played out
     };
 
     NeuralAi(std::shared_ptr<const ValueNetwork> network, Options options, quint32 seed,
              std::shared_ptr<AiStrategy> guide = nullptr);
 
-    QString name() const override { return QStringLiteral("neural"); }
+    QString name() const override { return m_options.lookahead > 0 ? QStringLiteral("expert") : QStringLiteral("neural"); }
     std::optional<Command> decide(const GameEngine &engine, PlayerId self) override;
     // Without the engine it cannot look ahead.
     std::optional<Command> decide(const GameState &, const Board &, PlayerId) override { return std::nullopt; }
@@ -63,6 +75,7 @@ private:
     };
 
     float judge(const GameEngine &engine, PlayerId self, const Command &cmd);
+    float playOut(const GameEngine &engine, PlayerId self, const Command &cmd, quint32 seed);
 
     std::shared_ptr<const ValueNetwork> m_network;
     std::shared_ptr<AiStrategy> m_guide;
@@ -70,6 +83,7 @@ private:
     QRandomGenerator m_rng;
     std::unique_ptr<FeatureEncoder> m_encoder;
     TurnMemory m_turn;
+    BasicAi m_rollout;
 };
 
 } // namespace finans::ai

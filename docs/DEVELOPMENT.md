@@ -61,11 +61,12 @@ record. For example, to list the event types of a game: `jq -r 'select(.kind=="e
 
 ## Computer players and the arena
 
-A computer player has a level: `easy` (BasicAi with careless slips), `normal` (BasicAi)
-or `hard` (NeuralAi, a trained value network). `ai::createAi()` in `src/ai/levels.cpp`
-makes the strategy for a level; the strategies live in `src/ai/strategies`. Hard is only
-offered when its network, `resources/ai/hard.json`, is built in. To see how the levels
-compare, play them against each other:
+A computer player has a level: `easy` (BasicAi with careless slips), `normal` (BasicAi),
+`hard` (NeuralAi, a trained value network) or `expert` (NeuralAi looking ahead over the
+dice). `ai::createAi()` in `src/ai/levels.cpp` makes the strategy for a level; the
+strategies live in `src/ai/strategies`. Hard and Expert are only offered when their
+networks, `resources/ai/hard.json` and `expert.json`, are built in (Expert falls back to
+Hard's network). To see how the levels compare, play them against each other:
 
 ```
 build/debug/src/arena/finans-arena --players easy,normal,normal --games 2000
@@ -83,7 +84,7 @@ few representative amounts for bids and the bank). `ai::FeatureEncoder` turns a 
 into a fixed-length list of numbers seen from one player, the input of a neural network.
 In Release, copying, applying a command and encoding the result takes about 25 µs.
 
-### The Hard level and finans-train
+### Hard, Expert and finans-train
 
 `ai::ValueNetwork` is a small network (the features, 64 tanh units, a sigmoid) that
 estimates a player's chance of winning from a position. `NeuralAi` tries every legal
@@ -93,6 +94,15 @@ by a margin (0.03): the network only has to improve on sound play where it is su
 need not judge every odd line well. Business has to beat rolling or ending the turn by a
 little, at most 12 business commands are made in a turn, and a mortgage, redemption,
 deposit or withdrawal is never undone in the same turn, so it cannot go round in circles.
+
+Expert also looks over the dice. Of the commands within 0.05 of the best rating it takes
+the best three and BasicAi's command, and plays each out eight times: random throws,
+everyone continuing as BasicAi until Expert is about to throw again. The network rates
+where each play-out ends, and all commands share the same throws. Expert keeps BasicAi's
+command unless another averages 0.01 better. A move takes 1–2 ms in Release, about 20 ms
+in a debug build. Its network is Hard's trained longer (see below). Neither part is
+enough alone: the longer-trained network without the look-ahead only ties Hard (49.5 %),
+and the look-ahead with Hard's network wins 54 %.
 
 `finans-train` trains a network by self-play with TD(λ): each iteration plays a batch of
 2–4 player games in parallel (most seats the network, a quarter rule-based), records the
@@ -112,13 +122,28 @@ build/release/src/arena/finans-arena --players hard,normal --games 2000 --thread
 `--help` lists the other settings (games per iteration, λ, learning rate, exploration,
 threads, seed). With 16 threads the two runs above take about an hour; copy the result to
 `resources/ai/hard.json` and rebuild. The bundled network was trained exactly that way.
-Arena results on fresh seeds (2 dice):
+Expert's network went on from it with a lower learning rate and larger batches
+(45 minutes), then went to `resources/ai/expert.json`:
 
-| Players | Games | Hard | Normal |
-| --- | --- | --- | --- |
-| hard, normal | 2 000 | 65.3 % ± 2.1 | 34.4 % ± 2.1 |
-| hard, normal, normal | 3 000 | 48.6 % ± 1.8 | 25.7 % and 25.0 % |
-| hard, hard, normal, normal | 2 000 | 32.7 % and 34.5 % | 15.2 % and 17.0 % |
+```
+build/release/src/train/finans-train --init resources/ai/hard.json --iterations 120 --games 128 \
+      --lr 0.005 --eval-games 400 --seed 7 --out expert.json
+build/release/src/arena/finans-arena --players expert,hard --games 1500 --threads 16 --expert-network expert.json
+```
+
+Arena results on fresh seeds (2 dice, win rate with 95 % margin):
+
+| Players | Games | Results |
+| --- | --- | --- |
+| hard, normal | 2 000 | Hard 65.3 % ± 2.1, Normal 34.4 % |
+| hard, normal, normal | 3 000 | Hard 48.6 % ± 1.8, Normal 25.7 % and 25.0 % |
+| hard, hard, normal, normal | 2 000 | Hard 32.7 % and 34.5 %, Normal 15.2 % and 17.0 % |
+| expert, normal | 1 000 | Expert 74.5 % ± 2.7, Normal 25.1 % |
+| expert, normal, normal | 1 000 | Expert 62.9 % ± 3.0, Normal 20.0 % and 16.7 % |
+| expert, hard | 1 500 | Expert 58.2 % ± 2.5, Hard 41.5 % |
+| expert, hard, normal | 1 000 | Expert 51.1 % ± 3.1, Hard 35.0 %, Normal 12.1 % |
+
+For comparison, Easy wins 41 % heads-up against Normal.
 
 ## Repository layout
 
@@ -126,12 +151,12 @@ Arena results on fresh seeds (2 dice):
 src/core     rules engine, board/cards/securities data model (no GUI, no network)
 src/net      framing, connections, client, LAN discovery
 src/ai       computer players: strategy interface, skill levels, the AI driver, features
-src/ai/strategies  the strategies themselves (rule-based BasicAi, CarelessAi for Easy, NeuralAi for Hard)
+src/ai/strategies  the strategies themselves (rule-based BasicAi, CarelessAi for Easy, NeuralAi for Hard and Expert)
 src/server   GameServer (used in-process by the app and by finans-server)
 src/arena    finans-arena: plays computer levels against each other
-src/train    finans-train: trains the Hard level's network by self-play
+src/train    finans-train: trains the networks of Hard and Expert by self-play
 src/app      QML client: GameController bridge, board layout, QML UI
-resources    board/cards/rules data (JSON), marker and building artwork (SVG), the AI network
+resources    board/cards/rules data (JSON), marker and building artwork (SVG), the AI networks
 tests        Qt Test unit and integration tests
 tools        generators for marker SVGs and Swedish translations
 docs         development, architecture, protocol, glossary and rules transcription status

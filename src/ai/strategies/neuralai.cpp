@@ -1,5 +1,7 @@
 #include "ai/strategies/neuralai.h"
 
+#include <algorithm>
+
 namespace finans::ai {
 
 NeuralAi::NeuralAi(std::shared_ptr<const ValueNetwork> network, Options options, quint32 seed,
@@ -138,29 +140,102 @@ std::optional<Command> NeuralAi::decide(const GameEngine &engine, PlayerId self)
     if (m_options.explore > 0 && m_rng.generateDouble() < m_options.explore)
         return chosen(legal.at(static_cast<qsizetype>(m_rng.bounded(static_cast<quint32>(legal.size())))));
 
-    int best = -1;
-    float bestValue = -1;
-    for (int i = 0; i < legal.size(); ++i) {
-        const Command &cmd = legal.at(i);
+    struct Scored {
+        Command cmd;
+        float value; // with the preference for moving on
+    };
+    QList<Scored> scored;
+    for (const Command &cmd : std::as_const(legal)) {
         float v = judge(engine, self, cmd);
         if (v < 0)
             continue;
         // Moving on wins unless business is clearly better.
         if (isMoveOn(cmd.type))
             v += m_options.margin;
-        if (best < 0 || v > bestValue) {
-            bestValue = v;
-            best = i;
-        }
+        scored.append({cmd, v});
     }
+    if (scored.isEmpty())
+        return chosen(legal.constFirst());
+    std::stable_sort(scored.begin(), scored.end(), [](const Scored &a, const Scored &b) { return a.value > b.value; });
+
+    std::optional<Command> guided;
+    float guidedValue = -1;
     if (m_guide) {
         if (const auto g = m_guide->decide(s, engine.board(), self)) {
             const float v = judge(engine, self, *g);
-            if (v >= 0 && (best < 0 || bestValue <= v + m_options.guideMargin + (isMoveOn(g->type) ? m_options.margin : 0)))
-                return chosen(*g);
+            if (v >= 0) {
+                guided = g;
+                guidedValue = v + (isMoveOn(g->type) ? m_options.margin : 0);
+            }
         }
     }
-    return chosen(legal.at(std::max(best, 0)));
+
+    if (m_options.lookahead > 0) {
+        // The shortlist: the best few, and the guide's command first.
+        QList<Command> shortlist;
+        const auto same = [](const Command &a, const Command &b) { return a.type == b.type && a.args == b.args; };
+        if (guided)
+            shortlist.append(*guided);
+        const float top = std::max(scored.constFirst().value, guidedValue);
+        for (const Scored &c : std::as_const(scored)) {
+            if (shortlist.size() >= m_options.shortlist + (guided ? 1 : 0) || c.value < top - m_options.window)
+                break;
+            if (std::none_of(shortlist.cbegin(), shortlist.cend(), [&](const Command &x) { return same(x, c.cmd); }))
+                shortlist.append(c.cmd);
+        }
+        if (shortlist.size() == 1)
+            return chosen(shortlist.constFirst());
+        std::vector<quint32> seeds(static_cast<std::size_t>(m_options.lookahead));
+        for (quint32 &seed : seeds)
+            seed = m_rng.generate();
+        int best = -1;
+        float bestValue = -1;
+        float guideValue = -1;
+        for (int i = 0; i < shortlist.size(); ++i) {
+            const Command &cmd = shortlist.at(i);
+            float total = 0;
+            for (quint32 seed : seeds)
+                total += std::max(0.0f, playOut(engine, self, cmd, seed));
+            float v = total / static_cast<float>(seeds.size());
+            if (isMoveOn(cmd.type))
+                v += m_options.margin;
+            if (guided && i == 0)
+                guideValue = v;
+            if (best < 0 || v > bestValue) {
+                bestValue = v;
+                best = i;
+            }
+        }
+        if (guided && bestValue <= guideValue + m_options.lookaheadMargin)
+            return chosen(*guided);
+        return chosen(shortlist.at(best));
+    }
+
+    if (guided && scored.constFirst().value <= guidedValue + m_options.guideMargin)
+        return chosen(*guided);
+    return chosen(scored.constFirst().cmd);
+}
+
+// Plays `cmd` and then the game on, everyone as the rule-based player, until
+// it is this player's turn to throw again; the value there. -1 when refused.
+float NeuralAi::playOut(const GameEngine &engine, PlayerId self, const Command &cmd, quint32 seed)
+{
+    auto copy = engine.clone(seed, self);
+    if (!copy->apply(cmd).ok)
+        return -1;
+    const int startTurn = engine.state().turn;
+    for (int step = 0; step < 400; ++step) {
+        const GameState &s = copy->state();
+        if (s.phase == Phase::GameOver || s.players[static_cast<std::size_t>(self)].bankrupt)
+            break;
+        if (s.turn > startTurn && s.phase == Phase::AwaitRoll && s.currentPlayerId() == self)
+            break;
+        const PlayerId id = s.actor();
+        const auto next = m_rollout.decide(s, copy->board(), id);
+        if (!next || !copy->apply(*next).ok)
+            break;
+    }
+    return value(*copy, self);
 }
 
 } // namespace finans::ai
