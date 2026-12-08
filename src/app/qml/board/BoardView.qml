@@ -316,5 +316,5 @@ Item {
     }
 
     // Square details on click
-    SquareInfoPopup { id: squareInfo }
+    SquareInfoPopup { id: squareInfo; parent: view } // at the board's corner
 }

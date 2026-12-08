@@ -42,7 +42,7 @@ Page {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 24
+            anchors.margins: Theme.dialogPadding
             spacing: 12
 
             Text {

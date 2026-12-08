@@ -14,14 +14,14 @@ Dialog {
     background: DialogBackground {}
     header: Label {
         text: dialog.title
-        padding: 20
+        padding: Theme.dialogPadding
         bottomPadding: 6
         font.pixelSize: 19
         font.bold: true
         color: Theme.surfaceText
     }
     footer: DialogButtonBox {
-        padding: 16
+        padding: Theme.dialogPadding
         spacing: 10
         background: null
         FinansButton {

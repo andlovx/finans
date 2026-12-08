@@ -14,7 +14,7 @@ Page {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 24
+            anchors.margins: Theme.dialogPadding
             spacing: 10
 
             Text { text: qsTr("Lobby"); font.pixelSize: 30; font.bold: true; color: Theme.surfaceText }

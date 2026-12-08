@@ -159,6 +159,12 @@ panels of the start pages (main menu, new game, join, lobby).
   (`Theme.surface`) with rounded corners and a 3-pixel border. The border is
   `Theme.surfaceBorder`, or a player's colour when the dialog belongs to a player, or
   the accent for the winner. `opaque: true` for long text (the rules).
+- **Base:** a popup is a `controls/FinansDialog.qml`. It puts the content in a column
+  inside the frame, with `Theme.dialogPadding` (24 px) all round. It also draws the
+  header: an optional picture (a player's marker), the title, a subtitle, an optional
+  badge, a close button (`closable`) and a rule in the `accent` colour. Its children go
+  below the header. It is centred and modal unless told otherwise (`centred`, `modal`,
+  `draggable`). The start pages' panels use the same padding.
 - **Text:** `Theme.surfaceText` (light) and `Theme.surfaceTextDim`; problems in
   `Theme.surfaceNegative`. No dark text on light paper.
 - **Buttons:** `FinansButton`. The main action uses the accent, going back or leaving
