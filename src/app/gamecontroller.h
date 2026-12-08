@@ -227,6 +227,12 @@ private:
     // The deed that applies to a square: Koncernen's for 41–43 while it is owned.
     const finans::Deed *deedAt(int square) const;
     QString deedName(const finans::Deed *deed) const;
+    // What a plot is worth: its price, and the building's cost if built on.
+    finans::Money plotValue(int square) const;
+    // Everything a player has, as the assets popup totals it: cash, deposit,
+    // plots and buildings at cost, shares and bonds at face value, less loans
+    // and bills.
+    finans::Money netWorth(const finans::Player &p) const;
     // A computer player's level from the lobby seats: level, levelName, levelRank (1-4).
     void addLevel(QVariantMap &map, int id, bool ai) const;
     QString cardTitle(const QString &id) const;

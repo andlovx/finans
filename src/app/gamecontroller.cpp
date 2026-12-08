@@ -486,6 +486,7 @@ QVariantMap GameController::player(int id) const
         {QStringLiteral("bonds"), static_cast<int>(p->bonds.size())},
         {QStringLiteral("permits"), p->permits.join(QStringLiteral(", "))},
         {QStringLiteral("properties"), owned},
+        {QStringLiteral("total"), static_cast<double>(netWorth(*p))},
     };
     addLevel(map, id, p->ai);
     return map;
@@ -515,6 +516,31 @@ QString GameController::rulesText() const
     return doc.toHtml();
 }
 
+Money GameController::plotValue(int number) const
+{
+    const Square &sq = m_board.square(number);
+    const Deed *deed = deedAt(number);
+    const bool built = m_state.buildings.value(number, 0) > 0 && deed;
+    // Koncernen's price covers its three plots.
+    const bool group = deed && deed->kind == QLatin1StringView("group");
+    const Money price = group ? deed->price.value_or(0) / qMax<qsizetype>(1, deed->squares.size()) : sq.price;
+    return price + (built ? deed->buildCost : 0);
+}
+
+Money GameController::netWorth(const Player &p) const
+{
+    Money total = p.cash + p.deposit - p.bill - p.billDue;
+    for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
+        if (it.value() == p.id && it.key() >= 1 && it.key() <= m_board.size())
+            total += plotValue(it.key()) - m_state.mortgages.value(it.key(), 0);
+    }
+    for (const StockType &t : m_securities.stocks)
+        total += p.stocks.contains(t.id) ? t.face : 0;
+    for (const BondType &t : m_securities.bonds)
+        total += p.bonds.contains(t.id) ? t.face : 0;
+    return total;
+}
+
 QVariantMap GameController::assets(int id) const
 {
     const Player *p = m_state.findPlayer(id);
@@ -523,7 +549,7 @@ QVariantMap GameController::assets(int id) const
     const bool sv = m_language == QLatin1StringView("sv");
 
     QVariantList plots;
-    Money plotValue = 0;
+    Money plotTotal = 0;
     Money loanTotal = 0;
     for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
         if (it.value() != id || it.key() < 1 || it.key() > m_board.size())
@@ -531,12 +557,10 @@ QVariantMap GameController::assets(int id) const
         const Square &sq = m_board.square(it.key());
         const Deed *deed = deedAt(sq.number);
         const bool built = m_state.buildings.value(sq.number, 0) > 0 && deed;
-        // Koncernen's price covers its three plots.
         const bool group = deed && deed->kind == QLatin1StringView("group");
-        const Money price = group ? deed->price.value_or(0) / qMax<qsizetype>(1, deed->squares.size()) : sq.price;
-        const Money value = price + (built ? deed->buildCost : 0);
+        const Money value = plotValue(sq.number);
         const Money loan = m_state.mortgages.value(sq.number, 0);
-        plotValue += value;
+        plotTotal += value;
         loanTotal += loan;
         plots.append(QVariantMap{
             {QStringLiteral("number"), sq.number},
@@ -606,12 +630,11 @@ QVariantMap GameController::assets(int id) const
         {QStringLiteral("plots"), plots},
         {QStringLiteral("stocks"), stocks},
         {QStringLiteral("bonds"), bonds},
-        {QStringLiteral("plotValue"), static_cast<double>(plotValue)},
+        {QStringLiteral("plotValue"), static_cast<double>(plotTotal)},
         {QStringLiteral("stockValue"), static_cast<double>(stockValue)},
         {QStringLiteral("bondValue"), static_cast<double>(bondValue)},
         {QStringLiteral("loans"), static_cast<double>(loanTotal)},
-        {QStringLiteral("total"), static_cast<double>(p->cash + p->deposit + plotValue + stockValue + bondValue - loanTotal
-                                                      - p->bill - p->billDue)},
+        {QStringLiteral("total"), static_cast<double>(netWorth(*p))},
         {QStringLiteral("ai"), p->ai},
     };
     addLevel(map, id, p->ai);

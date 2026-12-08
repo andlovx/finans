@@ -297,10 +297,10 @@ Rectangle {
                         }
                     }
                     Text {
-                        text: GameController.formatMoney(card.p.cash || 0)
+                        text: GameController.formatMoney(card.p.total || 0)
                         font.pixelSize: 15
                         font.bold: true
-                        color: (card.p.cash || 0) < 0 ? Theme.surfaceNegative : Theme.surfaceText
+                        color: (card.p.total || 0) < 0 ? Theme.surfaceNegative : Theme.surfaceText
                     }
                 }
             }
