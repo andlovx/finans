@@ -1,5 +1,6 @@
 build/
 build-*/
+/scratch/
 *.user
 *.autosave
 .qtcreator/
