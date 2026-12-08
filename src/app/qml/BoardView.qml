@@ -310,12 +310,49 @@ Item {
                     sq: modelData
                     owner: GameController.owners[modelData.number] !== undefined ? GameController.owners[modelData.number] : -1
                     ownerColor: owner >= 0 && GameController.players[owner] ? GameController.players[owner].color : "transparent"
-                    built: GameController.buildings[modelData.number] !== undefined
                     mortgaged: GameController.mortgages[modelData.number] !== undefined
                     pool: GameController.pools[modelData.number] || 0
                     highlighted: hovered || GameController.pendingSquare === modelData.number
                     onActivated: (n) => squareInfo.showSquare(n)
                     onFocusRequested: (n) => view.focusSquare(n)
+                }
+            }
+
+            // A house, shop or factory stands on the plot: a mark at the corner
+            // of the plot's label, reaching onto the next square. Drawn after
+            // all squares so that no square covers it.
+            Repeater {
+                model: view.squareData
+                Item {
+                    id: built
+                    required property var modelData
+                    readonly property int owner: GameController.owners[modelData.number] !== undefined ? GameController.owners[modelData.number] : -1
+                    visible: GameController.buildings[modelData.number] !== undefined
+                    // The square's label box, in board units.
+                    width: modelData.labelWidth
+                    height: modelData.labelHeight
+                    x: modelData.labelX - width / 2
+                    y: modelData.labelY - height / 2
+                    rotation: modelData.labelRotation
+                    Shape {
+                        id: mark
+                        readonly property real u: Math.max(12, Math.min(built.width, built.height) * 0.38)
+                        width: u
+                        height: u
+                        x: built.width - u * 0.55
+                        y: -u * 0.45
+                        ShapePath {
+                            fillColor: built.owner >= 0 && GameController.players[built.owner] ? GameController.players[built.owner].color : "transparent"
+                            strokeColor: Theme.paper
+                            strokeWidth: 1.5
+                            joinStyle: ShapePath.MiterJoin
+                            PathPolyline {
+                                readonly property real u: mark.u
+                                path: [Qt.point(0, u * 0.45), Qt.point(u * 0.5, 0), Qt.point(u, u * 0.45), Qt.point(u * 0.85, u * 0.45),
+                                       Qt.point(u * 0.85, u), Qt.point(u * 0.15, u), Qt.point(u * 0.15, u * 0.45), Qt.point(0, u * 0.45)]
+                            }
+                        }
+                    }
                 }
             }
 

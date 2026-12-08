@@ -9,7 +9,6 @@ Shape {
     required property var sq
     property int owner: -1
     property color ownerColor: "transparent"
-    property bool built: false
     property bool mortgaged: false // rule c: the deed is turned face down
     property double pool: 0 // rule g: entrance money waiting on an amusement place
     property bool highlighted: false
@@ -101,29 +100,6 @@ Shape {
                 font.pixelSize: Math.max(5, Math.min(12, parent.width * 0.16))
                 font.bold: true
                 color: Theme.paper
-            }
-        }
-
-        // A house, shop or factory stands on the plot.
-        Shape {
-            id: buildingMark
-            visible: root.built
-            z: 1 // above the owner frame
-            readonly property real u: Math.max(12, Math.min(label.width, label.height) * 0.38)
-            width: u
-            height: u
-            x: label.width - u * 0.55
-            y: -u * 0.45
-            ShapePath {
-                fillColor: root.ownerColor
-                strokeColor: Theme.paper
-                strokeWidth: 1.5
-                joinStyle: ShapePath.MiterJoin
-                PathPolyline {
-                    readonly property real u: buildingMark.u
-                    path: [Qt.point(0, u * 0.45), Qt.point(u * 0.5, 0), Qt.point(u, u * 0.45), Qt.point(u * 0.85, u * 0.45),
-                           Qt.point(u * 0.85, u), Qt.point(u * 0.15, u), Qt.point(u * 0.15, u * 0.45), Qt.point(0, u * 0.45)]
-                }
             }
         }
 
