@@ -146,6 +146,7 @@ Page {
                     }
                     KeyMenuItem {
                         text: qsTr("3D pieces")
+                        key: "M"
                         checkable: true
                         // Without a 3D graphics API there are only pictures.
                         enabled: GraphicsInfo.api !== GraphicsInfo.Software
@@ -300,6 +301,11 @@ Page {
     Shortcut { sequence: "5"; onActivated: boardView.setMode("fill") }
     Shortcut { sequence: "P"; onActivated: sidePanel.compact = !sidePanel.compact }
     Shortcut { sequence: "D"; onActivated: screen.docked = !screen.docked }
+    Shortcut {
+        sequence: "M"
+        enabled: boardView.GraphicsInfo.api !== GraphicsInfo.Software
+        onActivated: boardView.pieces3D = !boardView.pieces3D
+    }
     Shortcut { sequence: "G"; onActivated: boardView.glossyPieces = !boardView.glossyPieces }
     Shortcut { sequence: "T"; enabled: !boardView.fill; onActivated: boardView.tiltWanted = !boardView.tiltWanted }
     Shortcut { sequence: "+"; onActivated: boardView.zoomBy(1.25, boardView.width / 2, boardView.height / 2) }
