@@ -1231,22 +1231,22 @@
 <context>
     <name>GameScreen</name>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="248"/>
+        <location filename="../qml/pages/GameScreen.qml" line="261"/>
         <source>Overview</source>
         <translation>Översikt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="249"/>
+        <location filename="../qml/pages/GameScreen.qml" line="262"/>
         <source>Follow</source>
         <translation>Följ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="250"/>
+        <location filename="../qml/pages/GameScreen.qml" line="263"/>
         <source>Director</source>
         <translation>Regi</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="251"/>
+        <location filename="../qml/pages/GameScreen.qml" line="264"/>
         <source>Free</source>
         <translation>Fri</translation>
     </message>
@@ -1255,7 +1255,7 @@
         <translation type="vanished">Kortkommando: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="137"/>
+        <location filename="../qml/pages/GameScreen.qml" line="140"/>
         <source>Tilt</source>
         <translation>Luta</translation>
     </message>
@@ -1264,48 +1264,53 @@
         <translation type="vanished">Kortkommando: T</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="96"/>
-        <location filename="../qml/pages/GameScreen.qml" line="97"/>
+        <location filename="../qml/pages/GameScreen.qml" line="99"/>
+        <location filename="../qml/pages/GameScreen.qml" line="100"/>
         <source>Menu</source>
         <translation>Meny</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="125"/>
+        <location filename="../qml/pages/GameScreen.qml" line="128"/>
         <source>View</source>
         <translation>Visa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="252"/>
+        <location filename="../qml/pages/GameScreen.qml" line="265"/>
         <source>Fill window</source>
         <translation>Fyll fönstret</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="145"/>
+        <location filename="../qml/pages/GameScreen.qml" line="156"/>
         <source>Glossy pieces</source>
         <translation>Blanka pjäser</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="127"/>
+        <location filename="../qml/pages/GameScreen.qml" line="130"/>
         <source>Camera: %1</source>
         <translation>Kamera: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="156"/>
+        <location filename="../qml/pages/GameScreen.qml" line="148"/>
+        <source>3D pieces</source>
+        <translation>3D-pjäser</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/GameScreen.qml" line="167"/>
         <source>Window</source>
         <translation>Fönster</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="158"/>
+        <location filename="../qml/pages/GameScreen.qml" line="169"/>
         <source>Narrow side panel</source>
         <translation>Smal sidopanel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="165"/>
+        <location filename="../qml/pages/GameScreen.qml" line="176"/>
         <source>Dock side panel</source>
         <translation>Docka sidopanelen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="172"/>
+        <location filename="../qml/pages/GameScreen.qml" line="183"/>
         <source>Full screen</source>
         <translation>Helskärm</translation>
     </message>
@@ -1314,27 +1319,27 @@
         <translation type="vanished">Språk</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="181"/>
+        <location filename="../qml/pages/GameScreen.qml" line="192"/>
         <source>Rules</source>
         <translation>Regler</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="187"/>
+        <location filename="../qml/pages/GameScreen.qml" line="198"/>
         <source>Language: %1</source>
         <translation>Språk: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="194"/>
+        <location filename="../qml/pages/GameScreen.qml" line="205"/>
         <source>Leave game…</source>
         <translation>Lämna spelet…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="198"/>
+        <location filename="../qml/pages/GameScreen.qml" line="209"/>
         <source>Quit</source>
         <translation>Avsluta</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="307"/>
+        <location filename="../qml/pages/GameScreen.qml" line="320"/>
         <source>Leave the game?</source>
         <translation>Lämna spelet?</translation>
     </message>
@@ -1343,12 +1348,12 @@
         <translation type="vanished">Avsluta Finans?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="325"/>
+        <location filename="../qml/pages/GameScreen.qml" line="338"/>
         <source>%1 wins!</source>
         <translation>%1 vinner!</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="332"/>
+        <location filename="../qml/pages/GameScreen.qml" line="345"/>
         <source>Back to menu</source>
         <translation>Till menyn</translation>
     </message>

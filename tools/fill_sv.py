@@ -176,6 +176,7 @@ SV = {
     "Easy": "Lätt",
     "Normal": "Normal",
     "Hard": "Svår",
+    "3D pieces": "3D-pjäser",
     "Window": "Fönster",
     "Camera: %1": "Kamera: %1",
     "Language: %1": "Språk: %1",

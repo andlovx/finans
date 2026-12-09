@@ -22,7 +22,10 @@ Item {
     // The pieces are drawn in 3D (Marker3D), or as pictures of their 3D
     // models without a 3D graphics API (the software renderer).
     readonly property string kind: markerId.split("_")[0]
-    readonly property bool in3D: ["car", "train", "boat", "plane"].includes(kind) && GraphicsInfo.api !== GraphicsInfo.Software
+    // Pictures instead of 3D when asked for (the "3D pieces" setting).
+    property bool pictures: false
+    readonly property bool in3D: !pictures && ["car", "train", "boat", "plane"].includes(kind)
+                                 && GraphicsInfo.api !== GraphicsInfo.Software
     // Which way the piece faces, in degrees on the board: 0 right, 90 down.
     property real heading: 180
     // How far the board leans back, in degrees (as it animates). A 3D piece

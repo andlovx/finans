@@ -30,6 +30,7 @@ packaging, development aids and the repository layout.
 | Free | `4` | Drag to pan, scroll or pinch to zoom, double-click a square to zoom in on it. A minimap shows where you are |
 | Tilt | `T` | Leans the board back, like sitting at the table. Combines with any mode |
 | Glossy pieces | `G` | Polished pieces with crisp highlights, reflecting a room around them |
+| 3D pieces | | The car, train, boat and plane in 3D; turned off, pictures of them |
 
 `Space` rolls the dice when it is your turn. Click a square to see its details, or a player in
 the side panel to see everything they own.

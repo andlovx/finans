@@ -22,6 +22,7 @@ Page {
         property bool compactPanel: false
         property bool dockedPanel: true
         property bool glossyPieces: false
+        property bool pieces3D: true
     }
     Component.onCompleted: {
         if (!remember)
@@ -32,6 +33,7 @@ Page {
         sidePanel.compact = viewSettings.compactPanel
         screen.docked = viewSettings.dockedPanel
         boardView.glossyPieces = viewSettings.glossyPieces
+        boardView.pieces3D = viewSettings.pieces3D
     }
     Connections {
         target: boardView
@@ -39,6 +41,7 @@ Page {
         function onModeChanged() { viewSettings.mode = boardView.mode }
         function onTiltWantedChanged() { viewSettings.tilt = boardView.tiltWanted }
         function onGlossyPiecesChanged() { viewSettings.glossyPieces = boardView.glossyPieces }
+        function onPieces3DChanged() { viewSettings.pieces3D = boardView.pieces3D }
     }
     Connections {
         target: sidePanel
@@ -142,11 +145,19 @@ Page {
                         onTriggered: boardView.tiltWanted = checked
                     }
                     KeyMenuItem {
+                        text: qsTr("3D pieces")
+                        checkable: true
+                        // Without a 3D graphics API there are only pictures.
+                        enabled: GraphicsInfo.api !== GraphicsInfo.Software
+                        checked: boardView.pieces3D && enabled
+                        onTriggered: boardView.pieces3D = checked
+                    }
+                    KeyMenuItem {
                         text: qsTr("Glossy pieces")
                         key: "G"
                         checkable: true
                         // Only the 3D pieces can shine.
-                        enabled: GraphicsInfo.api !== GraphicsInfo.Software
+                        enabled: GraphicsInfo.api !== GraphicsInfo.Software && boardView.pieces3D
                         checked: boardView.glossyPieces
                         onTriggered: boardView.glossyPieces = checked
                     }

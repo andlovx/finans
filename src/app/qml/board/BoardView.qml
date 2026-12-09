@@ -31,6 +31,8 @@ Item {
     property bool tiltWanted: false
     // Polished 3D pieces.
     property bool glossyPieces: false
+    // The pieces in 3D, or as pictures of them.
+    property bool pieces3D: true
     // Darkens the board while something is shown over it (a card, a
     // player's assets, the winner).
     property bool dimmed: false
@@ -271,6 +273,7 @@ Item {
                     held: view.diceRolling
                     tiltAngle: tiltRotation.angle
                     glossy: view.glossyPieces
+                    pictures: !view.pieces3D
                     detail: view.shownZoom * Screen.devicePixelRatio
                     readonly property int modelPosition: p.position || 1
                     function placeAt(n) {
