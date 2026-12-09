@@ -35,7 +35,21 @@ the side panel to see everything they own.
 `F11` switches full screen on and off; to start in full screen, run `finans --fullscreen`.
 `F1` shows the rules of the original game, in Swedish or English (also in the main menu and the game menu).
 
-## Third-party assets
+## License
 
-The board print uses IBM Plex Sans Condensed (Bold and SemiBold), © IBM Corp., under the SIL Open
-Font License 1.1; see `resources/fonts/OFL.txt`.
+Finans is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version. See [LICENSE](LICENSE).
+
+That covers the source code and the project's own artwork: the drawings in
+`resources/pictures`, `resources/markers` and `resources/buildings`, and the board as
+drawn by the app. The following are not covered:
+
+- **Font.** The board print uses IBM Plex Sans Condensed (Bold and SemiBold), © IBM Corp.,
+  under the SIL Open Font License 1.1; see `resources/fonts/OFL.txt`.
+- **Material from the original game.** The rule sheet in `resources/rules` (the Swedish
+  text and its English translation), the card texts in
+  `resources/data/finanstidningen.json` and `resources/data/borstips.json`, and the
+  photo of the box cover in `docs/images/cover.jpg` reproduce the original 1950s
+  *Finans* game. They belong to its rights holders and are included only so the game
+  can be played as it was printed.
