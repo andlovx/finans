@@ -16,6 +16,7 @@ Page {
         category: "view"
         property string mode: "overview"
         property bool tilt: false
+        property bool compactPanel: false
     }
     Component.onCompleted: {
         if (!remember)
@@ -23,12 +24,18 @@ Page {
         if (["overview", "follow", "director", "free", "fill"].includes(viewSettings.mode))
             boardView.setMode(viewSettings.mode)
         boardView.tiltWanted = viewSettings.tilt
+        sidePanel.compact = viewSettings.compactPanel
     }
     Connections {
         target: boardView
         enabled: screen.remember
         function onModeChanged() { viewSettings.mode = boardView.mode }
         function onTiltWantedChanged() { viewSettings.tilt = boardView.tiltWanted }
+    }
+    Connections {
+        target: sidePanel
+        enabled: screen.remember
+        function onCompactChanged() { viewSettings.compactPanel = sidePanel.compact }
     }
 
     RowLayout {
@@ -39,8 +46,23 @@ Page {
             id: boardView
             Layout.fillWidth: true
             Layout.fillHeight: true
-            diceRolling: sidePanel.dice.busy
+            diceRolling: sidePanel.compact ? compactPanel.dice.busy : sidePanel.dice.busy
             dimmed: cardPopup.visible || sidePanel.assetsShown || GameController.phase === "gameOver"
+
+            // The small side panel, over the board's top right corner.
+            CompactPanel {
+                id: compactPanel
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.margins: 12
+                z: 2
+                visible: sidePanel.compact
+                opacity: visible ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 200 } }
+                onExpand: sidePanel.compact = false
+                onShowAssets: (id) => sidePanel.showAssets(id)
+                onShowBank: sidePanel.showBank()
+            }
 
             // Menu button: view mode, tilt, language, leave and quit.
             ToolButton {
@@ -114,6 +136,13 @@ Page {
                         onTriggered: boardView.tiltWanted = checked
                     }
                     KeyMenuItem {
+                        text: qsTr("Narrow side panel")
+                        key: "P"
+                        checkable: true
+                        checked: sidePanel.compact
+                        onTriggered: sidePanel.compact = checked
+                    }
+                    KeyMenuItem {
                         text: qsTr("Full screen")
                         key: "F11"
                         checkable: true
@@ -146,8 +175,9 @@ Page {
 
         SidePanel {
             id: sidePanel
-            Layout.preferredWidth: 340
+            Layout.preferredWidth: compact ? 0 : 340
             Layout.fillHeight: true
+            Behavior on Layout.preferredWidth { NumberAnimation { duration: 250; easing.type: Easing.InOutCubic } }
         }
     }
 
@@ -185,6 +215,7 @@ Page {
     Shortcut { sequence: "3"; onActivated: boardView.setMode("director") }
     Shortcut { sequence: "4"; onActivated: boardView.setMode("free") }
     Shortcut { sequence: "5"; onActivated: boardView.setMode("fill") }
+    Shortcut { sequence: "P"; onActivated: sidePanel.compact = !sidePanel.compact }
     Shortcut { sequence: "T"; enabled: !boardView.fill; onActivated: boardView.tiltWanted = !boardView.tiltWanted }
     Shortcut { sequence: "+"; onActivated: boardView.zoomBy(1.25, boardView.width / 2, boardView.height / 2) }
     Shortcut { sequence: "-"; onActivated: boardView.zoomBy(0.8, boardView.width / 2, boardView.height / 2) }

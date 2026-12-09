@@ -43,6 +43,7 @@ qt_add_qml_module(finans
         qml/panel/SidePanel.qml
         qml/panel/MessagesPanel.qml
         qml/panel/DiceView.qml
+        qml/panel/CompactPanel.qml
         qml/popups/CardPopup.qml
         qml/popups/ChoicePopup.qml
         qml/popups/AuctionPopup.qml

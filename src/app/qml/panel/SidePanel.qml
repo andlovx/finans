@@ -6,7 +6,12 @@ import Finans
 Rectangle {
     id: panel
     color: Theme.surface
+    clip: true
+    // Hidden, with CompactPanel over the board instead (GameScreen).
+    property bool compact: false
     property var dice: diceView
+    function showAssets(id) { assetsPopup.toggle(id) }
+    function showBank() { bankPopup.show() }
 
     readonly property var current: GameController.players[GameController.currentPlayerId] || ({})
     readonly property bool myTurn: GameController.localTurn
@@ -27,6 +32,7 @@ Rectangle {
         anchors.fill: parent
         anchors.margins: 14
         spacing: 10
+        visible: !panel.compact
 
         // Whose turn
         Rectangle {
@@ -59,6 +65,18 @@ Rectangle {
                         color: Theme.surfaceTextDim
                         font.pixelSize: 13
                     }
+                }
+                Item { Layout.fillWidth: true }
+                ToolButton {
+                    Layout.alignment: Qt.AlignTop
+                    text: "»"
+                    font.pixelSize: 18
+                    palette.buttonText: Theme.surfaceTextDim
+                    onClicked: panel.compact = true
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 500
+                    ToolTip.text: qsTr("Make the side panel narrow (P)")
+                    Accessible.name: qsTr("Make the side panel narrow")
                 }
             }
         }
