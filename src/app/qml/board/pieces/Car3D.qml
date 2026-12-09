@@ -12,12 +12,15 @@ import Finans
 Node {
     id: car
     property color color: "#1c3394"
+    // Polished: smoother, shinier paint, with crisp highlights (the "Glossy
+    // pieces" setting; Marker3D gives it a room to reflect).
+    property bool glossy: false
 
     PrincipledMaterial {
         id: paint
         baseColor: car.color
-        roughness: 0.3
-        specularAmount: 0.6
+        roughness: car.glossy ? 0.1 : 0.3
+        specularAmount: car.glossy ? 1 : 0.6
         cullMode: Material.NoCulling
     }
     PrincipledMaterial {

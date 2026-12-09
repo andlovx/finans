@@ -176,6 +176,7 @@ SV = {
     "Easy": "Lätt",
     "Normal": "Normal",
     "Hard": "Svår",
+    "Glossy pieces": "Blanka pjäser",
     "Dock side panel": "Docka sidopanelen",
     "Show the full side panel (P)": "Visa hela sidopanelen (P)",
     "Show the full side panel": "Visa hela sidopanelen",

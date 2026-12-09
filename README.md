@@ -29,6 +29,7 @@ packaging, development aids and the repository layout.
 | Director | `3` | Automatic camera (default). Shows the overview between turns, follows a marker while it walks, then eases back out |
 | Free | `4` | Drag to pan, scroll or pinch to zoom, double-click a square to zoom in on it. A minimap shows where you are |
 | Tilt | `T` | Leans the board back, like sitting at the table. Combines with any mode |
+| Glossy pieces | `G` | Polished pieces with crisp highlights, reflecting a room around them |
 
 `Space` rolls the dice when it is your turn. Click a square to see its details, or a player in
 the side panel to see everything they own.

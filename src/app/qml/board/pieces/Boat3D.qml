@@ -14,18 +14,21 @@ import Finans
 Node {
     id: boat
     property color color: "#12957a"
+    // Polished: smoother, shinier paint, with crisp highlights (the "Glossy
+    // pieces" setting; Marker3D gives it a room to reflect).
+    property bool glossy: false
 
     PrincipledMaterial {
         id: paint
         baseColor: boat.color
-        roughness: 0.3
-        specularAmount: 0.6
+        roughness: boat.glossy ? 0.1 : 0.3
+        specularAmount: boat.glossy ? 1 : 0.6
         cullMode: Material.NoCulling
     }
     PrincipledMaterial {
         id: dark
         baseColor: Qt.rgba(boat.color.r * 0.38 + 0.04, boat.color.g * 0.38 + 0.04, boat.color.b * 0.38 + 0.05, 1)
-        roughness: 0.45
+        roughness: boat.glossy ? 0.22 : 0.45
         specularAmount: 0.5
         cullMode: Material.NoCulling
     }

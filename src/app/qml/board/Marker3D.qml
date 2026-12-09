@@ -24,6 +24,9 @@ View3D {
     // (not in a picture of it: see MarkerStudio).
     property real centre: 20
     property bool shadowVisible: true
+    // Polished pieces, reflecting a room around them (the "Glossy pieces"
+    // setting).
+    property bool glossy: false
 
     Behavior on heading { RotationAnimation { duration: 260; direction: RotationAnimation.Shortest } }
     Behavior on elevation { NumberAnimation { duration: 500; easing.type: Easing.InOutQuad } }
@@ -32,6 +35,14 @@ View3D {
         backgroundMode: SceneEnvironment.Transparent
         antialiasingMode: SceneEnvironment.MSAA
         antialiasingQuality: SceneEnvironment.High
+        // What a glossy piece reflects: a room round it (RoomProbe). It also
+        // lights the piece a little from all round.
+        lightProbe: view3d.glossy ? room : null
+        probeExposure: 0.9
+    }
+    Texture {
+        id: room
+        textureData: RoomProbe {}
     }
 
     // A long lens: a little perspective, so the near side of the piece is a
@@ -125,19 +136,23 @@ View3D {
         eulerRotation.y: -view3d.heading
         y: view3d.lift * 22
         Car3D {
+            glossy: view3d.glossy
             visible: view3d.kind === "car"
             color: view3d.color
         }
         Train3D {
+            glossy: view3d.glossy
             visible: view3d.kind === "train"
             color: view3d.color
         }
         Boat3D {
+            glossy: view3d.glossy
             visible: view3d.kind === "boat"
             scale: Qt.vector3d(1.15, 1.15, 1.15)
             color: view3d.color
         }
         Plane3D {
+            glossy: view3d.glossy
             visible: view3d.kind === "plane"
             y: 22
             color: view3d.color

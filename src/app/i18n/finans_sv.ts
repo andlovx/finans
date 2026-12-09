@@ -14,22 +14,22 @@
         <translation>%1, ditt bud</translation>
     </message>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="32"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="33"/>
         <source>The bank sells bond no. %1 to the highest bidder. Bids are secret; the lowest bid is %2. You have %3.</source>
         <translation>Banken säljer obligation nr %1 till högstbjudande. Buden är hemliga; lägsta bud är %2. Du har %3.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="43"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="44"/>
         <source>Amount</source>
         <translation>Belopp</translation>
     </message>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="57"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="58"/>
         <source>Bid</source>
         <translation>Bjud</translation>
     </message>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="65"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="66"/>
         <source>Pass</source>
         <translation>Avstå</translation>
     </message>
@@ -322,7 +322,7 @@
 <context>
     <name>FinansDialog</name>
     <message>
-        <location filename="../qml/controls/FinansDialog.qml" line="128"/>
+        <location filename="../qml/controls/FinansDialog.qml" line="131"/>
         <source>Close</source>
         <translation>Stäng</translation>
     </message>
@@ -1231,22 +1231,22 @@
 <context>
     <name>GameScreen</name>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="141"/>
+        <location filename="../qml/pages/GameScreen.qml" line="144"/>
         <source>Overview</source>
         <translation>Översikt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="142"/>
+        <location filename="../qml/pages/GameScreen.qml" line="145"/>
         <source>Follow</source>
         <translation>Följ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="143"/>
+        <location filename="../qml/pages/GameScreen.qml" line="146"/>
         <source>Director</source>
         <translation>Regi</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="144"/>
+        <location filename="../qml/pages/GameScreen.qml" line="147"/>
         <source>Free</source>
         <translation>Fri</translation>
     </message>
@@ -1255,7 +1255,7 @@
         <translation type="vanished">Kortkommando: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="147"/>
+        <location filename="../qml/pages/GameScreen.qml" line="150"/>
         <source>Tilt</source>
         <translation>Luta</translation>
     </message>
@@ -1264,58 +1264,63 @@
         <translation type="vanished">Kortkommando: T</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="93"/>
-        <location filename="../qml/pages/GameScreen.qml" line="94"/>
+        <location filename="../qml/pages/GameScreen.qml" line="96"/>
+        <location filename="../qml/pages/GameScreen.qml" line="97"/>
         <source>Menu</source>
         <translation>Meny</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="138"/>
+        <location filename="../qml/pages/GameScreen.qml" line="141"/>
         <source>View</source>
         <translation>Visa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="145"/>
+        <location filename="../qml/pages/GameScreen.qml" line="148"/>
         <source>Fill window</source>
         <translation>Fyll fönstret</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="155"/>
+        <location filename="../qml/pages/GameScreen.qml" line="158"/>
+        <source>Glossy pieces</source>
+        <translation>Blanka pjäser</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/GameScreen.qml" line="167"/>
         <source>Narrow side panel</source>
         <translation>Smal sidopanel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="162"/>
+        <location filename="../qml/pages/GameScreen.qml" line="174"/>
         <source>Dock side panel</source>
         <translation>Docka sidopanelen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="169"/>
+        <location filename="../qml/pages/GameScreen.qml" line="181"/>
         <source>Full screen</source>
         <translation>Helskärm</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="177"/>
+        <location filename="../qml/pages/GameScreen.qml" line="189"/>
         <source>Language</source>
         <translation>Språk</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="183"/>
+        <location filename="../qml/pages/GameScreen.qml" line="195"/>
         <source>Rules</source>
         <translation>Regler</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="188"/>
+        <location filename="../qml/pages/GameScreen.qml" line="200"/>
         <source>Leave game…</source>
         <translation>Lämna spelet…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="192"/>
+        <location filename="../qml/pages/GameScreen.qml" line="204"/>
         <source>Quit</source>
         <translation>Avsluta</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="267"/>
+        <location filename="../qml/pages/GameScreen.qml" line="280"/>
         <source>Leave the game?</source>
         <translation>Lämna spelet?</translation>
     </message>
@@ -1324,12 +1329,12 @@
         <translation type="vanished">Avsluta Finans?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="285"/>
+        <location filename="../qml/pages/GameScreen.qml" line="298"/>
         <source>%1 wins!</source>
         <translation>%1 vinner!</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="292"/>
+        <location filename="../qml/pages/GameScreen.qml" line="305"/>
         <source>Back to menu</source>
         <translation>Till menyn</translation>
     </message>
@@ -1627,37 +1632,37 @@
         <translation type="vanished">Stäng</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="103"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="104"/>
         <source>Director of the cartel: the cash, shares and bonds below are the cartel&apos;s.</source>
         <translation>Kartellens direktör: kontanterna, aktierna och obligationerna nedan är kartellens.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="104"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="105"/>
         <source>In the cartel: the director keeps this player&apos;s cash, shares and bonds.</source>
         <translation>I kartellen: direktören förvaltar spelarens kontanter, aktier och obligationer.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="111"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="112"/>
         <source>Cash</source>
         <translation>Kontanter</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="112"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="113"/>
         <source>Deposited in the bank</source>
         <translation>Insatt i banken</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="116"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="117"/>
         <source>Plots (%1)</source>
         <translation>Tomter (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="126"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="127"/>
         <source>mortgaged</source>
         <translation>belånad</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="213"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="214"/>
         <source>Plots and buildings at cost, shares and bonds at face value, less bank loans and bills.</source>
         <translation>Tomter och byggnader till inköpspris, aktier och obligationer till nominellt värde, minus banklån och växlar.</translation>
     </message>
@@ -1674,27 +1679,27 @@
         <translation type="vanished">Hus: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="134"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="135"/>
         <source>Shares</source>
         <translation>Aktier</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="142"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="143"/>
         <source>%1 × %2, %3 (%4 % dividend)</source>
         <translation>%1 × %2, %3 (%4 % utdelning)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="152"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="153"/>
         <source>Bonds</source>
         <translation>Obligationer</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="160"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="161"/>
         <source>No. %1 (free bond)</source>
         <translation>Nr %1 (gratisobligation)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="161"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="162"/>
         <source>No. %1</source>
         <translation>Nr %1</translation>
     </message>
@@ -1703,32 +1708,32 @@
         <translation type="vanished">%1 × %2</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="168"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="169"/>
         <source>Site permits</source>
         <translation>Platsbevis</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="180"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="181"/>
         <source>Ticket: %1</source>
         <translation>Biljett: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="184"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="185"/>
         <source>Card in hand: %1</source>
         <translation>Kort på hand: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="191"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="192"/>
         <source>Bank loans</source>
         <translation>Banklån</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="198"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="199"/>
         <source>Bill to the bank</source>
         <translation>Växel till banken</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="206"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="207"/>
         <source>Total</source>
         <translation>Totalt</translation>
     </message>
@@ -1737,7 +1742,7 @@
         <translation type="vanished">Tomter till inköpspris, aktier och obligationer till nominellt värde. Hus ingår inte.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="265"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="266"/>
         <source>None</source>
         <translation>Inga</translation>
     </message>

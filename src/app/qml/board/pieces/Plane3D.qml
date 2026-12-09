@@ -13,18 +13,21 @@ import Finans
 Node {
     id: plane
     property color color: "#e8521f"
+    // Polished: smoother, shinier paint, with crisp highlights (the "Glossy
+    // pieces" setting; Marker3D gives it a room to reflect).
+    property bool glossy: false
 
     PrincipledMaterial {
         id: paint
         baseColor: plane.color
-        roughness: 0.3
-        specularAmount: 0.6
+        roughness: plane.glossy ? 0.1 : 0.3
+        specularAmount: plane.glossy ? 1 : 0.6
         cullMode: Material.NoCulling
     }
     PrincipledMaterial {
         id: dark
         baseColor: Qt.rgba(plane.color.r * 0.3 + 0.03, plane.color.g * 0.3 + 0.03, plane.color.b * 0.3 + 0.03, 1)
-        roughness: 0.4
+        roughness: plane.glossy ? 0.22 : 0.4
         specularAmount: 0.5
         cullMode: Material.NoCulling
     }

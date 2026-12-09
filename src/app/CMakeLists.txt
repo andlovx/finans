@@ -74,6 +74,7 @@ qt_add_qml_module(finans
         gamecontroller.h gamecontroller.cpp
         boardlayout.h boardlayout.cpp
         extrudedgeometry.h extrudedgeometry.cpp
+        roomprobe.h roomprobe.cpp
 )
 
 qt_add_resources(finans "finans_assets"

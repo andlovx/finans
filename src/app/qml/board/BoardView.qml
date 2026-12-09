@@ -29,6 +29,8 @@ Item {
 
     property string mode: "overview"
     property bool tiltWanted: false
+    // Polished 3D pieces.
+    property bool glossyPieces: false
     // Darkens the board while something is shown over it (a card, a
     // player's assets, the winner).
     property bool dimmed: false
@@ -268,6 +270,7 @@ Item {
                     bankrupt: p.bankrupt === true
                     held: view.diceRolling
                     tiltAngle: tiltRotation.angle
+                    glossy: view.glossyPieces
                     detail: view.shownZoom * Screen.devicePixelRatio
                     readonly property int modelPosition: p.position || 1
                     function placeAt(n) {

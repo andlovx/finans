@@ -13,12 +13,15 @@ import Finans
 Node {
     id: train
     property color color: "#c81f3c"
+    // Polished: smoother, shinier paint, with crisp highlights (the "Glossy
+    // pieces" setting; Marker3D gives it a room to reflect).
+    property bool glossy: false
 
     PrincipledMaterial {
         id: paint
         baseColor: train.color
-        roughness: 0.3
-        specularAmount: 0.6
+        roughness: train.glossy ? 0.1 : 0.3
+        specularAmount: train.glossy ? 1 : 0.6
         cullMode: Material.NoCulling
     }
     // The frame, wheels and smokebox: the colour much darker, as in the
@@ -26,7 +29,7 @@ Node {
     PrincipledMaterial {
         id: dark
         baseColor: Qt.rgba(train.color.r * 0.38 + 0.04, train.color.g * 0.38 + 0.04, train.color.b * 0.38 + 0.05, 1)
-        roughness: 0.45
+        roughness: train.glossy ? 0.22 : 0.45
         specularAmount: 0.5
         cullMode: Material.NoCulling
     }

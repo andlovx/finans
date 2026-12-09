@@ -28,6 +28,8 @@ Item {
     // How far the board leans back, in degrees (as it animates). A 3D piece
     // is stretched to make up for it, so that it is not seen squashed.
     property real tiltAngle: 0
+    // Polished 3D pieces (the "Glossy pieces" setting).
+    property bool glossy: false
     // How much the board is zoomed: a 3D piece renders that much finer, so
     // that it stays sharp when the board scales it up.
     property real detail: 1
@@ -142,6 +144,7 @@ Item {
             magnification: 0.5 * detail
             scale: 1 / detail
             lift: marker.hop
+            glossy: marker.glossy
             kind: marker.kind
             color: GameController.markerColor(marker.markerId)
             heading: marker.heading

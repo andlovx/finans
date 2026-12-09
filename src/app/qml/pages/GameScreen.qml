@@ -21,6 +21,7 @@ Page {
         property bool tilt: false
         property bool compactPanel: false
         property bool dockedPanel: true
+        property bool glossyPieces: false
     }
     Component.onCompleted: {
         if (!remember)
@@ -30,12 +31,14 @@ Page {
         boardView.tiltWanted = viewSettings.tilt
         sidePanel.compact = viewSettings.compactPanel
         screen.docked = viewSettings.dockedPanel
+        boardView.glossyPieces = viewSettings.glossyPieces
     }
     Connections {
         target: boardView
         enabled: screen.remember
         function onModeChanged() { viewSettings.mode = boardView.mode }
         function onTiltWantedChanged() { viewSettings.tilt = boardView.tiltWanted }
+        function onGlossyPiecesChanged() { viewSettings.glossyPieces = boardView.glossyPieces }
     }
     Connections {
         target: sidePanel
@@ -152,6 +155,15 @@ Page {
                         onTriggered: boardView.tiltWanted = checked
                     }
                     KeyMenuItem {
+                        text: qsTr("Glossy pieces")
+                        key: "G"
+                        checkable: true
+                        // Only the 3D pieces can shine.
+                        enabled: GraphicsInfo.api !== GraphicsInfo.Software
+                        checked: boardView.glossyPieces
+                        onTriggered: boardView.glossyPieces = checked
+                    }
+                    KeyMenuItem {
                         text: qsTr("Narrow side panel")
                         key: "P"
                         checkable: true
@@ -248,6 +260,7 @@ Page {
     Shortcut { sequence: "5"; onActivated: boardView.setMode("fill") }
     Shortcut { sequence: "P"; onActivated: sidePanel.compact = !sidePanel.compact }
     Shortcut { sequence: "D"; onActivated: screen.docked = !screen.docked }
+    Shortcut { sequence: "G"; onActivated: boardView.glossyPieces = !boardView.glossyPieces }
     Shortcut { sequence: "T"; enabled: !boardView.fill; onActivated: boardView.tiltWanted = !boardView.tiltWanted }
     Shortcut { sequence: "+"; onActivated: boardView.zoomBy(1.25, boardView.width / 2, boardView.height / 2) }
     Shortcut { sequence: "-"; onActivated: boardView.zoomBy(0.8, boardView.width / 2, boardView.height / 2) }
