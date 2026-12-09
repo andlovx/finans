@@ -5,7 +5,7 @@
 """Generates the player marker and building SVGs in resources/.
 
 The markers mimic the translucent glass pieces of the original game
-(blue car, yellow car, clear train, red train, teal boat, orange airplane),
+(blue car, yellow car, clear train, red train, green boat, orange airplane),
 drawn in side view so they read well both top-down and in the tilted view.
 
 Usage: python3 tools/gen_markers.py
@@ -22,7 +22,7 @@ PIECES = {
     "car_yellow": ("car", "#f3c228", "#9a7410"),
     "train_clear": ("train", "#dfe9ef", "#7d93a1"),
     "train_red": ("train", "#c81f3c", "#6e0f1f"),
-    "boat_teal": ("boat", "#26688a", "#123447"),
+    "boat_teal": ("boat", "#12957a", "#08493c"),
     "plane_orange": ("plane", "#e2672b", "#7a3010"),
 }
 

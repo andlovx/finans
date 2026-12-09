@@ -13,7 +13,7 @@ import Finans
 // on y = 0.
 Node {
     id: boat
-    property color color: "#26688a"
+    property color color: "#12957a"
 
     PrincipledMaterial {
         id: paint

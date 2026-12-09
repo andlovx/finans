@@ -165,7 +165,7 @@ SV = {
     ", started": ", startat",
     "Start game": "Starta spelet",
     "Starting local server...": "Startar lokal server...",
-    "Teal boat": "Turkos båt",
+    "Green boat": "Grön båt",
     "the bank": "banken",
     "The game has started.": "Spelet har börjat.",
     "(This card's effect is not implemented yet.)": "(Kortets effekt är inte implementerad ännu.)",

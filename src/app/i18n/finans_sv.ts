@@ -350,9 +350,8 @@
         <translation>Rött tåg</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="37"/>
         <source>Teal boat</source>
-        <translation>Turkos båt</translation>
+        <translation type="vanished">Turkos båt</translation>
     </message>
     <message>
         <location filename="../gamecontroller.cpp" line="38"/>
@@ -914,6 +913,11 @@
         <location filename="../gamecontroller.cpp" line="908"/>
         <source>%1 keeps the card.</source>
         <translation>%1 behåller kortet.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="37"/>
+        <source>Green boat</source>
+        <translation>Grön båt</translation>
     </message>
     <message>
         <location filename="../gamecontroller.cpp" line="910"/>
@@ -1899,17 +1903,17 @@
 <context>
     <name>SkillBadge</name>
     <message>
-        <location filename="../qml/controls/SkillBadge.qml" line="49"/>
+        <location filename="../qml/controls/SkillBadge.qml" line="54"/>
         <source>Computer</source>
         <translation>Dator</translation>
     </message>
     <message>
-        <location filename="../qml/controls/SkillBadge.qml" line="59"/>
+        <location filename="../qml/controls/SkillBadge.qml" line="64"/>
         <source>Computer player, level %1 of 4: %2</source>
         <translation>Datorspelare, nivå %1 av 4: %2</translation>
     </message>
     <message>
-        <location filename="../qml/controls/SkillBadge.qml" line="60"/>
+        <location filename="../qml/controls/SkillBadge.qml" line="65"/>
         <source>Computer player</source>
         <translation>Datorspelare</translation>
     </message>
