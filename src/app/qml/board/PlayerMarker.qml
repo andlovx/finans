@@ -23,7 +23,7 @@ Item {
     // Cars are drawn in 3D (Marker3D); the other pieces are still pictures.
     // So are all pieces without a 3D graphics API (the software renderer).
     readonly property string kind: markerId.split("_")[0]
-    readonly property bool in3D: (kind === "car" || kind === "train") && GraphicsInfo.api !== GraphicsInfo.Software
+    readonly property bool in3D: ["car", "train", "boat"].includes(kind) && GraphicsInfo.api !== GraphicsInfo.Software
     // Which way the piece faces, in degrees on the board: 0 right, 90 down.
     property real heading: 180
     // How far the board leans back, in degrees (as it animates). A 3D piece
@@ -137,9 +137,10 @@ Item {
         anchors.verticalCenterOffset: 5
         sourceComponent: Marker3D {
             readonly property real detail: Math.max(1, Math.min(4, marker.detail))
-            // Room for the piece turned any way, and for its shadow.
-            width: 84 * detail
-            height: 72 * detail
+            // Room for the piece turned any way, and for its shadow; the
+            // boat is longer than the others.
+            width: (marker.kind === "boat" ? 120 : 84) * detail
+            height: (marker.kind === "boat" ? 100 : 72) * detail
             magnification: 0.5 * detail
             scale: 1 / detail
             lift: marker.hop

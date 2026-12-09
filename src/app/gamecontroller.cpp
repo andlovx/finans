@@ -34,7 +34,7 @@ constexpr MarkerInfo kMarkers[] = {
     {"car_yellow", "#f3c228", QT_TRANSLATE_NOOP("GameController", "Yellow car")},
     {"train_clear", "#b9cbd6", QT_TRANSLATE_NOOP("GameController", "Clear train")},
     {"train_red", "#c81f3c", QT_TRANSLATE_NOOP("GameController", "Red train")},
-    {"boat_teal", "#3b9f98", QT_TRANSLATE_NOOP("GameController", "Teal boat")},
+    {"boat_teal", "#26688a", QT_TRANSLATE_NOOP("GameController", "Teal boat")},
     {"plane_orange", "#e2672b", QT_TRANSLATE_NOOP("GameController", "Orange airplane")},
 };
 

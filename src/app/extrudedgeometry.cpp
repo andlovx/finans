@@ -124,6 +124,15 @@ void ExtrudedGeometry::setBevel(qreal bevel)
     emit bevelChanged();
 }
 
+void ExtrudedGeometry::setTaper(qreal taper)
+{
+    if (qFuzzyCompare(taper, m_taper))
+        return;
+    m_taper = taper;
+    rebuild();
+    emit taperChanged();
+}
+
 void ExtrudedGeometry::rebuild()
 {
     clear();
@@ -195,6 +204,20 @@ void ExtrudedGeometry::rebuild()
         v << Vertex{{float(a.x()), float(a.y()), float(-half)}, {0, 0, -1}}
           << Vertex{{float(c2.x()), float(c2.y()), float(-half)}, {0, 0, -1}}
           << Vertex{{float(c1.x()), float(c1.y()), float(-half)}, {0, 0, -1}};
+    }
+
+    // The taper: shrink each point towards the z axis, the more the further
+    // back it is, and lean the side normals to match the sloping sides.
+    if (m_taper != 1 && m_depth > 0) {
+        const float slope = float((1 - m_taper) / m_depth);
+        for (Vertex &x : v) {
+            const QVector3D &q = x.position;
+            QVector3D &nrm = x.normal;
+            nrm.setZ(nrm.z() - slope * (q.x() * nrm.x() + q.y() * nrm.y()));
+            nrm.normalize();
+            const float s = float(m_taper) + slope * float(q.z() + half);
+            x.position = QVector3D(q.x() * s, q.y() * s, q.z());
+        }
     }
 
     QByteArray data(v.size() * qsizetype(sizeof(Vertex)), Qt::Uninitialized);

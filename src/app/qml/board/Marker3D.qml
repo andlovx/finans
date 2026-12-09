@@ -20,6 +20,9 @@ View3D {
     property real magnification: 0.56
     // 0 on the board, 1 at the top of a hop between squares.
     property real lift: 0
+    // The shadow's length and width, in hundreds of units: the boat is
+    // longer and narrower than the others.
+    readonly property vector2d footprint: kind === "boat" ? Qt.vector2d(1.93, 0.51) : Qt.vector2d(1.22, 0.62)
 
     Behavior on heading { RotationAnimation { duration: 260; direction: RotationAnimation.Shortest } }
     Behavior on elevation { NumberAnimation { duration: 500; easing.type: Easing.InOutQuad } }
@@ -70,7 +73,7 @@ View3D {
         source: "#Rectangle"
         position: Qt.vector3d(7 + view3d.lift * 8, 0.3, 6 + view3d.lift * 6)
         eulerRotation: Qt.vector3d(-90, -view3d.heading, 0)
-        scale: Qt.vector3d(1.22 * (1 - view3d.lift * 0.2), 0.62 * (1 - view3d.lift * 0.2), 1)
+        scale: Qt.vector3d(footprint.x * (1 - view3d.lift * 0.2), footprint.y * (1 - view3d.lift * 0.2), 1)
         opacity: 1 - view3d.lift * 0.4
         materials: PrincipledMaterial {
             lighting: PrincipledMaterial.NoLighting
@@ -106,6 +109,11 @@ View3D {
         }
         Train3D {
             visible: view3d.kind === "train"
+            color: view3d.color
+        }
+        Boat3D {
+            visible: view3d.kind === "boat"
+            scale: Qt.vector3d(1.15, 1.15, 1.15)
             color: view3d.color
         }
     }
