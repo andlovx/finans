@@ -29,7 +29,6 @@ View3D {
     property bool glossy: false
 
     Behavior on heading { RotationAnimation { duration: 260; direction: RotationAnimation.Shortest } }
-    Behavior on elevation { NumberAnimation { duration: 500; easing.type: Easing.InOutQuad } }
 
     environment: SceneEnvironment {
         backgroundMode: SceneEnvironment.Transparent

@@ -148,9 +148,9 @@ Item {
             kind: marker.kind
             color: GameController.markerColor(marker.markerId)
             heading: marker.heading
-            // Tilted 38 degrees, the board is seen from 52 degrees above; the
-            // flat board is drawn as if seen from there too.
-            elevation: 52
+            // Seen as the board is: from straight above when it lies flat,
+            // from 52 degrees above when it leans back 38.
+            elevation: 90 - marker.tiltAngle
             // The tilted board foreshortens everything on it; stretch the
             // piece back up by as much, about the point where its wheels meet
             // the board (the view is centred 20 units above it). Qt applies
