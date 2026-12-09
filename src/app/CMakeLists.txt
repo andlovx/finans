@@ -1,6 +1,6 @@
 qt_add_executable(finans main.cpp)
 
-set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/Theme.qml qml/controls/Shades.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(finans
     URI Finans
@@ -57,6 +57,7 @@ qt_add_qml_module(finans
         qml/controls/PanelTab.qml
         qml/controls/Chip.qml
         qml/controls/Shade.qml
+        qml/controls/Shades.qml
         qml/controls/ConfirmDialog.qml
         qml/controls/DialogBackground.qml
         qml/controls/FinansDialog.qml

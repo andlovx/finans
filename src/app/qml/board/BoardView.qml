@@ -311,9 +311,11 @@ Item {
 
     // The board in the shade while something is shown over it. It takes no
     // input, so the board can still be moved and clicked.
+    // Not while a shade over the whole window darkens it already.
     Shade {
         anchors.fill: parent
-        opacity: view.dimmed ? 1 : 0
+        overWindow: false
+        opacity: view.dimmed && Shades.overWindow === 0 ? 1 : 0
         visible: opacity > 0
     }
 
