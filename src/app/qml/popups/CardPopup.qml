@@ -27,12 +27,7 @@ Popup {
     readonly property color paper: tips ? Theme.tipsPink : "#f0d9b0"
     readonly property color edge: tips ? "#a5574a" : Theme.tidningOrange
 
-    // At the left edge of the window, half-way down: over the board's
-    // margin rather than its middle, and clear of the side panel.
-    readonly property real margin: 24
-    parent: Overlay.overlay
-    x: margin
-    y: Math.round((parent ? parent.height - height : 0) / 2)
+    anchors.centerIn: Overlay.overlay
     // Every card the same size, as printed cards are, lying in the golden
     // ratio; the longest text (Fastighetsskatt) still fits.
     width: 440
@@ -43,8 +38,7 @@ Popup {
     closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
     enter: Transition {
         ParallelAnimation {
-            // Slid in from the left edge, like a card dealt onto the table.
-            NumberAnimation { property: "x"; from: -popup.width; to: popup.margin; duration: 260; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "scale"; from: 0.6; to: 1; duration: 220; easing.type: Easing.OutBack }
             NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 180 }
         }
     }
