@@ -25,8 +25,9 @@ Item {
     readonly property bool in3D: markerId.startsWith("car_") && GraphicsInfo.api !== GraphicsInfo.Software
     // Which way the piece faces, in degrees on the board: 0 right, 90 down.
     property real heading: 180
-    // The board is tilted: the camera of a 3D piece comes down lower.
-    property bool tilted: false
+    // How far the board leans back, in degrees (as it animates). A 3D piece
+    // is stretched to make up for it, so that it is not seen squashed.
+    property real tiltAngle: 0
     // How much the board is zoomed: a 3D piece renders that much finer, so
     // that it stays sharp when the board scales it up.
     property real detail: 1
@@ -95,8 +96,10 @@ Item {
         onFinished: marker.nextStep()
     }
 
-    // Shadow on the board; shrinks as the piece lifts.
+    // Shadow on the board; shrinks as the piece lifts. A 3D piece casts its
+    // own.
     Rectangle {
+        visible: !marker.in3D
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height * 0.78
         width: parent.width * (0.85 - marker.hop * 0.2)
@@ -128,17 +131,32 @@ Item {
     Loader {
         active: marker.in3D
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: -marker.hop * marker.height * 0.7 + 3
+        // Wheels about where the shadow of a picture piece would be. The hop
+        // happens inside the 3D view, so the shadow stays on the board.
+        anchors.verticalCenterOffset: 5
         sourceComponent: Marker3D {
             readonly property real detail: Math.max(1, Math.min(4, marker.detail))
-            width: 76 * detail
-            height: 60 * detail
+            // Room for the car turned any way, and for its shadow.
+            width: 84 * detail
+            height: 72 * detail
             magnification: 0.5 * detail
-            scale: (1 + marker.hop * 0.15) / detail
+            scale: 1 / detail
+            lift: marker.hop
             kind: "car"
             color: GameController.markerColor(marker.markerId)
             heading: marker.heading
-            elevation: marker.tilted ? 32 : 52
+            // Tilted 38 degrees, the board is seen from 52 degrees above; the
+            // flat board is drawn as if seen from there too.
+            elevation: 52
+            // The tilted board foreshortens everything on it; stretch the
+            // piece back up by as much, about the point where its wheels meet
+            // the board (the view is centred 20 units above it). Qt applies
+            // the item's scale, about its centre, before this.
+            transform: Scale {
+                origin.x: width / 2
+                origin.y: height / 2 + 20 * Math.cos(elevation * Math.PI / 180) * magnification * scale
+                yScale: 1 / Math.cos(marker.tiltAngle * Math.PI / 180)
+            }
         }
     }
 

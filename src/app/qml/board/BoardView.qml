@@ -178,6 +178,7 @@ Item {
         id: tiltLayer
         anchors.fill: parent
         transform: Rotation {
+            id: tiltRotation
             origin.x: tiltLayer.width / 2
             origin.y: tiltLayer.height / 2
             axis { x: 1; y: 0; z: 0 }
@@ -266,7 +267,7 @@ Item {
                     active: GameController.currentPlayerId === index && GameController.inGame
                     bankrupt: p.bankrupt === true
                     held: view.diceRolling
-                    tilted: view.tilt
+                    tiltAngle: tiltRotation.angle
                     detail: view.shownZoom * Screen.devicePixelRatio
                     readonly property int modelPosition: p.position || 1
                     function placeAt(n) {

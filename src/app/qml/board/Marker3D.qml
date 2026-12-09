@@ -7,7 +7,8 @@ import Finans
 
 // A player's piece in 3D: a small view of its own, with a clear background,
 // looking at the piece from a little above. The piece turns to face where it
-// is going (`heading`, degrees on the board: 0 right, 90 down).
+// is going (`heading`, degrees on the board: 0 right, 90 down), and casts a
+// soft shadow on the board away from the light.
 View3D {
     id: view3d
     property string kind: "car"
@@ -15,8 +16,10 @@ View3D {
     property real heading: 180
     // How far above the board the camera looks down from, in degrees.
     property real elevation: 50
-    // Pixels per model unit; the car is 100 units long.
+    // Pixels per model unit at the piece; the car is 100 units long.
     property real magnification: 0.56
+    // 0 on the board, 1 at the top of a hop between squares.
+    property real lift: 0
 
     Behavior on heading { RotationAnimation { duration: 260; direction: RotationAnimation.Shortest } }
     Behavior on elevation { NumberAnimation { duration: 500; easing.type: Easing.InOutQuad } }
@@ -27,32 +30,76 @@ View3D {
         antialiasingQuality: SceneEnvironment.High
     }
 
-    OrthographicCamera {
+    // A long lens: a little perspective, so the near side of the piece is a
+    // little larger than the far one, framed as `magnification` asks.
+    PerspectiveCamera {
         readonly property real rad: view3d.elevation * Math.PI / 180
-        position: Qt.vector3d(0, 20 + 400 * Math.sin(rad), 400 * Math.cos(rad))
+        readonly property real distance: view3d.height / view3d.magnification / 2 / Math.tan(fieldOfView * Math.PI / 360)
+        fieldOfView: 20
+        clipNear: 10
+        clipFar: distance * 2
+        position: Qt.vector3d(0, 20 + distance * Math.sin(rad), distance * Math.cos(rad))
         eulerRotation.x: -view3d.elevation
-        horizontalMagnification: view3d.magnification
-        verticalMagnification: view3d.magnification
     }
 
-    // A key light from the upper left, a softer one from the viewer's side,
-    // and plenty of ambient light: there is no room around the piece to
-    // reflect.
+    // The light comes from the upper left and somewhat from behind the
+    // piece, as from a lamp over the table: faces turned away from it are
+    // darker, which gives the piece its shape. Little ambient light, a weak
+    // fill from the viewer's side and a rim light from behind.
     DirectionalLight {
-        eulerRotation.x: -55
-        eulerRotation.y: -35
-        brightness: 1.3
-        ambientColor: Qt.rgba(0.5, 0.5, 0.55, 1)
+        id: keyLight
+        eulerRotation.x: -50
+        eulerRotation.y: -40
+        brightness: 1.6
+        ambientColor: Qt.rgba(0.22, 0.22, 0.26, 1)
     }
     DirectionalLight {
-        eulerRotation.x: -25
-        eulerRotation.y: 20
-        brightness: 0.55
+        eulerRotation.x: -15
+        eulerRotation.y: 25
+        brightness: 0.35
+    }
+    DirectionalLight {
+        eulerRotation.x: -30
+        eulerRotation.y: 160
+        brightness: 0.45
     }
 
+    // The shadow on the board: a soft patch the shape of the piece's
+    // footprint, turned with it and moved away from the light.
+    Model {
+        source: "#Rectangle"
+        position: Qt.vector3d(7 + view3d.lift * 8, 0.3, 6 + view3d.lift * 6)
+        eulerRotation: Qt.vector3d(-90, -view3d.heading, 0)
+        scale: Qt.vector3d(1.22 * (1 - view3d.lift * 0.2), 0.62 * (1 - view3d.lift * 0.2), 1)
+        opacity: 1 - view3d.lift * 0.4
+        materials: PrincipledMaterial {
+            lighting: PrincipledMaterial.NoLighting
+            // Rounded rectangles one inside the other: dark in the middle,
+            // fading out at the edges.
+            baseColorMap: Texture {
+                sourceItem: Item {
+                    width: 128
+                    height: 64
+                    Repeater {
+                        model: 5
+                        Rectangle {
+                            required property int index
+                            anchors.centerIn: parent
+                            width: parent.width - index * 12
+                            height: parent.height - index * 9
+                            radius: height / 2
+                            color: Qt.rgba(0, 0, 0, 0.13)
+                        }
+                    }
+                }
+            }
+            alphaMode: PrincipledMaterial.Blend
+        }
+    }
     Node {
         // The board's y goes down the screen, the scene's z towards the viewer.
         eulerRotation.y: -view3d.heading
+        y: view3d.lift * 22
         Car3D {
             visible: view3d.kind === "car"
             color: view3d.color

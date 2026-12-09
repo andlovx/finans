@@ -32,8 +32,8 @@ Node {
     PrincipledMaterial { id: headlamp; baseColor: "#fff6d0"; emissiveFactor: Qt.vector3d(0.8, 0.75, 0.5) }
     PrincipledMaterial { id: taillamp; baseColor: "#e0322a"; emissiveFactor: Qt.vector3d(0.5, 0.05, 0.03) }
 
-    // The body, from its side outline: a 1950s saloon with a rounded nose
-    // and tail.
+    // The lower body, up to the waistline: a 1950s saloon with a rounded
+    // nose and tail.
     Model {
         materials: paint
         geometry: ExtrudedGeometry {
@@ -43,40 +43,52 @@ Node {
                 Qt.point(-46, 8), Qt.point(44, 8),
                 Qt.point(48, 10), Qt.point(50, 13), Qt.point(50.5, 17),
                 Qt.point(49.5, 21), Qt.point(47, 23.5), Qt.point(43, 25),
-                Qt.point(30, 26.5), Qt.point(20, 27.5),
-                Qt.point(14, 34), Qt.point(10, 38),
-                Qt.point(6, 39.5), Qt.point(-4, 40.5), Qt.point(-14, 40),
-                Qt.point(-19, 38.5), Qt.point(-26, 33), Qt.point(-30, 28.5),
+                Qt.point(30, 26.5), Qt.point(20, 27.5), Qt.point(-30, 28.5),
                 Qt.point(-38, 27.5), Qt.point(-44, 26),
                 Qt.point(-48, 23.5), Qt.point(-50, 20), Qt.point(-50.5, 15),
                 Qt.point(-49.5, 11), Qt.point(-48, 9)
             ]
         }
     }
-    // Side windows, front and rear with a door pillar between: panes in the
-    // flat part of the sides, a hair proud of the paint, inside the rounded
-    // edges of the body.
+    // The cabin, narrower than the body as on a real car; its lower part
+    // sits inside the body.
+    Model {
+        materials: paint
+        geometry: ExtrudedGeometry {
+            depth: 34
+            bevel: 4
+            outline: [
+                Qt.point(21, 20), Qt.point(21, 27),
+                Qt.point(14, 34), Qt.point(10, 38),
+                Qt.point(6, 39.5), Qt.point(-4, 40.5), Qt.point(-14, 40),
+                Qt.point(-19, 38.5), Qt.point(-26, 33), Qt.point(-31, 28),
+                Qt.point(-31, 20)
+            ]
+        }
+    }
+    // Side windows, front and rear with a door pillar between: panes a hair
+    // proud of the cabin's flat sides, inside its rounded edges.
     Repeater3D {
         model: [
-            [Qt.point(14.1, 27.2), Qt.point(6.5, 35.2), Qt.point(-1, 35.2), Qt.point(-1, 27.2)],
-            [Qt.point(-3.5, 27.2), Qt.point(-3.5, 35.2), Qt.point(-16, 35.2), Qt.point(-24.8, 27.2)]
+            [Qt.point(12.2, 29.4), Qt.point(6.5, 35.2), Qt.point(-1, 35.2), Qt.point(-1, 29.4)],
+            [Qt.point(-3.5, 29.4), Qt.point(-3.5, 35.2), Qt.point(-16, 35.2), Qt.point(-22.6, 29.4)]
         ]
         Model {
             required property var modelData
             materials: glass
             geometry: ExtrudedGeometry {
-                depth: 44.3
+                depth: 34.3
                 bevel: 0
                 outline: modelData
             }
         }
     }
     // Windscreen and rear window: thin panes lying just on the sloping front
-    // and back of the cabin, narrower than the body so paint frames them.
+    // and back of the cabin, narrower than it so paint frames them.
     Model {
         materials: glass
         geometry: ExtrudedGeometry {
-            depth: 34
+            depth: 26
             bevel: 1
             outline: [
                 Qt.point(19.5, 29.1), Qt.point(14.5, 34.5), Qt.point(11.3, 37.7),
@@ -87,7 +99,7 @@ Node {
     Model {
         materials: glass
         geometry: ExtrudedGeometry {
-            depth: 32
+            depth: 24
             bevel: 1
             outline: [
                 Qt.point(-20.3, 38.4), Qt.point(-26.5, 33.5), Qt.point(-29.7, 29.9),
