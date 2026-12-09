@@ -27,6 +27,9 @@ Popup {
     property string subtitle
     property url icon            // a player's marker, say
     property color accent: Theme.surfaceBorder
+    // Whether the frame takes the accent colour too, or only the rule below
+    // the header.
+    property bool accentFrame: true
     property bool opaque: false  // for long text
     property bool closable: false
     property bool draggable: false // move the dialog by its header
@@ -45,7 +48,7 @@ Popup {
     topPadding: Theme.dialogPadding - 4
 
     background: DialogBackground {
-        accent: dialog.accent
+        accent: dialog.accentFrame ? dialog.accent : Theme.surfaceBorder
         opaque: dialog.opaque
         // Presses that a non-modal dialog does not use would reach the
         // board below, whose DragHandler would pan it.

@@ -175,7 +175,8 @@ panels of the start pages (main menu, new game, join, lobby).
 - **Frame:** `controls/DialogBackground.qml`, a dark, slightly see-through surface
   (`Theme.surface`) with rounded corners. Its border is a thin `Theme.surfaceBorder`
   edge, or 3 pixels wide in a player's colour when the dialog belongs to a player, or
-  in the accent for the winner. `opaque: true` for long text (the rules).
+  in the accent for the winner. A dialog can keep the plain edge and show its colour
+  only in the rule below the header (`accentFrame: false`), as a player's assets do. `opaque: true` for long text (the rules).
 - **Base:** a popup is a `controls/FinansDialog.qml`. It puts the content in a column
   inside the frame, with `Theme.dialogPadding` (24 px) all round. It also draws the
   header: an optional picture (a player's marker), the title, a subtitle, an optional

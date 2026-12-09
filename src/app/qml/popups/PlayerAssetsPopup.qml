@@ -70,6 +70,7 @@ FinansDialog {
     subtitle: popup.a.ai ? qsTr("Assets · Computer") : qsTr("Assets")
     icon: popup.a.marker ? GameController.markerSource(popup.a.marker) : ""
     accent: popup.playerColor
+    accentFrame: false
     closable: true
     draggable: true
     onDragged: keepInside()
