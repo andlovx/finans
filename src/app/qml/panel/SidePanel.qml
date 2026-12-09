@@ -7,6 +7,11 @@ Rectangle {
     id: panel
     color: Theme.surface
     clip: true
+    // Over the board rather than beside it: a box like the dialogs.
+    property bool floating: false
+    radius: floating ? 10 : 0
+    border.color: Theme.surfaceBorder
+    border.width: floating ? 1 : 0
     // Hidden, with CompactPanel over the board instead (GameScreen).
     property bool compact: false
     property var dice: diceView

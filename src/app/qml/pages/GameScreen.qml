@@ -17,6 +17,7 @@ Page {
         property string mode: "overview"
         property bool tilt: false
         property bool compactPanel: false
+        property bool dockedPanel: true
     }
     Component.onCompleted: {
         if (!remember)
@@ -25,6 +26,7 @@ Page {
             boardView.setMode(viewSettings.mode)
         boardView.tiltWanted = viewSettings.tilt
         sidePanel.compact = viewSettings.compactPanel
+        screen.docked = viewSettings.dockedPanel
     }
     Connections {
         target: boardView
@@ -37,15 +39,26 @@ Page {
         enabled: screen.remember
         function onCompactChanged() { viewSettings.compactPanel = sidePanel.compact }
     }
+    Connections {
+        target: screen
+        enabled: screen.remember
+        function onDockedChanged() { viewSettings.dockedPanel = screen.docked }
+    }
 
-    RowLayout {
+    // Docked, the full side panel has a column of its own and the board
+    // makes room for it; floating, it lies over the board's right side.
+    property bool docked: true
+    readonly property real panelWidth: 340
+    property real boardRoom: docked && !sidePanel.compact ? panelWidth : 0
+    Behavior on boardRoom { NumberAnimation { duration: 250; easing.type: Easing.InOutCubic } }
+
+    Item {
         anchors.fill: parent
-        spacing: 0
 
         BoardView {
             id: boardView
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            anchors.fill: parent
+            anchors.rightMargin: screen.boardRoom
             diceRolling: sidePanel.compact ? compactPanel.dice.busy : sidePanel.dice.busy
             dimmed: cardPopup.visible || sidePanel.assetsShown || GameController.phase === "gameOver"
 
@@ -143,6 +156,13 @@ Page {
                         onTriggered: sidePanel.compact = checked
                     }
                     KeyMenuItem {
+                        text: qsTr("Dock side panel")
+                        key: "D"
+                        checkable: true
+                        checked: screen.docked
+                        onTriggered: screen.docked = checked
+                    }
+                    KeyMenuItem {
                         text: qsTr("Full screen")
                         key: "F11"
                         checkable: true
@@ -175,9 +195,17 @@ Page {
 
         SidePanel {
             id: sidePanel
-            Layout.preferredWidth: compact ? 0 : 340
-            Layout.fillHeight: true
-            Behavior on Layout.preferredWidth { NumberAnimation { duration: 250; easing.type: Easing.InOutCubic } }
+            floating: !screen.docked
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            anchors.margins: floating ? 12 : 0
+            width: screen.panelWidth
+            // Slides out to the right when made small.
+            transform: Translate {
+                x: sidePanel.compact ? screen.panelWidth + 24 : 0
+                Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.InOutCubic } }
+            }
         }
     }
 
@@ -216,6 +244,7 @@ Page {
     Shortcut { sequence: "4"; onActivated: boardView.setMode("free") }
     Shortcut { sequence: "5"; onActivated: boardView.setMode("fill") }
     Shortcut { sequence: "P"; onActivated: sidePanel.compact = !sidePanel.compact }
+    Shortcut { sequence: "D"; onActivated: screen.docked = !screen.docked }
     Shortcut { sequence: "T"; enabled: !boardView.fill; onActivated: boardView.tiltWanted = !boardView.tiltWanted }
     Shortcut { sequence: "+"; onActivated: boardView.zoomBy(1.25, boardView.width / 2, boardView.height / 2) }
     Shortcut { sequence: "-"; onActivated: boardView.zoomBy(0.8, boardView.width / 2, boardView.height / 2) }

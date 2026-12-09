@@ -173,6 +173,7 @@ SV = {
     "Easy": "Lätt",
     "Normal": "Normal",
     "Hard": "Svår",
+    "Dock side panel": "Docka sidopanelen",
     "Show the full side panel (P)": "Visa hela sidopanelen (P)",
     "Show the full side panel": "Visa hela sidopanelen",
     "Build…": "Bygg…",
