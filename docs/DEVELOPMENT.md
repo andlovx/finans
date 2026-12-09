@@ -156,9 +156,9 @@ popup. That covers the popups over the board, confirmations, the winner box, and
 panels of the start pages (main menu, new game, join, lobby).
 
 - **Frame:** `controls/DialogBackground.qml`, a dark, slightly see-through surface
-  (`Theme.surface`) with rounded corners and a 3-pixel border. The border is
-  `Theme.surfaceBorder`, or a player's colour when the dialog belongs to a player, or
-  the accent for the winner. `opaque: true` for long text (the rules).
+  (`Theme.surface`) with rounded corners. Its border is a thin `Theme.surfaceBorder`
+  edge, or 3 pixels wide in a player's colour when the dialog belongs to a player, or
+  in the accent for the winner. `opaque: true` for long text (the rules).
 - **Base:** a popup is a `controls/FinansDialog.qml`. It puts the content in a column
   inside the frame, with `Theme.dialogPadding` (24 px) all round. It also draws the
   header: an optional picture (a player's marker), the title, a subtitle, an optional
