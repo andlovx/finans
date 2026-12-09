@@ -26,6 +26,7 @@ qt_add_qml_module(finans
         qml/board/Marker3D.qml
         qml/board/pieces/Boat3D.qml
         qml/board/pieces/Car3D.qml
+        qml/board/pieces/Plane3D.qml
         qml/board/pieces/Train3D.qml
         qml/board/faces/BoardPrint.qml
         qml/board/faces/FacePicture.qml

@@ -23,7 +23,7 @@ PIECES = {
     "train_clear": ("train", "#dfe9ef", "#7d93a1"),
     "train_red": ("train", "#c81f3c", "#6e0f1f"),
     "boat_teal": ("boat", "#12957a", "#08493c"),
-    "plane_orange": ("plane", "#e2672b", "#7a3010"),
+    "plane_orange": ("plane", "#e8521f", "#7a2408"),
 }
 
 SHAPES = {

@@ -20,9 +20,6 @@ View3D {
     property real magnification: 0.56
     // 0 on the board, 1 at the top of a hop between squares.
     property real lift: 0
-    // The shadow's length and width, in hundreds of units: the boat is
-    // longer and narrower than the others.
-    readonly property vector2d footprint: kind === "boat" ? Qt.vector2d(1.93, 0.51) : Qt.vector2d(1.22, 0.62)
 
     Behavior on heading { RotationAnimation { duration: 260; direction: RotationAnimation.Shortest } }
     Behavior on elevation { NumberAnimation { duration: 500; easing.type: Easing.InOutQuad } }
@@ -67,37 +64,56 @@ View3D {
         brightness: 0.45
     }
 
-    // The shadow on the board: a soft patch the shape of the piece's
-    // footprint, turned with it and moved away from the light.
-    Model {
-        source: "#Rectangle"
-        position: Qt.vector3d(7 + view3d.lift * 8, 0.3, 6 + view3d.lift * 6)
-        eulerRotation: Qt.vector3d(-90, -view3d.heading, 0)
-        scale: Qt.vector3d(footprint.x * (1 - view3d.lift * 0.2), footprint.y * (1 - view3d.lift * 0.2), 1)
-        opacity: 1 - view3d.lift * 0.4
-        materials: PrincipledMaterial {
-            lighting: PrincipledMaterial.NoLighting
-            // Rounded rectangles one inside the other: dark in the middle,
-            // fading out at the edges.
-            baseColorMap: Texture {
-                sourceItem: Item {
-                    width: 128
-                    height: 64
-                    Repeater {
-                        model: 5
-                        Rectangle {
-                            required property int index
-                            anchors.centerIn: parent
-                            width: parent.width - index * 12
-                            height: parent.height - index * 9
-                            radius: height / 2
-                            color: Qt.rgba(0, 0, 0, 0.13)
-                        }
+    // The shadow on the board: soft patches the shape of the piece's
+    // footprint, turned with it and moved away from the light. Each patch is
+    // its centre along and across the piece and its length and width, in
+    // hundreds of units. The plane, flying higher, casts a fainter shadow
+    // further off.
+    readonly property var footprint: kind === "boat" ? [Qt.vector4d(0, 0, 1.93, 0.51)]
+                                   : kind === "plane" ? [Qt.vector4d(0, 0, 1.4, 0.2), Qt.vector4d(-0.06, 0, 0.42, 0.98),
+                                                         Qt.vector4d(-0.52, 0, 0.2, 0.44)]
+                                   : [Qt.vector4d(0, 0, 1.22, 0.62)]
+    readonly property bool flying: kind === "plane"
+    Node {
+        position: Qt.vector3d((view3d.flying ? 16 : 7) + view3d.lift * 8, 0.3, (view3d.flying ? 14 : 6) + view3d.lift * 6)
+        eulerRotation.y: -view3d.heading
+        opacity: (view3d.flying ? 0.6 : 1) * (1 - view3d.lift * 0.4)
+        Repeater3D {
+            model: view3d.footprint
+            Model {
+                required property vector4d modelData
+                readonly property real shrink: 1 - view3d.lift * 0.2
+                source: "#Rectangle"
+                position: Qt.vector3d(modelData.x * 100 * shrink, 0, modelData.y * 100 * shrink)
+                eulerRotation.x: -90
+                scale: Qt.vector3d(modelData.z * shrink, modelData.w * shrink, 1)
+                materials: shadowMaterial
+            }
+        }
+    }
+    PrincipledMaterial {
+        id: shadowMaterial
+        lighting: PrincipledMaterial.NoLighting
+        // Rounded rectangles one inside the other: dark in the middle,
+        // fading out at the edges.
+        baseColorMap: Texture {
+            sourceItem: Item {
+                width: 128
+                height: 64
+                Repeater {
+                    model: 5
+                    Rectangle {
+                        required property int index
+                        anchors.centerIn: parent
+                        width: parent.width - index * 12
+                        height: parent.height - index * 9
+                        radius: height / 2
+                        color: Qt.rgba(0, 0, 0, 0.13)
                     }
                 }
             }
-            alphaMode: PrincipledMaterial.Blend
         }
+        alphaMode: PrincipledMaterial.Blend
     }
     Node {
         // The board's y goes down the screen, the scene's z towards the viewer.
@@ -114,6 +130,11 @@ View3D {
         Boat3D {
             visible: view3d.kind === "boat"
             scale: Qt.vector3d(1.15, 1.15, 1.15)
+            color: view3d.color
+        }
+        Plane3D {
+            visible: view3d.kind === "plane"
+            y: 22
             color: view3d.color
         }
     }

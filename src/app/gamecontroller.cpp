@@ -35,7 +35,7 @@ constexpr MarkerInfo kMarkers[] = {
     {"train_clear", "#b9cbd6", QT_TRANSLATE_NOOP("GameController", "Clear train")},
     {"train_red", "#c81f3c", QT_TRANSLATE_NOOP("GameController", "Red train")},
     {"boat_teal", "#12957a", QT_TRANSLATE_NOOP("GameController", "Green boat")},
-    {"plane_orange", "#e2672b", QT_TRANSLATE_NOOP("GameController", "Orange airplane")},
+    {"plane_orange", "#e8521f", QT_TRANSLATE_NOOP("GameController", "Orange airplane")},
 };
 
 QVariantList toVariantList(const QJsonArray &a)
