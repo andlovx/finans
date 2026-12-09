@@ -48,12 +48,29 @@ Item {
 
     function place(pt) {
         stepAnim.stop()
+        slideAnim.stop()
         queue = []
         x = pt.x - width / 2
         y = pt.y - height / 2
     }
 
+    // Slides to a nearby spot on the same square, to make room for a piece
+    // that arrives or to close up after one that leaves.
+    function slideTo(pt) {
+        if (moving)
+            return
+        const tx = pt.x - width / 2
+        const ty = pt.y - height / 2
+        if (Math.hypot(tx - x, ty - y) < 0.5)
+            return
+        slideAnim.stop()
+        slideX.to = tx
+        slideY.to = ty
+        slideAnim.start()
+    }
+
     function walk(points) {
+        slideAnim.stop()
         queue = queue.concat(points)
         if (!stepAnim.running && !held)
             nextStep()
@@ -86,6 +103,12 @@ Item {
         hopUp.duration = d / 2
         hopDown.duration = d / 2
         stepAnim.start()
+    }
+
+    ParallelAnimation {
+        id: slideAnim
+        NumberAnimation { id: slideX; target: marker; property: "x"; duration: 300; easing.type: Easing.InOutQuad }
+        NumberAnimation { id: slideY; target: marker; property: "y"; duration: 300; easing.type: Easing.InOutQuad }
     }
 
     ParallelAnimation {

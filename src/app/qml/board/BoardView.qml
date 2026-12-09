@@ -109,15 +109,52 @@ Item {
 
     readonly property var squareData: GameController.squares
 
-    // Where a player's marker stands on a square; players share a square
-    // without covering each other.
-    function anchorFor(squareNumber, playerId) {
+    // How far a square reaches from its anchor along the unit direction
+    // (ux, uy), on the shorter side.
+    function reach(sq, ux, uy) {
+        let lo = 0, hi = 0
+        for (const p of sq.polygon) {
+            const d = (p.x - sq.anchorX) * ux + (p.y - sq.anchorY) * uy
+            lo = Math.min(lo, d)
+            hi = Math.max(hi, d)
+        }
+        return Math.min(-lo, hi)
+    }
+
+    // Where a player's marker stands on a square. A piece alone stands in the
+    // middle; pieces that share a square stand side by side across the track,
+    // in order of player, in two rows when they are many or the square is
+    // small. `players` is GameController.players (passed so that bindings
+    // follow it); the player counts as standing on the square.
+    function anchorFor(squareNumber, playerId, players) {
         const sq = squareData[squareNumber - 1]
         if (!sq)
             return Qt.point(500, 500)
-        const offsets = [[-13, -9], [13, -9], [-13, 9], [13, 9], [0, -20], [0, 20]]
-        const o = offsets[playerId % offsets.length]
-        return Qt.point(sq.anchorX + o[0], sq.anchorY + o[1])
+        const here = []
+        for (let i = 0; i < (players || []).length; ++i) {
+            if (i === playerId || (players[i] && players[i].position === squareNumber))
+                here.push(i)
+        }
+        const k = here.length
+        const slot = here.indexOf(playerId)
+        if (k <= 1 || slot < 0)
+            return Qt.point(sq.anchorX, sq.anchorY)
+        // Along the track, and across it.
+        const h = headingAt(squareNumber) * Math.PI / 180
+        const ax = Math.cos(h), ay = Math.sin(h)
+        const cx = -ay, cy = ax
+        // A piece is about 28 deep and 50 long (PlayerMarker's size).
+        const across = 2 * reach(sq, cx, cy) * 0.85
+        const along = 2 * reach(sq, ax, ay) * 0.85
+        const rows = k > 4 || across / k < 24 ? 2 : 1
+        const perRow = Math.ceil(k / rows)
+        const row = Math.floor(slot / perRow)
+        const inRow = rows === 2 && row === 1 ? k - perRow : perRow
+        const col = slot % perRow
+        const gap = Math.min(44, across / perRow)
+        const a = rows === 2 ? (row - 0.5) * Math.min(52, along / 2) : 0
+        const c = (col - (inRow - 1) / 2) * gap
+        return Qt.point(sq.anchorX + ax * a + cx * c, sq.anchorY + ay * a + cy * c)
     }
 
     // The way the track runs at a square (towards the next one), in degrees
@@ -170,8 +207,11 @@ Item {
             view.movingMarker = m
             // A throw walks square by square; a square, card or ticket that
             // sends the player elsewhere moves the marker there in one go.
+            // On the way it passes through the middle of each square; it
+            // lines up with the pieces it joins on the last.
             const squares = reason === "dice" ? path : path.slice(-1)
-            m.walk(squares.map(n => view.anchorFor(n, playerId)))
+            const last = squares.length - 1
+            m.walk(squares.map((n, i) => view.anchorFor(n, playerId, i === last ? GameController.players : [])))
         }
     }
 
@@ -276,15 +316,21 @@ Item {
                     pictures: !view.pieces3D
                     detail: view.shownZoom * Screen.devicePixelRatio
                     readonly property int modelPosition: p.position || 1
+                    // Its spot on its square, given who else stands there.
+                    readonly property point spot: view.anchorFor(modelPosition, playerId, GameController.players)
                     function placeAt(n) {
-                        place(view.anchorFor(n, playerId))
+                        place(spot)
                         heading = view.headingAt(n)
                     }
                     onModelPositionChanged: if (!moving) placeAt(modelPosition)
+                    // Make room, or close up, when another piece comes or goes.
+                    onSpotChanged: if (!moving) slideTo(spot)
                     onWalkFinished: {
                         directorHold.restart()
                         // After a glide across the board, line up with the track.
                         heading = view.headingAt(modelPosition)
+                        // The square may have filled up meanwhile.
+                        slideTo(spot)
                     }
                     Component.onCompleted: placeAt(modelPosition)
                 }
