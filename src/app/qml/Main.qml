@@ -73,7 +73,7 @@ ApplicationWindow {
         restored = true
     }
     // Closing hides the window first; that is not leaving full screen.
-    onVisibilityChanged: {
+    onVisibilityChanged: (visibility) => {
         if (remember && restored && visibility !== Window.Hidden && visibility !== Window.Minimized)
             windowSettings.fullScreen = fullScreen
     }
