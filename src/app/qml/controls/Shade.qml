@@ -5,6 +5,6 @@ import Finans
 // Used over the board (BoardView.dimmed) and, for modal popups, over the
 // whole window as their Overlay.modal: Qt fades that one by its opacity too.
 Rectangle {
-    color: Qt.rgba(0, 0, 0, 0.6)
+    color: Qt.rgba(0, 0, 0, 0.72)
     Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.InOutCubic } }
 }
