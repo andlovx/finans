@@ -83,7 +83,7 @@ Page {
                 onShowBank: sidePanel.showBank()
             }
 
-            // Menu button: view mode, tilt, language, leave and quit.
+            // Menu button: the view, the window, rules and language, leaving.
             ToolButton {
                 id: menuButton
                 anchors.top: parent.top
@@ -117,35 +117,22 @@ Page {
                 }
                 onClicked: gameMenu.visible ? gameMenu.close() : gameMenu.open()
 
-                Menu {
+                DarkMenu {
                     id: gameMenu
                     y: menuButton.height + 4
-                    palette.window: Theme.surface
-                    palette.windowText: Theme.surfaceText
-                    palette.text: Theme.surfaceText
-                    palette.highlight: Theme.surfaceSelected
-                    palette.highlightedText: Theme.surfaceText
-                    palette.base: Theme.surfaceRaised
-                    palette.button: Theme.surfaceRaised
-                    palette.buttonText: Theme.surfaceText
-                    palette.mid: Theme.surfaceBorder
-                    palette.dark: Theme.surfaceBorder
-                    palette.light: Theme.surfaceBorder
-                    background: Rectangle {
-                        implicitWidth: 220
-                        radius: 8
-                        color: Theme.surface
-                        border.color: Theme.surfaceBorder
-                    }
 
+                    // What the camera and the board look like.
                     SectionLabel { text: qsTr("View") }
-                    // Items are written out: a Repeater inside a Menu re-creates its
-                    // items in the wrong place when the language changes.
-                    ViewMenuItem { mode: "overview"; text: qsTr("Overview"); key: "1" }
-                    ViewMenuItem { mode: "follow"; text: qsTr("Follow"); key: "2" }
-                    ViewMenuItem { mode: "director"; text: qsTr("Director"); key: "3" }
-                    ViewMenuItem { mode: "free"; text: qsTr("Free"); key: "4" }
-                    ViewMenuItem { mode: "fill"; text: qsTr("Fill window"); key: "5" }
+                    DarkMenu {
+                        title: qsTr("Camera: %1").arg(screen.modeName(boardView.mode))
+                        // Items are written out: a Repeater inside a Menu re-creates its
+                        // items in the wrong place when the language changes.
+                        ViewMenuItem { mode: "overview"; text: screen.modeName(mode); key: "1" }
+                        ViewMenuItem { mode: "follow"; text: screen.modeName(mode); key: "2" }
+                        ViewMenuItem { mode: "director"; text: screen.modeName(mode); key: "3" }
+                        ViewMenuItem { mode: "free"; text: screen.modeName(mode); key: "4" }
+                        ViewMenuItem { mode: "fill"; text: screen.modeName(mode); key: "5" }
+                    }
                     KeyMenuItem {
                         text: qsTr("Tilt")
                         key: "T"
@@ -163,6 +150,10 @@ Page {
                         checked: boardView.glossyPieces
                         onTriggered: boardView.glossyPieces = checked
                     }
+
+                    // Where things go in the window.
+                    MenuSeparator {}
+                    SectionLabel { text: qsTr("Window") }
                     KeyMenuItem {
                         text: qsTr("Narrow side panel")
                         key: "P"
@@ -186,16 +177,19 @@ Page {
                     }
 
                     MenuSeparator {}
-                    SectionLabel { text: qsTr("Language") }
-                    LanguageMenuItem { language: "sv"; text: "Svenska" }
-                    LanguageMenuItem { language: "en"; text: "English" }
-
-                    MenuSeparator {}
                     KeyMenuItem {
                         text: qsTr("Rules")
                         key: "F1"
                         onTriggered: screen.ApplicationWindow.window.toggleRules()
                     }
+                    DarkMenu {
+                        // The language's own name, so it can be found in either.
+                        title: qsTr("Language: %1").arg(GameController.language === "sv" ? "Svenska" : "English")
+                        LanguageMenuItem { language: "sv"; text: "Svenska" }
+                        LanguageMenuItem { language: "en"; text: "English" }
+                    }
+
+                    MenuSeparator {}
                     KeyMenuItem {
                         text: qsTr("Leave game…")
                         onTriggered: leaveDialog.open()
@@ -226,6 +220,41 @@ Page {
 
     ButtonGroup { id: viewGroup }
     ButtonGroup { id: languageGroup }
+
+    // The menu and its submenus, in the dark style.
+    component DarkMenu: Menu {
+        // Submenu entries lined up with the others.
+        delegate: KeyMenuItem {}
+        palette.window: Theme.surface
+        palette.windowText: Theme.surfaceText
+        palette.text: Theme.surfaceText
+        palette.highlight: Theme.surfaceSelected
+        palette.highlightedText: Theme.surfaceText
+        palette.base: Theme.surfaceRaised
+        palette.button: Theme.surfaceRaised
+        palette.buttonText: Theme.surfaceText
+        palette.mid: Theme.surfaceBorder
+        palette.dark: Theme.surfaceBorder
+        palette.light: Theme.surfaceBorder
+        background: Rectangle {
+            implicitWidth: 220
+            radius: 8
+            color: Theme.surface
+            border.color: Theme.surfaceBorder
+        }
+    }
+
+    // The camera modes' names, in the menu and its Camera entry.
+    function modeName(mode) {
+        switch (mode) {
+        case "overview": return qsTr("Overview")
+        case "follow": return qsTr("Follow")
+        case "director": return qsTr("Director")
+        case "free": return qsTr("Free")
+        case "fill": return qsTr("Fill window")
+        }
+        return ""
+    }
 
     // Small heading inside the menu.
     component SectionLabel: Label {
