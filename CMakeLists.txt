@@ -18,7 +18,7 @@ option(FINANS_BUILD_TESTS  "Build unit tests" ON)
 
 set(_finans_qt_components Core Network)
 if(FINANS_BUILD_CLIENT)
-    list(APPEND _finans_qt_components Gui Qml Quick QuickControls2 Svg LinguistTools)
+    list(APPEND _finans_qt_components Gui Qml Quick QuickControls2 Quick3D Svg LinguistTools)
 endif()
 if(FINANS_BUILD_TESTS)
     list(APPEND _finans_qt_components Test)

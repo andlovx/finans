@@ -20,6 +20,16 @@ Item {
     readonly property real centerX: x + width / 2
     readonly property real centerY: y + height / 2
     property bool facingLeft: false
+    // Cars are drawn in 3D (Marker3D); the other pieces are still pictures.
+    // So are all pieces without a 3D graphics API (the software renderer).
+    readonly property bool in3D: markerId.startsWith("car_") && GraphicsInfo.api !== GraphicsInfo.Software
+    // Which way the piece faces, in degrees on the board: 0 right, 90 down.
+    property real heading: 180
+    // The board is tilted: the camera of a 3D piece comes down lower.
+    property bool tilted: false
+    // How much the board is zoomed: a 3D piece renders that much finer, so
+    // that it stays sharp when the board scales it up.
+    property real detail: 1
     property var queue: []
     property real hop: 0
 
@@ -59,6 +69,8 @@ Item {
         const ty = pt.y - height / 2
         if (Math.abs(tx - x) > 1)
             facingLeft = tx < x
+        if (Math.hypot(tx - x, ty - y) > 1)
+            heading = Math.atan2(ty - y, tx - x) * 180 / Math.PI
         const dist = Math.hypot(tx - x, ty - y)
         // Long walks run faster.
         const speed = queue.length > 8 ? 0.4 : 1
@@ -112,7 +124,26 @@ Item {
         }
     }
 
+    // Made only where it is used: each one is a 3D view of its own.
+    Loader {
+        active: marker.in3D
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: -marker.hop * marker.height * 0.7 + 3
+        sourceComponent: Marker3D {
+            readonly property real detail: Math.max(1, Math.min(4, marker.detail))
+            width: 76 * detail
+            height: 60 * detail
+            magnification: 0.5 * detail
+            scale: (1 + marker.hop * 0.15) / detail
+            kind: "car"
+            color: GameController.markerColor(marker.markerId)
+            heading: marker.heading
+            elevation: marker.tilted ? 32 : 52
+        }
+    }
+
     Image {
+        visible: !marker.in3D
         anchors.fill: parent
         anchors.bottomMargin: marker.hop * marker.height * 0.7
         anchors.topMargin: -marker.hop * marker.height * 0.7

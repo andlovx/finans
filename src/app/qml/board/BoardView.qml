@@ -116,6 +116,16 @@ Item {
         return Qt.point(sq.anchorX + o[0], sq.anchorY + o[1])
     }
 
+    // The way the track runs at a square (towards the next one), in degrees
+    // on the board: 0 right, 90 down. A piece standing there faces that way.
+    function headingAt(squareNumber) {
+        const a = squareData[squareNumber - 1]
+        const b = squareData[squareNumber % squareData.length]
+        if (!a || !b)
+            return 180
+        return Math.atan2(b.anchorY - a.anchorY, b.anchorX - a.anchorX) * 180 / Math.PI
+    }
+
     function setMode(m) {
         if (m === "free" && mode !== "free") {
             freeX = shownX
@@ -256,10 +266,20 @@ Item {
                     active: GameController.currentPlayerId === index && GameController.inGame
                     bankrupt: p.bankrupt === true
                     held: view.diceRolling
+                    tilted: view.tilt
+                    detail: view.shownZoom * Screen.devicePixelRatio
                     readonly property int modelPosition: p.position || 1
-                    onModelPositionChanged: if (!moving) place(view.anchorFor(modelPosition, playerId))
-                    onWalkFinished: directorHold.restart()
-                    Component.onCompleted: place(view.anchorFor(modelPosition, playerId))
+                    function placeAt(n) {
+                        place(view.anchorFor(n, playerId))
+                        heading = view.headingAt(n)
+                    }
+                    onModelPositionChanged: if (!moving) placeAt(modelPosition)
+                    onWalkFinished: {
+                        directorHold.restart()
+                        // After a glide across the board, line up with the track.
+                        heading = view.headingAt(modelPosition)
+                    }
+                    Component.onCompleted: placeAt(modelPosition)
                 }
             }
         }

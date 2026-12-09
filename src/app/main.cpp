@@ -10,18 +10,18 @@
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QtQuick3D/qquick3d.h>
 #include <QRandomGenerator>
 #include <QSurfaceFormat>
 #include <QTimer>
 
 int main(int argc, char *argv[])
 {
-    // Multisampling gives anti-aliased board shapes on every platform.
-    QSurfaceFormat format = QSurfaceFormat::defaultFormat();
-    format.setSamples(4);
-    QSurfaceFormat::setDefaultFormat(format);
-
     QGuiApplication app(argc, argv);
+    // The OpenGL version and depth buffer the 3D pieces need (where OpenGL is
+    // used), and multisampling for anti-aliased board shapes on every platform.
+    // Asks the driver, so only once the application exists; before any window.
+    QSurfaceFormat::setDefaultFormat(QQuick3D::idealSurfaceFormat(4));
     QGuiApplication::setApplicationName(QStringLiteral("Finans"));
     QGuiApplication::setOrganizationName(QStringLiteral("Finans"));
     QGuiApplication::setApplicationVersion(QStringLiteral(FINANS_VERSION));

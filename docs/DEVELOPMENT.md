@@ -5,7 +5,8 @@ How to build, test and work on Finans. For what the game is, see the [README](..
 ## Building
 
 Requirements: CMake ≥ 3.21, a C++20 compiler, and Qt ≥ 6.5 with the modules
-Core, Network, Gui, Qml, Quick, QuickControls2, Svg, LinguistTools (and Test for the tests).
+Core, Network, Gui, Qml, Quick, QuickControls2, Quick3D, Svg, LinguistTools (and Test for the
+tests). Quick3D is an add-on module; it needs ShaderTools as well.
 
 ```sh
 cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/<platform>
@@ -35,7 +36,10 @@ finans --demo 3 --screenshot shot.png --screenshot-delay 5000
 ```
 
 The demo gives each computer player a random level. Without a display (over SSH, in CI),
-run with `QT_QPA_PLATFORM=offscreen` to take screenshots.
+run with `QT_QPA_PLATFORM=offscreen` to take screenshots. Offscreen, Qt Quick draws in
+software, and the 3D pieces then fall back to their pictures. To see them, also set
+`QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl`; that needs OpenGL, for instance through an
+X display in `DISPLAY`.
 
 User-visible strings use `qsTr` (QML) or `tr` (C++) with English source text. After
 changing them, refresh the Swedish translation with:
