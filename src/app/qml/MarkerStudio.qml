@@ -10,7 +10,7 @@ import Finans
 // folder <id> in it for each piece, holding:
 //
 // - side.png: seen from the side and a little above, facing left, filling
-//   the picture: for player cards, the lobby and dialogs;
+//   the picture, glossy: for player cards, the lobby and dialogs;
 // - top.png: seen from straight above, facing right, framed like the 3D
 //   piece on the flat board, in a square so that it can be turned any way;
 // - e.png, s.png, w.png and n.png: seen from 52 degrees above heading right,
@@ -51,7 +51,7 @@ Window {
             // Fill nine tenths of the side view, whichever way is tighter.
             const across = d.length * Math.cos(turn) + d.width * Math.sin(turn)
             const upDown = d.height * Math.cos(rad) + (d.width * Math.cos(turn) + d.length * Math.sin(turn)) * Math.sin(rad)
-            out.push({ file: m.id + "/side", kind: kind, color: m.color, heading: sideHeading, elevation: sideElevation,
+            out.push({ file: m.id + "/side", glossy: true, kind: kind, color: m.color, heading: sideHeading, elevation: sideElevation,
                        width: sidePicture.width, height: sidePicture.height, centre: d.middle,
                        magnification: Math.min(sidePicture.width * 0.92 / across, sidePicture.height * 0.9 / upDown) })
             const large = kind === "boat" || kind === "plane"
@@ -89,6 +89,7 @@ Window {
                 centre: modelData.centre
                 magnification: modelData.magnification
                 shadowVisible: false
+                glossy: modelData.glossy === true
             }
         }
     }
