@@ -87,7 +87,9 @@ int main(int argc, char *argv[])
         const QString file = parser.value(shotOpt);
         QTimer::singleShot(parser.value(delayOpt).toInt(), &app, [window, file] {
             window->grabWindow().save(file);
-            QCoreApplication::quit();
+            // exit(), not quit(): quit() asks the window to close, and during a
+            // game the window asks the player first.
+            QCoreApplication::exit(0);
         });
     }
     return QGuiApplication::exec();

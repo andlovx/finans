@@ -138,7 +138,7 @@ Page {
                     }
                     KeyMenuItem {
                         text: qsTr("Quit")
-                        onTriggered: quitDialog.open()
+                        onTriggered: screen.ApplicationWindow.window.askQuit()
                     }
                 }
             }
@@ -206,12 +206,6 @@ Page {
             GameController.leaveGame()
             screen.StackView.view.replace(null, Qt.resolvedUrl("MainMenu.qml"))
         }
-    }
-
-    ConfirmDialog {
-        id: quitDialog
-        title: qsTr("Quit Finans?")
-        onAccepted: Qt.quit()
     }
 
     DialogBackground {

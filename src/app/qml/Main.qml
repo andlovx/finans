@@ -85,6 +85,25 @@ ApplicationWindow {
     function toggleRules() { rulesPopup.toggle() }
     Shortcut { sequence: "F1"; onActivated: window.toggleRules() }
 
+    // Quitting during a game asks first: from the game menu, and when the
+    // window is closed.
+    property bool quitConfirmed: false
+    function askQuit() { quitDialog.open() }
+    onClosing: (close) => {
+        if (GameController.inGame && !quitConfirmed) {
+            close.accepted = false
+            askQuit()
+        }
+    }
+    ConfirmDialog {
+        id: quitDialog
+        title: qsTr("Quit Finans?")
+        onAccepted: {
+            window.quitConfirmed = true
+            Qt.quit()
+        }
+    }
+
     StackView {
         id: stack
         anchors.fill: parent
