@@ -128,7 +128,6 @@ Rectangle {
                     wrapMode: Text.WordWrap
                     font.pixelSize: 15
                     font.bold: true
-                    font.family: "serif"
                     color: Theme.surfaceText
                 }
                 Text {
