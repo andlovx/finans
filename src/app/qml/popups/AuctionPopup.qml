@@ -25,6 +25,7 @@ FinansDialog {
     subtitle: qsTr("%1, your bid").arg(popup.p.name || "")
     icon: popup.p.marker ? GameController.markerSource(popup.p.marker) : ""
     accent: popup.p.color || Theme.surfaceBorder
+    accentFrame: false
 
     Text {
         Layout.fillWidth: true
