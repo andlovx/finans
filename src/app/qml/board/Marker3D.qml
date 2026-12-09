@@ -20,6 +20,10 @@ View3D {
     property real magnification: 0.56
     // 0 on the board, 1 at the top of a hop between squares.
     property real lift: 0
+    // The height the camera aims at, and whether the piece casts a shadow
+    // (not in a picture of it: see MarkerStudio).
+    property real centre: 20
+    property bool shadowVisible: true
 
     Behavior on heading { RotationAnimation { duration: 260; direction: RotationAnimation.Shortest } }
     Behavior on elevation { NumberAnimation { duration: 500; easing.type: Easing.InOutQuad } }
@@ -38,7 +42,7 @@ View3D {
         fieldOfView: 20
         clipNear: 10
         clipFar: distance * 2
-        position: Qt.vector3d(0, 20 + distance * Math.sin(rad), distance * Math.cos(rad))
+        position: Qt.vector3d(0, view3d.centre + distance * Math.sin(rad), distance * Math.cos(rad))
         eulerRotation.x: -view3d.elevation
     }
 
@@ -75,6 +79,7 @@ View3D {
                                    : [Qt.vector4d(0, 0, 1.22, 0.62)]
     readonly property bool flying: kind === "plane"
     Node {
+        visible: view3d.shadowVisible
         position: Qt.vector3d((view3d.flying ? 16 : 7) + view3d.lift * 8, 0.3, (view3d.flying ? 14 : 6) + view3d.lift * 6)
         eulerRotation.y: -view3d.heading
         opacity: (view3d.flying ? 0.6 : 1) * (1 - view3d.lift * 0.4)

@@ -5,6 +5,7 @@
 #include "gamecontroller.h"
 
 #include <QCommandLineParser>
+#include <QDir>
 #include <QFontDatabase>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -47,7 +48,10 @@ int main(int argc, char *argv[])
                               QStringLiteral("Append a JSON Lines log of games hosted by this app to <file>."),
                               QStringLiteral("file"));
     QCommandLineOption fullScreenOpt(QStringLiteral("fullscreen"), QStringLiteral("Start in full screen mode (F11 toggles)."));
-    parser.addOptions({demoOpt, shotOpt, delayOpt, logOpt, fullScreenOpt});
+    QCommandLineOption renderOpt(QStringLiteral("render-markers"),
+                                 QStringLiteral("Save pictures of the 3D pieces as PNG files in <dir> and quit (development aid)."),
+                                 QStringLiteral("dir"));
+    parser.addOptions({demoOpt, shotOpt, delayOpt, logOpt, fullScreenOpt, renderOpt});
     parser.process(app);
 
     // Fusion looks the same on Linux, Windows and macOS.
@@ -56,6 +60,23 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(EXIT_FAILURE); }, Qt::QueuedConnection);
+    if (parser.isSet(renderOpt)) {
+        const QDir dir(parser.value(renderOpt));
+        engine.setInitialProperties({{QStringLiteral("outputDir"), dir.path()}});
+        engine.loadFromModule("Finans", "MarkerStudio");
+        if (engine.rootObjects().isEmpty())
+            return EXIT_FAILURE;
+        // A folder for each piece's pictures, made before the studio saves
+        // the first one.
+        const auto *controller = engine.singletonInstance<GameController *>("Finans", "GameController");
+        for (const QVariant &m : controller->markers()) {
+            if (!dir.mkpath(m.toMap().value(QStringLiteral("id")).toString())) {
+                qWarning("Could not make a folder in %s", qPrintable(dir.path()));
+                return EXIT_FAILURE;
+            }
+        }
+        return QGuiApplication::exec();
+    }
     engine.loadFromModule("Finans", "Main");
     if (engine.rootObjects().isEmpty())
         return EXIT_FAILURE;

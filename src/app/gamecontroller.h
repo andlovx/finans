@@ -187,7 +187,12 @@ public:
     // The printed rule sheet in the current language, as HTML with spacing
     // between paragraphs (Qt's own Markdown rendering has none).
     Q_INVOKABLE QString rulesText() const;
+    // A picture of the piece seen from the side, facing left.
     Q_INVOKABLE QString markerSource(const QString &marker) const;
+    // A picture of the piece on the board, seen from above as the board's
+    // camera sees it, turned to the nearest quarter of `heading` (degrees on
+    // the board: 0 right, 90 down).
+    Q_INVOKABLE QString markerViewSource(const QString &marker, double heading) const;
     Q_INVOKABLE QColor markerColor(const QString &marker) const;
     Q_INVOKABLE QString squareName(int number) const;
 

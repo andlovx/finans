@@ -41,6 +41,19 @@ software, and the 3D pieces then fall back to their pictures. To see them, also 
 `QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl`; that needs OpenGL, for instance through an
 X display in `DISPLAY`.
 
+The pictures of the pieces in `resources/markers` are rendered from their 3D models
+(`src/app/qml/board/pieces`). After changing a piece or its colour, render them again:
+
+```sh
+QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl QT_QPA_PLATFORM=offscreen \
+    build/debug/src/app/finans --render-markers resources/markers
+```
+
+Each piece gets a folder named by its id, holding a side view, `side.png`, for player cards,
+the lobby and dialogs, and four views from the board's camera, `e.png`, `s.png`, `w.png` and
+`n.png` (heading right, down, left and up), for the board when it cannot draw in 3D.
+`MarkerStudio.qml` takes them.
+
 User-visible strings use `qsTr` (QML) or `tr` (C++) with English source text. After
 changing them, refresh the Swedish translation with:
 
@@ -208,9 +221,9 @@ src/server   GameServer (used in-process by the app and by finans-server)
 src/arena    finans-arena: plays computer levels against each other
 src/train    finans-train: trains the networks of Hard and Expert by self-play
 src/app      QML client: GameController bridge, board layout, QML UI
-resources    board/cards/rules data (JSON), marker and building artwork (SVG), the AI networks
+resources    board/cards/rules data (JSON), pictures of the pieces (PNG), building artwork (SVG), the AI networks
 tests        Qt Test unit and integration tests
-tools        generators for marker SVGs and Swedish translations
+tools        generators for the house SVGs and Swedish translations
 docs         development, architecture, protocol, glossary and rules transcription status
 images       photos of the original game (not in git, it is large)
 ```

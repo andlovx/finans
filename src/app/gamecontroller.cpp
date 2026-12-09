@@ -1404,7 +1404,15 @@ QVariantList GameController::markers() const
 
 QString GameController::markerSource(const QString &marker) const
 {
-    return QStringLiteral("qrc:/finans/markers/%1.svg").arg(marker);
+    return QStringLiteral("qrc:/finans/markers/%1/side.png").arg(marker);
+}
+
+QString GameController::markerViewSource(const QString &marker, double heading) const
+{
+    // The nearest of the four directions the piece was pictured in.
+    static const char *const views[] = {"e", "s", "w", "n"};
+    const int quarter = ((qRound(heading / 90) % 4) + 4) % 4;
+    return QStringLiteral("qrc:/finans/markers/%1/%2.png").arg(marker, QLatin1StringView(views[quarter]));
 }
 
 QColor GameController::markerColor(const QString &marker) const

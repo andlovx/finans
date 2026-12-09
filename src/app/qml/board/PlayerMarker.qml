@@ -19,9 +19,8 @@ Item {
     readonly property bool moving: stepAnim.running || queue.length > 0
     readonly property real centerX: x + width / 2
     readonly property real centerY: y + height / 2
-    property bool facingLeft: false
-    // Cars are drawn in 3D (Marker3D); the other pieces are still pictures.
-    // So are all pieces without a 3D graphics API (the software renderer).
+    // The pieces are drawn in 3D (Marker3D), or as pictures of their 3D
+    // models without a 3D graphics API (the software renderer).
     readonly property string kind: markerId.split("_")[0]
     readonly property bool in3D: ["car", "train", "boat", "plane"].includes(kind) && GraphicsInfo.api !== GraphicsInfo.Software
     // Which way the piece faces, in degrees on the board: 0 right, 90 down.
@@ -69,8 +68,6 @@ Item {
         queue = q
         const tx = pt.x - width / 2
         const ty = pt.y - height / 2
-        if (Math.abs(tx - x) > 1)
-            facingLeft = tx < x
         if (Math.hypot(tx - x, ty - y) > 1)
             heading = Math.atan2(ty - y, tx - x) * 180 / Math.PI
         const dist = Math.hypot(tx - x, ty - y)
@@ -163,16 +160,18 @@ Item {
         }
     }
 
+    // Where the board cannot draw in 3D: a picture of the 3D piece, turned
+    // the nearest way to where it is going, framed like the 3D view above.
     Image {
         visible: !marker.in3D
-        anchors.fill: parent
-        anchors.bottomMargin: marker.hop * marker.height * 0.7
-        anchors.topMargin: -marker.hop * marker.height * 0.7
-        source: GameController.markerSource(marker.markerId)
-        sourceSize: Qt.size(244, 136)
-        mirror: !marker.facingLeft
+        readonly property bool large: marker.kind === "boat" || marker.kind === "plane"
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: 5 - marker.hop * 11
+        width: large ? 120 : 84
+        height: large ? 100 : 72
+        source: marker.in3D ? "" : GameController.markerViewSource(marker.markerId, marker.heading)
+        sourceSize: Qt.size(width * 2, height * 2)
         smooth: true
         mipmap: true
-        scale: 1 + marker.hop * 0.15
     }
 }
