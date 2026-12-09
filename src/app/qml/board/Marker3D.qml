@@ -104,5 +104,9 @@ View3D {
             visible: view3d.kind === "car"
             color: view3d.color
         }
+        Train3D {
+            visible: view3d.kind === "train"
+            color: view3d.color
+        }
     }
 }
