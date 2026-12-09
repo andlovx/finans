@@ -163,18 +163,42 @@ Item {
         }
     }
 
-    // Where the board cannot draw in 3D: a picture of the 3D piece, turned
-    // the nearest way to where it is going, framed like the 3D view above.
+    // Where the board cannot draw in 3D: pictures of the 3D piece, framed
+    // like the 3D view above. On the flat board (or nearly), seen from
+    // straight above and turned to where it is going; on the tilted board,
+    // seen from 52 degrees above, turned the nearest way and stretched like
+    // the 3D piece.
+    readonly property bool large: kind === "boat" || kind === "plane"
+    readonly property bool seenFromAbove: tiltAngle < 19
     Image {
-        visible: !marker.in3D
-        readonly property bool large: marker.kind === "boat" || marker.kind === "plane"
+        visible: !marker.in3D && marker.seenFromAbove
         anchors.centerIn: parent
         anchors.verticalCenterOffset: 5 - marker.hop * 11
-        width: large ? 120 : 84
-        height: large ? 100 : 72
-        source: marker.in3D ? "" : GameController.markerViewSource(marker.markerId, marker.heading)
+        width: marker.large ? 120 : 84
+        height: width
+        source: visible ? GameController.markerTopSource(marker.markerId) : ""
         sourceSize: Qt.size(width * 2, height * 2)
         smooth: true
         mipmap: true
+        rotation: marker.heading
+        Behavior on rotation { RotationAnimation { duration: 260; direction: RotationAnimation.Shortest } }
+    }
+    Image {
+        visible: !marker.in3D && !marker.seenFromAbove
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: 5 - marker.hop * 11
+        width: marker.large ? 120 : 84
+        height: marker.large ? 100 : 72
+        source: visible ? GameController.markerViewSource(marker.markerId, marker.heading) : ""
+        sourceSize: Qt.size(width * 2, height * 2)
+        smooth: true
+        mipmap: true
+        // As for the 3D piece: about where the piece meets the board, 20
+        // units below the middle at half a pixel a unit, seen from 52 degrees.
+        transform: Scale {
+            origin.x: width / 2
+            origin.y: height / 2 + 20 * Math.cos(52 * Math.PI / 180) * 0.5
+            yScale: 1 / Math.cos(marker.tiltAngle * Math.PI / 180)
+        }
     }
 }

@@ -50,9 +50,10 @@ QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl QT_QPA_PLATFORM=offscreen \
 ```
 
 Each piece gets a folder named by its id, holding a side view, `side.png`, for player cards,
-the lobby and dialogs, and four views from the board's camera, `e.png`, `s.png`, `w.png` and
-`n.png` (heading right, down, left and up), for the board when it cannot draw in 3D.
-`MarkerStudio.qml` takes them.
+the lobby and dialogs. The others are for the board when it cannot draw in 3D: `top.png`,
+seen from straight above and turned to the piece's heading on the flat board, and `e.png`,
+`s.png`, `w.png` and `n.png`, seen from 52 degrees above heading right, down, left and up, on
+the tilted board. `MarkerStudio.qml` takes them.
 
 User-visible strings use `qsTr` (QML) or `tr` (C++) with English source text. After
 changing them, refresh the Swedish translation with:

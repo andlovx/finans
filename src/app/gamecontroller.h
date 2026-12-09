@@ -189,9 +189,12 @@ public:
     Q_INVOKABLE QString rulesText() const;
     // A picture of the piece seen from the side, facing left.
     Q_INVOKABLE QString markerSource(const QString &marker) const;
-    // A picture of the piece on the board, seen from above as the board's
-    // camera sees it, turned to the nearest quarter of `heading` (degrees on
-    // the board: 0 right, 90 down).
+    // A picture of the piece on the flat board, from straight above, facing
+    // right: to be turned to its heading.
+    Q_INVOKABLE QString markerTopSource(const QString &marker) const;
+    // A picture of the piece on the tilted board, seen from 52 degrees above,
+    // turned to the nearest quarter of `heading` (degrees on the board: 0
+    // right, 90 down).
     Q_INVOKABLE QString markerViewSource(const QString &marker, double heading) const;
     Q_INVOKABLE QColor markerColor(const QString &marker) const;
     Q_INVOKABLE QString squareName(int number) const;

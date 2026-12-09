@@ -1407,6 +1407,11 @@ QString GameController::markerSource(const QString &marker) const
     return QStringLiteral("qrc:/finans/markers/%1/side.png").arg(marker);
 }
 
+QString GameController::markerTopSource(const QString &marker) const
+{
+    return QStringLiteral("qrc:/finans/markers/%1/top.png").arg(marker);
+}
+
 QString GameController::markerViewSource(const QString &marker, double heading) const
 {
     // The nearest of the four directions the piece was pictured in.

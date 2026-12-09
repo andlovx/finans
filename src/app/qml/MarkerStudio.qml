@@ -11,9 +11,12 @@ import Finans
 //
 // - side.png: seen from the side and a little above, facing left, filling
 //   the picture: for player cards, the lobby and dialogs;
-// - e.png, s.png, w.png and n.png: seen from the board's camera heading right,
-//   down, left and up, framed exactly like the 3D piece on the board: for
-//   the board when it cannot draw in 3D (PlayerMarker).
+// - top.png: seen from straight above, facing right, framed like the 3D
+//   piece on the flat board, in a square so that it can be turned any way;
+// - e.png, s.png, w.png and n.png: seen from 52 degrees above heading right,
+//   down, left and up, framed like the 3D piece on the tilted board.
+//
+// The last five are for the board when it cannot draw in 3D (PlayerMarker).
 Window {
     id: studio
     property string outputDir: "."
@@ -52,6 +55,10 @@ Window {
                        width: sidePicture.width, height: sidePicture.height, centre: d.middle,
                        magnification: Math.min(sidePicture.width * 0.92 / across, sidePicture.height * 0.9 / upDown) })
             const large = kind === "boat" || kind === "plane"
+            // From straight above, facing right, room to turn any way.
+            const square = (large ? 120 : 84) * boardScale
+            out.push({ file: m.id + "/top", kind: kind, color: m.color, heading: 0, elevation: 90,
+                       width: square, height: square, centre: 20, magnification: 0.5 * boardScale })
             for (const [suffix, heading] of directions) {
                 out.push({ file: m.id + "/" + suffix, kind: kind, color: m.color, heading: heading, elevation: 52,
                            width: (large ? 120 : 84) * boardScale, height: (large ? 100 : 72) * boardScale,
