@@ -18,7 +18,7 @@ BUILDINGS = ROOT / "resources" / "buildings"
 
 # id -> (shape, fill, stroke)
 PIECES = {
-    "car_blue": ("car", "#2747c9", "#14246b"),
+    "car_blue": ("car", "#1c3394", "#0c1a4f"),
     "car_yellow": ("car", "#f3c228", "#9a7410"),
     "train_clear": ("train", "#dfe9ef", "#7d93a1"),
     "train_red": ("train", "#c81f3c", "#6e0f1f"),

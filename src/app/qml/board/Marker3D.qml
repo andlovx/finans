@@ -12,7 +12,7 @@ import Finans
 View3D {
     id: view3d
     property string kind: "car"
-    property color color: "#2747c9"
+    property color color: "#1c3394"
     property real heading: 180
     // How far above the board the camera looks down from, in degrees.
     property real elevation: 50

@@ -11,7 +11,7 @@ import Finans
 // wide, standing on y = 0.
 Node {
     id: car
-    property color color: "#2747c9"
+    property color color: "#1c3394"
 
     PrincipledMaterial {
         id: paint

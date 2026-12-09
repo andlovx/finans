@@ -15,6 +15,11 @@ Rectangle {
     property color tint: Theme.accent
     property bool showLabel: true
     property int barHeight: 11
+    // The tint blended towards white, so that a deep colour still reads on
+    // the dark panel.
+    function paler(t) {
+        return Qt.rgba(tint.r + (1 - tint.r) * t, tint.g + (1 - tint.g) * t, tint.b + (1 - tint.b) * t, 1)
+    }
 
     implicitWidth: row.implicitWidth + 12
     implicitHeight: Math.max(barHeight, labelText.implicitHeight) + 4
@@ -38,7 +43,7 @@ Rectangle {
                     width: 3
                     height: badge.barHeight * (index + 2) / 5
                     radius: 1
-                    color: index < badge.rank ? Qt.lighter(badge.tint, 1.25) : Qt.rgba(1, 1, 1, 0.18)
+                    color: index < badge.rank ? badge.paler(0.3) : Qt.rgba(1, 1, 1, 0.18)
                 }
             }
         }
@@ -49,7 +54,7 @@ Rectangle {
             text: badge.rank > 0 ? badge.label : qsTr("Computer")
             font.pixelSize: 10
             font.bold: true
-            color: Qt.lighter(badge.tint, 1.35)
+            color: badge.paler(0.45)
         }
     }
 
