@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Finans contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 qt_add_executable(finans main.cpp)
 
 set_source_files_properties(qml/Theme.qml qml/controls/Shades.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)

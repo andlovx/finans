@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Finans contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 function(finans_add_test name)
     qt_add_executable(${name} ${name}.cpp)
     target_link_libraries(${name} PRIVATE Qt6::Test ${ARGN})

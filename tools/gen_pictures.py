@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 The Finans contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Generates the pictures printed on the board's squares, in resources/pictures/.
 
 Our own drawings in the flat style of the original board's pictures: flat

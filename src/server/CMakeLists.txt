@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Finans contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 qt_add_library(finans_serverlib STATIC
     gameserver.h gameserver.cpp
 )

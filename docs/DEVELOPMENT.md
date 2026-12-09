@@ -180,6 +180,19 @@ panels of the start pages (main menu, new game, join, lobby).
   itself. The headline in the side panel is in the dark style, with the newspaper's
   orange as its accent.
 
+## License headers
+
+Every source file (C++, QML, CMake, Python) starts with two SPDX lines, after a `#!`
+line if there is one:
+
+```cpp
+// SPDX-FileCopyrightText: 2026 The Finans contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+```
+
+Use `#` instead of `//` in CMake and Python. JSON data, translations and the font carry
+no header; see "License" in the README for what the GPL does not cover.
+
 ## Repository layout
 
 ```

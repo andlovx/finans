@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 The Finans contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Fills src/app/i18n/finans_sv.ts with Swedish translations from SV below.
 
 Run after `cmake --build <dir> --target update_translations` has added new

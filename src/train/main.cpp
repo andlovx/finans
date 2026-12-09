@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 The Finans contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // finans-train: trains the value network the Hard computer level plays with.
 //
 // Each iteration plays a batch of games in parallel, records every position

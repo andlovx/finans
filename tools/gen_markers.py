@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 The Finans contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Generates the player marker and building SVGs in resources/.
 
 The markers mimic the translucent glass pieces of the original game

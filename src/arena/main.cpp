@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 The Finans contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // finans-arena: plays computer players of chosen levels against each other
 // and reports how often each wins. Seats rotate from game to game so that no
 // level gets the first throw more often; every game has its own seed, so a
