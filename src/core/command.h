@@ -15,12 +15,16 @@ namespace finans {
 // BuyStock: args.stock, a share id. Build: args.square.
 // Deposit, Withdraw: args.amount. Mortgage, Redeem: args.square.
 // SellToBank: args.square or args.stock. BuyBond: args.bond.
+// BidForPermit: args.permit ("A" or "B"), args.seller (its owner), args.price;
+// sent by any player, the owner is asked (choice sellPermit). AuctionCard: args.card, a kept card
+// that may be sold to the highest bidder (the Börstips "Fängelsefri").
 // PlaceBid: args.amount, 0 to pass; sent by any bidder, not only the current player.
 // Choose: args.option, one of the options of the first pending choice; sent by
 // the player that choice belongs to.
 enum class CommandType {
     RollDice, BuyProperty, DeclineProperty, EndTurn, BuyStock, Build,
     Deposit, Withdraw, Mortgage, Redeem, SellToBank, BuyBond, PlaceBid, Choose,
+    BidForPermit, AuctionCard,
 };
 
 QString toString(CommandType t);

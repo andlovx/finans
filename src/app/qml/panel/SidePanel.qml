@@ -145,6 +145,16 @@ Rectangle {
 
         // The bank: buying (rule a), deposits, loans and sales (rule b).
         // Green when there is something to buy or bank here.
+        // Out of turn: loans and sales at any time (rule b).
+        FinansButton {
+            Layout.fillWidth: true
+            readonly property var banker: GameController.players[GameController.bankPlayer] || ({})
+            visible: !panel.myTurn && GameController.bankPlayer >= 0 && banker.cartel !== "member"
+                     && panel.phase !== "gameOver"
+            text: qsTr("Bank: loans and sales…")
+            tint: "#56606f"
+            onClicked: bankPopup.show()
+        }
         FinansButton {
             Layout.fillWidth: true
             // Cartel members leave all business to the director.
@@ -256,11 +266,13 @@ Rectangle {
         // Players
         Text { text: qsTr("Players"); font.pixelSize: 13; font.bold: true; color: Theme.surfaceTextDim }
         Repeater {
-            model: GameController.playerCount
+            // In the order of play, drawn by lot.
+            model: GameController.turnOrder
             Rectangle {
                 id: card
-                required property int index
-                readonly property var p: GameController.players[index] || ({})
+                required property var modelData
+                readonly property int playerId: modelData
+                readonly property var p: GameController.players[playerId] || ({})
                 readonly property string status: [card.p.cartel === "director" ? qsTr("cartel director")
                                                   : card.p.cartel === "member" ? qsTr("in the cartel") : "",
                                                   card.p.skipTurns > 0 ? qsTr("in prison (%1)").arg(card.p.skipTurns) : "",
@@ -271,9 +283,9 @@ Rectangle {
                 Layout.preferredHeight: status.length > 0 ? 76 : 62
                 radius: 5
                 color: cardMouse.containsMouse ? Theme.surfaceHover
-                     : GameController.currentPlayerId === index ? Theme.surfaceSelected : Theme.surfaceRaised
+                     : GameController.currentPlayerId === playerId ? Theme.surfaceSelected : Theme.surfaceRaised
                 border.color: p.color || "gray"
-                border.width: GameController.currentPlayerId === index ? 3 : 1
+                border.width: GameController.currentPlayerId === playerId ? 3 : 1
                 opacity: p.bankrupt ? 0.5 : 1
 
                 MouseArea {
@@ -281,7 +293,7 @@ Rectangle {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: assetsPopup.toggle(card.index)
+                    onClicked: assetsPopup.toggle(card.playerId)
                     ToolTip.visible: containsMouse
                     ToolTip.delay: 600
                     ToolTip.text: qsTr("Show assets")

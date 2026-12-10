@@ -147,6 +147,9 @@ private:
     const Deed *vehicleDeed(const Player &p) const;
     bool canDoBusiness(const Player &p) const;
     bool inTurn(const Player &p) const;
+    bool canDealWithBank(const Player &p) const;
+    Result bankDeal(const Command &cmd);
+    Result bidForPermit(const Command &cmd);
     // The cartel (optional addition).
     Player &purse(Player &p); // whose money a player uses: a member's is the director's
     const Player &purse(const Player &p) const;
@@ -165,6 +168,7 @@ private:
     bool canDeposit(const Player &p) const;
     bool canWithdraw(const Player &p) const;
     Result placeBid(const Command &cmd);
+    bool startCardAuction(Player &seller, const QString &card);
     void startAuction(Player &p);
     void finishAuction();
     void runBondDraw(const QList<Money> &prizes, const QString &kind);

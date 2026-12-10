@@ -212,11 +212,20 @@ const Player *GameState::findPlayer(PlayerId id) const
     return nullptr;
 }
 
+PlayerId GameState::playerAt(int index) const
+{
+    const int n = static_cast<int>(players.size());
+    if (n == 0)
+        return NoPlayer;
+    index = ((index % n) + n) % n;
+    return order.size() == n ? order.at(index) : static_cast<PlayerId>(index);
+}
+
 const Player *GameState::currentPlayer() const
 {
     if (currentIndex < 0 || currentIndex >= static_cast<int>(players.size()))
         return nullptr;
-    return &players[static_cast<std::size_t>(currentIndex)];
+    return findPlayer(playerAt(currentIndex));
 }
 
 PlayerId GameState::actor() const
@@ -268,6 +277,12 @@ QJsonObject GameState::toJson() const
     QJsonObject mort;
     for (auto it = mortgages.cbegin(); it != mortgages.cend(); ++it)
         mort.insert(QString::number(it.key()), it.value());
+    QJsonObject dealMap;
+    for (auto it = bankDeals.cbegin(); it != bankDeals.cend(); ++it)
+        dealMap.insert(QString::number(it.key()), toArray(it.value()));
+    QJsonArray orderList;
+    for (PlayerId id : order)
+        orderList.append(id);
     QJsonArray bidders;
     for (PlayerId id : auctionBidders)
         bidders.append(id);
@@ -281,6 +296,7 @@ QJsonObject GameState::toJson() const
         {QStringLiteral("players"), ps},
         {QStringLiteral("owners"), own},
         {QStringLiteral("buildings"), bld},
+        {QStringLiteral("order"), orderList},
         {QStringLiteral("currentIndex"), currentIndex},
         {QStringLiteral("currentPlayer"), currentPlayerId()},
         {QStringLiteral("phase"), toString(phase)},
@@ -293,6 +309,7 @@ QJsonObject GameState::toJson() const
         {QStringLiteral("builds"), toArray(builds)},
         {QStringLiteral("loans"), toArray(loans)},
         {QStringLiteral("sales"), toArray(sales)},
+        {QStringLiteral("bankDeals"), dealMap},
         {QStringLiteral("canDeposit"), canDeposit},
         {QStringLiteral("canWithdraw"), canWithdraw},
         {QStringLiteral("bondPurchase"), bondPurchase},
@@ -300,6 +317,9 @@ QJsonObject GameState::toJson() const
         {QStringLiteral("auctionBond"), auctionBond},
         {QStringLiteral("auctionBidders"), bidders},
         {QStringLiteral("auctionMinimum"), auctionMinimum},
+        {QStringLiteral("auctionCard"), auctionCard},
+        {QStringLiteral("auctionSeller"), auctionSeller},
+        {QStringLiteral("auctionReturn"), toString(auctionReturn)},
         {QStringLiteral("auctionsLeft"), auctionsLeft},
         {QStringLiteral("choices"), choiceList},
         {QStringLiteral("resumePhase"), toString(resumePhase)},
@@ -321,6 +341,8 @@ GameState GameState::fromJson(const QJsonObject &o)
     const QJsonObject bld = o.value(QStringLiteral("buildings")).toObject();
     for (auto it = bld.begin(); it != bld.end(); ++it)
         s.buildings.insert(it.key().toInt(), it.value().toInt());
+    for (const QJsonValue &v : o.value(QStringLiteral("order")).toArray())
+        s.order.append(v.toInt());
     s.currentIndex = o.value(QStringLiteral("currentIndex")).toInt();
     s.phase = phaseFromString(o.value(QStringLiteral("phase")).toString());
     for (const QJsonValue &v : o.value(QStringLiteral("lastDice")).toArray())
@@ -334,6 +356,9 @@ GameState GameState::fromJson(const QJsonObject &o)
     s.builds = toOffers(o.value(QStringLiteral("builds")));
     s.loans = toOffers(o.value(QStringLiteral("loans")));
     s.sales = toOffers(o.value(QStringLiteral("sales")));
+    const QJsonObject deals = o.value(QStringLiteral("bankDeals")).toObject();
+    for (auto it = deals.begin(); it != deals.end(); ++it)
+        s.bankDeals.insert(it.key().toInt(), toOffers(it.value()));
     s.canDeposit = o.value(QStringLiteral("canDeposit")).toBool();
     s.canWithdraw = o.value(QStringLiteral("canWithdraw")).toBool();
     s.bondPurchase = o.value(QStringLiteral("bondPurchase")).toBool();
@@ -344,6 +369,9 @@ GameState GameState::fromJson(const QJsonObject &o)
     for (const QJsonValue &v : o.value(QStringLiteral("auctionBidders")).toArray())
         s.auctionBidders.append(v.toInt());
     s.auctionMinimum = o.value(QStringLiteral("auctionMinimum")).toInteger();
+    s.auctionCard = o.value(QStringLiteral("auctionCard")).toString();
+    s.auctionSeller = o.value(QStringLiteral("auctionSeller")).toInt(NoPlayer);
+    s.auctionReturn = phaseFromString(o.value(QStringLiteral("auctionReturn")).toString(QStringLiteral("awaitEndTurn")));
     s.auctionsLeft = o.value(QStringLiteral("auctionsLeft")).toInt();
     for (const QJsonValue &v : o.value(QStringLiteral("choices")).toArray())
         s.choices.append(Choice::fromJson(v.toObject()));

@@ -56,6 +56,7 @@ qt_add_qml_module(finans
         qml/popups/CardPopup.qml
         qml/popups/ChoicePopup.qml
         qml/popups/AuctionPopup.qml
+        qml/popups/PermitBidDialog.qml
         qml/popups/BankPopup.qml
         qml/popups/PlayerAssetsPopup.qml
         qml/popups/RulesPopup.qml

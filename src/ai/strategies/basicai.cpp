@@ -52,6 +52,8 @@ std::optional<Command> BasicAi::decide(const GameState &state, const Board &boar
             option = QStringLiteral("sell");
         else if (c.kind == QLatin1StringView("buyTicket"))
             option = pick("buy", "refuse", me->cash - price >= m_reserve);
+        else if (c.kind == QLatin1StringView("sellPermit")) // a site permit, for a good price
+            option = pick("sell", "refuse", price >= 3000);
         else if (c.kind == QLatin1StringView("buyBond"))
             option = pick("buy", "skip", me->cash - price >= m_reserve);
         else if (c.kind == QLatin1StringView("bail"))

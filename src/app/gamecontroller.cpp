@@ -346,10 +346,17 @@ void GameController::withdraw(double amount)
 {
     sendFor(CommandType::Withdraw, {{QStringLiteral("amount"), static_cast<qint64>(amount)}});
 }
-void GameController::mortgage(int square) { sendFor(CommandType::Mortgage, {{QStringLiteral("square"), square}}); }
+// Loans and sales at any time (rule b), for whoever the bank window is for.
+void GameController::mortgage(int square) { sendAs(bankPlayer(), CommandType::Mortgage, {{QStringLiteral("square"), square}}); }
 void GameController::redeem(int square) { sendFor(CommandType::Redeem, {{QStringLiteral("square"), square}}); }
-void GameController::sellPlot(int square) { sendFor(CommandType::SellToBank, {{QStringLiteral("square"), square}}); }
-void GameController::sellStock(const QString &stock) { sendFor(CommandType::SellToBank, {{QStringLiteral("stock"), stock}}); }
+void GameController::sellPlot(int square) { sendAs(bankPlayer(), CommandType::SellToBank, {{QStringLiteral("square"), square}}); }
+void GameController::sellStock(const QString &stock) { sendAs(bankPlayer(), CommandType::SellToBank, {{QStringLiteral("stock"), stock}}); }
+void GameController::bidForPermit(const QString &permit, int seller, double price)
+{
+    sendAs(bankPlayer(), CommandType::BidForPermit, {{QStringLiteral("permit"), permit}, {QStringLiteral("seller"), seller},
+                                                     {QStringLiteral("price"), static_cast<qint64>(price)}});
+}
+void GameController::auctionCard(const QString &card) { sendFor(CommandType::AuctionCard, {{QStringLiteral("card"), card}}); }
 void GameController::placeBid(int playerId, double amount)
 {
     sendAs(playerId, CommandType::PlaceBid, {{QStringLiteral("amount"), static_cast<qint64>(amount)}});
@@ -627,6 +634,7 @@ QVariantMap GameController::assets(int id) const
                  l.append(cardTitle(c));
              return l;
          }()},
+        {QStringLiteral("cardIds"), p->cards},
         {QStringLiteral("bill"), static_cast<double>(p->bill + p->billDue)},
         {QStringLiteral("cartel"), !m_state.cartel.has(p->id) ? QString()
                                    : m_state.cartel.director == p->id ? QStringLiteral("director") : QStringLiteral("member")},
@@ -725,8 +733,13 @@ QString GameController::describeEvent(const QJsonObject &ev) const
     const int sq = ev.value(QStringLiteral("square")).toInt();
     const auto money = [&ev](const char *key) { return finans::formatMoney(static_cast<Money>(ev.value(QLatin1StringView(key)).toInteger())); };
 
-    if (type == QLatin1StringView("gameStarted"))
-        return tr("The game has started.");
+    if (type == QLatin1StringView("gameStarted")) {
+        QStringList names;
+        for (const QJsonValue &v : ev.value(QStringLiteral("order")).toArray())
+            names << playerName(v.toInt());
+        return names.isEmpty() ? tr("The game has started.")
+                               : tr("The game has started. Order of play, drawn by lot: %1.").arg(names.join(QStringLiteral(", ")));
+    }
     if (type == QLatin1StringView("turnStarted"))
         return tr("%1's turn.").arg(who);
     if (type == QLatin1StringView("diceRolled")) {
@@ -804,6 +817,18 @@ QString GameController::describeEvent(const QJsonObject &ev) const
         return ev.value(QStringLiteral("pass")).toBool() ? tr("%1 passes.").arg(who) : tr("%1 has bid.").arg(who);
     if (type == QLatin1StringView("auctionWon"))
         return tr("%1 buys %2 for %3.").arg(who, bondName(ev.value(QStringLiteral("bond")).toString()), money("amount"));
+    if (type == QLatin1StringView("permitSold"))
+        return tr("%1 buys site permit %2 from %3 for %4.")
+            .arg(who, ev.value(QStringLiteral("permit")).toString(), playerName(ev.value(QStringLiteral("seller")).toInt()), money("price"));
+    if (type == QLatin1StringView("permitRefused"))
+        return tr("%1 keeps site permit %2.").arg(who, ev.value(QStringLiteral("permit")).toString());
+    if (type == QLatin1StringView("cardAuctionStarted"))
+        return tr("%1 sells the card %2 to the highest bidder.").arg(who, cardTitle(ev.value(QStringLiteral("card")).toString()));
+    if (type == QLatin1StringView("cardSold"))
+        return tr("%1 buys %2 from %3 for %4.")
+            .arg(who, cardTitle(ev.value(QStringLiteral("card")).toString()), playerName(ev.value(QStringLiteral("seller")).toInt()), money("amount"));
+    if (type == QLatin1StringView("cardUnsold"))
+        return tr("Nobody bid. %1 keeps the card.").arg(who);
     if (type == QLatin1StringView("auctionUnsold"))
         return tr("Nobody bid. The bond stays in the bank.");
     if (type == QLatin1StringView("auctionNoBonds"))
@@ -1069,14 +1094,48 @@ QString GameController::buildingPhrase(const QString &building, BuildingPhrase p
     return {};
 }
 
+int GameController::bankPlayer() const
+{
+    if (!m_inGame)
+        return NoPlayer;
+    if (localTurn())
+        return m_state.currentPlayerId();
+    const PlayerId id = chatSender();
+    const Player *p = m_state.findPlayer(id);
+    return p && !p->ai && !p->bankrupt ? id : NoPlayer;
+}
+
+QVariantList GameController::turnOrder() const
+{
+    QVariantList l;
+    for (int i = 0; i < static_cast<int>(m_state.players.size()); ++i)
+        l.append(m_state.playerAt(i));
+    return l;
+}
+
+// The bank window's offers: the current player's, or out of turn the loans
+// and sales open to the player at this computer.
+QList<Offer> GameController::bankOffers(bool loans) const
+{
+    const PlayerId id = bankPlayer();
+    if (id == NoPlayer)
+        return {};
+    if (localTurn() && id == m_state.currentPlayerId())
+        return loans ? m_state.loans : m_state.sales;
+    QList<Offer> l;
+    for (const Offer &o : m_state.bankDeals.value(id)) {
+        if ((o.kind == QLatin1StringView("mortgage")) == loans)
+            l.append(o);
+    }
+    return l;
+}
+
 QVariantList GameController::loans() const
 {
-    if (!localTurn())
-        return {};
-    const Player *p = m_state.currentPlayer();
+    const Player *p = m_state.findPlayer(bankPlayer());
     const Money cash = p ? p->cash : 0;
     QVariantList l;
-    for (const Offer &o : m_state.loans) {
+    for (const Offer &o : bankOffers(true)) {
         l.append(QVariantMap{
             {QStringLiteral("kind"), o.kind},
             {QStringLiteral("square"), o.square},
@@ -1090,10 +1149,8 @@ QVariantList GameController::loans() const
 
 QVariantList GameController::sales() const
 {
-    if (!localTurn())
-        return {};
     QVariantList l;
-    for (const Offer &o : m_state.sales) {
+    for (const Offer &o : bankOffers(false)) {
         const bool stock = o.kind == QLatin1StringView("sellStock");
         l.append(QVariantMap{
             {QStringLiteral("kind"), o.kind},
@@ -1192,6 +1249,13 @@ QVariantMap GameController::choice() const
                    .arg(target, finans::formatMoney(d.value(QStringLiteral("salary")).toInteger()));
         option(QStringLiteral("join"), tr("Join the cartel"));
         option(QStringLiteral("stayOut"), tr("Stay out"));
+    } else if (c.kind == QLatin1StringView("sellPermit")) {
+        const QString buyer = playerName(d.value(QStringLiteral("buyer")).toInt());
+        const QString permit = d.value(QStringLiteral("permit")).toString();
+        title = tr("Sell site permit %1?").arg(permit);
+        text = tr("%1 bids %2 for your site permit %3.").arg(buyer, price, permit);
+        option(QStringLiteral("sell"), tr("Sell for %1").arg(price));
+        option(QStringLiteral("refuse"), tr("Keep it"));
     } else if (c.kind == QLatin1StringView("buyBond")) {
         title = tr("Good times on square 60");
         text = tr("Every player may buy a bond. Buy one for %1?").arg(price);

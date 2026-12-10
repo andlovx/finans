@@ -71,6 +71,7 @@ struct Offer {
 // - bail (Börstips "Anhållen"): pay, prison
 // - buyBond (square 60 in "Goda tider", the other players): buy, skip
 // - joinCartel (the players asked to form a cartel): join, stayOut
+// - sellPermit (the owner of a site permit another player bids for): sell, refuse
 // data holds what the client needs to describe the choice (square, price, ...).
 struct Choice {
     QString kind;
@@ -112,7 +113,11 @@ struct GameState {
     std::vector<Player> players;
     QMap<int, PlayerId> owners;  // square -> owner
     QMap<int, int> buildings;    // square -> 1 when built on (one building per plot)
+    // The order of play (player ids), drawn by lot at the start; empty means
+    // in order of id. currentIndex counts in it.
+    QList<PlayerId> order;
     int currentIndex = 0;
+    PlayerId playerAt(int index) const;
     Phase phase = Phase::Lobby;
     QList<int> lastDice;
     int turn = 0;
@@ -122,6 +127,9 @@ struct GameState {
     QList<Offer> builds;    // where the current player may build now
     QList<Offer> loans;     // mortgages to take and (before throwing) to redeem
     QList<Offer> sales;     // what the bank buys back from the current player
+    // Rule b: loans and sales open to the other players at any time,
+    // by player: mortgage, sellPlot and sellStock offers.
+    QMap<PlayerId, QList<Offer>> bankDeals;
     bool canDeposit = false;
     bool canWithdraw = false;
     bool bondPurchase = false; // the current player may buy one bond this turn (rule a)
@@ -131,6 +139,11 @@ struct GameState {
     QList<PlayerId> auctionBidders;
     Money auctionMinimum = 0;
     int auctionsLeft = 0; // more bonds to auction after this one (square 60, rule p)
+    // Or a kept card a player sells to the highest bidder ("Fängelsefri"),
+    // and the phase to go back to when the bidding is over.
+    QString auctionCard;
+    PlayerId auctionSeller = NoPlayer;
+    Phase auctionReturn = Phase::AwaitEndTurn;
     // Decisions waiting, the first one is asked now; the phase to go back to.
     QList<Choice> choices;
     Phase resumePhase = Phase::AwaitEndTurn;

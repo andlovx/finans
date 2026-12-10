@@ -21,7 +21,9 @@ FinansDialog {
     width: Math.min(420, parent ? parent.width - 40 : 420)
     closePolicy: Popup.NoAutoClose
 
-    title: qsTr("Bond auction")
+    // A bond from the bank (square 46), or a card a player sells.
+    readonly property bool card: GameController.auctionCard.length > 0
+    title: card ? qsTr("Card auction") : qsTr("Bond auction")
     subtitle: qsTr("%1, your bid").arg(popup.p.name || "")
     icon: popup.p.marker ? GameController.markerSource(popup.p.marker) : ""
     accent: popup.p.color || Theme.surfaceBorder
@@ -30,10 +32,15 @@ FinansDialog {
     Text {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
-        text: qsTr("The bank sells bond no. %1 to the highest bidder. Bids are secret; the lowest bid is %2. You have %3.")
-              .arg(GameController.auctionBondNumber)
-              .arg(GameController.formatMoney(popup.minimum))
-              .arg(GameController.formatMoney(popup.p.cash || 0))
+        text: popup.card
+              ? qsTr("%1 sells the card \"%2\" to the highest bidder. Bids are secret. You have %3.")
+                .arg((GameController.players[GameController.auctionSeller] || ({})).name || "")
+                .arg(GameController.auctionCard)
+                .arg(GameController.formatMoney(popup.p.cash || 0))
+              : qsTr("The bank sells bond no. %1 to the highest bidder. Bids are secret; the lowest bid is %2. You have %3.")
+                .arg(GameController.auctionBondNumber)
+                .arg(GameController.formatMoney(popup.minimum))
+                .arg(GameController.formatMoney(popup.p.cash || 0))
         font.pixelSize: 14
         color: Theme.surfaceText
     }

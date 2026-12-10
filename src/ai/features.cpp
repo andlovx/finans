@@ -53,12 +53,12 @@ std::vector<float> FeatureEncoder::encode(const GameEngine &engine, PlayerId sel
     const int n = static_cast<int>(s.players.size());
     int selfIndex = 0;
     for (int i = 0; i < n; ++i) {
-        if (s.players[static_cast<std::size_t>(i)].id == self)
+        if (s.playerAt(i) == self)
             selfIndex = i;
     }
     const auto slotOf = [&](PlayerId id) {
         for (int k = 0; k < n; ++k) {
-            if (s.players[static_cast<std::size_t>((selfIndex + k) % n)].id == id)
+            if (s.playerAt(selfIndex + k) == id)
                 return k;
         }
         return -1;
@@ -87,7 +87,7 @@ std::vector<float> FeatureEncoder::encode(const GameEngine &engine, PlayerId sel
             f.insert(f.end(), static_cast<std::size_t>(m_playerSize), 0.0f);
             continue;
         }
-        const Player &p = s.players[static_cast<std::size_t>((selfIndex + k) % n)];
+        const Player &p = *s.findPlayer(s.playerAt(selfIndex + k));
         flag(true);
         flag(p.bankrupt);
         f.push_back(money(p.cash));

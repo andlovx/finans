@@ -234,9 +234,20 @@ GameEngine::Result GameEngine::start()
         p.cash = m_rules.startCash;
         p.position = 1;
     }
+    // The order of play is decided by drawing lots.
+    m_state.order.clear();
+    for (const Player &p : m_state.players)
+        m_state.order.append(p.id);
+    if (m_rules.drawLots) {
+        for (qsizetype i = m_state.order.size() - 1; i > 0; --i)
+            m_state.order.swapItemsAt(i, m_rng.bounded(static_cast<int>(i + 1)));
+    }
     m_state.currentIndex = 0;
     m_state.turn = 1;
-    emitEvent(QStringLiteral("gameStarted"), {{QStringLiteral("rules"), m_rules.toJson()}});
+    QJsonArray order;
+    for (PlayerId id : m_state.order)
+        order.append(id);
+    emitEvent(QStringLiteral("gameStarted"), {{QStringLiteral("rules"), m_rules.toJson()}, {QStringLiteral("order"), order}});
     beginTurn(false);
     refreshOffers();
     emit stateChanged();
@@ -245,7 +256,7 @@ GameEngine::Result GameEngine::start()
 
 Player &GameEngine::current()
 {
-    return m_state.players[static_cast<std::size_t>(m_state.currentIndex)];
+    return m_state.players[static_cast<std::size_t>(m_state.playerAt(m_state.currentIndex))];
 }
 
 void GameEngine::emitEvent(const QString &type, QJsonObject data)
@@ -328,6 +339,12 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
         return placeBid(cmd);
     if (cmd.type == CommandType::Choose)
         return choose(cmd);
+    // Rule h: a bid for another player's site permit, by any player.
+    if (cmd.type == CommandType::BidForPermit)
+        return bidForPermit(cmd);
+    // Rule b: loans and sales to the bank at any time, by any player.
+    if ((cmd.type == CommandType::Mortgage || cmd.type == CommandType::SellToBank))
+        return bankDeal(cmd);
     if (m_state.phase == Phase::AwaitBids)
         return Result::fail(QStringLiteral("Waiting for bids"));
     if (m_state.phase == Phase::AwaitChoice)
@@ -483,39 +500,24 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
         }
         break;
     }
-    case CommandType::Mortgage:
     case CommandType::Redeem: {
         const int square = cmd.args.value(QStringLiteral("square")).toInt();
-        const bool mortgage = cmd.type == CommandType::Mortgage;
         const QList<Offer> offers = computeLoans(p);
-        const Offer *o = findOffer(offers, {mortgage ? "mortgage" : "redeem"}, square);
+        const Offer *o = findOffer(offers, {"redeem"}, square);
         if (!o)
-            return Result::fail(mortgage ? QStringLiteral("You cannot mortgage that")
-                                         : QStringLiteral("You cannot redeem that now"));
+            return Result::fail(QStringLiteral("You cannot redeem that now"));
         const Money amount = o->price;
-        if (mortgage) {
-            m_state.mortgages.insert(square, amount);
-            p.cash += amount;
-        } else {
-            if (p.cash < amount)
-                return Result::fail(QStringLiteral("Not enough cash"));
-            m_state.mortgages.remove(square);
-            p.cash -= amount;
-        }
-        emitEvent(mortgage ? QStringLiteral("mortgaged") : QStringLiteral("redeemed"),
+        if (p.cash < amount)
+            return Result::fail(QStringLiteral("Not enough cash"));
+        m_state.mortgages.remove(square);
+        p.cash -= amount;
+        emitEvent(QStringLiteral("redeemed"),
                   {{QStringLiteral("player"), p.id}, {QStringLiteral("square"), square}, {QStringLiteral("amount"), amount}});
         break;
     }
-    case CommandType::SellToBank: {
-        const int square = cmd.args.value(QStringLiteral("square")).toInt();
-        const QString stock = cmd.args.value(QStringLiteral("stock")).toString();
-        const QList<Offer> offers = computeSales(p);
-        const Offer *o = findOffer(offers, {"sellPlot", "sellStock"}, square, stock);
-        if (!o)
-            return Result::fail(QStringLiteral("The bank does not buy that"));
-        sellToBank(p, square, stock, o->price);
-        break;
-    }
+    case CommandType::Mortgage:
+    case CommandType::SellToBank:
+        break; // handled above (bankDeal)
     case CommandType::BuyBond: {
         const QString id = cmd.args.value(QStringLiteral("bond")).toString();
         const QList<Offer> offers = computePurchases(p);
@@ -530,6 +532,17 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
         m_state.bondPurchase = false; // one bond (rule a)
         emitEvent(QStringLiteral("bondBought"),
                   {{QStringLiteral("player"), p.id}, {QStringLiteral("bond"), id}, {QStringLiteral("price"), price}});
+        break;
+    }
+    case CommandType::BidForPermit:
+        break; // handled above (bidForPermit)
+    case CommandType::AuctionCard: {
+        // Börstips "Fängelsefri": "keep it or sell it to the highest bidder".
+        const QString card = cmd.args.value(QStringLiteral("card")).toString();
+        if (!canDoBusiness(p) || !p.cards.contains(card))
+            return Result::fail(QStringLiteral("You cannot sell that card now"));
+        if (!startCardAuction(p, card))
+            return Result::fail(QStringLiteral("Nobody can bid"));
         break;
     }
     case CommandType::PlaceBid:
@@ -670,6 +683,24 @@ void GameEngine::resolveChoice(const Choice &c, const QString &option)
         } else {
             sendToPrison(*p, depth);
         }
+    } else if (c.kind == QLatin1StringView("sellPermit")) {
+        // The owner (p) answers a bid; the buyer must still have the money.
+        Player *buyer = m_state.findPlayer(d.value(QStringLiteral("buyer")).toInt(NoPlayer));
+        const QString permit = d.value(QStringLiteral("permit")).toString();
+        const Money price = d.value(QStringLiteral("price")).toInteger();
+        if (option != QLatin1StringView("sell") || !buyer || buyer->bankrupt || !p->permits.contains(permit)
+            || purse(*buyer).cash < price) {
+            emitEvent(QStringLiteral("permitRefused"),
+                      {{QStringLiteral("player"), p->id}, {QStringLiteral("buyer"), d.value(QStringLiteral("buyer"))}, {QStringLiteral("permit"), permit}});
+            return;
+        }
+        purse(*buyer).cash -= price;
+        purse(*p).cash += price;
+        p->permits.removeOne(permit);
+        buyer->permits.append(permit);
+        emitEvent(QStringLiteral("permitSold"),
+                  {{QStringLiteral("player"), buyer->id}, {QStringLiteral("seller"), p->id},
+                   {QStringLiteral("permit"), permit}, {QStringLiteral("price"), price}});
     } else if (c.kind == QLatin1StringView("joinCartel")) {
         answerCartel(p->id, option == QLatin1StringView("join"));
     } else if (c.kind == QLatin1StringView("buyBond")) {
@@ -1142,9 +1173,9 @@ void GameEngine::bankDay(Player &p)
     const bool forAll = headlineEffect().value(QStringLiteral("bankDayForAll")).toBool();
     QList<Player *> who;
     const int n = static_cast<int>(m_state.players.size());
-    const int start = static_cast<int>(std::distance(m_state.players.data(), &p));
+    const int start = static_cast<int>(m_state.order.size() == static_cast<qsizetype>(m_state.players.size()) ? m_state.order.indexOf(p.id) : p.id);
     for (int i = 0; i < (forAll ? n : 1); ++i) {
-        Player &o = m_state.players[static_cast<std::size_t>((start + i) % n)];
+        Player &o = m_state.players[static_cast<std::size_t>(m_state.playerAt(start + i))];
         if (!o.bankrupt)
             who.append(&o);
     }
@@ -1282,7 +1313,8 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
     const QString reason = QStringLiteral("card");
     const bool isCurrent = p.id == m_state.currentPlayerId();
     const int n = static_cast<int>(m_state.players.size());
-    const int self = static_cast<int>(std::distance(m_state.players.data(), &p));
+    // Where the drawer sits in the order of play.
+    const int self = static_cast<int>(m_state.order.size() == static_cast<qsizetype>(m_state.players.size()) ? m_state.order.indexOf(p.id) : p.id);
     auto is = [&type](const char *t) { return type == QLatin1StringView(t); };
 
     if (is("cash")) {
@@ -1337,7 +1369,7 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
         // usual) and pay per building. Prisoners stay in prison but pay.
         const int target = e.value(QStringLiteral("moveTo")).toInt();
         for (int i = 0; i < n && m_state.phase != Phase::GameOver; ++i) {
-            Player &o = m_state.players[static_cast<std::size_t>((self + i) % n)];
+            Player &o = m_state.players[static_cast<std::size_t>(m_state.playerAt(self + i))];
             if (o.bankrupt)
                 continue;
             const Money tax = buildingCharge(o, e);
@@ -1357,7 +1389,7 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
         // drawer may move three steps either way. No Finanstidningen for anyone.
         const bool noPaper = e.value(QStringLiteral("noFinanstidningen")).toBool();
         for (int i = 1; i < n && m_state.phase != Phase::GameOver; ++i) {
-            Player &o = m_state.players[static_cast<std::size_t>((self + i) % n)];
+            Player &o = m_state.players[static_cast<std::size_t>(m_state.playerAt(self + i))];
             if (o.bankrupt || inPrison(o))
                 continue;
             m_noFinanstidningen = noPaper;
@@ -1400,7 +1432,7 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
         const int lot = m_board.firstOfType(SquareType::InheritedLot);
         if (lot > 0 && m_state.ownerOf(lot) == p.id) {
             for (int i = 1; i < n; ++i) {
-                const Player &o = m_state.players[static_cast<std::size_t>((self + i) % n)];
+                const Player &o = m_state.players[static_cast<std::size_t>(m_state.playerAt(self + i))];
                 if (o.bankrupt)
                     continue;
                 m_state.owners.insert(lot, o.id);
@@ -1785,13 +1817,36 @@ void GameEngine::startAuction(Player &p)
     m_bids.clear();
     const int n = static_cast<int>(m_state.players.size());
     for (int i = 0; i < n; ++i) {
-        const Player &o = m_state.players[static_cast<std::size_t>((m_state.currentIndex + i) % n)];
+        const Player &o = m_state.players[static_cast<std::size_t>(m_state.playerAt(m_state.currentIndex + i))];
         if (!o.bankrupt && (!m_state.cartel.has(o.id) || m_state.cartel.director == o.id))
             m_state.auctionBidders.append(o.id);
     }
     setPhase(Phase::AwaitBids);
     emitEvent(QStringLiteral("auctionStarted"),
               {{QStringLiteral("player"), p.id}, {QStringLiteral("bond"), bond->id}, {QStringLiteral("minimum"), m_state.auctionMinimum}});
+}
+
+bool GameEngine::startCardAuction(Player &seller, const QString &card)
+{
+    QList<PlayerId> bidders;
+    const int n = static_cast<int>(m_state.players.size());
+    for (int i = 1; i < n; ++i) {
+        const Player &o = m_state.players[static_cast<std::size_t>(m_state.playerAt(m_state.currentIndex + i))];
+        if (!o.bankrupt && !samePurse(o.id, seller.id) && !cartelMemberOnly(o))
+            bidders.append(o.id);
+    }
+    if (bidders.isEmpty())
+        return false;
+    m_state.auctionCard = card;
+    m_state.auctionSeller = seller.id;
+    m_state.auctionReturn = m_state.phase;
+    m_state.auctionMinimum = 1;
+    m_state.auctionBidders = bidders;
+    m_bids.clear();
+    setPhase(Phase::AwaitBids);
+    emitEvent(QStringLiteral("cardAuctionStarted"),
+              {{QStringLiteral("player"), seller.id}, {QStringLiteral("card"), card}});
+    return true;
 }
 
 GameEngine::Result GameEngine::placeBid(const Command &cmd)
@@ -1820,18 +1875,37 @@ void GameEngine::finishAuction()
     Player *winner = nullptr;
     Money best = 0;
     for (int i = 0; i < n; ++i) {
-        Player &o = m_state.players[static_cast<std::size_t>((m_state.currentIndex + i) % n)];
+        Player &o = m_state.players[static_cast<std::size_t>(m_state.playerAt(m_state.currentIndex + i))];
         const Money bid = m_bids.value(o.id, 0);
         if (bid > best) {
             best = bid;
             winner = &o;
         }
     }
-    const QString bond = m_state.auctionBond;
-    m_state.auctionBond.clear();
     m_state.auctionBidders.clear();
     m_state.auctionMinimum = 0;
     m_bids.clear();
+    if (!m_state.auctionCard.isEmpty()) {
+        // A card sold by a player: the money goes to the seller.
+        const QString card = m_state.auctionCard;
+        Player *seller = m_state.findPlayer(m_state.auctionSeller);
+        m_state.auctionCard.clear();
+        m_state.auctionSeller = NoPlayer;
+        setPhase(m_state.auctionReturn);
+        if (!winner || !seller || !seller->cards.removeOne(card)) {
+            emitEvent(QStringLiteral("cardUnsold"), {{QStringLiteral("player"), seller ? seller->id : NoPlayer}, {QStringLiteral("card"), card}});
+            return;
+        }
+        purse(*winner).cash -= best;
+        purse(*seller).cash += best;
+        winner->cards.append(card);
+        emitEvent(QStringLiteral("cardSold"),
+                  {{QStringLiteral("player"), winner->id}, {QStringLiteral("seller"), seller->id},
+                   {QStringLiteral("card"), card}, {QStringLiteral("amount"), best}});
+        return;
+    }
+    const QString bond = m_state.auctionBond;
+    m_state.auctionBond.clear();
     setPhase(Phase::AwaitEndTurn);
     if (!winner) {
         emitEvent(QStringLiteral("auctionUnsold"), {{QStringLiteral("bond"), bond}});
@@ -2300,6 +2374,74 @@ bool GameEngine::cartelMemberOnly(const Player &p) const
     return m_state.cartel.has(p.id) && m_state.cartel.director != p.id;
 }
 
+// Site permits A and B "may be sold to another player" (rule h): a player
+// bids for one, and its owner decides whether to sell.
+GameEngine::Result GameEngine::bidForPermit(const Command &cmd)
+{
+    if (m_state.phase != Phase::AwaitRoll && m_state.phase != Phase::AwaitEndTurn)
+        return Result::fail(QStringLiteral("You cannot bid now"));
+    const Player *buyer = m_state.findPlayer(cmd.player);
+    const QString permit = cmd.args.value(QStringLiteral("permit")).toString();
+    const PlayerId sellerId = cmd.args.value(QStringLiteral("seller")).toInt(NoPlayer);
+    const Money price = cmd.args.value(QStringLiteral("price")).toInteger();
+    const Player *seller = m_state.findPlayer(sellerId);
+    if (!buyer || buyer->bankrupt || cartelMemberOnly(*buyer))
+        return Result::fail(QStringLiteral("You cannot bid now"));
+    if (!seller || seller->bankrupt || !seller->permits.contains(permit) || samePurse(sellerId, buyer->id))
+        return Result::fail(QStringLiteral("That permit is not for sale"));
+    if (price <= 0 || price > purse(*buyer).cash)
+        return Result::fail(QStringLiteral("Invalid bid"));
+    Choice c;
+    c.kind = QStringLiteral("sellPermit");
+    c.player = sellerId;
+    c.options = {QStringLiteral("sell"), QStringLiteral("refuse")};
+    c.data = {{QStringLiteral("buyer"), buyer->id}, {QStringLiteral("permit"), permit}, {QStringLiteral("price"), price}};
+    pushChoice(c);
+    afterCommand();
+    refreshOffers();
+    emit stateChanged();
+    return {};
+}
+
+// Rule b: a loan or a sale to the bank, at any time, by any player.
+GameEngine::Result GameEngine::bankDeal(const Command &cmd)
+{
+    Player *found = m_state.findPlayer(cmd.player);
+    if (!found)
+        return Result::fail(QStringLiteral("No such player"));
+    Player &p = *found;
+    const int square = cmd.args.value(QStringLiteral("square")).toInt();
+    if (cmd.type == CommandType::Mortgage) {
+        const QList<Offer> offers = computeLoans(p);
+        const Offer *o = findOffer(offers, {"mortgage"}, square);
+        if (!o)
+            return Result::fail(QStringLiteral("You cannot mortgage that"));
+        const Money amount = o->price;
+        m_state.mortgages[square] += amount;
+        purse(p).cash += amount;
+        emitEvent(QStringLiteral("mortgaged"),
+                  {{QStringLiteral("player"), p.id}, {QStringLiteral("square"), square}, {QStringLiteral("amount"), amount}});
+    } else {
+        const QString stock = cmd.args.value(QStringLiteral("stock")).toString();
+        const QList<Offer> offers = computeSales(p);
+        const Offer *o = findOffer(offers, {"sellPlot", "sellStock"}, square, stock);
+        if (!o)
+            return Result::fail(QStringLiteral("The bank does not buy that"));
+        sellToBank(p, square, stock, o->price);
+    }
+    afterCommand();
+    refreshOffers();
+    emit stateChanged();
+    return {};
+}
+
+bool GameEngine::canDealWithBank(const Player &p) const
+{
+    // Rule b: loans and buy-backs at any time during the game, in or out of
+    // turn; in a cartel only by the director.
+    return !p.bankrupt && !cartelMemberOnly(p) && m_state.phase != Phase::Lobby && m_state.phase != Phase::GameOver;
+}
+
 bool GameEngine::inTurn(const Player &p) const
 {
     return !p.bankrupt && p.id == m_state.currentPlayerId() && !cartelMemberOnly(p) && m_state.phase != Phase::Lobby
@@ -2314,9 +2456,11 @@ QList<Offer> GameEngine::computePurchases(const Player &p) const
     const QJsonObject head = headlineEffect();
     // "Köpstopp" (rule d), except for holders of the site permits it names.
     const bool stopped = head.value(QStringLiteral("type")).toString() == QLatin1StringView("buyStop") && !exempt(p, head);
-    const bool bank = m_rules.isBuySquare(p.position);
-    // Rule a: on the bank squares; rule h: anywhere with a site permit
-    // (A: plots and buildings, B: shares), used up by the purchase.
+    // Rule a: on the bank squares, and only before throwing; rule h: anywhere,
+    // at any time of the turn, with a site permit (A: plots and buildings,
+    // B: shares), used up by the purchase.
+    // Rule i: on square 45 the player does business before going to prison.
+    const bool bank = m_rules.isBuySquare(p.position) && (m_state.phase == Phase::AwaitRoll || p.prisonPending);
     const bool plots = !stopped && (bank || p.permits.contains(QStringLiteral("A")));
     const bool shares = !stopped && (bank || p.permits.contains(QStringLiteral("B")));
     if (plots) {
@@ -2379,17 +2523,27 @@ QList<Offer> GameEngine::computePurchases(const Player &p) const
 
 QList<Offer> GameEngine::computeLoans(const Player &p) const
 {
-    // Rules b and c: mortgage at any time on your turn; redeem when about to throw.
+    // Rules b and c: mortgage at any time during the game; redeem when it is
+    // your turn to throw.
     QList<Offer> offers;
-    if (!inTurn(p))
+    if (!canDealWithBank(p))
         return offers;
+    const bool redeem = p.id == m_state.currentPlayerId() && m_state.phase == Phase::AwaitRoll;
     for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
         if (!samePurse(it.value(), p.id))
             continue;
         Offer o;
         o.square = it.key();
         if (m_state.mortgages.contains(it.key())) {
-            if (m_state.phase != Phase::AwaitRoll)
+            // A house built on a mortgaged plot can be mortgaged too.
+            const Money more = mortgageValue(it.key()) - m_state.mortgages.value(it.key());
+            if (more > 0) {
+                Offer m = o;
+                m.kind = QStringLiteral("mortgage");
+                m.price = more;
+                offers.append(m);
+            }
+            if (!redeem)
                 continue;
             o.kind = QStringLiteral("redeem");
             o.price = m_state.mortgages.value(it.key());
@@ -2407,9 +2561,9 @@ QList<Offer> GameEngine::computeLoans(const Player &p) const
 QList<Offer> GameEngine::computeSales(const Player &p) const
 {
     // Rule b: the bank buys back plots (see the deeds), traffic and amusement
-    // places and shares, at any time.
+    // places and shares, at any time during the game.
     QList<Offer> offers;
-    if (!inTurn(p))
+    if (!canDealWithBank(p))
         return offers;
     for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
         if (it.value() != p.id)
@@ -2469,8 +2623,7 @@ QList<Offer> GameEngine::computeBuilds(const Player &p) const
             return;
         const Deed *d = deedAt(square);
         if (!d || !kinds.contains(d->kind) || d->building.isEmpty() || !samePurse(m_state.ownerOf(square), p.id)
-            || m_state.buildings.value(square, 0) > 0 || m_state.mortgages.contains(square)
-            || buildingsLeft(d->building) <= 0)
+            || m_state.buildings.value(square, 0) > 0 || buildingsLeft(d->building) <= 0)
             return;
         seen.append(square);
         Offer o;
@@ -2505,6 +2658,14 @@ void GameEngine::refreshOffers()
     m_state.builds = p ? computeBuilds(*p) : QList<Offer>();
     m_state.loans = p ? computeLoans(*p) : QList<Offer>();
     m_state.sales = p ? computeSales(*p) : QList<Offer>();
+    m_state.bankDeals.clear();
+    for (const Player &o : m_state.players) {
+        if (p && o.id == p->id)
+            continue;
+        QList<Offer> deals = computeLoans(o) + computeSales(o);
+        if (!deals.isEmpty())
+            m_state.bankDeals.insert(o.id, deals);
+    }
     m_state.canDeposit = p && canDeposit(*p);
     m_state.canWithdraw = p && canWithdraw(*p);
 }

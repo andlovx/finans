@@ -22,6 +22,7 @@ std::unique_ptr<GameEngine> makeEngine(QList<QList<int>> rolls)
 {
     Rules rules;
     rules.lapBeforeCards = false;
+    rules.drawLots = false; // Anna starts
     auto engine = GameEngine::createDefault(rules, 42);
     auto queue = std::make_shared<QList<QList<int>>>(std::move(rolls));
     engine->setDiceProvider([queue](int) { return queue->isEmpty() ? QList<int>{1, 1} : queue->takeFirst(); });
@@ -933,6 +934,145 @@ private slots:
 
     // Every level plays whole games to the end, and the engine accepts every
     // command, including the careless ones.
+    void orderOfPlayIsDrawnByLot()
+    {
+        QSet<PlayerId> starters;
+        for (quint32 seed = 1; seed <= 20; ++seed) {
+            Rules rules;
+            auto e = GameEngine::createDefault(rules, seed);
+            for (const char *name : {"Anna", "Bertil", "Cecilia"})
+                e->addPlayer(QString::fromLatin1(name), QStringLiteral("car_blue"), false);
+            e->start();
+            QList<PlayerId> order = e->state().order;
+            QCOMPARE(e->state().currentPlayerId(), order.first());
+            starters.insert(order.first());
+            std::sort(order.begin(), order.end());
+            QCOMPARE(order, (QList<PlayerId>{0, 1, 2}));
+        }
+        QVERIFY(starters.size() > 1);
+    }
+
+    void bankPurchasesOnlyBeforeThrowing()
+    {
+        // Rule a: on the bank squares, but before the throw.
+        auto e = makeEngine({{1, 1}});
+        e->start();
+        place(*e, 0, 50);
+        QVERIFY(hasOffer(e->state().purchases, QStringLiteral("plot"), 14));
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 52);
+        QVERIFY(!hasOffer(e->state().purchases, QStringLiteral("plot"), 14));
+        QVERIFY(!e->apply(buy(0, 14)).ok);
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 1)).ok);
+        QVERIFY(e->apply(buy(0, 14)).ok);
+    }
+
+    void loansAndSalesAtAnyTime()
+    {
+        // Rule b: also out of turn; redeeming only when about to throw.
+        auto e = makeEngine({});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.owners.insert(8, 1);
+        s.players[1].stocks = {QStringLiteral("jarnverket-10000")};
+        e->refreshOffers();
+        Command m = cmd(CommandType::Mortgage, 1);
+        m.args.insert(QStringLiteral("square"), 8);
+        QVERIFY(e->apply(m).ok);
+        QCOMPARE(e->state().players[1].cash, Money(13750) + e->mortgageValue(8));
+        Command red = cmd(CommandType::Redeem, 1);
+        red.args.insert(QStringLiteral("square"), 8);
+        QVERIFY(!e->apply(red).ok);
+        Command sell = cmd(CommandType::SellToBank, 1);
+        sell.args.insert(QStringLiteral("stock"), QStringLiteral("jarnverket-10000"));
+        QVERIFY(e->apply(sell).ok);
+        QVERIFY(e->state().players[1].stocks.isEmpty());
+        QCOMPARE(e->state().currentPlayerId(), 0);
+    }
+
+    void buildsOnAMortgagedPlot()
+    {
+        auto e = makeEngine({{1, 2}});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.owners.insert(8, 0);
+        e->refreshOffers();
+        const Money plain = e->mortgageValue(8);
+        Command m = cmd(CommandType::Mortgage, 0);
+        m.args.insert(QStringLiteral("square"), 8);
+        QVERIFY(e->apply(m).ok);
+        place(*e, 0, 5);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(hasOffer(e->state().builds, QStringLiteral("build"), 8));
+        Command b = cmd(CommandType::Build, 0);
+        b.args.insert(QStringLiteral("square"), 8);
+        QVERIFY(e->apply(b).ok);
+        // The house can be mortgaged too.
+        QVERIFY(hasOffer(e->state().loans, QStringLiteral("mortgage"), 8));
+        QVERIFY(e->apply(m).ok);
+        QCOMPARE(e->state().mortgages.value(8), e->mortgageValue(8));
+        QVERIFY(e->mortgageValue(8) > plain);
+    }
+
+    void sitePermitsCanBeBoughtFromTheirOwner()
+    {
+        // Rule h: a player bids for another player's permit; the owner decides.
+        auto e = makeEngine({});
+        e->start();
+        e->stateForTesting().players[0].permits = {QStringLiteral("A")};
+        e->refreshOffers();
+        Command bid = cmd(CommandType::BidForPermit, 1);
+        bid.args.insert(QStringLiteral("permit"), QStringLiteral("A"));
+        bid.args.insert(QStringLiteral("seller"), 0);
+        bid.args.insert(QStringLiteral("price"), 1500);
+        QVERIFY(e->apply(bid).ok); // out of turn
+        QVERIFY(e->state().phase == Phase::AwaitChoice);
+        QVERIFY(!e->apply(choose(1, QStringLiteral("sell"))).ok);
+        QVERIFY(e->apply(choose(0, QStringLiteral("refuse"))).ok);
+        QCOMPARE(e->state().players[0].permits, QStringList{QStringLiteral("A")});
+        QVERIFY(e->state().phase == Phase::AwaitRoll);
+        QVERIFY(e->apply(bid).ok);
+        QVERIFY(e->apply(choose(0, QStringLiteral("sell"))).ok);
+        QCOMPARE(e->state().players[1].permits, QStringList{QStringLiteral("A")});
+        QVERIFY(e->state().players[0].permits.isEmpty());
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 1500));
+        QCOMPARE(e->state().players[1].cash, Money(13750 - 1500));
+        // Not one the other player does not have, nor more than you can pay.
+        QVERIFY(!e->apply(bid).ok);
+        Command big = cmd(CommandType::BidForPermit, 0);
+        big.args.insert(QStringLiteral("permit"), QStringLiteral("A"));
+        big.args.insert(QStringLiteral("seller"), 1);
+        big.args.insert(QStringLiteral("price"), 999999);
+        QVERIFY(!e->apply(big).ok);
+    }
+
+    void prisonFreeCardGoesToTheHighestBidder()
+    {
+        auto e = makeEngine({});
+        e->addPlayer(QStringLiteral("Cecilia"), QStringLiteral("boat_green"), false);
+        e->start();
+        e->stateForTesting().players[0].cards = {QStringLiteral("fangelsefri")};
+        e->refreshOffers();
+        Command sell = cmd(CommandType::AuctionCard, 0);
+        sell.args.insert(QStringLiteral("card"), QStringLiteral("fangelsefri"));
+        QVERIFY(e->apply(sell).ok);
+        QVERIFY(e->state().phase == Phase::AwaitBids);
+        QCOMPARE(e->state().auctionBidders, (QList<PlayerId>{1, 2}));
+        Command bid = cmd(CommandType::PlaceBid, 1);
+        bid.args.insert(QStringLiteral("amount"), 800);
+        QVERIFY(e->apply(bid).ok);
+        bid.player = 2;
+        bid.args.insert(QStringLiteral("amount"), 1200);
+        QVERIFY(e->apply(bid).ok);
+        QCOMPARE(e->state().players[2].cards, QStringList{QStringLiteral("fangelsefri")});
+        QVERIFY(e->state().players[0].cards.isEmpty());
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 1200));
+        QCOMPARE(e->state().players[2].cash, Money(13750 - 1200));
+        QVERIFY(e->state().phase == Phase::AwaitRoll);
+    }
+
     void everyLevelPlaysWholeGames_data()
     {
         QTest::addColumn<QString>("level");
@@ -980,8 +1120,9 @@ private slots:
             e->addPlayer(QString::fromLatin1(name), QStringLiteral("car_blue"), true);
         e->start();
         ai::BasicAi bot;
-        for (int i = 0; i < 300 && e->state().phase != Phase::GameOver; ++i)
+        for (int i = 0; i < 150 && e->state().phase != Phase::GameOver; ++i)
             QVERIFY(e->apply(*bot.decide(e->state(), e->board(), e->state().actor())).ok);
+        QVERIFY(e->state().phase != Phase::GameOver);
 
         // An exact copy plays on exactly like the original, given the same dice.
         auto copy = e->clone(77);
@@ -1078,7 +1219,9 @@ private slots:
                         QVERIFY(std::isfinite(v) && v >= -5.0f && v <= 5.0f);
                 }
                 // Each player sees the game from their own seat.
-                QVERIFY(encoder.encode(*e, 0) != encoder.encode(*e, 1));
+                const PlayerId now = e->state().currentPlayerId();
+                const PlayerId next = e->state().playerAt(e->state().currentIndex + 1);
+                QVERIFY(encoder.encode(*e, now) != encoder.encode(*e, next));
             }
             QVERIFY(e->apply(*bot.decide(e->state(), e->board(), e->state().actor())).ok);
         }

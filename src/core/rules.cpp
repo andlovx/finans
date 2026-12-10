@@ -38,6 +38,7 @@ QJsonObject Rules::toJson() const
         {QStringLiteral("startCash"), startCash},
         {QStringLiteral("stopAtStart"), stopAtStart},
         {QStringLiteral("lapBeforeCards"), lapBeforeCards},
+        {QStringLiteral("drawLots"), drawLots},
         {QStringLiteral("maxMoveChain"), maxMoveChain},
         {QStringLiteral("buySquares"), buy},
         {QStringLiteral("buildingSupply"), supply},
@@ -62,6 +63,7 @@ Rules Rules::fromJson(const QJsonObject &o)
     r.startCash = o.value(QStringLiteral("startCash")).toInteger(r.startCash);
     r.stopAtStart = o.value(QStringLiteral("stopAtStart")).toBool(r.stopAtStart);
     r.lapBeforeCards = o.value(QStringLiteral("lapBeforeCards")).toBool(r.lapBeforeCards);
+    r.drawLots = o.value(QStringLiteral("drawLots")).toBool(r.drawLots);
     r.maxMoveChain = o.value(QStringLiteral("maxMoveChain")).toInt(r.maxMoveChain);
     if (const QJsonValue v = o.value(QStringLiteral("buySquares")); v.isArray()) {
         r.buySquares.clear();

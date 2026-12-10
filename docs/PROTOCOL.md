@@ -28,9 +28,9 @@ with JSON: `{name, port, players, maxPlayers, started, version}`.
 
 | Direction | type | payload |
 |-----------|------|---------|
-| C→S | `command` | `{command, player, args}`. `command` is one of `rollDice`, `buyProperty`, `declineProperty`, `endTurn`, `buyStock`, `build`, `deposit`, `withdraw`, `mortgage`, `redeem`, `sellToBank`, `buyBond`, `placeBid` and `choose` (see `src/core/command.h` for the args). `placeBid` and `choose` come from the player the auction or choice is waiting for, who need not be the current player |
+| C→S | `command` | `{command, player, args}`. `command` is one of `rollDice`, `buyProperty`, `declineProperty`, `endTurn`, `buyStock`, `build`, `deposit`, `withdraw`, `mortgage`, `redeem`, `sellToBank`, `buyBond`, `placeBid`, `choose`, `bidForPermit` and `auctionCard` (see `src/core/command.h` for the args). `placeBid` and `choose` come from the player the auction or choice is waiting for, who need not be the current player; `mortgage` and `sellToBank` may come from any player at any time (rule b), `bidForPermit` from any player |
 | S→C | `event` | `{event:{type, …}}`. See below |
-| S→C | `state` | `{state:{players, owners, buildings, currentIndex, currentPlayer, phase, lastDice, turn, pendingSquare, winner, ...}}`: the whole `GameState` (`src/core/state.cpp`), including the current player's offers (`purchases`, `builds`, `loans`, `sales`), the pending `choices`, the face-up `headline`, the entrance `pools`, the `cartel` and the auction |
+| S→C | `state` | `{state:{players, owners, buildings, order, currentIndex, currentPlayer, phase, lastDice, turn, pendingSquare, winner, ...}}`: the whole `GameState` (`src/core/state.cpp`), including the order of play drawn by lot (`order`, player ids; `currentIndex` counts in it), the current player's offers (`purchases`, `builds`, `loans`, `sales`), the other players' loans and sales (`bankDeals`, by player id), the pending `choices`, the face-up `headline`, the entrance `pools`, the `cartel` and the auction (a bond, or a card a player sells: `auctionCard`, `auctionSeller`) |
 
 The server sends a full `state` after every command it applies. Events always come
 before the state they lead to.

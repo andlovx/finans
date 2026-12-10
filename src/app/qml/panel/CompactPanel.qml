@@ -88,8 +88,11 @@ Rectangle {
         }
         SmallButton {
             text: qsTr("Bank")
-            visible: compact.myTurn && (compact.phase === "awaitRoll" || compact.phase === "awaitEndTurn")
-                     && compact.current.cartel !== "member"
+            // Out of turn too, for loans and sales (rule b).
+            readonly property var banker: GameController.players[GameController.bankPlayer] || ({})
+            visible: compact.myTurn ? (compact.phase === "awaitRoll" || compact.phase === "awaitEndTurn")
+                                      && compact.current.cartel !== "member"
+                                    : GameController.bankPlayer >= 0 && banker.cartel !== "member" && compact.phase !== "gameOver"
             readonly property bool inBank: GameController.purchases.length > 0 || GameController.canDeposit
                                            || GameController.canWithdraw
             tint: inBank ? Theme.arrowGreen : Theme.buttonNeutral
@@ -159,12 +162,14 @@ Rectangle {
 
         // Players: marker and total; a click shows the assets.
         Repeater {
-            model: GameController.playerCount
+            // In the order of play, drawn by lot.
+            model: GameController.turnOrder
             Rectangle {
                 id: card
-                required property int index
-                readonly property var p: GameController.players[index] || ({})
-                readonly property bool current: GameController.currentPlayerId === index
+                required property var modelData
+                readonly property int playerId: modelData
+                readonly property var p: GameController.players[playerId] || ({})
+                readonly property bool current: GameController.currentPlayerId === playerId
                 Layout.fillWidth: true
                 Layout.preferredHeight: 56
                 radius: 5
@@ -193,7 +198,7 @@ Rectangle {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: compact.showAssets(card.index)
+                    onClicked: compact.showAssets(card.playerId)
                     ToolTip.visible: containsMouse
                     ToolTip.delay: 400
                     ToolTip.text: (card.p.name || "") + (card.p.ai && card.p.levelName ? " (" + card.p.levelName + ")" : "")

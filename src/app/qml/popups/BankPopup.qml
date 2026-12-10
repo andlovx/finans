@@ -6,21 +6,23 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Finans
 
-// The bank, for the player whose turn it is at this computer:
+// The bank, for the player whose turn it is at this computer, or out of turn
+// for loans and sales only:
 // - Buy: on the bank squares 44–60 and 30, any unowned plot, traffic or
 //   amusement place and any share (rule a); one bond on 59, 60 and with the
 //   great draw.
 // - Deposits: in the bank, after the first lap; a lap between deposit and
 //   withdrawal; 10 % interest on full withdrawal (rules b and m).
-// - Loans: mortgage at any time, redeem before throwing (rules b, c, n).
-// - Sell: what the bank buys back, at the deed prices (rule b).
+// - Loans: mortgage at any time, also out of turn; redeem before throwing
+//   (rules b, c, n).
+// - Sell: what the bank buys back, at the deed prices, at any time (rule b).
 FinansDialog {
     id: popup
 
     readonly property var plots: GameController.purchases.filter(o => o.kind === "plot")
     readonly property var shares: GameController.purchases.filter(o => o.kind === "stock")
     readonly property var bonds: GameController.purchases.filter(o => o.kind === "bond")
-    readonly property var me: GameController.players[GameController.currentPlayerId] || ({})
+    readonly property var me: GameController.players[GameController.bankPlayer] || ({})
     readonly property bool canBuy: GameController.purchases.length > 0
     readonly property bool canBank: GameController.canDeposit || GameController.canWithdraw
 
@@ -35,7 +37,9 @@ FinansDialog {
         target: GameController
         enabled: popup.visible
         function onStateChanged() {
-            if (!GameController.localTurn || (GameController.phase !== "awaitRoll" && GameController.phase !== "awaitEndTurn"))
+            // Out of turn it stays open: loans and sales at any time (rule b).
+            if (GameController.bankPlayer < 0 || popup.me.cartel === "member"
+                    || (GameController.localTurn && GameController.phase !== "awaitRoll" && GameController.phase !== "awaitEndTurn"))
                 popup.close()
         }
     }

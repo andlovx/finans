@@ -19,6 +19,7 @@ struct Rules {
     bool stopAtStart = true;    // rule x: a lap always ends on square 1
     bool lapBeforeCards = true; // "Spelare skall gå ett varv innan han får taga ett kort första gången"
     int maxMoveChain = 8;       // guards against endless "move to" chains
+    bool drawLots = true;       // the order of play is decided by drawing lots
     // Rule a: plots, traffic and amusement places and shares are bought on
     // the bank squares 44–60 and on square 30.
     QList<int> buySquares = defaultBuySquares();

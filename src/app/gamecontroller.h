@@ -57,12 +57,21 @@ class GameController : public QObject
     Q_PROPERTY(QVariantList builds READ builds NOTIFY stateChanged)
     Q_PROPERTY(QVariantList loans READ loans NOTIFY stateChanged)
     Q_PROPERTY(QVariantList sales READ sales NOTIFY stateChanged)
+    // Who the bank window is for: the current player at this computer, or out
+    // of turn the player at this computer (loans and sales at any time, rule
+    // b); -1 if nobody here.
+    Q_PROPERTY(int bankPlayer READ bankPlayer NOTIFY stateChanged)
+    // The order of play, drawn by lot: player ids.
+    Q_PROPERTY(QVariantList turnOrder READ turnOrder NOTIFY stateChanged)
     Q_PROPERTY(bool canDeposit READ canDeposit NOTIFY stateChanged)
     Q_PROPERTY(bool canWithdraw READ canWithdraw NOTIFY stateChanged)
     // Bond auction: the first player at this computer who still has to bid, or -1.
     Q_PROPERTY(int localBidder READ localBidder NOTIFY stateChanged)
     Q_PROPERTY(int auctionBondNumber READ auctionBondNumber NOTIFY stateChanged)
     Q_PROPERTY(double auctionMinimum READ auctionMinimum NOTIFY stateChanged)
+    // A card a player auctions ("Fängelsefri"): its title and the seller; empty if none.
+    Q_PROPERTY(QString auctionCard READ auctionCard NOTIFY stateChanged)
+    Q_PROPERTY(int auctionSeller READ auctionSeller NOTIFY stateChanged)
     // A decision waiting for a player at this computer (not a computer
     // player): kind, player, title, text and options [{id, label}]; empty if none.
     Q_PROPERTY(QVariantMap choice READ choice NOTIFY stateChanged)
@@ -119,6 +128,11 @@ public:
     QVariantList builds() const;
     QVariantList loans() const;
     QVariantList sales() const;
+    int bankPlayer() const;
+    QList<finans::Offer> bankOffers(bool loans) const;
+    QVariantList turnOrder() const;
+    QString auctionCard() const { return m_state.auctionCard.isEmpty() ? QString() : cardTitle(m_state.auctionCard); }
+    int auctionSeller() const { return m_state.auctionSeller; }
     bool canDeposit() const { return localTurn() && m_state.canDeposit; }
     bool canWithdraw() const { return localTurn() && m_state.canWithdraw; }
     int localBidder() const;
@@ -169,6 +183,11 @@ public:
     Q_INVOKABLE void sellStock(const QString &stock);
     // Bids come from any player, not only the one whose turn it is.
     Q_INVOKABLE void placeBid(int playerId, double amount);
+    // Site permits may be sold to another player (rule h): the player at this
+    // computer bids for one, its owner decides. The Börstips "Fängelsefri" is
+    // sold to the highest bidder.
+    Q_INVOKABLE void bidForPermit(const QString &permit, int seller, double price);
+    Q_INVOKABLE void auctionCard(const QString &card);
     // Answers the pending choice, for the player it belongs to.
     Q_INVOKABLE void choose(const QString &option);
     Q_INVOKABLE void declineProperty();

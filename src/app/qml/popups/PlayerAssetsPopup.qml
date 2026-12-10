@@ -15,6 +15,19 @@ FinansDialog {
     property var a: ({})
 
     property bool placed: false
+    // The player at this computer may bid for another player's site permit
+    // (rule h); its owner decides.
+    readonly property var bidder: GameController.players[GameController.bankPlayer] || ({})
+    readonly property bool canBid: GameController.bankPlayer >= 0 && GameController.bankPlayer !== playerId
+                                   && (GameController.phase === "awaitRoll" || GameController.phase === "awaitEndTurn")
+                                   && bidder.cartel !== "member" && !(bidder.cartel && popup.a.cartel)
+    // The player at this computer, on their turn, may auction a kept
+    // "Fängelsefri" card.
+    readonly property bool canTrade: GameController.localTurn && playerId === GameController.currentPlayerId
+                                     && (GameController.phase === "awaitRoll" || GameController.phase === "awaitEndTurn")
+                                     && popup.a.cartel !== "member"
+
+    PermitBidDialog { id: permitBid; parent: Overlay.overlay }
 
     // Clicking the shown player again closes; another player switches.
     function toggle(id) {
@@ -167,10 +180,21 @@ FinansDialog {
 
             // Site permits
             SectionHeading { text: qsTr("Site permits") }
-            AssetRow {
-                visible: !!popup.a.permits && popup.a.permits.length > 0
-                indented: true
-                label: popup.a.permits ? popup.a.permits.join(", ") : ""
+            Repeater {
+                model: popup.a.permits || []
+                RowLayout {
+                    required property string modelData
+                    Layout.fillWidth: true
+                    AssetRow {
+                        indented: true
+                        label: qsTr("Site permit %1").arg(parent.modelData)
+                    }
+                    TradeButton {
+                        visible: popup.canBid
+                        text: qsTr("Bid…")
+                        onClicked: permitBid.bid(parent.modelData, popup.playerId)
+                    }
+                }
             }
             NoneText { visible: !popup.a.permits || popup.a.permits.length === 0 }
 
@@ -180,9 +204,21 @@ FinansDialog {
                 Layout.topMargin: 10
                 label: qsTr("Ticket: %1").arg(popup.a.vehicle || "")
             }
-            AssetRow {
-                visible: !!popup.a.cards && popup.a.cards.length > 0
-                label: qsTr("Card in hand: %1").arg(popup.a.cards ? popup.a.cards.join(", ") : "")
+            Repeater {
+                model: popup.a.cardIds || []
+                RowLayout {
+                    required property string modelData
+                    required property int index
+                    Layout.fillWidth: true
+                    AssetRow {
+                        label: qsTr("Card in hand: %1").arg(popup.a.cards[parent.index] || "")
+                    }
+                    // "Keep it or sell it to the highest bidder."
+                    TradeButton {
+                        text: qsTr("Auction")
+                        onClicked: GameController.auctionCard(parent.modelData)
+                    }
+                }
             }
 
             // Bank loans (mortgages)
@@ -225,6 +261,13 @@ FinansDialog {
         Layout.topMargin: 10
         Text { id: heading; Layout.fillWidth: true; font.pixelSize: 13; font.bold: true; color: Theme.surfaceTextDim }
         Text { id: totalText; font.pixelSize: 13; font.bold: true; color: Theme.surfaceText }
+    }
+
+    component TradeButton: FinansButton {
+        visible: popup.canTrade
+        font.pixelSize: 12
+        padding: 4
+        tint: Theme.arrowGreen
     }
 
     component AssetRow: RowLayout {
