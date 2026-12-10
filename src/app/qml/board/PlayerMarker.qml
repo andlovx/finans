@@ -103,9 +103,8 @@ Item {
         if (Math.hypot(tx - x, ty - y) > 1)
             heading = Math.atan2(ty - y, tx - x) * 180 / Math.PI
         const dist = Math.hypot(tx - x, ty - y)
-        // Long walks run faster.
-        const speed = queue.length > 8 ? 0.4 : 1
-        const d = stepDuration * speed * Math.max(1, Math.min(4, dist / 90))
+        // One square at a time, at a steady pace, like a hand moving the piece.
+        const d = stepDuration * Math.max(1, Math.min(4, dist / 90))
         animX.to = tx
         animY.to = ty
         animX.duration = d
