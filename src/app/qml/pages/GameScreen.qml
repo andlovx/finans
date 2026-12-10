@@ -74,6 +74,7 @@ Page {
             // The small side panel, over the board's top right corner.
             CompactPanel {
                 id: compactPanel
+                boardSettled: boardView.settled
                 anchors.top: parent.top
                 anchors.right: parent.right
                 anchors.margins: 12
@@ -216,6 +217,7 @@ Page {
 
         SidePanel {
             id: sidePanel
+            boardSettled: boardView.settled
             floating: !screen.docked
             anchors.top: parent.top
             anchors.bottom: parent.bottom
@@ -310,15 +312,21 @@ Page {
     Shortcut { sequence: "T"; enabled: !boardView.fill; onActivated: boardView.tiltWanted = !boardView.tiltWanted }
     Shortcut { sequence: "+"; onActivated: boardView.zoomBy(1.25, boardView.width / 2, boardView.height / 2) }
     Shortcut { sequence: "-"; onActivated: boardView.zoomBy(0.8, boardView.width / 2, boardView.height / 2) }
-    Shortcut { sequence: "Space"; onActivated: if (GameController.localTurn && GameController.phase === "awaitRoll") GameController.rollDice() }
+    Shortcut {
+        sequence: "Space"
+        onActivated: if (GameController.localTurn && GameController.phase === "awaitRoll" && boardView.settled) GameController.rollDice()
+    }
 
-    CardPopup { id: cardPopup }
+    // A drawn card, in its turn on the board: after the walk to its square.
+    CardPopup {
+        id: cardPopup
+        onClosed: boardView.stepDone("card")
+    }
     Connections {
-        target: GameController
-        function onCardDrawn(playerId, deck, title, text) {
-            const p = GameController.players[playerId]
-            cardPopup.showCard(deck, title, text, p ? p.name : "")
-        }
+        target: boardView
+        function onCardShown(deck, title, text, who) { cardPopup.showCard(deck, title, text, who) }
+        // More to show: a card already read for a while makes way.
+        function onWaitingChanged() { if (boardView.waiting > 0) cardPopup.hurry() }
     }
 
     ConfirmDialog {

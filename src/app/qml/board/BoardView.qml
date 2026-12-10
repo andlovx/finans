@@ -124,15 +124,16 @@ Item {
     // Where a player's marker stands on a square. A piece alone stands in the
     // middle; pieces that share a square stand side by side across the track,
     // in order of player, in two rows when they are many or the square is
-    // small. `players` is GameController.players (passed so that bindings
-    // follow it); the player counts as standing on the square.
-    function anchorFor(squareNumber, playerId, players) {
+    // small. `at` maps player ids to the squares their pieces are shown on
+    // (shownSquares; passed so that bindings follow it), or is empty; the
+    // player counts as standing on the square.
+    function anchorFor(squareNumber, playerId, at) {
         const sq = squareData[squareNumber - 1]
         if (!sq)
             return Qt.point(500, 500)
         const here = []
-        for (let i = 0; i < (players || []).length; ++i) {
-            if (i === playerId || (players[i] && players[i].position === squareNumber))
+        for (let i = 0; i < GameController.playerCount; ++i) {
+            if (i === playerId || (at && at[i] === squareNumber))
                 here.push(i)
         }
         const k = here.length
@@ -198,20 +199,84 @@ Item {
         smooth = true
     }
 
+    // The squares the pieces are shown on (player id -> square), 0 while a
+    // piece is on its way. The server's positions run ahead of the board:
+    // a piece makes room for another only when that one arrives.
+    property var shownSquares: ({})
+    function showAt(playerId, square) {
+        const s = Object.assign({}, shownSquares)
+        s[playerId] = square
+        shownSquares = s
+    }
+
+    // What happens on the board is told in order, one step at a time: the
+    // dice, the walk, then a card drawn there, then a move the card makes.
+    // Steps: {kind: "move", playerId, squares} and {kind: "card", deck,
+    // title, text, who}. A card is shown by whoever listens to cardShown,
+    // who calls stepDone() when it has been read.
+    property var timeline: []
+    property string telling: "" // the kind of step being told, or empty
+    readonly property int waiting: timeline.length
+    // Nothing left to show: choices and the next throw may follow.
+    readonly property bool settled: timeline.length === 0 && telling === "" && !diceRolling && !anyMoving
+    signal cardShown(string deck, string title, string text, string who)
+
+    function tell(step) {
+        timeline = timeline.concat([step])
+        nextStep()
+    }
+    function stepDone(kind) {
+        if (telling !== kind)
+            return
+        telling = ""
+        nextStep()
+    }
+    function nextStep() {
+        while (telling === "" && timeline.length > 0) {
+            const step = timeline[0]
+            timeline = timeline.slice(1)
+            if (step.kind === "card") {
+                telling = "card"
+                cardShown(step.deck, step.title, step.text, step.who)
+                return
+            }
+            const m = markerFor(step.playerId)
+            if (!m)
+                continue
+            telling = "move"
+            movingMarker = m
+            const last = step.squares.length - 1
+            m.destination = step.squares[last]
+            // On the way it passes through the middle of each square; it
+            // lines up with the pieces it joins on the last.
+            m.walk(step.squares.map((n, i) => anchorFor(n, step.playerId, i === last ? shownSquares : null)))
+        }
+        if (telling === "")
+            catchUp()
+    }
+    // With nothing left to tell, every piece stands where the server says.
+    function catchUp() {
+        for (let i = 0; i < markers.count; ++i) {
+            const m = markers.itemAt(i)
+            if (m && !m.moving && shownSquares[m.playerId] !== m.modelPosition)
+                m.placeAt(m.modelPosition)
+        }
+    }
+
     Connections {
         target: GameController
         function onPlayerMoved(playerId, path, reason) {
-            const m = view.markerFor(playerId)
-            if (!m)
-                return
-            view.movingMarker = m
             // A throw walks square by square; a square, card or ticket that
             // sends the player elsewhere moves the marker there in one go.
-            // On the way it passes through the middle of each square; it
-            // lines up with the pieces it joins on the last.
-            const squares = reason === "dice" ? path : path.slice(-1)
-            const last = squares.length - 1
-            m.walk(squares.map((n, i) => view.anchorFor(n, playerId, i === last ? GameController.players : [])))
+            view.tell({kind: "move", playerId: playerId, squares: reason === "dice" ? path : path.slice(-1)})
+        }
+        function onCardDrawn(playerId, deck, title, text) {
+            const p = GameController.players[playerId]
+            view.tell({kind: "card", deck: deck, title: title, text: text, who: p ? p.name : ""})
+        }
+        function onStateChanged() {
+            if (view.telling === "" && view.timeline.length === 0)
+                view.catchUp()
         }
     }
 
@@ -316,21 +381,30 @@ Item {
                     pictures: !view.pieces3D
                     detail: view.shownZoom * Screen.devicePixelRatio
                     readonly property int modelPosition: p.position || 1
-                    // Its spot on its square, given who else stands there.
-                    readonly property point spot: view.anchorFor(modelPosition, playerId, GameController.players)
+                    // The square it is shown on (0 on the way), and its spot
+                    // there given who else is shown there.
+                    readonly property int shownSquare: view.shownSquares[playerId] !== undefined
+                                                       ? view.shownSquares[playerId] : modelPosition
+                    readonly property point spot: shownSquare > 0 ? view.anchorFor(shownSquare, playerId, view.shownSquares)
+                                                                  : Qt.point(0, 0)
+                    // Where the walk being told ends.
+                    property int destination: 0
                     function placeAt(n) {
+                        view.showAt(playerId, n)
                         place(spot)
                         heading = view.headingAt(n)
                     }
-                    onModelPositionChanged: if (!moving) placeAt(modelPosition)
                     // Make room, or close up, when another piece comes or goes.
-                    onSpotChanged: if (!moving) slideTo(spot)
+                    onSpotChanged: if (!moving && shownSquare > 0) slideTo(spot)
+                    onDeparted: view.showAt(playerId, 0)
                     onWalkFinished: {
                         directorHold.restart()
+                        view.showAt(playerId, destination)
                         // After a glide across the board, line up with the track.
-                        heading = view.headingAt(modelPosition)
-                        // The square may have filled up meanwhile.
+                        heading = view.headingAt(destination)
                         slideTo(spot)
+                        if (view.movingMarker === pm)
+                            view.stepDone("move")
                     }
                     Component.onCompleted: placeAt(modelPosition)
                 }

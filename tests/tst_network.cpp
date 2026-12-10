@@ -64,16 +64,21 @@ private slots:
         QCOMPARE(a.players(), QList<PlayerId>{0});
         QCOMPARE(b.players(), QList<PlayerId>{1});
 
-        // b may not act for a.
-        QSignalSpy bError(&b, &net::GameClient::errorOccurred);
+        // The order of play is drawn by lot. The other client may not act
+        // for the player who starts.
+        const PlayerId starter = state.last().at(0).toJsonObject().value(QStringLiteral("currentPlayer")).toInt(NoPlayer);
+        QVERIFY(starter == 0 || starter == 1);
+        net::GameClient &own = starter == 0 ? a : b;
+        net::GameClient &other = starter == 0 ? b : a;
+        QSignalSpy otherError(&other, &net::GameClient::errorOccurred);
         Command roll;
         roll.type = CommandType::RollDice;
-        roll.player = 0;
-        b.sendCommand(roll);
-        QVERIFY(bError.wait());
+        roll.player = starter;
+        other.sendCommand(roll);
+        QVERIFY(otherError.wait());
 
-        QSignalSpy events(&a, &net::GameClient::eventReceived);
-        a.sendCommand(roll);
+        QSignalSpy events(&own, &net::GameClient::eventReceived);
+        own.sendCommand(roll);
         QVERIFY(events.wait());
     }
 

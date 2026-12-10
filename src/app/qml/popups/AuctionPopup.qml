@@ -15,7 +15,9 @@ FinansDialog {
     readonly property var p: GameController.players[bidder] || ({})
     readonly property double minimum: GameController.auctionMinimum
 
-    visible: bidder >= 0
+    // Shown once the board has shown what led to it.
+    property bool ready: true
+    visible: bidder >= 0 && ready
     onBidderChanged: amountField.text = ""
 
     width: Math.min(420, parent ? parent.width - 40 : 420)

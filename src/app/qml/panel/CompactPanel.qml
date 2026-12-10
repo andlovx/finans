@@ -14,6 +14,8 @@ import Finans
 Rectangle {
     id: compact
     property alias dice: diceView
+    // The board has shown everything that happened (see SidePanel).
+    property bool boardSettled: true
     readonly property var current: GameController.players[GameController.currentPlayerId] || ({})
     readonly property bool myTurn: GameController.localTurn
     readonly property string phase: GameController.phase
@@ -83,7 +85,7 @@ Rectangle {
         SmallButton {
             text: qsTr("Roll")
             visible: compact.myTurn && compact.phase === "awaitRoll"
-            enabled: !diceView.rolling
+            enabled: !diceView.rolling && compact.boardSettled
             onClicked: GameController.rollDice()
         }
         SmallButton {

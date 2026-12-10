@@ -18,6 +18,9 @@ Rectangle {
     // Hidden, with CompactPanel over the board instead (GameScreen).
     property bool compact: false
     property var dice: diceView
+    // The board has shown everything that happened: the next throw and
+    // choices wait for it.
+    property bool boardSettled: true
     function showAssets(id) { assetsPopup.toggle(id) }
     function showBank() { bankPopup.show() }
 
@@ -28,8 +31,8 @@ Rectangle {
     PlayerAssetsPopup { id: assetsPopup }
     readonly property bool assetsShown: assetsPopup.visible
     BankPopup { id: bankPopup }
-    AuctionPopup { }
-    ChoicePopup { }
+    AuctionPopup { ready: panel.boardSettled }
+    ChoicePopup { ready: panel.boardSettled }
 
     Connections {
         target: GameController
@@ -97,7 +100,7 @@ Rectangle {
             Item { Layout.fillWidth: true }
             FinansButton {
                 text: qsTr("Roll")
-                enabled: panel.myTurn && panel.phase === "awaitRoll" && !diceView.rolling
+                enabled: panel.myTurn && panel.phase === "awaitRoll" && !diceView.rolling && panel.boardSettled
                 onClicked: GameController.rollDice()
             }
         }

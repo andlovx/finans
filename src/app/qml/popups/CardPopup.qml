@@ -19,6 +19,16 @@ Popup {
         text = cardText
         playerName = who
         open()
+        shownAt = Date.now()
+        closeTimer.interval = 5000
+        closeTimer.restart()
+    }
+    // Something else waits to be shown: close soon, once read for a moment.
+    property double shownAt: 0
+    function hurry() {
+        if (!visible)
+            return
+        closeTimer.interval = Math.max(1, 2000 - (Date.now() - shownAt))
         closeTimer.restart()
     }
 

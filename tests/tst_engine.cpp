@@ -934,6 +934,32 @@ private slots:
 
     // Every level plays whole games to the end, and the engine accepts every
     // command, including the careless ones.
+    void decksAreShuffledForEveryGame()
+    {
+        // Both decks start each game in a new order: one game's seed is not another's.
+        const auto ids = [](const Deck &d) {
+            QStringList l;
+            for (const Card &c : d.cards())
+                l.append(c.id);
+            return l;
+        };
+        const auto unshuffled = GameEngine::createDefault(Rules(), 1);
+        QSet<QString> seen;
+        for (quint32 seed = 1; seed <= 6; ++seed) {
+            auto e = GameEngine::createDefault(Rules(), seed);
+            e->addPlayer(QStringLiteral("Anna"), QStringLiteral("car_blue"), false);
+            e->addPlayer(QStringLiteral("Bertil"), QStringLiteral("train_red"), false);
+            e->start();
+            for (DeckType t : {DeckType::Finanstidningen, DeckType::Borstips}) {
+                const QStringList order = ids(e->deck(t));
+                QCOMPARE(order.size(), ids(unshuffled->deck(t)).size());
+                QVERIFY(order != ids(unshuffled->deck(t)));
+                seen.insert(order.join(QLatin1Char(',')));
+            }
+        }
+        QCOMPARE(seen.size(), 12);
+    }
+
     void orderOfPlayIsDrawnByLot()
     {
         QSet<PlayerId> starters;

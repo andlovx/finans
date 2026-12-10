@@ -40,6 +40,9 @@ Item {
     property real hop: 0
 
     signal walkFinished()
+    // The first step of a walk has begun: the piece leaves its square.
+    signal departed()
+    property bool onTheWay: false
 
     width: 50
     height: 28
@@ -50,6 +53,7 @@ Item {
         stepAnim.stop()
         slideAnim.stop()
         queue = []
+        onTheWay = false
         x = pt.x - width / 2
         y = pt.y - height / 2
     }
@@ -79,11 +83,17 @@ Item {
     onHeldChanged: if (!held && !stepAnim.running && queue.length > 0) nextStep()
 
     function nextStep() {
-        if (held)
-            return
+        // A walk that has ended ends, even when the next dice are rolling.
         if (queue.length === 0) {
+            onTheWay = false
             walkFinished()
             return
+        }
+        if (held)
+            return
+        if (!onTheWay) {
+            onTheWay = true
+            departed()
         }
         const q = queue.slice()
         const pt = q.shift()

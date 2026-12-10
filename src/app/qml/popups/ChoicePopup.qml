@@ -15,7 +15,9 @@ FinansDialog {
     readonly property var p: c.player !== undefined ? (GameController.players[c.player] || ({})) : ({})
     readonly property var options: c.options || []
 
-    visible: c.kind !== undefined
+    // Shown once the board has shown what led to it.
+    property bool ready: true
+    visible: c.kind !== undefined && ready
 
     width: Math.min(460, parent ? parent.width - 40 : 460)
     closePolicy: Popup.NoAutoClose
