@@ -124,7 +124,7 @@ where each play-out ends, and all commands share the same throws. Expert keeps B
 command unless another averages 0.01 better. A move takes 1–2 ms in Release, about 20 ms
 in a debug build. Its network is Hard's trained longer (see below). Neither part is
 enough alone: the longer-trained network without the look-ahead only ties Hard (49.5 %),
-and the look-ahead with Hard's network wins 54 %.
+and the look-ahead with Hard's network wins 54 % (measured with the first networks).
 
 `finans-train` trains a network by self-play with TD(λ): each iteration plays a batch of
 2–4 player games in parallel (most seats the network, a quarter rule-based), records the
@@ -142,10 +142,10 @@ build/release/src/arena/finans-arena --players hard,normal --games 2000 --thread
 ```
 
 `--help` lists the other settings (games per iteration, λ, learning rate, exploration,
-threads, seed). With 16 threads the two runs above take about an hour; copy the result to
-`resources/ai/hard.json` and rebuild. The bundled network was trained exactly that way.
-Expert's network went on from it with a lower learning rate and larger batches
-(45 minutes), then went to `resources/ai/expert.json`:
+threads, seed). With 16 threads the two runs above take about an hour and a half; copy the
+result to `resources/ai/hard.json` and rebuild. The bundled network was trained exactly that
+way. Expert's network went on from it with a lower learning rate and larger batches
+(an hour), then went to `resources/ai/expert.json`:
 
 ```
 build/release/src/train/finans-train --init resources/ai/hard.json --iterations 120 --games 128 \
@@ -153,17 +153,19 @@ build/release/src/train/finans-train --init resources/ai/hard.json --iterations 
 build/release/src/arena/finans-arena --players expert,hard --games 1500 --threads 16 --expert-network expert.json
 ```
 
-Arena results on fresh seeds (2 dice, win rate with 95 % margin):
+Both networks were trained again on 2026-12-10, after the rules were brought in line with
+the original rule sheet; retrain them whenever the rules change. Arena results on fresh
+seeds (2 dice, win rate with 95 % margin):
 
 | Players | Games | Results |
 | --- | --- | --- |
-| hard, normal | 2 000 | Hard 65.3 % ± 2.1, Normal 34.4 % |
-| hard, normal, normal | 3 000 | Hard 48.6 % ± 1.8, Normal 25.7 % and 25.0 % |
-| hard, hard, normal, normal | 2 000 | Hard 32.7 % and 34.5 %, Normal 15.2 % and 17.0 % |
-| expert, normal | 1 000 | Expert 74.5 % ± 2.7, Normal 25.1 % |
-| expert, normal, normal | 1 000 | Expert 62.9 % ± 3.0, Normal 20.0 % and 16.7 % |
-| expert, hard | 1 500 | Expert 58.2 % ± 2.5, Hard 41.5 % |
-| expert, hard, normal | 1 000 | Expert 51.1 % ± 3.1, Hard 35.0 %, Normal 12.1 % |
+| hard, normal | 2 000 | Hard 71.5 % ± 2.0, Normal 27.7 % |
+| hard, normal, normal | 2 000 | Hard 54.6 % ± 2.2, Normal 21.1 % and 23.9 % |
+| hard, hard, normal, normal | 2 000 | Hard 30.9 % and 35.1 %, Normal 17.2 % and 16.4 % |
+| expert, normal | 1 000 | Expert 73.4 % ± 2.7, Normal 25.7 % |
+| expert, normal, normal | 1 000 | Expert 62.1 % ± 3.0, Normal 19.2 % and 17.6 % |
+| expert, hard | 1 500 | Expert 58.1 % ± 2.5, Hard 41.3 % |
+| expert, hard, normal | 1 000 | Expert 50.2 % ± 3.1, Hard 36.3 %, Normal 12.6 % |
 
 For comparison, Easy wins 41 % heads-up against Normal.
 
