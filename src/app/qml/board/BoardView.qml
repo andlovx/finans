@@ -36,11 +36,10 @@ Item {
     property bool tiltWanted: false
     // Polished 3D pieces.
     property bool glossyPieces: false
-    // The pieces in 3D, or as pictures of them.
-    property bool pieces3D: true
-    // The whole board in 3D, one scene seen by one camera (Board3D), where
-    // the board can draw in 3D. A preview: the flat board is the default.
-    property bool board3DWanted: false
+    // The whole board in 3D (Board3D), one scene seen by one camera; or the
+    // flat board (Board2D) with pictures of the pieces, which is all there
+    // is without a 3D graphics API.
+    property bool board3DWanted: true
     readonly property bool board3D: board3DWanted && GraphicsInfo.api !== GraphicsInfo.Software
     // How far the board leans back, in degrees (as it animates).
     property real tiltAngle: tilt ? 38 : 0

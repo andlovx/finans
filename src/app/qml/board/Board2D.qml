@@ -4,12 +4,13 @@
 import QtQuick
 import Finans
 
-// The flat board: the printed board (BoardSurface) as an item, scaled and
-// moved by the board view's camera (`boardView`), leaned back by a
-// perspective rotation when tilted. The pieces (Piece2D) and buildings
-// (Building2D) stand on it, each its own 3D view or picture, made to stand
-// upright on the tilted board (upright()). Works without a 3D graphics API.
-// The pieces stand where the board view's walkers (PieceWalker) are.
+// The flat board, for when the 3D board (Board3D) is off or cannot be had
+// (the software renderer): the printed board (BoardSurface) as an item,
+// scaled and moved by the board view's camera (`boardView`), leaned back by
+// a perspective rotation when tilted. The pieces (Piece2D) and buildings
+// (Building2D) stand on it as pictures of their 3D models, made to stand
+// upright on the tilted board (upright()). The pieces stand where the board
+// view's walkers (PieceWalker) are.
 //
 // Offers the board view what Board3D does: boardPointAt(), `surface` and
 // `surfaceRect` for the minimap, and the square signals.
@@ -103,9 +104,6 @@ Item {
                     kind: modelData.building || "house"
                     heading: modelData.labelRotation
                     tiltAngle: board.view.tiltAngle
-                    glossy: board.view.glossyPieces
-                    pictures: !board.view.pieces3D
-                    detail: board.view.shownZoom * Screen.devicePixelRatio
                     x: base.x - width / 2
                     y: base.y - height / 2
                     // The house model is about 46 units wide, 23 pixels at
@@ -140,9 +138,6 @@ Item {
                     }
                     tiltAngle: board.view.tiltAngle
                     upright: flat.upright(walker.centerX, walker.centerY, width / 2, height / 2)
-                    glossy: board.view.glossyPieces
-                    pictures: !board.view.pieces3D
-                    detail: board.view.shownZoom * Screen.devicePixelRatio
                 }
             }
         }

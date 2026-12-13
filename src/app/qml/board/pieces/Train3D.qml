@@ -14,7 +14,7 @@ Node {
     id: train
     property color color: "#c81f3c"
     // Polished: smoother, shinier paint, with crisp highlights (the "Glossy
-    // pieces" setting; Marker3D gives it a room to reflect).
+    // pieces" setting; Board3D and Marker3D give it a room to reflect).
     property bool glossy: false
 
     PrincipledMaterial {

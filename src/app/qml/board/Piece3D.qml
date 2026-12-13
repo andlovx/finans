@@ -9,8 +9,9 @@ import Finans
 // the models of src/app/qml/board/pieces, in model units (the car is 100
 // long), standing on y = 0. A piece faces `heading` (degrees on the board:
 // 0 right, 90 down; the scene's x is the board's x, its z the board's y);
-// a building (kind house, shop or factory) faces +z at heading 0. Shown in
-// a view of its own (Marker3D) or on the 3D board (Board3D).
+// a building (kind house, shop or factory) faces +z at heading 0. Shown on
+// the 3D board (Board3D), or in a view of its own (Marker3D) for the
+// pictures of it.
 Node {
     id: piece
     property string kind: "car"

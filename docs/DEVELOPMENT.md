@@ -37,9 +37,9 @@ finans --demo 3 --screenshot shot.png --screenshot-delay 5000
 
 The demo gives each computer player a random level. Without a display (over SSH, in CI),
 run with `QT_QPA_PLATFORM=offscreen` to take screenshots. Offscreen, Qt Quick draws in
-software, and the 3D pieces then fall back to their pictures. To see them, also set
-`QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl`; that needs OpenGL, for instance through an
-X display in `DISPLAY`.
+software, and the 3D board then falls back to the flat board with pictures of the pieces.
+To see the 3D board, also set `QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl`; that needs
+OpenGL, for instance through an X display in `DISPLAY`.
 
 The pictures of the pieces and the buildings in `resources/markers` are rendered from their
 3D models (`src/app/qml/board/pieces`). After changing a piece, a building or a colour, render
@@ -51,14 +51,16 @@ QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl QT_QPA_PLATFORM=offscreen \
 ```
 
 Each piece gets a folder named by its id, holding a glossy side view, `side.png`, for player
-cards, the lobby and dialogs. The others are for the board when it cannot draw in 3D: `top.png`,
+cards, the lobby and dialogs. The others are for the flat board, used when the 3D board is
+turned off or cannot be had (the software renderer): `top.png`,
 seen from straight above and turned to the piece's heading on the flat board, and `e.png`,
 `s.png`, `w.png` and `n.png`, seen from 52 degrees above heading right, down, left and up, on
 the tilted board. The folder `buildings` holds the houses, shops and factories built on the
 plots, in the colours of the original box (green, red and black; `Theme.buildingColor`), for
-the board when it cannot draw them in 3D: `house_e.png` to `house_n.png` and the same for
+the flat board: `house_e.png` to `house_n.png` and the same for
 `shop` and `factory`, seen from 52 degrees above for the tilted board, and `house_top.png`
-and the others from straight above for the flat one, where only the roofs show. Who owns a plot shows in the frame round it.
+and the others from straight above for the flat one, where only the roofs show. Who owns a
+plot shows in the frame round it.
 `MarkerStudio.qml` takes them all.
 
 User-visible strings use `qsTr` (QML) or `tr` (C++) with English source text. After

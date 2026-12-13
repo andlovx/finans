@@ -5,9 +5,7 @@ import QtQuick
 import Finans
 
 // A player's piece on the flat board (Board2D), drawn where its walker
-// (PieceWalker) is: in 3D (Marker3D), each piece a 3D view of its own, or as
-// pictures of its 3D model without a 3D graphics API (the software
-// renderer) or when the "3D pieces" setting is off.
+// (PieceWalker) is, as pictures of its 3D model (MarkerStudio).
 Item {
     id: marker
     required property Item walker
@@ -15,21 +13,12 @@ Item {
     readonly property string kind: walker.kind
     readonly property real hop: walker.hop
     readonly property real heading: walker.heading
-    // Pictures instead of 3D when asked for (the "3D pieces" setting).
-    property bool pictures: false
-    readonly property bool in3D: !pictures && ["car", "train", "boat", "plane"].includes(kind)
-                                 && GraphicsInfo.api !== GraphicsInfo.Software
     // How far the board leans back, in degrees (as it animates).
     property real tiltAngle: 0
-    // Polished 3D pieces (the "Glossy pieces" setting).
-    property bool glossy: false
-    // How much the board is zoomed: a 3D piece renders that much finer, so
-    // that it stays sharp when the board scales it up.
-    property real detail: 1
     // Undoes the tilted board's perspective at the piece (Board2D.upright()).
     property matrix4x4 upright: Qt.matrix4x4()
     // The piece's base stands in the middle of the marker, on its square's
-    // anchor. A view from above at `elevation` degrees is centred 20 units
+    // anchor. A picture seen from `elevation` degrees is centred 20 units
     // above the base, at half a pixel a unit: so far below the middle of the
     // view the base is drawn.
     function baseBelowCentre(elevation) {
@@ -43,10 +32,8 @@ Item {
     z: walker.active ? 10 : 5
     opacity: walker.bankrupt ? 0.3 : 1
 
-    // Shadow on the board; shrinks as the piece lifts. A 3D piece casts its
-    // own.
+    // Shadow on the board; shrinks as the piece lifts.
     Rectangle {
-        visible: !marker.in3D
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height * 0.78 - 5
         width: parent.width * (0.85 - marker.hop * 0.2)
@@ -84,38 +71,11 @@ Item {
         anchors.fill: parent
         transform: Matrix4x4 { matrix: marker.upright }
 
-        // Made only where it is used: each one is a 3D view of its own.
-        Loader {
-            active: marker.in3D
-            anchors.centerIn: parent
-            // The base on the anchor. The hop happens inside the 3D view, so the
-            // shadow stays on the board.
-            anchors.verticalCenterOffset: -marker.baseBelowCentre(90 - marker.tiltAngle)
-            sourceComponent: Marker3D {
-                readonly property real detail: Math.max(1, Math.min(4, marker.detail))
-                // Room for the piece turned any way, and for its shadow; the
-                // boat and the plane are larger than the others.
-                width: (marker.large ? 120 : 84) * detail
-                height: (marker.large ? 100 : 72) * detail
-                magnification: 0.5 * detail
-                scale: 1 / detail
-                lift: marker.hop
-                glossy: marker.glossy
-                kind: marker.kind
-                color: GameController.markerColor(marker.markerId)
-                heading: marker.heading
-                // Seen as the board is: from straight above when it lies flat,
-                // from 52 degrees above when it leans back 38.
-                elevation: 90 - marker.tiltAngle
-            }
-        }
-
-        // Where the board cannot draw in 3D: pictures of the 3D piece, framed
-        // like the 3D view above. On the flat board (or nearly), seen from
-        // straight above and turned to where it is going; on the tilted board,
-        // seen from 52 degrees above, turned the nearest way.
+        // On the flat board (or nearly), seen from straight above and turned
+        // to where it is going; on the tilted board, seen from 52 degrees
+        // above, turned the nearest way.
         Image {
-            visible: !marker.in3D && marker.seenFromAbove
+            visible: marker.seenFromAbove
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -marker.hop * 11
             width: marker.large ? 120 : 84
@@ -128,7 +88,7 @@ Item {
             Behavior on rotation { RotationAnimation { duration: 260; direction: RotationAnimation.Shortest } }
         }
         Image {
-            visible: !marker.in3D && !marker.seenFromAbove
+            visible: !marker.seenFromAbove
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -marker.baseBelowCentre(52) - marker.hop * 11
             width: marker.large ? 120 : 84

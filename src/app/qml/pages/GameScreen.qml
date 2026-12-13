@@ -22,8 +22,9 @@ Page {
         property bool compactPanel: false
         property bool dockedPanel: true
         property bool glossyPieces: false
-        property bool pieces3D: true
-        property bool board3D: false
+        // The flat board chosen over the 3D one. (Not "board3D", which the
+        // preview of the 3D board kept, off by default.)
+        property bool flatBoard: false
     }
     Component.onCompleted: {
         if (!remember)
@@ -34,8 +35,7 @@ Page {
         sidePanel.compact = viewSettings.compactPanel
         screen.docked = viewSettings.dockedPanel
         boardView.glossyPieces = viewSettings.glossyPieces
-        boardView.pieces3D = viewSettings.pieces3D
-        boardView.board3DWanted = viewSettings.board3D
+        boardView.board3DWanted = !viewSettings.flatBoard
     }
     Connections {
         target: boardView
@@ -43,8 +43,7 @@ Page {
         function onModeChanged() { viewSettings.mode = boardView.mode }
         function onTiltWantedChanged() { viewSettings.tilt = boardView.tiltWanted }
         function onGlossyPiecesChanged() { viewSettings.glossyPieces = boardView.glossyPieces }
-        function onPieces3DChanged() { viewSettings.pieces3D = boardView.pieces3D }
-        function onBoard3DWantedChanged() { viewSettings.board3D = boardView.board3DWanted }
+        function onBoard3DWantedChanged() { viewSettings.flatBoard = !boardView.board3DWanted }
     }
     Connections {
         target: sidePanel
@@ -149,7 +148,7 @@ Page {
                         onTriggered: boardView.tiltWanted = checked
                     }
                     KeyMenuItem {
-                        text: qsTr("3D board (preview)")
+                        text: qsTr("3D board")
                         key: "B"
                         checkable: true
                         // Needs a 3D graphics API.
@@ -158,20 +157,11 @@ Page {
                         onTriggered: boardView.board3DWanted = checked
                     }
                     KeyMenuItem {
-                        text: qsTr("3D pieces")
-                        key: "M"
-                        checkable: true
-                        // Without a 3D graphics API there are only pictures.
-                        enabled: GraphicsInfo.api !== GraphicsInfo.Software
-                        checked: boardView.pieces3D && enabled
-                        onTriggered: boardView.pieces3D = checked
-                    }
-                    KeyMenuItem {
                         text: qsTr("Glossy pieces")
                         key: "G"
                         checkable: true
-                        // Only the 3D pieces can shine.
-                        enabled: GraphicsInfo.api !== GraphicsInfo.Software && boardView.pieces3D
+                        // Only the 3D board's pieces can shine.
+                        enabled: boardView.board3D
                         checked: boardView.glossyPieces
                         onTriggered: boardView.glossyPieces = checked
                     }
@@ -315,11 +305,6 @@ Page {
     Shortcut { sequence: "5"; onActivated: boardView.setMode("fill") }
     Shortcut { sequence: "P"; onActivated: sidePanel.compact = !sidePanel.compact }
     Shortcut { sequence: "D"; onActivated: screen.docked = !screen.docked }
-    Shortcut {
-        sequence: "M"
-        enabled: boardView.GraphicsInfo.api !== GraphicsInfo.Software
-        onActivated: boardView.pieces3D = !boardView.pieces3D
-    }
     Shortcut { sequence: "G"; onActivated: boardView.glossyPieces = !boardView.glossyPieces }
     Shortcut {
         sequence: "B"

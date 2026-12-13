@@ -6,6 +6,7 @@ import QtQuick3D
 import Finans
 
 // A player's piece in 3D: a small view of its own, with a clear background,
+// for the pictures of the pieces and buildings (MarkerStudio),
 // looking at the piece from a little above. The piece turns to face where it
 // is going (`heading`, degrees on the board: 0 right, 90 down), and casts a
 // soft shadow on the board away from the light. It also shows the buildings

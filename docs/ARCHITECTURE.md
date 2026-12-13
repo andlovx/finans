@@ -70,10 +70,11 @@ where the player takes a Börstips card.
   1000×1000 units and the camera is a centre point plus a zoom level.
 - One of two boards draws it. `Board2D.qml` is the flat board: items, leaned back by a
   perspective `Rotation` when tilted, its pieces (`Piece2D`) and buildings (`Building2D`)
-  each a small 3D view or a picture; it works on the software renderer. `Board3D.qml` is
-  one 3D scene seen by one camera, the printed board a texture on the table. Both draw the
-  same 3D models (`Piece3D`, `pieces/`) and the same printed board (`BoardSurface`), and
-  offer `BoardView` the same few things: `boardPointAt()`, the surface for the minimap and
+  pictures of the 3D models (`MarkerStudio.qml` renders them); it is the fallback for the
+  software renderer, or when the 3D board is turned off. `Board3D.qml`, the default, is one
+  3D scene seen by one camera, the printed board a texture on the table and the pieces and
+  buildings models (`Piece3D`, `pieces/`) standing on it. Both draw the same printed board
+  (`BoardSurface`), and offer `BoardView` the same few things: `boardPointAt()`, the surface for the minimap and
   the square signals. The view is rendered as a layer so the tilt can't interfere with
   the rest of the scene.
 - Marker positions are driven by `moved` events, not by snapshots, so each step can be
