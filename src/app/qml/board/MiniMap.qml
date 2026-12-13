@@ -8,7 +8,12 @@ import Finans
 Rectangle {
     id: map
     required property Item boardItem
+    // The board's part of boardItem, in its own units.
+    property rect sourceRect: Qt.rect(0, 0, 1000, 1000)
     property rect viewport: Qt.rect(0, 0, 1000, 1000)
+    // Pieces to mark with dots, where boardItem does not show them: a list
+    // of { x, y, color } in board units.
+    property var pieces: []
     signal jumpTo(real bx, real by)
 
     width: 180
@@ -22,7 +27,7 @@ Rectangle {
         anchors.fill: parent
         anchors.margins: 6
         sourceItem: map.boardItem
-        sourceRect: Qt.rect(0, 0, 1000, 1000)
+        sourceRect: map.sourceRect
         live: map.visible
         smooth: true
     }
@@ -40,6 +45,22 @@ Rectangle {
         color: "#30ffffff"
         border.color: "white"
         border.width: 2
+    }
+
+    Repeater {
+        model: map.pieces
+        Rectangle {
+            required property var modelData
+            readonly property real s: thumb.width / 1000
+            width: 9
+            height: 9
+            radius: 4.5
+            x: thumb.x + modelData.x * s - width / 2
+            y: thumb.y + modelData.y * s - height / 2
+            color: modelData.color
+            border.color: "white"
+            border.width: 1.5
+        }
     }
 
     TapHandler {

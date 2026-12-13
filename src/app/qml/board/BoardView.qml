@@ -225,6 +225,32 @@ Item {
         return Math.atan2(b.anchorY - a.anchorY, b.anchorX - a.anchorX) * 180 / Math.PI
     }
 
+    // The square at board point (bx, by), its strip included, or 0.
+    function squareAtPoint(bx, by) {
+        function inside(poly) {
+            let c = false
+            for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+                const a = poly[i], b = poly[j]
+                if ((a.y > by) !== (b.y > by) && bx < (b.x - a.x) * (by - a.y) / (b.y - a.y) + a.x)
+                    c = !c
+            }
+            return c
+        }
+        for (const sq of squareData) {
+            if (inside(sq.polygon) || (sq.strip && sq.strip.length > 2 && inside(sq.strip)))
+                return sq.number
+        }
+        return 0
+    }
+
+    // The board point under view point (px, py): on the 3D board where the
+    // ray from its camera meets the table; on the flat one by the zoom.
+    function boardPointAt(px, py) {
+        if (board3DLoader.item)
+            return board3DLoader.item.boardPointAt(px, py)
+        return Qt.point(shownX + (px - width / 2) / zoomX, shownY + (py - height / 2) / zoomY)
+    }
+
     function setMode(m) {
         if (m === "free" && mode !== "free") {
             freeX = shownX
@@ -247,12 +273,13 @@ Item {
         setMode("free")
         smooth = false
         // keep the board point under the cursor fixed
-        const bx = shownX + (px - width / 2) / zoomX
-        const by = shownY + (py - height / 2) / zoomY
-        const z = Math.max(fitZoom * 0.7, Math.min(fitZoom * 7, freeZoom * factor))
-        freeZoom = z
-        freeX = bx - (px - width / 2) / (z * shownFillX)
-        freeY = by - (py - height / 2) / (z * shownFillY)
+        const before = boardPointAt(px, py)
+        freeZoom = Math.max(fitZoom * 0.7, Math.min(fitZoom * 7, freeZoom * factor))
+        const after = boardPointAt(px, py)
+        if (before && after) {
+            freeX += before.x - after.x
+            freeY += before.y - after.y
+        }
         smooth = true
     }
 
@@ -380,11 +407,13 @@ Item {
                     visible: GameController.buildings[modelData.number] !== undefined && !!modelData.building
                     readonly property var spot: view.buildingSpot(modelData)
                     readonly property real size: spot.size
-                    // Its base: so that the building, which rises up the
-                    // screen from its base, covers the middle of the drawing.
-                    readonly property point base: Qt.point(spot.x, spot.y + 6.5 * scale)
+                    // Its base: so that the building covers the middle of the
+                    // drawing. Seen from the side on the tilted board it rises
+                    // up the screen from its base, so the base is lower.
+                    readonly property point base: Qt.point(spot.x, spot.y + 10.5 * Math.cos(elevation * Math.PI / 180) * scale)
                     kind: modelData.building || "house"
                     heading: modelData.labelRotation
+                    tiltAngle: view.tiltAngle
                     glossy: view.glossyPieces
                     pictures: !view.pieces3D
                     detail: view.shownZoom * Screen.devicePixelRatio
@@ -464,10 +493,16 @@ Item {
     }
 
     Loader {
+        id: board3DLoader
         anchors.fill: parent
         active: view.board3D
-        sourceComponent: Board3D { boardView: view }
+        sourceComponent: Board3D {
+            boardView: view
+            onSquareActivated: (n) => squareInfo.showSquare(n)
+            onSquareFocusRequested: (n) => view.focusSquare(n)
+        }
     }
+
 
     // ---- interaction (free camera)
     // Neither handler may take a drag away from an item that accepted the press
@@ -476,14 +511,13 @@ Item {
         id: drag
         target: null
         grabPermissions: PointerHandler.CanTakeOverFromHandlersOfDifferentType | PointerHandler.ApprovesTakeOverByAnything
-        property real startX
-        property real startY
+        // The board point first under the pointer, which stays under it.
+        property point grabbed
         onActiveChanged: {
             if (active) {
                 view.setMode("free")
-                startX = view.freeX
-                startY = view.freeY
                 view.smooth = false
+                grabbed = view.boardPointAt(centroid.pressPosition.x, centroid.pressPosition.y) || Qt.point(view.freeX, view.freeY)
             } else {
                 view.smooth = true
             }
@@ -491,8 +525,11 @@ Item {
         onTranslationChanged: {
             if (!active)
                 return
-            view.freeX = startX - translation.x / view.zoomX
-            view.freeY = startY - translation.y / view.zoomY
+            const now = view.boardPointAt(centroid.position.x, centroid.position.y)
+            if (!now)
+                return
+            view.freeX += grabbed.x - now.x
+            view.freeY += grabbed.y - now.y
         }
     }
     WheelHandler {
@@ -510,7 +547,21 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 12
-        boardItem: board
+        // On the 3D board the flat one is hidden: its printed surface, and
+        // the pieces as dots.
+        boardItem: board3DLoader.item ? board3DLoader.item.surface : board
+        sourceRect: board3DLoader.item ? Qt.rect(14, 14, 1000, 1000) : Qt.rect(0, 0, 1000, 1000)
+        pieces: {
+            if (!board3DLoader.item || !visible)
+                return []
+            const out = []
+            for (let i = 0; i < view.markerCount; ++i) {
+                const m = view.markerAt(i)
+                if (m && m.markerId !== "" && !m.bankrupt)
+                    out.push({ x: m.centerX, y: m.centerY, color: GameController.markerColor(m.markerId) })
+            }
+            return out
+        }
         viewport: view.visibleRect
         visible: !view.tilt && view.shownZoom > view.fitZoom * 1.3
         onJumpTo: (bx, by) => { view.setMode("free"); view.freeX = bx; view.freeY = by }

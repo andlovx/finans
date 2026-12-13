@@ -12,6 +12,10 @@ Item {
     width: 1000
     height: 1000
 
+    // A square the pointer is over, shown lighter like a hovered one: on the
+    // 3D board, where the squares cannot see the pointer themselves.
+    property int hoveredSquare: 0
+
     signal squareActivated(int number)
     signal squareFocusRequested(int number)
 
@@ -37,7 +41,8 @@ Item {
             ownerColor: owner >= 0 && GameController.players[owner] ? GameController.players[owner].color : "transparent"
             mortgaged: GameController.mortgages[modelData.number] !== undefined
             pool: GameController.pools[modelData.number] || 0
-            highlighted: hovered || GameController.pendingSquare === modelData.number
+            highlighted: hovered || surface.hoveredSquare === modelData.number
+                         || GameController.pendingSquare === modelData.number
             onActivated: (n) => surface.squareActivated(n)
             onFocusRequested: (n) => surface.squareFocusRequested(n)
         }

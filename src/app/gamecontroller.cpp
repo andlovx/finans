@@ -1486,11 +1486,12 @@ QString GameController::markerViewSource(const QString &marker, double heading) 
     return QStringLiteral("qrc:/finans/markers/%1/%2.png").arg(marker, QLatin1StringView(views[quarter]));
 }
 
-QString GameController::buildingSource(const QString &kind, double heading) const
+QString GameController::buildingSource(const QString &kind, double heading, bool top) const
 {
     static const char *const views[] = {"e", "s", "w", "n"};
     const int quarter = ((qRound(heading / 90) % 4) + 4) % 4;
-    return QStringLiteral("qrc:/finans/markers/buildings/%1_%2.png").arg(kind, QLatin1StringView(views[quarter]));
+    return QStringLiteral("qrc:/finans/markers/buildings/%1_%2.png")
+        .arg(kind, top ? QStringLiteral("top") : QString::fromLatin1(views[quarter]));
 }
 
 QColor GameController::markerColor(const QString &marker) const

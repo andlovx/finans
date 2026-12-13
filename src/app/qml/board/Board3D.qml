@@ -18,9 +18,54 @@ import Finans
 View3D {
     id: scene
     required property Item boardView
+    camera: camera
 
-    readonly property real fillX: view.shownFillX
-    readonly property real fillY: view.shownFillY
+    readonly property real fillX: boardView.shownFillX
+    readonly property real fillY: boardView.shownFillY
+    // The printed board's item, for the minimap.
+    readonly property Item surface: surfaceItem
+
+    // A tap on a square, and a double tap.
+    signal squareActivated(int number)
+    signal squareFocusRequested(int number)
+
+    // The board point (board units) under view point (x, y): where the ray
+    // from the camera through it meets the table, or null if it misses.
+    function boardPointAt(x, y) {
+        const a = mapTo3DScene(Qt.vector3d(x, y, 0))
+        const b = mapTo3DScene(Qt.vector3d(x, y, 100))
+        const dy = b.y - a.y
+        if (Math.abs(dy) < 1e-9)
+            return null
+        const t = -a.y / dy
+        return Qt.point((a.x + (b.x - a.x) * t) / fillX, (a.z + (b.z - a.z) * t) / fillY)
+    }
+    // The square under view point (x, y), or 0.
+    function squareAt(x, y) {
+        const p = boardPointAt(x, y)
+        return p ? boardView.squareAtPoint(p.x, p.y) : 0
+    }
+
+    // The squares answer the pointer as on the flat board: lighter under
+    // it, details on a tap, a close look on a double tap.
+    readonly property int hoveredSquare: {
+        // Follows the camera as well as the pointer.
+        const camera = [boardView.shownX, boardView.shownY, boardView.shownZoom, boardView.tiltAngle, width, height]
+        return hover.hovered ? squareAt(hover.point.position.x, hover.point.position.y) : 0
+    }
+    HoverHandler { id: hover }
+    TapHandler {
+        onTapped: (eventPoint) => {
+            const n = scene.squareAt(eventPoint.position.x, eventPoint.position.y)
+            if (n > 0)
+                scene.squareActivated(n)
+        }
+        onDoubleTapped: (eventPoint) => {
+            const n = scene.squareAt(eventPoint.position.x, eventPoint.position.y)
+            if (n > 0)
+                scene.squareFocusRequested(n)
+        }
+    }
 
     environment: SceneEnvironment {
         backgroundMode: SceneEnvironment.Color
@@ -94,6 +139,7 @@ View3D {
                     BoardSurface {
                         x: 14
                         y: 14
+                        hoveredSquare: scene.hoveredSquare
                     }
                 }
             }

@@ -88,7 +88,7 @@ qt_add_qml_module(finans
 # Pictures of the buildings (MarkerStudio).
 set(building_pictures)
 foreach(building house shop factory)
-    foreach(view e s w n)
+    foreach(view top e s w n)
         list(APPEND building_pictures "${PROJECT_SOURCE_DIR}/resources/markers/buildings/${building}_${view}.png")
     endforeach()
 endforeach()

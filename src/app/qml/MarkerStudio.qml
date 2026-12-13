@@ -17,10 +17,10 @@ import Finans
 //   down, left and up, framed like the 3D piece on the tilted board.
 //
 // The last five are for the board when it cannot draw in 3D (PlayerMarker).
-// So are the pictures of the buildings in the folder buildings, seen from
-// 52 degrees above facing right, down, left and up, with their shadows:
-// house_e.png to house_n.png, and the same for shop and factory
-// (BuildingPiece).
+// So are the pictures of the buildings in the folder buildings, with their
+// shadows: house_top.png from straight above, facing down the board, and
+// house_e.png to house_n.png seen from 52 degrees above facing right, down,
+// left and up; the same for shop and factory (BuildingPiece).
 Window {
     id: studio
     property string outputDir: "."
@@ -71,6 +71,9 @@ Window {
             }
         }
         for (const b of buildings) {
+            out.push({ file: "buildings/" + b + "_top", kind: b, color: Theme.buildingColor(b), heading: 0,
+                       elevation: 90, width: 72 * boardScale, height: 72 * boardScale, centre: 20,
+                       magnification: 0.5 * boardScale, shadow: true })
             for (const [suffix, heading] of directions) {
                 out.push({ file: "buildings/" + b + "_" + suffix, kind: b, color: Theme.buildingColor(b), heading: heading,
                            elevation: 52, width: 72 * boardScale, height: 72 * boardScale, centre: 20,
