@@ -8,7 +8,9 @@ import Finans
 // A player's piece in 3D: a small view of its own, with a clear background,
 // looking at the piece from a little above. The piece turns to face where it
 // is going (`heading`, degrees on the board: 0 right, 90 down), and casts a
-// soft shadow on the board away from the light.
+// soft shadow on the board away from the light. It also shows the buildings
+// on the plots (kind house, shop or factory), which face +z, down the board,
+// at heading 0.
 View3D {
     id: view3d
     property string kind: "car"
@@ -86,6 +88,9 @@ View3D {
     readonly property var footprint: kind === "boat" ? [Qt.vector4d(0, 0, 1.93, 0.51)]
                                    : kind === "plane" ? [Qt.vector4d(0, 0, 1.4, 0.2), Qt.vector4d(-0.06, 0, 0.42, 0.98),
                                                          Qt.vector4d(-0.52, 0, 0.2, 0.44)]
+                                   : kind === "house" ? [Qt.vector4d(0, 0, 0.48, 0.44)]
+                                   : kind === "shop" ? [Qt.vector4d(0, 0.03, 0.56, 0.44)]
+                                   : kind === "factory" ? [Qt.vector4d(0, 0, 0.6, 0.42)]
                                    : [Qt.vector4d(0, 0, 1.22, 0.62)]
     readonly property bool flying: kind === "plane"
     Node {
@@ -154,6 +159,21 @@ View3D {
             glossy: view3d.glossy
             visible: view3d.kind === "plane"
             y: 22
+            color: view3d.color
+        }
+        House3D {
+            glossy: view3d.glossy
+            visible: view3d.kind === "house"
+            color: view3d.color
+        }
+        Shop3D {
+            glossy: view3d.glossy
+            visible: view3d.kind === "shop"
+            color: view3d.color
+        }
+        Factory3D {
+            glossy: view3d.glossy
+            visible: view3d.kind === "factory"
             color: view3d.color
         }
     }

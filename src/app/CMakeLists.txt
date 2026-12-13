@@ -22,13 +22,17 @@ qt_add_qml_module(finans
         qml/board/PlayerMarker.qml
         qml/board/MiniMap.qml
         qml/board/BoardCentre.qml
-        qml/board/BuildingMark.qml
+        qml/board/BuildingPiece.qml
         qml/board/Marker3D.qml
         qml/MarkerStudio.qml
         qml/board/pieces/Boat3D.qml
         qml/board/pieces/Car3D.qml
         qml/board/pieces/Plane3D.qml
         qml/board/pieces/Train3D.qml
+        qml/board/pieces/BuildingMaterials.qml
+        qml/board/pieces/House3D.qml
+        qml/board/pieces/Shop3D.qml
+        qml/board/pieces/Factory3D.qml
         qml/board/faces/BoardPrint.qml
         qml/board/faces/FacePicture.qml
         qml/board/faces/FacePriceTag.qml
@@ -78,6 +82,14 @@ qt_add_qml_module(finans
         roomprobe.h roomprobe.cpp
 )
 
+# Pictures of the buildings (MarkerStudio).
+set(building_pictures)
+foreach(building house shop factory)
+    foreach(view e s w n)
+        list(APPEND building_pictures "${PROJECT_SOURCE_DIR}/resources/markers/buildings/${building}_${view}.png")
+    endforeach()
+endforeach()
+
 qt_add_resources(finans "finans_assets"
     PREFIX "/finans"
     BASE "${PROJECT_SOURCE_DIR}/resources"
@@ -119,6 +131,7 @@ qt_add_resources(finans "finans_assets"
         "${PROJECT_SOURCE_DIR}/resources/markers/plane_orange/s.png"
         "${PROJECT_SOURCE_DIR}/resources/markers/plane_orange/w.png"
         "${PROJECT_SOURCE_DIR}/resources/markers/plane_orange/n.png"
+        ${building_pictures}
         "${PROJECT_SOURCE_DIR}/resources/buildings/house_green.svg"
         "${PROJECT_SOURCE_DIR}/resources/buildings/house_red.svg"
         "${PROJECT_SOURCE_DIR}/resources/buildings/house_black.svg"

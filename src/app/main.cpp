@@ -69,8 +69,11 @@ int main(int argc, char *argv[])
         // A folder for each piece's pictures, made before the studio saves
         // the first one.
         const auto *controller = engine.singletonInstance<GameController *>("Finans", "GameController");
-        for (const QVariant &m : controller->markers()) {
-            if (!dir.mkpath(m.toMap().value(QStringLiteral("id")).toString())) {
+        QStringList folders{QStringLiteral("buildings")};
+        for (const QVariant &m : controller->markers())
+            folders.append(m.toMap().value(QStringLiteral("id")).toString());
+        for (const QString &folder : folders) {
+            if (!dir.mkpath(folder)) {
                 qWarning("Could not make a folder in %s", qPrintable(dir.path()));
                 return EXIT_FAILURE;
             }

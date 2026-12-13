@@ -215,6 +215,10 @@ public:
     // turned to the nearest quarter of `heading` (degrees on the board: 0
     // right, 90 down).
     Q_INVOKABLE QString markerViewSource(const QString &marker, double heading) const;
+    // A picture of a building (house, shop or factory), seen from 52
+    // degrees above, turned to the nearest quarter of `heading` (0: its front
+    // faces down the board).
+    Q_INVOKABLE QString buildingSource(const QString &kind, double heading) const;
     Q_INVOKABLE QColor markerColor(const QString &marker) const;
     Q_INVOKABLE QString squareName(int number) const;
 

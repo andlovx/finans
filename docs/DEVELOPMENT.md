@@ -41,8 +41,9 @@ software, and the 3D pieces then fall back to their pictures. To see them, also 
 `QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl`; that needs OpenGL, for instance through an
 X display in `DISPLAY`.
 
-The pictures of the pieces in `resources/markers` are rendered from their 3D models
-(`src/app/qml/board/pieces`). After changing a piece or its colour, render them again:
+The pictures of the pieces and the buildings in `resources/markers` are rendered from their
+3D models (`src/app/qml/board/pieces`). After changing a piece, a building or a colour, render
+them again:
 
 ```sh
 QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl QT_QPA_PLATFORM=offscreen \
@@ -53,7 +54,12 @@ Each piece gets a folder named by its id, holding a glossy side view, `side.png`
 cards, the lobby and dialogs. The others are for the board when it cannot draw in 3D: `top.png`,
 seen from straight above and turned to the piece's heading on the flat board, and `e.png`,
 `s.png`, `w.png` and `n.png`, seen from 52 degrees above heading right, down, left and up, on
-the tilted board. `MarkerStudio.qml` takes them.
+the tilted board. The folder `buildings` holds the houses, shops and factories built on the
+plots, in the colours of the original box (green, red and black; `Theme.buildingColor`), for
+the board when it cannot draw them in 3D: `house_e.png` to `house_n.png` and the same for
+`shop` and `factory`, seen from 52 degrees above like the 3D buildings, which are always seen
+from that angle, even on the flat board. Who owns a plot shows in the frame round it.
+`MarkerStudio.qml` takes them all.
 
 User-visible strings use `qsTr` (QML) or `tr` (C++) with English source text. After
 changing them, refresh the Swedish translation with:

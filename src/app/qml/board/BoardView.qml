@@ -332,27 +332,56 @@ Item {
                 }
             }
 
-            // A house, shop or factory stands on the plot: a mark at the corner
-            // of the plot's label, reaching onto the next square. Drawn after
-            // all squares so that no square covers it.
+            // A house, shop or factory stands on the plot, in 3D, on the
+            // drawing of the buildings next to the
+            // number strip (see PlotFace). Drawn after all squares so that no
+            // square covers it, and before the pieces, which pass over it.
             Repeater {
                 model: view.squareData
-                Item {
+                BuildingPiece {
                     id: built
                     required property var modelData
-                    readonly property int owner: GameController.owners[modelData.number] !== undefined ? GameController.owners[modelData.number] : -1
-                    visible: GameController.buildings[modelData.number] !== undefined
-                    // The square's label box, in board units.
-                    width: modelData.labelWidth
-                    height: modelData.labelHeight
-                    x: modelData.labelX - width / 2
-                    y: modelData.labelY - height / 2
-                    rotation: modelData.labelRotation
-                    BuildingMark {
-                        x: built.width - width * 0.55
-                        y: -height * 0.45
-                        size: Math.max(12, Math.min(built.width, built.height) * 0.38)
-                        color: built.owner >= 0 && GameController.players[built.owner] ? GameController.players[built.owner].color : "transparent"
+                    visible: GameController.buildings[modelData.number] !== undefined && !!modelData.building
+                    // Towards the strip, in the label's own directions, and
+                    // the label's extent that way and across it.
+                    readonly property string side: modelData.stripSide || "bottom"
+                    readonly property bool sideways: side === "left" || side === "right"
+                    readonly property point towards: side === "top" ? Qt.point(0, -1) : side === "left" ? Qt.point(-1, 0)
+                                                   : side === "right" ? Qt.point(1, 0) : Qt.point(0, 1)
+                    readonly property real along: sideways ? modelData.labelWidth : modelData.labelHeight
+                    readonly property real across: sideways ? modelData.labelHeight : modelData.labelWidth
+                    // Its width on the board: most of the drawing's.
+                    readonly property real size: Math.max(14, Math.min(across * 0.55, along * 0.5))
+                    // Where its base stands: so that the building, which rises
+                    // up the screen from its base, covers the middle of the
+                    // drawing. The drawing is the part of the label next to
+                    // the strip, from 43 % (53 % sideways) of the way to it.
+                    readonly property point base: {
+                        const r = modelData.labelRotation * Math.PI / 180
+                        const middle = ((sideways ? 0.53 : 0.43) + 1) / 2 - 0.5
+                        const lx = towards.x * along * middle
+                        const ly = towards.y * along * middle
+                        return Qt.point(modelData.labelX + lx * Math.cos(r) - ly * Math.sin(r),
+                                        modelData.labelY + lx * Math.sin(r) + ly * Math.cos(r) + 6.5 * scale)
+                    }
+                    kind: modelData.building || "house"
+                    heading: modelData.labelRotation
+                    tiltAngle: tiltRotation.angle
+                    glossy: view.glossyPieces
+                    pictures: !view.pieces3D
+                    detail: view.shownZoom * Screen.devicePixelRatio
+                    x: base.x - width / 2
+                    y: base.y - height / 2
+                    // The house model is about 46 units wide, 23 pixels at
+                    // its natural size.
+                    scale: size / 23
+                    // They keep their shape on a stretched board, as the
+                    // pieces do.
+                    transform: Scale {
+                        origin.x: built.width / 2
+                        origin.y: built.height / 2
+                        xScale: 1 / view.shownFillX
+                        yScale: 1 / view.shownFillY
                     }
                 }
             }

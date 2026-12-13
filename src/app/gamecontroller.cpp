@@ -1388,6 +1388,8 @@ QVariantMap GameController::square(int number) const
         {QStringLiteral("number"), s.number},
         {QStringLiteral("type"), toString(s.type)},
         {QStringLiteral("kind"), toString(s.kind)},
+        // What can be built on the plot: house, shop, factory or nothing.
+        {QStringLiteral("building"), deedAt(number) ? deedAt(number)->building : QString()},
         {QStringLiteral("group"), s.group},
         {QStringLiteral("name"), sv ? s.nameSv : s.nameEn},
         {QStringLiteral("note"), sv ? s.noteSv : s.noteEn},
@@ -1482,6 +1484,13 @@ QString GameController::markerViewSource(const QString &marker, double heading) 
     static const char *const views[] = {"e", "s", "w", "n"};
     const int quarter = ((qRound(heading / 90) % 4) + 4) % 4;
     return QStringLiteral("qrc:/finans/markers/%1/%2.png").arg(marker, QLatin1StringView(views[quarter]));
+}
+
+QString GameController::buildingSource(const QString &kind, double heading) const
+{
+    static const char *const views[] = {"e", "s", "w", "n"};
+    const int quarter = ((qRound(heading / 90) % 4) + 4) % 4;
+    return QStringLiteral("qrc:/finans/markers/buildings/%1_%2.png").arg(kind, QLatin1StringView(views[quarter]));
 }
 
 QColor GameController::markerColor(const QString &marker) const

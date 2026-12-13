@@ -60,7 +60,7 @@ where the player takes a Börstips card.
 - `BoardLayout` expands `board_layout.json` (rows, explicit rectangles, arc segments)
   into polygons, label boxes and marker anchor points.
 - The QML is in `src/app/qml`, one folder per purpose: `pages/` (main menu, new game,
-  lobby, the game screen), `board/` (the board and its camera, squares, playing pieces;
+  lobby, the game screen), `board/` (the board and its camera, squares, playing pieces and buildings;
   `board/faces/` has one file per kind of square face, `board/art/` the drawings),
   `panel/` (the side panel), `popups/` and `controls/` (small reusable controls). All
   of it is one module, `Finans`, so types are used by name whatever their folder.

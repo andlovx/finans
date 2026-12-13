@@ -80,4 +80,14 @@ QtObject {
         default: return "transparent"
         }
     }
+
+    // The buildings, coloured by kind as in the original box: green houses,
+    // red shops, black factories. Who owns a plot shows in its frame.
+    function buildingColor(kind) {
+        switch (kind) {
+        case "shop": return "#c0463a"
+        case "factory": return "#33363d"
+        default: return "#2f8f7a"
+        }
+    }
 }
