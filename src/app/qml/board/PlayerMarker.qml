@@ -38,6 +38,13 @@ Item {
     property real detail: 1
     property var queue: []
     property real hop: 0
+    // The piece's base stands in the middle of the marker, on its square's
+    // anchor. A view from above at `elevation` degrees is centred 20 units
+    // above the base, at half a pixel a unit: so far below the middle of the
+    // view the base is drawn.
+    function baseBelowCentre(elevation) {
+        return 20 * Math.cos(elevation * Math.PI / 180) * 0.5
+    }
 
     signal walkFinished()
     // The first step of a walk has begun: the piece leaves its square.
@@ -136,7 +143,7 @@ Item {
     Rectangle {
         visible: !marker.in3D
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.78
+        y: parent.height * 0.78 - 5
         width: parent.width * (0.85 - marker.hop * 0.2)
         height: parent.height * 0.25
         radius: height / 2
@@ -166,9 +173,9 @@ Item {
     Loader {
         active: marker.in3D
         anchors.centerIn: parent
-        // Wheels about where the shadow of a picture piece would be. The hop
-        // happens inside the 3D view, so the shadow stays on the board.
-        anchors.verticalCenterOffset: 5
+        // The base on the anchor. The hop happens inside the 3D view, so the
+        // shadow stays on the board.
+        anchors.verticalCenterOffset: -marker.baseBelowCentre(90 - marker.tiltAngle)
         sourceComponent: Marker3D {
             readonly property real detail: Math.max(1, Math.min(4, marker.detail))
             // Room for the piece turned any way, and for its shadow; the
@@ -208,7 +215,7 @@ Item {
     Image {
         visible: !marker.in3D && marker.seenFromAbove
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: 5 - marker.hop * 11
+        anchors.verticalCenterOffset: -marker.hop * 11
         width: marker.large ? 120 : 84
         height: width
         source: visible ? GameController.markerTopSource(marker.markerId) : ""
@@ -221,7 +228,7 @@ Item {
     Image {
         visible: !marker.in3D && !marker.seenFromAbove
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: 5 - marker.hop * 11
+        anchors.verticalCenterOffset: -marker.baseBelowCentre(52) - marker.hop * 11
         width: marker.large ? 120 : 84
         height: marker.large ? 100 : 72
         source: visible ? GameController.markerViewSource(marker.markerId, marker.heading) : ""
