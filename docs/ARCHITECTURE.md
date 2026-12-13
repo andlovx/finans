@@ -64,10 +64,18 @@ where the player takes a Börstips card.
   `board/faces/` has one file per kind of square face, `board/art/` the drawings),
   `panel/` (the side panel), `popups/` and `controls/` (small reusable controls). All
   of it is one module, `Finans`, so types are used by name whatever their folder.
-- `board/BoardView.qml` holds the camera (see the README for the view modes). The board is
-  1000×1000 units and the camera is a centre point plus a zoom level. The tilt is a
-  perspective `Rotation`. The view is rendered as a layer so the 3D transform can't
-  interfere with the rest of the scene.
+- `board/BoardView.qml` holds what both boards share: the camera (see the README for the
+  view modes), the pieces' walks (`PieceWalker`, one per player, which draws nothing),
+  where pieces and buildings stand, the mouse, the minimap and the popups. The board is
+  1000×1000 units and the camera is a centre point plus a zoom level.
+- One of two boards draws it. `Board2D.qml` is the flat board: items, leaned back by a
+  perspective `Rotation` when tilted, its pieces (`Piece2D`) and buildings (`Building2D`)
+  each a small 3D view or a picture; it works on the software renderer. `Board3D.qml` is
+  one 3D scene seen by one camera, the printed board a texture on the table. Both draw the
+  same 3D models (`Piece3D`, `pieces/`) and the same printed board (`BoardSurface`), and
+  offer `BoardView` the same few things: `boardPointAt()`, the surface for the minimap and
+  the square signals. The view is rendered as a layer so the tilt can't interfere with
+  the rest of the scene.
 - Marker positions are driven by `moved` events, not by snapshots, so each step can be
   animated. Snapshots only place a marker directly when it is idle, for example after
   joining a game in progress.

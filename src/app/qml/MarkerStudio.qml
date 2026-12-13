@@ -16,11 +16,11 @@ import Finans
 // - e.png, s.png, w.png and n.png: seen from 52 degrees above heading right,
 //   down, left and up, framed like the 3D piece on the tilted board.
 //
-// The last five are for the board when it cannot draw in 3D (PlayerMarker).
+// The last five are for the board when it cannot draw in 3D (Piece2D).
 // So are the pictures of the buildings in the folder buildings, with their
 // shadows: house_top.png from straight above, facing down the board, and
 // house_e.png to house_n.png seen from 52 degrees above facing right, down,
-// left and up; the same for shop and factory (BuildingPiece).
+// left and up; the same for shop and factory (Building2D).
 Window {
     id: studio
     property string outputDir: "."
@@ -37,7 +37,7 @@ Window {
     })
     readonly property real sideElevation: 20
     readonly property real sideHeading: 165
-    // The board views: as PlayerMarker shows a 3D piece at its smallest,
+    // The board views: as Piece2D shows a 3D piece at its smallest,
     // four times over.
     readonly property real boardScale: 4
     readonly property var directions: [["e", 0], ["s", 90], ["w", 180], ["n", 270]]

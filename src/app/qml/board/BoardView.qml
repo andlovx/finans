@@ -6,7 +6,12 @@ import QtQuick.Controls
 import QtQuick.Shapes
 import Finans
 
-// The board with a camera.
+// The board with a camera: what both boards share. The camera, the pieces'
+// walks (one PieceWalker per player) told in order with the cards, where
+// pieces and buildings stand, the mouse, the minimap and the popups are
+// here; the board itself is drawn by one of two: Board2D, flat items leaned
+// back by a perspective rotation, which works without a 3D graphics API,
+// or Board3D, one 3D scene seen by one camera.
 //
 // Camera modes:
 //   "overview" - the whole board, fitted to the window (the default)
@@ -38,11 +43,16 @@ Item {
     property bool board3DWanted: false
     readonly property bool board3D: board3DWanted && GraphicsInfo.api !== GraphicsInfo.Software
     // How far the board leans back, in degrees (as it animates).
-    readonly property real tiltAngle: tiltRotation.angle
-    readonly property int markerCount: markers.count
-    function markerAt(i) {
-        return markers.itemAt(i)
+    property real tiltAngle: tilt ? 38 : 0
+    Behavior on tiltAngle { NumberAnimation { duration: 500; easing.type: Easing.InOutQuad } }
+    // The walkers (PieceWalker), one per player, which the board shown
+    // draws the pieces at.
+    readonly property int walkerCount: walkers.count
+    function walkerAt(i) {
+        return walkers.itemAt(i)
     }
+    // The board shown (Board2D or Board3D).
+    readonly property Item shownBoard: board3D ? board3DLoader.item : board2DLoader.item
     // Darkens the board while something is shown over it (a card, a
     // player's assets, the winner).
     property bool dimmed: false
@@ -67,8 +77,8 @@ Item {
     readonly property real zoomY: shownZoom * shownFillY
     readonly property var activeMarker: markerFor(GameController.currentPlayerId)
     readonly property bool anyMoving: {
-        for (let i = 0; i < markers.count; ++i) {
-            const m = markers.itemAt(i)
+        for (let i = 0; i < walkers.count; ++i) {
+            const m = walkers.itemAt(i)
             if (m && m.moving)
                 return true
         }
@@ -109,8 +119,8 @@ Item {
                                                 width / zoomX, height / zoomY)
 
     function markerFor(id) {
-        for (let i = 0; i < markers.count; ++i) {
-            const m = markers.itemAt(i)
+        for (let i = 0; i < walkers.count; ++i) {
+            const m = walkers.itemAt(i)
             if (m && m.playerId === id)
                 return m
         }
@@ -154,7 +164,7 @@ Item {
         const h = headingAt(squareNumber) * Math.PI / 180
         const ax = Math.cos(h), ay = Math.sin(h)
         const cx = -ay, cy = ax
-        // A piece is about 28 deep and 50 long (PlayerMarker's size).
+        // A piece is about 28 deep and 50 long (PieceWalker's size).
         const across = 2 * reach(sq, cx, cy) * 0.85
         const along = 2 * reach(sq, ax, ay) * 0.85
         const rows = k > 4 || across / k < 24 ? 2 : 1
@@ -188,33 +198,6 @@ Item {
                  size: Math.max(14, Math.min(across * 0.55, along * 0.5)) }
     }
 
-    // The tilted board's perspective leans and squashes what stands on it,
-    // the more so the further it is from the middle of the view. A piece or
-    // building standing at board point (bx, by), its base at (cx, cy) in its
-    // own item, stands upright on the screen, at the board's scale across,
-    // with this matrix as its transform: it undoes the perspective's local
-    // effect there, measured by mapping two nearby points.
-    function upright(bx, by, cx, cy) {
-        // The mapping depends on these (read here so that bindings follow).
-        const angle = tiltRotation.angle
-        const camera = [view.shownX, view.shownY, view.zoomX, view.zoomY, view.width, view.height]
-        if (angle === 0)
-            return Qt.matrix4x4()
-        const p = board.mapToItem(view, bx, by)
-        const px = board.mapToItem(view, bx + 1, by)
-        const py = board.mapToItem(view, bx, by + 1)
-        const a = px.x - p.x, c = px.y - p.y, b = py.x - p.x, d = py.y - p.y
-        const det = a * d - b * c
-        if (Math.abs(det) < 1e-9)
-            return Qt.matrix4x4()
-        const k = Math.hypot(a, c) / det
-        const m00 = k * d, m01 = -k * b, m10 = -k * c, m11 = k * a
-        return Qt.matrix4x4(m00, m01, 0, cx - m00 * cx - m01 * cy,
-                            m10, m11, 0, cy - m10 * cx - m11 * cy,
-                            0, 0, 1, 0,
-                            0, 0, 0, 1)
-    }
-
     // The way the track runs at a square (towards the next one), in degrees
     // on the board: 0 right, 90 down. A piece standing there faces that way.
     function headingAt(squareNumber) {
@@ -243,12 +226,11 @@ Item {
         return 0
     }
 
-    // The board point under view point (px, py): on the 3D board where the
-    // ray from its camera meets the table; on the flat one by the zoom.
+    // The board point under view point (px, py), as the board shown has it
+    // (on the 3D board where the ray from its camera meets the table), or
+    // null.
     function boardPointAt(px, py) {
-        if (board3DLoader.item)
-            return board3DLoader.item.boardPointAt(px, py)
-        return Qt.point(shownX + (px - width / 2) / zoomX, shownY + (py - height / 2) / zoomY)
+        return shownBoard ? shownBoard.boardPointAt(px, py) : null
     }
 
     function setMode(m) {
@@ -340,8 +322,8 @@ Item {
     }
     // With nothing left to tell, every piece stands where the server says.
     function catchUp() {
-        for (let i = 0; i < markers.count; ++i) {
-            const m = markers.itemAt(i)
+        for (let i = 0; i < walkers.count; ++i) {
+            const m = walkers.itemAt(i)
             if (m && !m.moving && shownSquares[m.playerId] !== m.modelPosition)
                 m.placeAt(m.modelPosition)
         }
@@ -367,131 +349,60 @@ Item {
     // Table surface
     Rectangle { anchors.fill: parent; color: Theme.table }
 
-    Item {
-        id: tiltLayer
-        anchors.fill: parent
-        // Hidden under the 3D board. Its pieces still walk: the 3D board
-        // shows them where they are.
-        visible: !view.board3D
-        transform: Rotation {
-            id: tiltRotation
-            origin.x: tiltLayer.width / 2
-            origin.y: tiltLayer.height / 2
-            axis { x: 1; y: 0; z: 0 }
-            angle: view.tilt ? 38 : 0
-            Behavior on angle { NumberAnimation { duration: 500; easing.type: Easing.InOutQuad } }
-        }
-
-        Item {
-            id: board
-            width: 1000
-            height: 1000
-            transform: Scale { xScale: view.zoomX; yScale: view.zoomY }
-            x: view.width / 2 - view.shownX * view.zoomX
-            y: view.height / 2 - view.shownY * view.zoomY
-
-            BoardSurface {
-                onSquareActivated: (n) => squareInfo.showSquare(n)
-                onSquareFocusRequested: (n) => view.focusSquare(n)
+    // Where the pieces are and how they walk; the board shown draws them.
+    Repeater {
+        id: walkers
+        model: GameController.playerCount
+        PieceWalker {
+            id: pw
+            required property int index
+            readonly property var p: GameController.players[index] || ({})
+            playerId: index
+            markerId: p.marker || ""
+            active: GameController.currentPlayerId === index && GameController.inGame
+            bankrupt: p.bankrupt === true
+            held: view.diceRolling
+            readonly property int modelPosition: p.position || 1
+            // The square it is shown on (0 on the way), and its spot there
+            // given who else is shown there.
+            readonly property int shownSquare: view.shownSquares[playerId] !== undefined
+                                               ? view.shownSquares[playerId] : modelPosition
+            readonly property point spot: shownSquare > 0 ? view.anchorFor(shownSquare, playerId, view.shownSquares)
+                                                          : Qt.point(0, 0)
+            // Where the walk being told ends.
+            property int destination: 0
+            function placeAt(n) {
+                view.showAt(playerId, n)
+                place(spot)
+                heading = view.headingAt(n)
             }
-
-            // A house, shop or factory stands on the plot, in 3D, on the
-            // drawing of the buildings next to the
-            // number strip (see PlotFace). Drawn after all squares so that no
-            // square covers it, and before the pieces, which pass over it.
-            Repeater {
-                model: view.squareData
-                BuildingPiece {
-                    id: built
-                    required property var modelData
-                    visible: GameController.buildings[modelData.number] !== undefined && !!modelData.building
-                    readonly property var spot: view.buildingSpot(modelData)
-                    readonly property real size: spot.size
-                    // Its base: so that the building covers the middle of the
-                    // drawing. Seen from the side on the tilted board it rises
-                    // up the screen from its base, so the base is lower.
-                    readonly property point base: Qt.point(spot.x, spot.y + 10.5 * Math.cos(elevation * Math.PI / 180) * scale)
-                    kind: modelData.building || "house"
-                    heading: modelData.labelRotation
-                    tiltAngle: view.tiltAngle
-                    glossy: view.glossyPieces
-                    pictures: !view.pieces3D
-                    detail: view.shownZoom * Screen.devicePixelRatio
-                    x: base.x - width / 2
-                    y: base.y - height / 2
-                    // The house model is about 46 units wide, 23 pixels at
-                    // its natural size.
-                    scale: size / 23
-                    // They keep their shape on a stretched board, as the
-                    // pieces do, and stand upright on the tilted one.
-                    transform: [
-                        Scale {
-                            origin.x: built.width / 2
-                            origin.y: built.height / 2
-                            xScale: 1 / view.shownFillX
-                            yScale: 1 / view.shownFillY
-                        },
-                        Matrix4x4 { matrix: view.upright(built.base.x, built.base.y, built.width / 2, built.height / 2) }
-                    ]
-                }
+            // Make room, or close up, when another piece comes or goes.
+            onSpotChanged: if (!moving && shownSquare > 0) slideTo(spot)
+            onDeparted: view.showAt(playerId, 0)
+            onWalkFinished: {
+                directorHold.restart()
+                view.showAt(playerId, destination)
+                // After a glide across the board, line up with the track.
+                heading = view.headingAt(destination)
+                slideTo(spot)
+                if (view.movingMarker === pw)
+                    view.stepDone("move")
             }
-
-            Repeater {
-                id: markers
-                model: GameController.playerCount
-                PlayerMarker {
-                    id: pm
-                    required property int index
-                    readonly property var p: GameController.players[index] || ({})
-                    playerId: index
-                    // The pieces keep their shape on a stretched board.
-                    transform: Scale {
-                        origin.x: pm.width / 2
-                        origin.y: pm.height / 2
-                        xScale: 1 / view.shownFillX
-                        yScale: 1 / view.shownFillY
-                    }
-                    markerId: p.marker || ""
-                    active: GameController.currentPlayerId === index && GameController.inGame
-                    bankrupt: p.bankrupt === true
-                    held: view.diceRolling
-                    tiltAngle: tiltRotation.angle
-                    upright: view.upright(centerX, centerY, width / 2, height / 2)
-                    glossy: view.glossyPieces
-                    pictures: !view.pieces3D
-                    detail: view.shownZoom * Screen.devicePixelRatio
-                    readonly property int modelPosition: p.position || 1
-                    // The square it is shown on (0 on the way), and its spot
-                    // there given who else is shown there.
-                    readonly property int shownSquare: view.shownSquares[playerId] !== undefined
-                                                       ? view.shownSquares[playerId] : modelPosition
-                    readonly property point spot: shownSquare > 0 ? view.anchorFor(shownSquare, playerId, view.shownSquares)
-                                                                  : Qt.point(0, 0)
-                    // Where the walk being told ends.
-                    property int destination: 0
-                    function placeAt(n) {
-                        view.showAt(playerId, n)
-                        place(spot)
-                        heading = view.headingAt(n)
-                    }
-                    // Make room, or close up, when another piece comes or goes.
-                    onSpotChanged: if (!moving && shownSquare > 0) slideTo(spot)
-                    onDeparted: view.showAt(playerId, 0)
-                    onWalkFinished: {
-                        directorHold.restart()
-                        view.showAt(playerId, destination)
-                        // After a glide across the board, line up with the track.
-                        heading = view.headingAt(destination)
-                        slideTo(spot)
-                        if (view.movingMarker === pm)
-                            view.stepDone("move")
-                    }
-                    Component.onCompleted: placeAt(modelPosition)
-                }
-            }
+            Component.onCompleted: placeAt(modelPosition)
         }
     }
 
+    // The board, flat or in 3D; only one is made at a time.
+    Loader {
+        id: board2DLoader
+        anchors.fill: parent
+        active: !view.board3D
+        sourceComponent: Board2D {
+            boardView: view
+            onSquareActivated: (n) => squareInfo.showSquare(n)
+            onSquareFocusRequested: (n) => view.focusSquare(n)
+        }
+    }
     Loader {
         id: board3DLoader
         anchors.fill: parent
@@ -502,7 +413,6 @@ Item {
             onSquareFocusRequested: (n) => view.focusSquare(n)
         }
     }
-
 
     // ---- interaction (free camera)
     // Neither handler may take a drag away from an item that accepted the press
@@ -547,16 +457,16 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 12
-        // On the 3D board the flat one is hidden: its printed surface, and
-        // the pieces as dots.
-        boardItem: board3DLoader.item ? board3DLoader.item.surface : board
-        sourceRect: board3DLoader.item ? Qt.rect(14, 14, 1000, 1000) : Qt.rect(0, 0, 1000, 1000)
+        // The board shown's printed surface; on the 3D board, whose pieces
+        // are not on it, the pieces as dots.
+        boardItem: view.shownBoard ? view.shownBoard.surface : null
+        sourceRect: view.shownBoard ? view.shownBoard.surfaceRect : Qt.rect(0, 0, 1000, 1000)
         pieces: {
-            if (!board3DLoader.item || !visible)
+            if (!view.board3D || !visible)
                 return []
             const out = []
-            for (let i = 0; i < view.markerCount; ++i) {
-                const m = view.markerAt(i)
+            for (let i = 0; i < view.walkerCount; ++i) {
+                const m = view.walkerAt(i)
                 if (m && m.markerId !== "" && !m.bankrupt)
                     out.push({ x: m.centerX, y: m.centerY, color: GameController.markerColor(m.markerId) })
             }

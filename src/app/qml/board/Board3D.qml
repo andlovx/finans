@@ -10,7 +10,7 @@ import Finans
 // buildings stand on it as models (Piece3D), lit by one lamp, so that they
 // are all seen in true perspective from wherever the camera is. The camera
 // follows the board view's mode, zoom and tilt (`boardView`), and the pieces
-// follow its markers (PlayerMarker), which still do the walking.
+// stand where its walkers (PieceWalker) are. Board2D is the flat board.
 //
 // Scene units are board units: the scene's x is the board's x, its z the
 // board's y, and y points up from the board. On a board stretched to fill
@@ -22,8 +22,10 @@ View3D {
 
     readonly property real fillX: boardView.shownFillX
     readonly property real fillY: boardView.shownFillY
-    // The printed board's item, for the minimap.
+    // The printed board's item, for the minimap, and its part to show
+    // (without the rim).
     readonly property Item surface: surfaceItem
+    readonly property rect surfaceRect: Qt.rect(14, 14, 1000, 1000)
 
     // A tap on a square, and a double tap.
     signal squareActivated(int number)
@@ -166,14 +168,14 @@ View3D {
         }
     }
 
-    // The pieces, where their markers are, half a board unit to a model
+    // The pieces, where their walkers are, half a board unit to a model
     // unit (the car is 50 units long on the board).
     Repeater3D {
-        model: scene.boardView.markerCount
+        model: scene.boardView.walkerCount
         Node {
             id: piece
             required property int index
-            readonly property Item marker: scene.boardView.markerCount > index ? scene.boardView.markerAt(index) : null
+            readonly property Item marker: scene.boardView.walkerCount > index ? scene.boardView.walkerAt(index) : null
             readonly property bool known: marker !== null && marker.markerId !== ""
             visible: known
             opacity: known && marker.bankrupt ? 0.3 : 1
