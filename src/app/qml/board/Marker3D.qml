@@ -80,101 +80,12 @@ View3D {
         brightness: 0.45
     }
 
-    // The shadow on the board: soft patches the shape of the piece's
-    // footprint, turned with it and moved away from the light. Each patch is
-    // its centre along and across the piece and its length and width, in
-    // hundreds of units. The plane, flying higher, casts a fainter shadow
-    // further off.
-    readonly property var footprint: kind === "boat" ? [Qt.vector4d(0, 0, 1.93, 0.51)]
-                                   : kind === "plane" ? [Qt.vector4d(0, 0, 1.4, 0.2), Qt.vector4d(-0.06, 0, 0.42, 0.98),
-                                                         Qt.vector4d(-0.52, 0, 0.2, 0.44)]
-                                   : kind === "house" ? [Qt.vector4d(0, 0, 0.48, 0.44)]
-                                   : kind === "shop" ? [Qt.vector4d(0, 0.03, 0.56, 0.44)]
-                                   : kind === "factory" ? [Qt.vector4d(0, 0, 0.6, 0.42)]
-                                   : [Qt.vector4d(0, 0, 1.22, 0.62)]
-    readonly property bool flying: kind === "plane"
-    Node {
-        visible: view3d.shadowVisible
-        position: Qt.vector3d((view3d.flying ? 16 : 7) + view3d.lift * 8, 0.3, (view3d.flying ? 14 : 6) + view3d.lift * 6)
-        eulerRotation.y: -view3d.heading
-        opacity: (view3d.flying ? 0.6 : 1) * (1 - view3d.lift * 0.4)
-        Repeater3D {
-            model: view3d.footprint
-            Model {
-                required property vector4d modelData
-                readonly property real shrink: 1 - view3d.lift * 0.2
-                source: "#Rectangle"
-                position: Qt.vector3d(modelData.x * 100 * shrink, 0, modelData.y * 100 * shrink)
-                eulerRotation.x: -90
-                scale: Qt.vector3d(modelData.z * shrink, modelData.w * shrink, 1)
-                materials: shadowMaterial
-            }
-        }
-    }
-    PrincipledMaterial {
-        id: shadowMaterial
-        lighting: PrincipledMaterial.NoLighting
-        // Rounded rectangles one inside the other: dark in the middle,
-        // fading out at the edges.
-        baseColorMap: Texture {
-            sourceItem: Item {
-                width: 128
-                height: 64
-                Repeater {
-                    model: 5
-                    Rectangle {
-                        required property int index
-                        anchors.centerIn: parent
-                        width: parent.width - index * 12
-                        height: parent.height - index * 9
-                        radius: height / 2
-                        color: Qt.rgba(0, 0, 0, 0.13)
-                    }
-                }
-            }
-        }
-        alphaMode: PrincipledMaterial.Blend
-    }
-    Node {
-        // The board's y goes down the screen, the scene's z towards the viewer.
-        eulerRotation.y: -view3d.heading
-        y: view3d.lift * 22
-        Car3D {
-            glossy: view3d.glossy
-            visible: view3d.kind === "car"
-            color: view3d.color
-        }
-        Train3D {
-            glossy: view3d.glossy
-            visible: view3d.kind === "train"
-            color: view3d.color
-        }
-        Boat3D {
-            glossy: view3d.glossy
-            visible: view3d.kind === "boat"
-            scale: Qt.vector3d(1.15, 1.15, 1.15)
-            color: view3d.color
-        }
-        Plane3D {
-            glossy: view3d.glossy
-            visible: view3d.kind === "plane"
-            y: 22
-            color: view3d.color
-        }
-        House3D {
-            glossy: view3d.glossy
-            visible: view3d.kind === "house"
-            color: view3d.color
-        }
-        Shop3D {
-            glossy: view3d.glossy
-            visible: view3d.kind === "shop"
-            color: view3d.color
-        }
-        Factory3D {
-            glossy: view3d.glossy
-            visible: view3d.kind === "factory"
-            color: view3d.color
-        }
+    Piece3D {
+        kind: view3d.kind
+        color: view3d.color
+        heading: view3d.heading
+        lift: view3d.lift
+        shadowVisible: view3d.shadowVisible
+        glossy: view3d.glossy
     }
 }

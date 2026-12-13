@@ -33,6 +33,16 @@ Item {
     property bool glossyPieces: false
     // The pieces in 3D, or as pictures of them.
     property bool pieces3D: true
+    // The whole board in 3D, one scene seen by one camera (Board3D), where
+    // the board can draw in 3D. A preview: the flat board is the default.
+    property bool board3DWanted: false
+    readonly property bool board3D: board3DWanted && GraphicsInfo.api !== GraphicsInfo.Software
+    // How far the board leans back, in degrees (as it animates).
+    readonly property real tiltAngle: tiltRotation.angle
+    readonly property int markerCount: markers.count
+    function markerAt(i) {
+        return markers.itemAt(i)
+    }
     // Darkens the board while something is shown over it (a card, a
     // player's assets, the winner).
     property bool dimmed: false
@@ -156,6 +166,53 @@ Item {
         const a = rows === 2 ? (row - 0.5) * Math.min(52, along / 2) : 0
         const c = (col - (inRow - 1) / 2) * gap
         return Qt.point(sq.anchorX + ax * a + cx * c, sq.anchorY + ay * a + cy * c)
+    }
+
+    // Where a building stands on plot `sq` (a square of squareData), and its
+    // width there: on the drawing of the buildings, the part of the label
+    // next to the number strip, from 43 % (53 % sideways) of the way to it
+    // (see PlotFace); in the middle of the drawing, turned with the label.
+    function buildingSpot(sq) {
+        const side = sq.stripSide || "bottom"
+        const sideways = side === "left" || side === "right"
+        const tx = side === "left" ? -1 : side === "right" ? 1 : 0
+        const ty = side === "top" ? -1 : side === "bottom" || !side ? 1 : 0
+        const along = sideways ? sq.labelWidth : sq.labelHeight
+        const across = sideways ? sq.labelHeight : sq.labelWidth
+        const middle = ((sideways ? 0.53 : 0.43) + 1) / 2 - 0.5
+        const r = sq.labelRotation * Math.PI / 180
+        const lx = tx * along * middle
+        const ly = ty * along * middle
+        return { x: sq.labelX + lx * Math.cos(r) - ly * Math.sin(r),
+                 y: sq.labelY + lx * Math.sin(r) + ly * Math.cos(r),
+                 size: Math.max(14, Math.min(across * 0.55, along * 0.5)) }
+    }
+
+    // The tilted board's perspective leans and squashes what stands on it,
+    // the more so the further it is from the middle of the view. A piece or
+    // building standing at board point (bx, by), its base at (cx, cy) in its
+    // own item, stands upright on the screen, at the board's scale across,
+    // with this matrix as its transform: it undoes the perspective's local
+    // effect there, measured by mapping two nearby points.
+    function upright(bx, by, cx, cy) {
+        // The mapping depends on these (read here so that bindings follow).
+        const angle = tiltRotation.angle
+        const camera = [view.shownX, view.shownY, view.zoomX, view.zoomY, view.width, view.height]
+        if (angle === 0)
+            return Qt.matrix4x4()
+        const p = board.mapToItem(view, bx, by)
+        const px = board.mapToItem(view, bx + 1, by)
+        const py = board.mapToItem(view, bx, by + 1)
+        const a = px.x - p.x, c = px.y - p.y, b = py.x - p.x, d = py.y - p.y
+        const det = a * d - b * c
+        if (Math.abs(det) < 1e-9)
+            return Qt.matrix4x4()
+        const k = Math.hypot(a, c) / det
+        const m00 = k * d, m01 = -k * b, m10 = -k * c, m11 = k * a
+        return Qt.matrix4x4(m00, m01, 0, cx - m00 * cx - m01 * cy,
+                            m10, m11, 0, cy - m10 * cx - m11 * cy,
+                            0, 0, 1, 0,
+                            0, 0, 0, 1)
     }
 
     // The way the track runs at a square (towards the next one), in degrees
@@ -286,6 +343,9 @@ Item {
     Item {
         id: tiltLayer
         anchors.fill: parent
+        // Hidden under the 3D board. Its pieces still walk: the 3D board
+        // shows them where they are.
+        visible: !view.board3D
         transform: Rotation {
             id: tiltRotation
             origin.x: tiltLayer.width / 2
@@ -303,33 +363,9 @@ Item {
             x: view.width / 2 - view.shownX * view.zoomX
             y: view.height / 2 - view.shownY * view.zoomY
 
-            // Board base with the blue rim of the original
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: -14
-                color: Theme.boardEdge
-                radius: 6
-                Rectangle { anchors.fill: parent; anchors.margins: 6; color: Theme.boardBase; radius: 3 }
-            }
-
-            // The middle of the board: the inner track's panel, the skyline,
-            // FINANS round the bank, the card piles and the banking hall.
-            BoardCentre { anchors.fill: parent }
-
-            Repeater {
-                id: squareRepeater
-                model: view.squareData
-                BoardSquare {
-                    required property var modelData
-                    sq: modelData
-                    owner: GameController.owners[modelData.number] !== undefined ? GameController.owners[modelData.number] : -1
-                    ownerColor: owner >= 0 && GameController.players[owner] ? GameController.players[owner].color : "transparent"
-                    mortgaged: GameController.mortgages[modelData.number] !== undefined
-                    pool: GameController.pools[modelData.number] || 0
-                    highlighted: hovered || GameController.pendingSquare === modelData.number
-                    onActivated: (n) => squareInfo.showSquare(n)
-                    onFocusRequested: (n) => view.focusSquare(n)
-                }
+            BoardSurface {
+                onSquareActivated: (n) => squareInfo.showSquare(n)
+                onSquareFocusRequested: (n) => view.focusSquare(n)
             }
 
             // A house, shop or factory stands on the plot, in 3D, on the
@@ -342,31 +378,13 @@ Item {
                     id: built
                     required property var modelData
                     visible: GameController.buildings[modelData.number] !== undefined && !!modelData.building
-                    // Towards the strip, in the label's own directions, and
-                    // the label's extent that way and across it.
-                    readonly property string side: modelData.stripSide || "bottom"
-                    readonly property bool sideways: side === "left" || side === "right"
-                    readonly property point towards: side === "top" ? Qt.point(0, -1) : side === "left" ? Qt.point(-1, 0)
-                                                   : side === "right" ? Qt.point(1, 0) : Qt.point(0, 1)
-                    readonly property real along: sideways ? modelData.labelWidth : modelData.labelHeight
-                    readonly property real across: sideways ? modelData.labelHeight : modelData.labelWidth
-                    // Its width on the board: most of the drawing's.
-                    readonly property real size: Math.max(14, Math.min(across * 0.55, along * 0.5))
-                    // Where its base stands: so that the building, which rises
-                    // up the screen from its base, covers the middle of the
-                    // drawing. The drawing is the part of the label next to
-                    // the strip, from 43 % (53 % sideways) of the way to it.
-                    readonly property point base: {
-                        const r = modelData.labelRotation * Math.PI / 180
-                        const middle = ((sideways ? 0.53 : 0.43) + 1) / 2 - 0.5
-                        const lx = towards.x * along * middle
-                        const ly = towards.y * along * middle
-                        return Qt.point(modelData.labelX + lx * Math.cos(r) - ly * Math.sin(r),
-                                        modelData.labelY + lx * Math.sin(r) + ly * Math.cos(r) + 6.5 * scale)
-                    }
+                    readonly property var spot: view.buildingSpot(modelData)
+                    readonly property real size: spot.size
+                    // Its base: so that the building, which rises up the
+                    // screen from its base, covers the middle of the drawing.
+                    readonly property point base: Qt.point(spot.x, spot.y + 6.5 * scale)
                     kind: modelData.building || "house"
                     heading: modelData.labelRotation
-                    tiltAngle: tiltRotation.angle
                     glossy: view.glossyPieces
                     pictures: !view.pieces3D
                     detail: view.shownZoom * Screen.devicePixelRatio
@@ -376,13 +394,16 @@ Item {
                     // its natural size.
                     scale: size / 23
                     // They keep their shape on a stretched board, as the
-                    // pieces do.
-                    transform: Scale {
-                        origin.x: built.width / 2
-                        origin.y: built.height / 2
-                        xScale: 1 / view.shownFillX
-                        yScale: 1 / view.shownFillY
-                    }
+                    // pieces do, and stand upright on the tilted one.
+                    transform: [
+                        Scale {
+                            origin.x: built.width / 2
+                            origin.y: built.height / 2
+                            xScale: 1 / view.shownFillX
+                            yScale: 1 / view.shownFillY
+                        },
+                        Matrix4x4 { matrix: view.upright(built.base.x, built.base.y, built.width / 2, built.height / 2) }
+                    ]
                 }
             }
 
@@ -406,6 +427,7 @@ Item {
                     bankrupt: p.bankrupt === true
                     held: view.diceRolling
                     tiltAngle: tiltRotation.angle
+                    upright: view.upright(centerX, centerY, width / 2, height / 2)
                     glossy: view.glossyPieces
                     pictures: !view.pieces3D
                     detail: view.shownZoom * Screen.devicePixelRatio
@@ -439,6 +461,12 @@ Item {
                 }
             }
         }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: view.board3D
+        sourceComponent: Board3D { boardView: view }
     }
 
     // ---- interaction (free camera)

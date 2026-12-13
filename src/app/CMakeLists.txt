@@ -18,12 +18,15 @@ qt_add_qml_module(finans
         qml/pages/GameScreen.qml
         qml/board/BoardView.qml
         qml/board/BoardSquare.qml
+        qml/board/BoardSurface.qml
+        qml/board/Board3D.qml
         qml/board/SquareFace.qml
         qml/board/PlayerMarker.qml
         qml/board/MiniMap.qml
         qml/board/BoardCentre.qml
         qml/board/BuildingPiece.qml
         qml/board/Marker3D.qml
+        qml/board/Piece3D.qml
         qml/MarkerStudio.qml
         qml/board/pieces/Boat3D.qml
         qml/board/pieces/Car3D.qml

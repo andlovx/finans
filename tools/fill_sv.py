@@ -176,6 +176,7 @@ SV = {
     "Easy": "Lätt",
     "Normal": "Normal",
     "Hard": "Svår",
+    "3D board (preview)": "3D-bräde (förhandsvisning)",
     "Sell site permit %1?": "Sälja platsbevis %1?",
     "%1 bids %2 for your site permit %3.": "%1 bjuder %2 för ditt platsbevis %3.",
     "Sell for %1": "Sälj för %1",

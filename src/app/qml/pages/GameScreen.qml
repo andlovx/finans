@@ -23,6 +23,7 @@ Page {
         property bool dockedPanel: true
         property bool glossyPieces: false
         property bool pieces3D: true
+        property bool board3D: false
     }
     Component.onCompleted: {
         if (!remember)
@@ -34,6 +35,7 @@ Page {
         screen.docked = viewSettings.dockedPanel
         boardView.glossyPieces = viewSettings.glossyPieces
         boardView.pieces3D = viewSettings.pieces3D
+        boardView.board3DWanted = viewSettings.board3D
     }
     Connections {
         target: boardView
@@ -42,6 +44,7 @@ Page {
         function onTiltWantedChanged() { viewSettings.tilt = boardView.tiltWanted }
         function onGlossyPiecesChanged() { viewSettings.glossyPieces = boardView.glossyPieces }
         function onPieces3DChanged() { viewSettings.pieces3D = boardView.pieces3D }
+        function onBoard3DWantedChanged() { viewSettings.board3D = boardView.board3DWanted }
     }
     Connections {
         target: sidePanel
@@ -144,6 +147,15 @@ Page {
                         enabled: !boardView.fill
                         checked: boardView.tilt
                         onTriggered: boardView.tiltWanted = checked
+                    }
+                    KeyMenuItem {
+                        text: qsTr("3D board (preview)")
+                        key: "B"
+                        checkable: true
+                        // Needs a 3D graphics API.
+                        enabled: GraphicsInfo.api !== GraphicsInfo.Software
+                        checked: boardView.board3D
+                        onTriggered: boardView.board3DWanted = checked
                     }
                     KeyMenuItem {
                         text: qsTr("3D pieces")
@@ -309,6 +321,11 @@ Page {
         onActivated: boardView.pieces3D = !boardView.pieces3D
     }
     Shortcut { sequence: "G"; onActivated: boardView.glossyPieces = !boardView.glossyPieces }
+    Shortcut {
+        sequence: "B"
+        enabled: boardView.GraphicsInfo.api !== GraphicsInfo.Software
+        onActivated: boardView.board3DWanted = !boardView.board3DWanted
+    }
     Shortcut { sequence: "T"; enabled: !boardView.fill; onActivated: boardView.tiltWanted = !boardView.tiltWanted }
     Shortcut { sequence: "+"; onActivated: boardView.zoomBy(1.25, boardView.width / 2, boardView.height / 2) }
     Shortcut { sequence: "-"; onActivated: boardView.zoomBy(0.8, boardView.width / 2, boardView.height / 2) }
