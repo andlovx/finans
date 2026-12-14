@@ -592,6 +592,13 @@ Item {
         pixelsPerDegree: height / 55
     }
 
+    // The square landed on, seen from the driver's seat.
+    DriverSquareInfo {
+        anchors.fill: parent
+        visible: view.driverView
+        rider: view.driverView ? view.rider : null
+    }
+
     // The fade between vehicles (seatChange).
     Rectangle {
         id: seatFade

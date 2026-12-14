@@ -330,6 +330,59 @@
     </message>
 </context>
 <context>
+    <name>DriverSquareInfo</name>
+    <message>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="38"/>
+        <source>House plot</source>
+        <translation>Hustomt</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="39"/>
+        <source>Shop plot</source>
+        <translation>Affärstomt</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="40"/>
+        <source>Industrial plot</source>
+        <translation>Industritomt</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="46"/>
+        <source>With a house</source>
+        <translation>Med hus</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="47"/>
+        <source>With a shop</source>
+        <translation>Med affär</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="48"/>
+        <source>With a factory</source>
+        <translation>Med fabrik</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="99"/>
+        <source>Square %1</source>
+        <translation>Ruta %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="143"/>
+        <source>Price: %1</source>
+        <translation>Pris: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="157"/>
+        <source>Owner: %1</source>
+        <translation>Ägare: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="170"/>
+        <source>Mortgaged</source>
+        <translation>Belånad</translation>
+    </message>
+</context>
+<context>
     <name>FinansDialog</name>
     <message>
         <location filename="../qml/controls/FinansDialog.qml" line="131"/>
