@@ -85,6 +85,65 @@ Item {
     readonly property bool driverView: mode === "driver" && board3D
     // The inside of the vehicle round the view (DriverCab).
     property bool driverCab: true
+    // The room round the table, seen from the driver's seat.
+    readonly property color roomColor: Qt.darker(Theme.table, 2.2)
+    // The piece the driver's seat is in: driverTarget, which it moves to
+    // through a short fade (seatChange).
+    property Item rider: null
+    // Which way the driver faces, degrees on the board (0 right, 90 down):
+    // the rider's way, turned to smoothly.
+    property real driverHeading: 0
+    property bool turnSmoothly: false
+    Behavior on driverHeading {
+        enabled: view.turnSmoothly
+        RotationAnimation { duration: 350; direction: RotationAnimation.Shortest; easing.type: Easing.OutQuad }
+    }
+    Connections {
+        target: view.rider
+        function onHeadingChanged() { view.driverHeading = view.rider.heading }
+    }
+    // How hard the driver steers, degrees: how far the way ahead still
+    // turns from where the driver faces; eased. Right is positive.
+    readonly property real steerNow: {
+        if (!rider)
+            return 0
+        let d = (rider.heading - driverHeading) % 360
+        if (d > 180) d -= 360
+        if (d < -180) d += 360
+        return d
+    }
+    property real steer: steerNow
+    Behavior on steer { NumberAnimation { duration: 300; easing.type: Easing.OutQuad } }
+    // 0 standing, 1 driving; eased (the cab's dials).
+    property real drive: rider && rider.moving ? 1 : 0
+    Behavior on drive { NumberAnimation { duration: 700; easing.type: Easing.InOutQuad } }
+    // How far a plane leans into a turn, degrees, right wing down positive.
+    readonly property real bank: rider && rider.kind === "plane" ? Math.max(-20, Math.min(20, steer * 0.5)) : 0
+
+    // Into a piece: straight, facing its way.
+    function seat(t) {
+        turnSmoothly = false
+        rider = t
+        if (t)
+            driverHeading = t.heading
+        turnSmoothly = true
+    }
+    onDriverViewChanged: seat(driverView ? driverTarget : null)
+    onDriverTargetChanged: {
+        if (!driverView)
+            return
+        if (!rider || !driverTarget)
+            seat(driverTarget)
+        else if (driverTarget !== rider && !seatChange.running)
+            seatChange.start()
+    }
+    // From one vehicle to another: a fade through the room's colour.
+    SequentialAnimation {
+        id: seatChange
+        NumberAnimation { target: seatFade; property: "opacity"; to: 1; duration: 180; easing.type: Easing.InQuad }
+        ScriptAction { script: view.seat(view.driverTarget) }
+        NumberAnimation { target: seatFade; property: "opacity"; to: 0; duration: 260; easing.type: Easing.OutQuad }
+    }
     // Where the driver looks, away from straight ahead, in degrees: right
     // and down. Back to straight ahead when let go.
     property real lookYaw: 0
@@ -520,13 +579,26 @@ Item {
     // The driver's cab, over the 3D view.
     DriverCab {
         anchors.fill: parent
-        visible: view.driverView && view.driverCab && view.driverTarget !== null
-        kind: view.driverTarget ? view.driverTarget.kind : "car"
-        color: view.driverTarget ? GameController.markerColor(view.driverTarget.markerId) : "black"
+        visible: view.driverView && view.driverCab && view.rider !== null
+        kind: view.rider ? view.rider.kind : "car"
+        color: view.rider ? GameController.markerColor(view.rider.markerId) : "black"
         lookYaw: view.lookYaw
         lookPitch: view.lookPitch
+        steer: view.steer
+        drive: view.drive
+        heading: view.driverHeading
+        bank: view.bank
         // As Board3D's driver camera sees: 55 degrees from top to bottom.
         pixelsPerDegree: height / 55
+    }
+
+    // The fade between vehicles (seatChange).
+    Rectangle {
+        id: seatFade
+        anchors.fill: parent
+        color: view.roomColor
+        opacity: 0
+        visible: opacity > 0
     }
 
     // ---- interaction (free camera)

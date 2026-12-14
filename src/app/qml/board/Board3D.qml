@@ -29,7 +29,7 @@ View3D {
                                                 1000 * surfaceItem.k, 1000 * surfaceItem.k)
 
     // The room round the table, seen from the driver's seat.
-    readonly property color roomColor: Qt.darker(Theme.table, 2.2)
+    readonly property color roomColor: boardView.roomColor
 
     // A tap on a square, and a double tap.
     signal squareActivated(int number)
@@ -126,7 +126,7 @@ View3D {
     }
 
     // The driver's seat (BoardView.driverView): in the piece whose turn it
-    // is or that walks (`driverTarget`), at the same height in every one,
+    // is or that walks (BoardView.rider), at the same height in every one,
     // looking out of its front. It goes with the piece, but not up and
     // down in a hop, and turns smoothly where the piece turns.
     PerspectiveCamera {
@@ -136,22 +136,9 @@ View3D {
         readonly property real eyeHeight: 12
         readonly property real ahead: 8
         readonly property real lookDown: 9
-        readonly property Item rider: scene.boardView.driverView ? scene.boardView.driverTarget : null
-        // Which way it looks, degrees on the board (0 right, 90 down): the
-        // piece's way, turned to smoothly.
-        property real heading: 0
-        property bool turnSmoothly: false
-        Behavior on heading {
-            enabled: driverCamera.turnSmoothly
-            RotationAnimation { duration: 350; direction: RotationAnimation.Shortest; easing.type: Easing.OutQuad }
-        }
-        // Into another piece, or back in the seat: straight to it.
-        onRiderChanged: {
-            turnSmoothly = false
-            if (rider)
-                heading = rider.heading
-            turnSmoothly = true
-        }
+        readonly property Item rider: scene.boardView.driverView ? scene.boardView.rider : null
+        // Which way it looks, degrees on the board (0 right, 90 down).
+        readonly property real heading: scene.boardView.driverHeading
         readonly property real rad: heading * Math.PI / 180
         // Where the driver looks: ahead, or round (BoardView.lookYaw).
         readonly property real gaze: (heading + scene.boardView.lookYaw) * Math.PI / 180
@@ -159,14 +146,12 @@ View3D {
                                       rider.centerY + Math.sin(rad) * ahead)
                         : Qt.vector3d(500, eyeHeight, 500)
         // The camera looks down -z; turned by y it looks along the heading.
-        eulerRotation: Qt.vector3d(-lookDown - scene.boardView.lookPitch, -heading - scene.boardView.lookYaw - 90, 0)
+        // A plane leans into its turns (BoardView.bank).
+        eulerRotation: Qt.vector3d(-lookDown - scene.boardView.lookPitch, -heading - scene.boardView.lookYaw - 90,
+                                   -scene.boardView.bank)
         fieldOfView: 55
         clipNear: 1
         clipFar: 5000
-    }
-    Connections {
-        target: driverCamera.rider
-        function onHeadingChanged() { driverCamera.heading = driverCamera.rider.heading }
     }
 
     // From the driver's seat the board is seen from close: a sharper picture
@@ -313,7 +298,7 @@ View3D {
             readonly property Item marker: scene.boardView.walkerCount > index ? scene.boardView.walkerAt(index) : null
             readonly property bool known: marker !== null && marker.markerId !== ""
             // Not the piece ridden in: seen from inside.
-            visible: known && !(scene.boardView.driverView && marker === scene.boardView.driverTarget)
+            visible: known && !(scene.boardView.driverView && marker === scene.boardView.rider)
             opacity: known && marker.bankrupt ? 0.3 : 1
             position: known ? Qt.vector3d(marker.centerX * scene.fillX, 0, marker.centerY * scene.fillY)
                             : Qt.vector3d(0, 0, 0)
