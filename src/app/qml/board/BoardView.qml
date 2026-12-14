@@ -281,6 +281,40 @@ Item {
                  clear: spot.size * 0.45 + 4 }
     }
 
+    // Where a player's piece passes through square `squareNumber` on its
+    // way: through the middle, or to one side of it when other pieces
+    // stand there, keeping as far from them as the square allows.
+    function passPoint(squareNumber, playerId) {
+        const base = anchorFor(squareNumber, playerId, null)
+        const sq = squareData[squareNumber - 1]
+        if (!sq)
+            return base
+        const standing = []
+        for (let i = 0; i < walkerCount; ++i) {
+            const w = walkerAt(i)
+            if (w && w.playerId !== playerId && !w.bankrupt && !w.moving
+                    && w.shownSquare === squareNumber)
+                standing.push(Qt.point(w.centerX, w.centerY))
+        }
+        if (standing.length === 0)
+            return base
+        const h = headingAt(squareNumber) * Math.PI / 180
+        const cx = -Math.sin(h), cy = Math.cos(h)
+        const d = Math.min(32, reach(sq, cx, cy) * 0.85 * 0.9)
+        let best = base, bestGap = -1
+        for (const f of [0, 1, -1, 0.5, -0.5]) {
+            const q = Qt.point(base.x + cx * d * f, base.y + cy * d * f)
+            let gap = Infinity
+            for (const s of standing)
+                gap = Math.min(gap, Math.hypot(q.x - s.x, q.y - s.y))
+            if (gap > bestGap + 0.5) {
+                best = q
+                bestGap = gap
+            }
+        }
+        return best
+    }
+
     // Where a player's marker stands on a square. A piece alone stands in the
     // middle; pieces that share a square stand side by side across the track,
     // in order of player, in two rows when they are many or the square is
@@ -497,9 +531,11 @@ Item {
             movingMarker = m
             const last = step.squares.length - 1
             m.destination = step.squares[last]
-            // On the way it passes through the middle of each square; it
-            // lines up with the pieces it joins on the last.
-            m.walk(step.squares.map((n, i) => anchorFor(n, step.playerId, i === last ? shownSquares : null)))
+            // On the way it passes through the middle of each square, or
+            // round the pieces standing there; it lines up with the pieces
+            // it joins on the last.
+            m.walk(step.squares.map((n, i) => i === last ? anchorFor(n, step.playerId, shownSquares)
+                                                         : passPoint(n, step.playerId)))
         }
         if (telling === "")
             catchUp()
