@@ -13,6 +13,29 @@ Page {
 
     ListModel { id: seats }
 
+    // The marker of each seat, in order; each piece goes to one player only.
+    property var usedMarkers: []
+    function updateUsed() {
+        const l = []
+        for (let i = 0; i < seats.count; ++i)
+            l.push(seats.get(i).marker)
+        usedMarkers = l
+    }
+    Connections {
+        target: seats
+        function onDataChanged() { page.updateUsed() }
+        function onRowsInserted() { page.updateUsed() }
+        function onRowsRemoved() { page.updateUsed() }
+    }
+    // Seat `seat` takes `marker`; a player who had it gets the seat's old one.
+    function pickMarker(seat, marker) {
+        const old = seats.get(seat).marker
+        const other = usedMarkers.indexOf(marker)
+        if (other >= 0 && other !== seat)
+            seats.setProperty(other, "marker", old)
+        seats.setProperty(seat, "marker", marker)
+    }
+
     function freeMarker() {
         const all = GameController.markers
         for (let i = 0; i < all.length; ++i) {
@@ -91,13 +114,35 @@ Page {
                         onTextEdited: seats.setProperty(seatRow.index, "name", text)
                     }
                     ComboBox {
+                        id: markerBox
                         Layout.preferredWidth: 170
                         model: GameController.markers
                         textRole: "label"
                         valueRole: "id"
                         // indexOfValue() is not bound to the model: look again once it has entries.
                         currentIndex: count > 0 ? indexOfValue(seatRow.marker) : -1
-                        onActivated: seats.setProperty(seatRow.index, "marker", currentValue)
+                        onActivated: page.pickMarker(seatRow.index, currentValue)
+                        // Pieces other players have are greyed out.
+                        delegate: ItemDelegate {
+                            required property var modelData
+                            required property int index
+                            width: ListView.view ? ListView.view.width : implicitWidth
+                            text: modelData.label
+                            highlighted: markerBox.highlightedIndex === index
+                            enabled: {
+                                const at = page.usedMarkers.indexOf(modelData.id)
+                                return at < 0 || at === seatRow.index
+                            }
+                            // The style draws a disabled entry like any other.
+                            contentItem: Text {
+                                text: parent.text
+                                font: parent.font
+                                elide: Text.ElideRight
+                                verticalAlignment: Text.AlignVCenter
+                                color: !parent.enabled ? Theme.surfaceTextDim
+                                     : parent.highlighted ? parent.palette.highlightedText : parent.palette.text
+                            }
+                        }
                     }
                     ComboBox {
                         Layout.preferredWidth: 130
