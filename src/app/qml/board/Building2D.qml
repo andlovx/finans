@@ -14,6 +14,7 @@ Item {
     property real heading: 0
     // As for Piece2D.
     property real tiltAngle: 0
+    property real turn: 0
 
     // Seen as the board is, like the pieces: from straight above on the
     // flat board, so that only its roof shows, and from 52 degrees above on
@@ -36,7 +37,7 @@ Item {
         sourceSize: Qt.size(width * 2, height * 2)
         smooth: true
         mipmap: true
-        rotation: building.heading
+        rotation: building.heading + building.turn
     }
     Image {
         visible: !building.seenFromAbove
@@ -44,7 +45,7 @@ Item {
         anchors.verticalCenterOffset: -20 * Math.cos(52 * Math.PI / 180) * 0.5
         width: 72
         height: 72
-        source: visible ? GameController.buildingSource(building.kind, building.heading, false) : ""
+        source: visible ? GameController.buildingSource(building.kind, building.heading + building.turn, false) : ""
         sourceSize: Qt.size(width * 2, height * 2)
         smooth: true
         mipmap: true

@@ -25,6 +25,8 @@ Page {
         // The flat board chosen over the 3D one. (Not "board3D", which the
         // preview of the 3D board kept, off by default.)
         property bool flatBoard: false
+        // How far the board is turned (BoardView.boardRotation), 0-360.
+        property real rotation: 0
     }
     Component.onCompleted: {
         if (!remember)
@@ -36,6 +38,8 @@ Page {
         screen.docked = viewSettings.dockedPanel
         boardView.glossyPieces = viewSettings.glossyPieces
         boardView.board3DWanted = !viewSettings.flatBoard
+        const r = viewSettings.rotation
+        boardView.boardRotation = boardView.freeRotation ? r : Math.round(r / 90) * 90
     }
     Connections {
         target: boardView
@@ -44,6 +48,7 @@ Page {
         function onTiltWantedChanged() { viewSettings.tilt = boardView.tiltWanted }
         function onGlossyPiecesChanged() { viewSettings.glossyPieces = boardView.glossyPieces }
         function onBoard3DWantedChanged() { viewSettings.flatBoard = !boardView.board3DWanted }
+        function onBoardRotationChanged() { viewSettings.rotation = ((boardView.boardRotation % 360) + 360) % 360 }
     }
     Connections {
         target: sidePanel
@@ -146,6 +151,24 @@ Page {
                         enabled: !boardView.fill
                         checked: boardView.tilt
                         onTriggered: boardView.tiltWanted = checked
+                    }
+                    // Tilted (on the 3D board), the board also turns freely
+                    // with the right mouse button or Ctrl and the left.
+                    KeyMenuItem {
+                        text: qsTr("Turn board left")
+                        key: "Q"
+                        onTriggered: boardView.turnBy(-1)
+                    }
+                    KeyMenuItem {
+                        text: qsTr("Turn board right")
+                        key: "E"
+                        onTriggered: boardView.turnBy(1)
+                    }
+                    KeyMenuItem {
+                        text: qsTr("Turn board back")
+                        key: "R"
+                        enabled: boardView.boardRotation % 360 !== 0
+                        onTriggered: boardView.turnBack()
                     }
                     KeyMenuItem {
                         text: qsTr("3D board")
@@ -311,6 +334,9 @@ Page {
         enabled: boardView.GraphicsInfo.api !== GraphicsInfo.Software
         onActivated: boardView.board3DWanted = !boardView.board3DWanted
     }
+    Shortcut { sequence: "Q"; onActivated: boardView.turnBy(-1) }
+    Shortcut { sequence: "E"; onActivated: boardView.turnBy(1) }
+    Shortcut { sequence: "R"; onActivated: boardView.turnBack() }
     Shortcut { sequence: "T"; enabled: !boardView.fill; onActivated: boardView.tiltWanted = !boardView.tiltWanted }
     Shortcut { sequence: "+"; onActivated: boardView.zoomBy(1.25, boardView.width / 2, boardView.height / 2) }
     Shortcut { sequence: "-"; onActivated: boardView.zoomBy(0.8, boardView.width / 2, boardView.height / 2) }

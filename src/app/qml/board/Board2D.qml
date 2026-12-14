@@ -30,8 +30,17 @@ Item {
     // it lay flat, as the camera's moves are reckoned.
     function boardPointAt(px, py) {
         const v = boardView
-        return Qt.point(v.shownX + (px - width / 2) / v.zoomX, v.shownY + (py - height / 2) / v.zoomY)
+        // Turned back by the board's turn, then scaled back.
+        const r = v.shownRotation * Math.PI / 180
+        const dx = px - width / 2, dy = py - height / 2
+        const ux = dx * Math.cos(r) + dy * Math.sin(r)
+        const uy = -dx * Math.sin(r) + dy * Math.cos(r)
+        return Qt.point(v.shownX + ux / v.zoomX, v.shownY + uy / v.zoomY)
     }
+    // How far a piece or building on the tilted board, stood upright on
+    // the screen (upright(), which undoes the board's turn as well), is
+    // turned from how it is seen on the board: by the board's turn.
+    readonly property real turn: boardView.tiltAngle > 0 ? boardView.shownRotation : 0
 
     // The tilted board's perspective leans and squashes what stands on it,
     // the more so the further it is from the middle of the view. A piece or
@@ -43,7 +52,7 @@ Item {
         // The mapping depends on these (read here so that bindings follow).
         const v = boardView
         const angle = v.tiltAngle
-        const camera = [v.shownX, v.shownY, v.zoomX, v.zoomY, width, height]
+        const camera = [v.shownX, v.shownY, v.zoomX, v.zoomY, v.shownRotation, width, height]
         if (angle === 0)
             return Qt.matrix4x4()
         const p = board.mapToItem(flat, bx, by)
@@ -76,7 +85,15 @@ Item {
             readonly property Item view: flat.boardView
             width: 1000
             height: 1000
-            transform: Scale { xScale: board.view.zoomX; yScale: board.view.zoomY }
+            // Scaled, then turned about the point in the middle of the view.
+            transform: [
+                Scale { xScale: board.view.zoomX; yScale: board.view.zoomY },
+                Rotation {
+                    origin.x: board.view.shownX * board.view.zoomX
+                    origin.y: board.view.shownY * board.view.zoomY
+                    angle: board.view.shownRotation
+                }
+            ]
             x: flat.width / 2 - view.shownX * view.zoomX
             y: flat.height / 2 - view.shownY * view.zoomY
 
@@ -103,6 +120,7 @@ Item {
                     readonly property point base: Qt.point(spot.x, spot.y + 10.5 * Math.cos(elevation * Math.PI / 180) * scale)
                     kind: modelData.building || "house"
                     heading: modelData.labelRotation
+                    turn: flat.turn
                     tiltAngle: board.view.tiltAngle
                     x: base.x - width / 2
                     y: base.y - height / 2
@@ -137,6 +155,7 @@ Item {
                         yScale: 1 / board.view.shownFillY
                     }
                     tiltAngle: board.view.tiltAngle
+                    turn: flat.turn
                     upright: flat.upright(walker.centerX, walker.centerY, width / 2, height / 2)
                 }
             }

@@ -15,6 +15,9 @@ Item {
     readonly property real heading: walker.heading
     // How far the board leans back, in degrees (as it animates).
     property real tiltAngle: 0
+    // How much more the piece is turned on the screen than its heading
+    // (Board2D.turn).
+    property real turn: 0
     // Undoes the tilted board's perspective at the piece (Board2D.upright()).
     property matrix4x4 upright: Qt.matrix4x4()
     // The piece's base stands in the middle of the marker, on its square's
@@ -84,7 +87,7 @@ Item {
             sourceSize: Qt.size(width * 2, height * 2)
             smooth: true
             mipmap: true
-            rotation: marker.heading
+            rotation: marker.heading + marker.turn
             Behavior on rotation { RotationAnimation { duration: 260; direction: RotationAnimation.Shortest } }
         }
         Image {
@@ -93,7 +96,7 @@ Item {
             anchors.verticalCenterOffset: -marker.baseBelowCentre(52) - marker.hop * 11
             width: marker.large ? 120 : 84
             height: marker.large ? 100 : 72
-            source: visible ? GameController.markerViewSource(marker.markerId, marker.heading) : ""
+            source: visible ? GameController.markerViewSource(marker.markerId, marker.heading + marker.turn) : ""
             sourceSize: Qt.size(width * 2, height * 2)
             smooth: true
             mipmap: true

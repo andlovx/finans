@@ -44,6 +44,27 @@ Item {
     // How far the board leans back, in degrees (as it animates).
     property real tiltAngle: tilt ? 38 : 0
     Behavior on tiltAngle { NumberAnimation { duration: 500; easing.type: Easing.InOutQuad } }
+    // How far the board is turned on the screen, in degrees clockwise: the
+    // camera goes round it. Any angle on the tilted 3D board; otherwise in
+    // quarter turns (the flat board's pictures are taken from four sides),
+    // to which it eases back when the board stops being one that turns
+    // freely. Not kept within 0-360, so that it always turns the short way.
+    property real boardRotation: 0
+    readonly property bool freeRotation: board3D && tilt
+    onFreeRotationChanged: if (!freeRotation) boardRotation = Math.round(boardRotation / 90) * 90
+    // Turning by hand follows the pointer; other turns ease.
+    property bool turning: false
+    property real shownRotation: boardRotation
+    Behavior on shownRotation { enabled: !view.turning; NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
+    // Turned a quarter or three: the board's x runs down the screen.
+    readonly property bool sideways: Math.abs(Math.round(boardRotation / 90)) % 2 === 1
+    function turnBy(quarters) {
+        boardRotation = Math.round(boardRotation / 90) * 90 + quarters * 90
+    }
+    // Back to the board as printed: GO at the bottom right.
+    function turnBack() {
+        boardRotation = Math.round(boardRotation / 360) * 360
+    }
     // The walkers (PieceWalker), one per player, which the board shown
     // draws the pieces at.
     readonly property int walkerCount: walkers.count
@@ -63,11 +84,19 @@ Item {
     // Tilted, the near edge of the board grows, so pull back a little.
     // Filling, the blue rim (14 units out from the squares, black for the
     // inner 8) is left just outside the view: only a thin black edge shows.
-    readonly property real fitZoom: Math.min(width, height) / (fill ? 1010 : 1060) * (tilt ? 0.8 : 1)
+    // Turned part of a quarter, the board is wider across its corners.
+    readonly property real fitZoom: {
+        const r = boardRotation * Math.PI / 180
+        return Math.min(width, height) / (fill ? 1010 : 1060) * (tilt ? 0.8 : 1)
+                / (Math.abs(Math.cos(r)) + Math.abs(Math.sin(r)))
+    }
     // Filling, the board is stretched along the view's longer side; zoom
-    // times these is the scale across and down.
-    readonly property real fillX: fill && height > 0 ? Math.max(1, width / height) : 1
-    readonly property real fillY: fill && width > 0 ? Math.max(1, height / width) : 1
+    // times these is the scale along the board's x and y (across and down,
+    // unless it is turned sideways).
+    readonly property real stretchAcross: fill && height > 0 ? Math.max(1, width / height) : 1
+    readonly property real stretchDown: fill && width > 0 ? Math.max(1, height / width) : 1
+    readonly property real fillX: sideways ? stretchDown : stretchAcross
+    readonly property real fillY: sideways ? stretchAcross : stretchDown
     property real shownFillX: fillX
     property real shownFillY: fillY
     Behavior on shownFillX { NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
@@ -114,8 +143,13 @@ Item {
     Behavior on shownY { enabled: view.smooth; SmoothedAnimation { velocity: 1400 } }
     Behavior on shownZoom { enabled: view.smooth; NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
 
-    readonly property rect visibleRect: Qt.rect(shownX - width / 2 / zoomX, shownY - height / 2 / zoomY,
-                                                width / zoomX, height / zoomY)
+    // The part of the board in view (for the minimap, shown only on a board
+    // turned in quarters).
+    readonly property rect visibleRect: {
+        const w = sideways ? height / zoomX : width / zoomX
+        const h = sideways ? width / zoomY : height / zoomY
+        return Qt.rect(shownX - w / 2, shownY - h / 2, w, h)
+    }
 
     function markerFor(id) {
         for (let i = 0; i < walkers.count; ++i) {
@@ -419,6 +453,8 @@ Item {
     DragHandler {
         id: drag
         target: null
+        // With Ctrl, a drag turns the board (turnDrag).
+        acceptedModifiers: Qt.NoModifier
         grabPermissions: PointerHandler.CanTakeOverFromHandlersOfDifferentType | PointerHandler.ApprovesTakeOverByAnything
         // The board point first under the pointer, which stays under it.
         property point grabbed
@@ -441,6 +477,23 @@ Item {
             view.freeY += grabbed.y - now.y
         }
     }
+    // Turning the tilted 3D board by hand: a drag with the right button, or
+    // with Ctrl and the left one. Sideways, like a turntable taken by its
+    // near edge: dragging right turns it anticlockwise.
+    component TurnDrag: DragHandler {
+        target: null
+        enabled: view.freeRotation
+        grabPermissions: PointerHandler.CanTakeOverFromHandlersOfDifferentType | PointerHandler.ApprovesTakeOverByAnything
+        property real startRotation: 0
+        onActiveChanged: {
+            if (active)
+                startRotation = view.boardRotation
+            view.turning = active
+        }
+        onTranslationChanged: if (active) view.boardRotation = startRotation - translation.x * 0.3
+    }
+    TurnDrag { acceptedButtons: Qt.RightButton }
+    TurnDrag { acceptedButtons: Qt.LeftButton; acceptedModifiers: Qt.ControlModifier }
     WheelHandler {
         onWheel: (event) => view.zoomBy(Math.pow(1.0015, event.angleDelta.y), event.x, event.y)
     }
@@ -448,8 +501,18 @@ Item {
         target: null
         grabPermissions: PointerHandler.CanTakeOverFromHandlersOfDifferentType | PointerHandler.ApprovesTakeOverByAnything
         property real startZoom: 1
-        onActiveChanged: if (active) { view.setMode("free"); startZoom = view.freeZoom }
+        property real startRotation: 0
+        onActiveChanged: {
+            if (active) {
+                view.setMode("free")
+                startZoom = view.freeZoom
+                startRotation = view.boardRotation
+            }
+            view.turning = active && view.freeRotation
+        }
         onActiveScaleChanged: view.zoomBy(startZoom * activeScale / view.freeZoom, centroid.position.x, centroid.position.y)
+        // Two fingers twisted turn the tilted 3D board.
+        onActiveRotationChanged: if (active && view.freeRotation) view.boardRotation = startRotation + activeRotation
     }
 
     MiniMap {

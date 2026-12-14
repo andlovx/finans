@@ -29,6 +29,8 @@ packaging, development aids and the repository layout.
 | Director | `3` | Automatic camera (default). Shows the overview between turns, follows a marker while it walks, then eases back out |
 | Free | `4` | Drag to pan, scroll or pinch to zoom, double-click a square to zoom in on it. A minimap shows where you are |
 | Tilt | `T` | Leans the board back, like sitting at the table. Combines with any mode |
+| Turn board | `Q` / `E` | Turns the board a quarter turn left or right, to see it from another side. Tilted on the 3D board, drag with the right mouse button (or `Ctrl` and the left) or twist two fingers to turn it freely |
+| Turn back | `R` | Turns the board back to how it is printed, GO at the bottom right |
 | 3D board | `B` | The board, pieces and buildings in 3D, seen by one camera (default). Turned off, or without 3D graphics, a flat board with pictures of the pieces |
 | Glossy pieces | `G` | Polished pieces with crisp highlights, reflecting a room around them (3D board) |
 
