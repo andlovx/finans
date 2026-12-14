@@ -16,6 +16,7 @@ Rectangle {
     property alias dice: diceView
     // The board has shown everything that happened (see SidePanel).
     property bool boardSettled: true
+    property bool turnEndsItself: false // SidePanel.turnEndsItself
     readonly property var current: GameController.players[GameController.currentPlayerId] || ({})
     readonly property bool myTurn: GameController.localTurn
     readonly property string phase: GameController.phase
@@ -133,7 +134,7 @@ Rectangle {
         }
         SmallButton {
             text: qsTr("End turn")
-            visible: compact.myTurn && compact.phase === "awaitEndTurn"
+            visible: compact.myTurn && compact.phase === "awaitEndTurn" && !compact.turnEndsItself
             onClicked: GameController.endTurn()
         }
 

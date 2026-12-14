@@ -103,6 +103,7 @@ Page {
             CompactPanel {
                 id: compactPanel
                 boardSettled: boardView.settled
+                turnEndsItself: sidePanel.turnEndsItself
                 anchors.top: parent.top
                 anchors.right: parent.right
                 anchors.margins: 12

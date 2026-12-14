@@ -27,6 +27,20 @@ Rectangle {
     readonly property var current: GameController.players[GameController.currentPlayerId] || ({})
     readonly property bool myTurn: GameController.localTurn
     readonly property string phase: GameController.phase
+    // Landed, with nothing on offer that only this turn allows (a bond on
+    // 59 and 60, business on 45, building on a plot passed or stopped on,
+    // buying with a site permit), the turn ends by itself a moment after
+    // the board has settled. Mortgaging and selling go on at any time, so
+    // they do not hold it up; an open bank or assets popup does.
+    readonly property bool turnEndsItself: myTurn && phase === "awaitEndTurn" && boardSettled
+                                           && GameController.purchases.length === 0
+                                           && GameController.builds.length === 0
+                                           && !bankPopup.visible && !assetsPopup.visible
+    Timer {
+        interval: 1200
+        running: panel.turnEndsItself
+        onTriggered: if (panel.turnEndsItself) GameController.endTurn()
+    }
 
     PlayerAssetsPopup { id: assetsPopup }
     readonly property bool assetsShown: assetsPopup.visible
@@ -262,7 +276,7 @@ Rectangle {
         FinansButton {
             Layout.fillWidth: true
             text: qsTr("End turn")
-            visible: panel.myTurn && panel.phase === "awaitEndTurn"
+            visible: panel.myTurn && panel.phase === "awaitEndTurn" && !panel.turnEndsItself
             onClicked: GameController.endTurn()
         }
 
