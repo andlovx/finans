@@ -8,10 +8,12 @@ import Finans
 
 // A bond draw (rule t), in its turn on the board like a drawn card: the
 // bank's two dice roll, then the three winning numbers, their prizes and
-// who holds each. Closes by itself after a while, or when clicked away.
+// who holds each. Closes by itself after a while, or, with a human at this
+// computer (`confirm`), when OK is pressed; or when clicked away.
 FinansDialog {
     id: popup
     property var draw: ({})
+    property bool confirm: false
     readonly property var rows: {
         const r = []
         const n = draw.numbers || []
@@ -26,12 +28,13 @@ FinansDialog {
         dice.roll(d.dice || [1, 1])
         shownAt = Date.now()
         closeTimer.interval = 7000
-        closeTimer.restart()
+        if (!confirm)
+            closeTimer.restart()
     }
     // Something else waits to be shown: close soon, once read for a moment.
     property double shownAt: 0
     function hurry() {
-        if (!visible)
+        if (!visible || confirm)
             return
         closeTimer.interval = Math.max(1, 3000 - (Date.now() - shownAt))
         closeTimer.restart()
@@ -97,5 +100,16 @@ FinansDialog {
                 }
             }
         }
+    }
+
+    // With a human here: OK, once the dice have stopped.
+    FinansButton {
+        Layout.alignment: Qt.AlignRight
+        Layout.topMargin: 14
+        visible: popup.confirm
+        enabled: !dice.rolling
+        opacity: dice.rolling ? 0 : 1
+        text: qsTr("OK")
+        onClicked: popup.close()
     }
 }

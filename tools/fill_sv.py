@@ -181,6 +181,8 @@ SV = {
     "Driver's cab": "Förarhytt",
     "With a house": "Med hus",
     "Rent: %1": "Hyra: %1",
+    "OK": "OK",
+    "Continue": "Fortsätt",
     "The great bond draw": "Stora obligationsdragningen",
     "The small bond draw": "Lilla obligationsdragningen",
     "Before the bank throws the dice you may buy one bond, for %1. The sum of the dice wins the top prize, the higher die the second and the lower die the third. Which number?": "Innan banken kastar tärningarna får du köpa en obligation för %1. Tärningarnas summa vinner högsta vinsten, den tärning som visar mest den näst högsta och den som visar minst den lägsta. Vilket nummer?",

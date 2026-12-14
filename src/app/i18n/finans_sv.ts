@@ -248,42 +248,52 @@
 <context>
     <name>BondDrawPopup</name>
     <message>
-        <location filename="../qml/popups/BondDrawPopup.qml" line="45"/>
+        <location filename="../qml/popups/BondDrawPopup.qml" line="48"/>
         <source>The great bond draw</source>
         <translation>Stora obligationsdragningen</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BondDrawPopup.qml" line="45"/>
+        <location filename="../qml/popups/BondDrawPopup.qml" line="48"/>
         <source>The small bond draw</source>
         <translation>Lilla obligationsdragningen</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BondDrawPopup.qml" line="46"/>
+        <location filename="../qml/popups/BondDrawPopup.qml" line="49"/>
         <source>The bank throws the dice</source>
         <translation>Banken kastar tärningarna</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BondDrawPopup.qml" line="80"/>
+        <location filename="../qml/popups/BondDrawPopup.qml" line="83"/>
         <source>No. %1</source>
         <translation>Nr %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BondDrawPopup.qml" line="93"/>
+        <location filename="../qml/popups/BondDrawPopup.qml" line="96"/>
         <source>No one holds it</source>
         <translation>Ingen har den</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/BondDrawPopup.qml" line="112"/>
+        <source>OK</source>
+        <translation>OK</translation>
     </message>
 </context>
 <context>
     <name>CardPopup</name>
     <message>
-        <location filename="../qml/popups/CardPopup.qml" line="85"/>
+        <location filename="../qml/popups/CardPopup.qml" line="88"/>
         <source>BÖRSTIPS</source>
         <translation>BÖRSTIPS</translation>
     </message>
     <message>
-        <location filename="../qml/popups/CardPopup.qml" line="85"/>
+        <location filename="../qml/popups/CardPopup.qml" line="88"/>
         <source>FINANSTIDNINGEN</source>
         <translation>FINANSTIDNINGEN</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/CardPopup.qml" line="144"/>
+        <source>Continue</source>
+        <translation>Fortsätt</translation>
     </message>
 </context>
 <context>
@@ -1588,7 +1598,7 @@
         <translation>Förarplats</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="414"/>
+        <location filename="../qml/pages/GameScreen.qml" line="419"/>
         <source>Leave the game?</source>
         <translation>Lämna spelet?</translation>
     </message>
@@ -1597,12 +1607,12 @@
         <translation type="vanished">Avsluta Finans?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="432"/>
+        <location filename="../qml/pages/GameScreen.qml" line="437"/>
         <source>%1 wins!</source>
         <translation>%1 vinner!</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="439"/>
+        <location filename="../qml/pages/GameScreen.qml" line="444"/>
         <source>Back to menu</source>
         <translation>Till menyn</translation>
     </message>

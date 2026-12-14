@@ -387,13 +387,18 @@ Page {
     }
 
     // A drawn card, in its turn on the board: after the walk to its square.
+    // With a human at this computer, cards and draws wait to be read;
+    // with only computer players they go by themselves.
+    readonly property bool humanHere: GameController.players.some(p => p.local && !p.ai)
     CardPopup {
         id: cardPopup
+        confirm: screen.humanHere
         onClosed: boardView.stepDone("card")
     }
     // A bond draw, in its turn likewise.
     BondDrawPopup {
         id: drawPopup
+        confirm: screen.humanHere
         onClosed: boardView.stepDone("draw")
     }
     Connections {

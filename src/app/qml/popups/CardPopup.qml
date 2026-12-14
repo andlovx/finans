@@ -5,13 +5,15 @@ import QtQuick
 import QtQuick.Controls
 import Finans
 
-// Shows a drawn Finanstidningen / Börstips card for a few seconds.
+// Shows a drawn Finanstidningen / Börstips card: for a few seconds, or,
+// with a human at this computer (`confirm`), until Continue is pressed.
 Popup {
     id: popup
     property string deck: "finanstidningen"
     property string title
     property string text
     property string playerName
+    property bool confirm: false
 
     function showCard(deckName, cardTitle, cardText, who) {
         deck = deckName
@@ -21,12 +23,13 @@ Popup {
         open()
         shownAt = Date.now()
         closeTimer.interval = 5000
-        closeTimer.restart()
+        if (!confirm)
+            closeTimer.restart()
     }
     // Something else waits to be shown: close soon, once read for a moment.
     property double shownAt: 0
     function hurry() {
-        if (!visible)
+        if (!visible || confirm)
             return
         closeTimer.interval = Math.max(1, 2000 - (Date.now() - shownAt))
         closeTimer.restart()
@@ -41,7 +44,7 @@ Popup {
     // Every card the same size, as printed cards are, lying in the golden
     // ratio; the longest text (Fastighetsskatt) still fits.
     width: 440
-    height: Math.round(width / 1.618)
+    height: Math.round(width / 1.618) + (confirm ? continueButton.height + 12 : 0)
     modal: false
     padding: 22
     topPadding: 18
@@ -107,7 +110,7 @@ Popup {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: masthead.height / 2
+            anchors.verticalCenterOffset: (masthead.height - (popup.confirm ? continueButton.height + 12 : 0)) / 2
             spacing: 8
             Text {
                 visible: popup.title.length > 0
@@ -130,6 +133,17 @@ Popup {
                 font.pixelSize: 13
                 color: Theme.ink
             }
+        }
+
+        // With a human here the card waits to be read.
+        FinansButton {
+            id: continueButton
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            visible: popup.confirm
+            text: qsTr("Continue")
+            tint: popup.edge
+            onClicked: popup.close()
         }
     }
 }
