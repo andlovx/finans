@@ -347,37 +347,57 @@
         <translation>Industritomt</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="46"/>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="47"/>
+        <source>Rent with a house: %1</source>
+        <translation>Hyra med hus: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="48"/>
+        <source>Rent with a shop: %1</source>
+        <translation>Hyra med affär: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="49"/>
+        <source>Rent with a factory: %1</source>
+        <translation>Hyra med fabrik: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="55"/>
         <source>With a house</source>
         <translation>Med hus</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="47"/>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="56"/>
         <source>With a shop</source>
         <translation>Med affär</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="48"/>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="57"/>
         <source>With a factory</source>
         <translation>Med fabrik</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="99"/>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="108"/>
         <source>Square %1</source>
         <translation>Ruta %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="143"/>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="152"/>
         <source>Price: %1</source>
         <translation>Pris: %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="157"/>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="159"/>
+        <source>Rent: %1</source>
+        <translation>Hyra: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="179"/>
         <source>Owner: %1</source>
         <translation>Ägare: %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="170"/>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="192"/>
         <source>Mortgaged</source>
         <translation>Belånad</translation>
     </message>
@@ -978,22 +998,22 @@
         <translation>Flytta %1 steg</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1436"/>
+        <location filename="../gamecontroller.cpp" line="1441"/>
         <source>Easy</source>
         <translation>Lätt</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1438"/>
+        <location filename="../gamecontroller.cpp" line="1443"/>
         <source>Normal</source>
         <translation>Normal</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1440"/>
+        <location filename="../gamecontroller.cpp" line="1445"/>
         <source>Hard</source>
         <translation>Svår</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1442"/>
+        <location filename="../gamecontroller.cpp" line="1447"/>
         <source>Expert</source>
         <translation>Expert</translation>
     </message>

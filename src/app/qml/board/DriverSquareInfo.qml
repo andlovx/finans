@@ -7,7 +7,7 @@ import Finans
 
 // In the driver's seat (BoardView's "driver" mode), a card at the top of the
 // view about the square the vehicle has stopped on: what it is, its price,
-// owner and building. It goes when the vehicle drives on or the card is
+// rent, owner and building. It goes when the vehicle drives on or the card is
 // closed. In the dialog style (see "Dialogs" in docs/DEVELOPMENT.md).
 Item {
     id: info
@@ -38,6 +38,15 @@ Item {
         case "residential": return qsTr("House plot")
         case "commercial": return qsTr("Shop plot")
         case "industrial": return qsTr("Industrial plot")
+        default: return ""
+        }
+    }
+    function rentText(building, amount) {
+        const a = GameController.formatMoney(amount)
+        switch (building) {
+        case "house": return qsTr("Rent with a house: %1").arg(a)
+        case "shop": return qsTr("Rent with a shop: %1").arg(a)
+        case "factory": return qsTr("Rent with a factory: %1").arg(a)
         default: return ""
         }
     }
@@ -142,6 +151,19 @@ Item {
                 visible: card.sq.price > 0
                 text: qsTr("Price: %1").arg(GameController.formatMoney(card.sq.price || 0))
                 color: Theme.surfaceText
+                font.pixelSize: 14
+            }
+            // The deed's rents; the one that does not apply now is dimmed.
+            Text {
+                visible: card.sq.rent > 0
+                text: qsTr("Rent: %1").arg(GameController.formatMoney(card.sq.rent || 0))
+                color: card.built ? Theme.surfaceTextDim : Theme.surfaceText
+                font.pixelSize: 14
+            }
+            Text {
+                visible: card.sq.rentBuilt > 0 && text.length > 0
+                text: info.rentText(card.sq.building, card.sq.rentBuilt || 0)
+                color: card.built ? Theme.surfaceText : Theme.surfaceTextDim
                 font.pixelSize: 14
             }
             RowLayout {

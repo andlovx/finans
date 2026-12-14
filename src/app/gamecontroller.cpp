@@ -1390,6 +1390,11 @@ QVariantMap GameController::square(int number) const
         {QStringLiteral("kind"), toString(s.kind)},
         // What can be built on the plot: house, shop, factory or nothing.
         {QStringLiteral("building"), deedAt(number) ? deedAt(number)->building : QString()},
+        // The rent on the deed, without and with the building (0 if none).
+        {QStringLiteral("rent"), static_cast<double>(deedAt(number) && deedAt(number)->rent
+                                                     ? deedAt(number)->rent->plain.value_or(0) : 0)},
+        {QStringLiteral("rentBuilt"), static_cast<double>(deedAt(number) && deedAt(number)->rent
+                                                          ? deedAt(number)->rent->built.value_or(0) : 0)},
         {QStringLiteral("group"), s.group},
         {QStringLiteral("name"), sv ? s.nameSv : s.nameEn},
         {QStringLiteral("note"), sv ? s.noteSv : s.noteEn},

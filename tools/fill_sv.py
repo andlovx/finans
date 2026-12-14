@@ -180,6 +180,7 @@ SV = {
     "Driver's seat": "Förarplats",
     "Driver's cab": "Förarhytt",
     "With a house": "Med hus",
+    "Rent: %1": "Hyra: %1",
     "With a shop": "Med affär",
     "With a factory": "Med fabrik",
     "Turn board": "Vrid brädet",
