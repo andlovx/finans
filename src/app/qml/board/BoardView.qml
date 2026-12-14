@@ -687,7 +687,8 @@ Item {
     TurnDrag { acceptedButtons: Qt.LeftButton; acceptedModifiers: Qt.ControlModifier }
     WheelHandler {
         enabled: !view.driverView
-        onWheel: (event) => view.zoomBy(Math.pow(1.0015, event.angleDelta.y), event.x, event.y)
+        // 8 % a notch (120).
+        onWheel: (event) => view.zoomBy(Math.pow(1.08, event.angleDelta.y / 120), event.x, event.y)
     }
     PinchHandler {
         target: null
