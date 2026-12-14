@@ -309,47 +309,45 @@
         <translation>Visa hela sidopanelen</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="72"/>
         <source>Game over</source>
-        <translation>Spelet är slut</translation>
+        <translation type="vanished">Spelet är slut</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="73"/>
         <source>%1&apos;s turn</source>
-        <translation>%1s tur</translation>
+        <translation type="vanished">%1s tur</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="87"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="69"/>
         <source>Roll</source>
         <translation>Slå</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="93"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="75"/>
         <source>Bank</source>
         <translation>Bank</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="105"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="87"/>
         <source>Build…</source>
         <translation>Bygg…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="120"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="102"/>
         <source>Buy %1?</source>
         <translation>Köpa %1?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="132"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="114"/>
         <source>Buy</source>
         <translation>Köp</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="133"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="115"/>
         <source>No thanks</source>
         <translation>Nej tack</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="136"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="118"/>
         <source>End turn</source>
         <translation>Avsluta tur</translation>
     </message>

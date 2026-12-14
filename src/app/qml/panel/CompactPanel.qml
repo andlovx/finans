@@ -7,10 +7,10 @@ import QtQuick.Layouts
 import Finans
 
 // The side panel made small, to give the board the room: a box over the
-// board's top right corner, as tall as its content, with whose turn it is,
-// the dice and the moves of the player at this computer, and every player's
-// marker and total. The chat and the event log are left out; anything more
-// opens the full panel.
+// board's top right corner, as tall as its content, with the dice, the
+// moves of the player at this computer, and every player's marker and
+// total, whose turn it is marked among them. The chat and the event log
+// are left out; anything more opens the full panel.
 Rectangle {
     id: compact
     property alias dice: diceView
@@ -54,24 +54,6 @@ Rectangle {
             ToolTip.delay: 500
             ToolTip.text: qsTr("Show the full side panel (P)")
             Accessible.name: qsTr("Show the full side panel")
-        }
-
-        // Whose turn
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 48
-            radius: 6
-            color: Theme.surfaceRaised
-            border.color: compact.current.color || Theme.surfaceBorder
-            Image {
-                anchors.centerIn: parent
-                source: compact.current.marker ? GameController.markerSource(compact.current.marker) : ""
-                sourceSize: Qt.size(64, 36)
-            }
-            ToolTip.visible: turnMouse.containsMouse
-            ToolTip.text: GameController.phase === "gameOver" ? qsTr("Game over")
-                                                              : qsTr("%1's turn").arg(compact.current.name || "")
-            MouseArea { id: turnMouse; anchors.fill: parent; hoverEnabled: true }
         }
 
         DiceView {
