@@ -29,7 +29,8 @@ packaging, development aids and the repository layout.
 | Director | `3` | Automatic camera (default). Shows the overview between turns, follows a marker while it walks, then eases back out |
 | Free | `4` | Drag to pan, scroll or pinch to zoom, double-click a square to zoom in on it. A minimap shows where you are |
 | Fill | `5` | The whole board, stretched to fill the window |
-| Driver's seat | `6` | On the 3D board: sit in the vehicle whose turn it is and look out of its front. It drives evenly from square to square, without hopping |
+| Driver's seat | `6` | On the 3D board: sit in the vehicle whose turn it is and look out of its front. It drives evenly from square to square, without hopping. Drag to look round |
+| Driver's cab | `C` | In the driver's seat, show the inside of the vehicle round the view: windscreen and bonnet, cab windows and boiler, bow, or canopy and nose |
 | Tilt | `T` | Leans the board back, like sitting at the table. Combines with any mode |
 | Turn board | `Q` / `E` | Turns the board a quarter turn left or right, to see it from another side. Tilted on the 3D board, drag with the right mouse button (or `Ctrl` and the left) or twist two fingers to turn it freely |
 | Turn back | `R` | Turns the board back to how it is printed, GO at the bottom right |

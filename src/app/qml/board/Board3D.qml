@@ -153,11 +153,13 @@ View3D {
             turnSmoothly = true
         }
         readonly property real rad: heading * Math.PI / 180
+        // Where the driver looks: ahead, or round (BoardView.lookYaw).
+        readonly property real gaze: (heading + scene.boardView.lookYaw) * Math.PI / 180
         position: rider ? Qt.vector3d(rider.centerX + Math.cos(rad) * ahead, eyeHeight,
                                       rider.centerY + Math.sin(rad) * ahead)
                         : Qt.vector3d(500, eyeHeight, 500)
         // The camera looks down -z; turned by y it looks along the heading.
-        eulerRotation: Qt.vector3d(-lookDown, -heading - 90, 0)
+        eulerRotation: Qt.vector3d(-lookDown - scene.boardView.lookPitch, -heading - scene.boardView.lookYaw - 90, 0)
         fieldOfView: 55
         clipNear: 1
         clipFar: 5000
@@ -174,13 +176,14 @@ View3D {
         id: detail
         readonly property real size: 200
         readonly property int pixels: 4096
-        // Round and ahead of the piece ridden in, moved in steps (each move
+        // Round the piece ridden in and ahead where the driver looks, moved
+        // in steps (each move
         // draws it again).
         readonly property real step: size / 8
         readonly property real centreX: driverCamera.rider
-            ? Math.round((driverCamera.rider.centerX + Math.cos(driverCamera.rad) * size * 0.3) / step) * step : -1000
+            ? Math.round((driverCamera.rider.centerX + Math.cos(driverCamera.gaze) * size * 0.3) / step) * step : -1000
         readonly property real centreY: driverCamera.rider
-            ? Math.round((driverCamera.rider.centerY + Math.sin(driverCamera.rad) * size * 0.3) / step) * step : -1000
+            ? Math.round((driverCamera.rider.centerY + Math.sin(driverCamera.gaze) * size * 0.3) / step) * step : -1000
         visible: scene.boardView.driverView
         source: "#Rectangle"
         position: Qt.vector3d(centreX, 0.05, centreY)

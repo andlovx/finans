@@ -83,6 +83,15 @@ Item {
     readonly property bool fill: mode === "fill"
     // Riding in a piece, on the 3D board (Board3D's driver camera).
     readonly property bool driverView: mode === "driver" && board3D
+    // The inside of the vehicle round the view (DriverCab).
+    property bool driverCab: true
+    // Where the driver looks, away from straight ahead, in degrees: right
+    // and down. Back to straight ahead when let go.
+    property real lookYaw: 0
+    property real lookPitch: 0
+    property bool looking: false
+    Behavior on lookYaw { enabled: !view.looking; NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
+    Behavior on lookPitch { enabled: !view.looking; NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
     readonly property bool tilt: tiltWanted && !fill
     property real followZoomFactor: 2.4
     property real directorZoomFactor: 1.8
@@ -508,6 +517,18 @@ Item {
         }
     }
 
+    // The driver's cab, over the 3D view.
+    DriverCab {
+        anchors.fill: parent
+        visible: view.driverView && view.driverCab && view.driverTarget !== null
+        kind: view.driverTarget ? view.driverTarget.kind : "car"
+        color: view.driverTarget ? GameController.markerColor(view.driverTarget.markerId) : "black"
+        lookYaw: view.lookYaw
+        lookPitch: view.lookPitch
+        // As Board3D's driver camera sees: 55 degrees from top to bottom.
+        pixelsPerDegree: height / 55
+    }
+
     // ---- interaction (free camera)
     // Neither handler may take a drag away from an item that accepted the press
     // (a popup or button over the board); by default they would.
@@ -540,6 +561,34 @@ Item {
             view.freeY += grabbed.y - now.y
         }
     }
+    // Looking round from the driver's seat: a drag turns the head, as the
+    // mouse does in a game seen through someone's eyes; let go, it turns
+    // back to straight ahead.
+    DragHandler {
+        target: null
+        enabled: view.driverView
+        grabPermissions: PointerHandler.CanTakeOverFromHandlersOfDifferentType | PointerHandler.ApprovesTakeOverByAnything
+        property real startYaw: 0
+        property real startPitch: 0
+        onActiveChanged: {
+            if (active) {
+                startYaw = view.lookYaw
+                startPitch = view.lookPitch
+            }
+            view.looking = active
+            if (!active) {
+                view.lookYaw = 0
+                view.lookPitch = 0
+            }
+        }
+        onTranslationChanged: {
+            if (!active)
+                return
+            view.lookYaw = Math.max(-150, Math.min(150, startYaw + translation.x * 0.25))
+            view.lookPitch = Math.max(-25, Math.min(45, startPitch + translation.y * 0.2))
+        }
+    }
+
     // Turning the tilted 3D board by hand: a drag with the right button, or
     // with Ctrl and the left one. Sideways, like a turntable taken by its
     // near edge: dragging right turns it anticlockwise.

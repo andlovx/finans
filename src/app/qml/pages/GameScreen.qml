@@ -25,6 +25,7 @@ Page {
         // The flat board chosen over the 3D one. (Not "board3D", which the
         // preview of the 3D board kept, off by default.)
         property bool flatBoard: false
+        property bool driverCab: true
         // How far the board is turned (BoardView.boardRotation), 0-360.
         property real rotation: 0
     }
@@ -38,6 +39,7 @@ Page {
         screen.docked = viewSettings.dockedPanel
         boardView.glossyPieces = viewSettings.glossyPieces
         boardView.board3DWanted = !viewSettings.flatBoard
+        boardView.driverCab = viewSettings.driverCab
         const r = viewSettings.rotation
         boardView.boardRotation = boardView.freeRotation ? r : Math.round(r / 90) * 90
     }
@@ -48,6 +50,7 @@ Page {
         function onTiltWantedChanged() { viewSettings.tilt = boardView.tiltWanted }
         function onGlossyPiecesChanged() { viewSettings.glossyPieces = boardView.glossyPieces }
         function onBoard3DWantedChanged() { viewSettings.flatBoard = !boardView.board3DWanted }
+        function onDriverCabChanged() { viewSettings.driverCab = boardView.driverCab }
         function onBoardRotationChanged() { viewSettings.rotation = ((boardView.boardRotation % 360) + 360) % 360 }
     }
     Connections {
@@ -186,6 +189,15 @@ Page {
                         enabled: GraphicsInfo.api !== GraphicsInfo.Software
                         checked: boardView.board3D
                         onTriggered: boardView.board3DWanted = checked
+                    }
+                    KeyMenuItem {
+                        text: qsTr("Driver's cab")
+                        key: "C"
+                        checkable: true
+                        // Seen from the driver's seat, on the 3D board.
+                        enabled: boardView.board3D
+                        checked: boardView.driverCab
+                        onTriggered: boardView.driverCab = checked
                     }
                     KeyMenuItem {
                         text: qsTr("Glossy pieces")
@@ -337,6 +349,7 @@ Page {
     Shortcut { sequence: "6"; enabled: boardView.board3D; onActivated: boardView.setMode("driver") }
     Shortcut { sequence: "P"; onActivated: sidePanel.compact = !sidePanel.compact }
     Shortcut { sequence: "D"; onActivated: screen.docked = !screen.docked }
+    Shortcut { sequence: "C"; onActivated: boardView.driverCab = !boardView.driverCab }
     Shortcut { sequence: "G"; onActivated: boardView.glossyPieces = !boardView.glossyPieces }
     Shortcut {
         sequence: "B"

@@ -21,6 +21,7 @@ qt_add_qml_module(finans
         qml/board/BoardSurface.qml
         qml/board/Board2D.qml
         qml/board/Board3D.qml
+        qml/board/DriverCab.qml
         qml/board/PieceWalker.qml
         qml/board/SquareFace.qml
         qml/board/Piece2D.qml
