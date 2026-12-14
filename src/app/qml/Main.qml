@@ -49,6 +49,11 @@ ApplicationWindow {
     readonly property bool fullScreen: visibility === Window.FullScreen
     property int restoreVisibility: Window.Windowed
     function setFullScreen(on) {
+        // Kept as chosen (F11, the menu, --fullscreen), not as the window
+        // happens to be: closing a full screen window, the window manager
+        // may first take it out of full screen.
+        if (remember && restored)
+            windowSettings.fullScreen = on
         if (on === fullScreen)
             return
         if (on) {
@@ -67,18 +72,12 @@ ApplicationWindow {
         category: "window"
         property bool fullScreen: false
     }
-    // Nothing is saved until the setting has been applied: the window shows
-    // itself (windowed) before that.
+    // Nothing is saved until the setting has been applied.
     property bool restored: false
     Component.onCompleted: {
         if (remember && windowSettings.fullScreen)
             setFullScreen(true)
         restored = true
-    }
-    // Closing hides the window first; that is not leaving full screen.
-    onVisibilityChanged: (visibility) => {
-        if (remember && restored && visibility !== Window.Hidden && visibility !== Window.Minimized)
-            windowSettings.fullScreen = fullScreen
     }
 
     Shortcut { sequence: "F11"; onActivated: window.toggleFullScreen() }
