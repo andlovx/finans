@@ -1291,22 +1291,22 @@
 <context>
     <name>GameScreen</name>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="289"/>
+        <location filename="../qml/pages/GameScreen.qml" line="292"/>
         <source>Overview</source>
         <translation>Översikt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="290"/>
+        <location filename="../qml/pages/GameScreen.qml" line="293"/>
         <source>Follow</source>
         <translation>Följ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="291"/>
+        <location filename="../qml/pages/GameScreen.qml" line="294"/>
         <source>Director</source>
         <translation>Regi</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="292"/>
+        <location filename="../qml/pages/GameScreen.qml" line="295"/>
         <source>Free</source>
         <translation>Fri</translation>
     </message>
@@ -1335,32 +1335,29 @@
         <translation>Visa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="158"/>
         <source>Turn board left</source>
-        <translation>Vrid brädet åt vänster</translation>
+        <translation type="vanished">Vrid brädet åt vänster</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="163"/>
         <source>Turn board right</source>
-        <translation>Vrid brädet åt höger</translation>
+        <translation type="vanished">Vrid brädet åt höger</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="168"/>
         <source>Turn board back</source>
-        <translation>Vrid tillbaka brädet</translation>
+        <translation type="vanished">Vrid tillbaka brädet</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="174"/>
+        <location filename="../qml/pages/GameScreen.qml" line="177"/>
         <source>3D board</source>
         <translation>3D-bräde</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="293"/>
+        <location filename="../qml/pages/GameScreen.qml" line="296"/>
         <source>Fill window</source>
         <translation>Fyll fönstret</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="183"/>
+        <location filename="../qml/pages/GameScreen.qml" line="186"/>
         <source>Glossy pieces</source>
         <translation>Blanka pjäser</translation>
     </message>
@@ -1378,22 +1375,22 @@
         <translation type="vanished">3D-pjäser</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="194"/>
+        <location filename="../qml/pages/GameScreen.qml" line="197"/>
         <source>Window</source>
         <translation>Fönster</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="196"/>
+        <location filename="../qml/pages/GameScreen.qml" line="199"/>
         <source>Narrow side panel</source>
         <translation>Smal sidopanel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="203"/>
+        <location filename="../qml/pages/GameScreen.qml" line="206"/>
         <source>Dock side panel</source>
         <translation>Docka sidopanelen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="210"/>
+        <location filename="../qml/pages/GameScreen.qml" line="213"/>
         <source>Full screen</source>
         <translation>Helskärm</translation>
     </message>
@@ -1402,27 +1399,47 @@
         <translation type="vanished">Språk</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="219"/>
+        <location filename="../qml/pages/GameScreen.qml" line="158"/>
+        <source>Turn board</source>
+        <translation>Vrid brädet</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/GameScreen.qml" line="160"/>
+        <source>Turn left</source>
+        <translation>Vrid åt vänster</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/GameScreen.qml" line="165"/>
+        <source>Turn right</source>
+        <translation>Vrid åt höger</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/GameScreen.qml" line="170"/>
+        <source>Turn back</source>
+        <translation>Vrid tillbaka</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/GameScreen.qml" line="222"/>
         <source>Rules</source>
         <translation>Regler</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="225"/>
+        <location filename="../qml/pages/GameScreen.qml" line="228"/>
         <source>Language: %1</source>
         <translation>Språk: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="232"/>
+        <location filename="../qml/pages/GameScreen.qml" line="235"/>
         <source>Leave game…</source>
         <translation>Lämna spelet…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="236"/>
+        <location filename="../qml/pages/GameScreen.qml" line="239"/>
         <source>Quit</source>
         <translation>Avsluta</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="362"/>
+        <location filename="../qml/pages/GameScreen.qml" line="365"/>
         <source>Leave the game?</source>
         <translation>Lämna spelet?</translation>
     </message>
@@ -1431,12 +1448,12 @@
         <translation type="vanished">Avsluta Finans?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="380"/>
+        <location filename="../qml/pages/GameScreen.qml" line="383"/>
         <source>%1 wins!</source>
         <translation>%1 vinner!</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="387"/>
+        <location filename="../qml/pages/GameScreen.qml" line="390"/>
         <source>Back to menu</source>
         <translation>Till menyn</translation>
     </message>

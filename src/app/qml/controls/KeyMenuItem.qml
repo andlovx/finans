@@ -23,6 +23,8 @@ MenuItem {
         color: Theme.surfaceText
     }
     contentItem: Item {
+        // Dimmed when it cannot be chosen.
+        opacity: item.enabled ? 1 : 0.4
         implicitWidth: row.implicitWidth + row.anchors.leftMargin
         implicitHeight: row.implicitHeight
         RowLayout {

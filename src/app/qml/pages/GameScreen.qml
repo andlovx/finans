@@ -154,21 +154,24 @@ Page {
                     }
                     // Tilted (on the 3D board), the board also turns freely
                     // with the right mouse button or Ctrl and the left.
-                    KeyMenuItem {
-                        text: qsTr("Turn board left")
-                        key: "Q"
-                        onTriggered: boardView.turnBy(-1)
-                    }
-                    KeyMenuItem {
-                        text: qsTr("Turn board right")
-                        key: "E"
-                        onTriggered: boardView.turnBy(1)
-                    }
-                    KeyMenuItem {
-                        text: qsTr("Turn board back")
-                        key: "R"
-                        enabled: boardView.boardRotation % 360 !== 0
-                        onTriggered: boardView.turnBack()
+                    DarkMenu {
+                        title: qsTr("Turn board")
+                        KeyMenuItem {
+                            text: qsTr("Turn left")
+                            key: "Q"
+                            onTriggered: boardView.turnBy(-1)
+                        }
+                        KeyMenuItem {
+                            text: qsTr("Turn right")
+                            key: "E"
+                            onTriggered: boardView.turnBy(1)
+                        }
+                        KeyMenuItem {
+                            text: qsTr("Turn back")
+                            key: "R"
+                            enabled: boardView.boardRotation % 360 !== 0
+                            onTriggered: boardView.turnBack()
+                        }
                     }
                     KeyMenuItem {
                         text: qsTr("3D board")
