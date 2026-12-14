@@ -174,12 +174,43 @@ Item {
         return Math.min(-lo, hi)
     }
 
+    // About how far a piece reaches from its middle, along its length and
+    // across it (from above, shadow included).
+    function pieceSize(playerId) {
+        const p = GameController.players[playerId]
+        const kind = p && p.marker ? p.marker.split("_")[0] : "car"
+        return kind === "boat" ? { along: 42, across: 10 }
+             : kind === "plane" ? { along: 35, across: 23 }
+             : { along: 26, across: 12 }
+    }
+
+    // What the pieces on plot `sq` (of squareData) keep clear of, or null
+    // if no building stands on it: its middle (x, y), the way away from it
+    // across the plot, away from the number strip (ux, uy), and how far
+    // along that way from its middle its front is (`clear`, with a margin).
+    function buildingKeepOff(sq) {
+        if (!sq.building || GameController.buildings[sq.number] === undefined)
+            return null
+        const spot = buildingSpot(sq)
+        const side = sq.stripSide || "bottom"
+        const tx = side === "left" ? -1 : side === "right" ? 1 : 0
+        const ty = side === "top" ? -1 : side === "bottom" ? 1 : 0
+        const r = sq.labelRotation * Math.PI / 180
+        // The models are about 46 wide and at most 41 deep, `size` wide on
+        // the board, their depth this way.
+        return { x: spot.x, y: spot.y,
+                 ux: -(tx * Math.cos(r) - ty * Math.sin(r)),
+                 uy: -(tx * Math.sin(r) + ty * Math.cos(r)),
+                 clear: spot.size * 0.45 + 4 }
+    }
+
     // Where a player's marker stands on a square. A piece alone stands in the
     // middle; pieces that share a square stand side by side across the track,
     // in order of player, in two rows when they are many or the square is
-    // small. `at` maps player ids to the squares their pieces are shown on
-    // (shownSquares; passed so that bindings follow it), or is empty; the
-    // player counts as standing on the square.
+    // small. On a plot with a building they move away from it together,
+    // just far enough. `at` maps player ids to the squares their pieces
+    // are shown on (shownSquares; passed so that bindings follow it), or is
+    // empty; the player counts as standing on the square.
     function anchorFor(squareNumber, playerId, at) {
         const sq = squareData[squareNumber - 1]
         if (!sq)
@@ -190,9 +221,6 @@ Item {
                 here.push(i)
         }
         const k = here.length
-        const slot = here.indexOf(playerId)
-        if (k <= 1 || slot < 0)
-            return Qt.point(sq.anchorX, sq.anchorY)
         // Along the track, and across it.
         const h = headingAt(squareNumber) * Math.PI / 180
         const ax = Math.cos(h), ay = Math.sin(h)
@@ -202,13 +230,36 @@ Item {
         const along = 2 * reach(sq, ax, ay) * 0.85
         const rows = k > 4 || across / k < 24 ? 2 : 1
         const perRow = Math.ceil(k / rows)
-        const row = Math.floor(slot / perRow)
-        const inRow = rows === 2 && row === 1 ? k - perRow : perRow
-        const col = slot % perRow
-        const gap = Math.min(44, across / perRow)
-        const a = rows === 2 ? (row - 0.5) * Math.min(52, along / 2) : 0
-        const c = (col - (inRow - 1) / 2) * gap
-        return Qt.point(sq.anchorX + ax * a + cx * c, sq.anchorY + ay * a + cy * c)
+        function spotOf(slot) {
+            if (k <= 1)
+                return Qt.point(sq.anchorX, sq.anchorY)
+            const row = Math.floor(slot / perRow)
+            const inRow = rows === 2 && row === 1 ? k - perRow : perRow
+            const col = slot % perRow
+            const gap = Math.min(44, across / perRow)
+            const a = rows === 2 ? (row - 0.5) * Math.min(52, along / 2) : 0
+            const c = (col - (inRow - 1) / 2) * gap
+            return Qt.point(sq.anchorX + ax * a + cx * c, sq.anchorY + ay * a + cy * c)
+        }
+        const slot = Math.max(0, here.indexOf(playerId))
+        const p = spotOf(slot)
+        const keepOff = buildingKeepOff(sq)
+        if (!keepOff)
+            return p
+        // The pieces on the square move away from the building together,
+        // as far as the one that needs it most must, as it faces: the
+        // building stays where it is.
+        const alongU = Math.abs(ax * keepOff.ux + ay * keepOff.uy)
+        const acrossU = Math.abs(cx * keepOff.ux + cy * keepOff.uy)
+        let shift = 0
+        for (let i = 0; i < k; ++i) {
+            const q = spotOf(i)
+            const size = pieceSize(here[i])
+            const need = keepOff.clear + alongU * size.along + acrossU * size.across
+            const d = (q.x - keepOff.x) * keepOff.ux + (q.y - keepOff.y) * keepOff.uy
+            shift = Math.max(shift, need - d)
+        }
+        return Qt.point(p.x + keepOff.ux * shift, p.y + keepOff.uy * shift)
     }
 
     // Where a building stands on plot `sq` (a square of squareData), and its
