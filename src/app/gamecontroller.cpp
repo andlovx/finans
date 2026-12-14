@@ -668,6 +668,11 @@ void GameController::onEvent(const QJsonObject &ev)
         emit cardDrawn(player, deck,
                        ev.value(sv ? QStringLiteral("titleSv") : QStringLiteral("titleEn")).toString(),
                        ev.value(sv ? QStringLiteral("textSv") : QStringLiteral("textEn")).toString());
+    } else if (type == QLatin1StringView("bondDraw")) {
+        emit bondDrawn(ev.value(QStringLiteral("kind")).toString(), toVariantList(ev.value(QStringLiteral("dice")).toArray()),
+                       toVariantList(ev.value(QStringLiteral("numbers")).toArray()),
+                       toVariantList(ev.value(QStringLiteral("prizes")).toArray()),
+                       toVariantList(ev.value(QStringLiteral("winners")).toArray()));
     }
     const QString line = describeEvent(ev);
     if (!line.isEmpty())
@@ -1257,6 +1262,17 @@ QVariantMap GameController::choice() const
         text = tr("%1 bids %2 for your site permit %3.").arg(buyer, price, permit);
         option(QStringLiteral("sell"), tr("Sell for %1").arg(price));
         option(QStringLiteral("refuse"), tr("Keep it"));
+    } else if (c.kind == QLatin1StringView("drawBond")) {
+        const bool great = d.value(QStringLiteral("draw")).toString() == QLatin1StringView("great");
+        title = great ? tr("The great bond draw") : tr("The small bond draw");
+        text = tr("Before the bank throws the dice you may buy one bond, for %1. The sum of the dice wins the "
+                  "top prize, the higher die the second and the lower die the third. Which number?").arg(price);
+        // Many options in a grid: the numbers alone.
+        for (const QString &o : c.options) {
+            if (const BondType *b = m_securities.bond(o))
+                option(o, QString::number(b->number));
+        }
+        option(QStringLiteral("skip"), tr("No bond"));
     } else if (c.kind == QLatin1StringView("buyBond")) {
         title = tr("Good times on square 60");
         text = tr("Every player may buy a bond. Buy one for %1?").arg(price);

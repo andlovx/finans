@@ -171,6 +171,7 @@ private:
     bool startCardAuction(Player &seller, const QString &card);
     void startAuction(Player &p);
     void finishAuction();
+    void bondDraw(Player &p, const QList<Money> &prizes, const QString &kind, bool mayBuy);
     void runBondDraw(const QList<Money> &prizes, const QString &kind);
     void payGratuity(Player &p);
     void payBankDividends(Player &p, const QList<int> &exceptPercents = {}, bool returnFreeShare = true);

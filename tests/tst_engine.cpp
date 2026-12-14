@@ -488,11 +488,33 @@ private slots:
         s.players[1].bonds = {QStringLiteral("bond-3")};
         QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
         QCOMPARE(e->state().players[0].position, 59);
+        // Rule t: first the player may buy a bond; the draw waits.
+        QVERIFY(e->state().phase == Phase::AwaitChoice);
+        QCOMPARE(e->state().choices.first().kind, QStringLiteral("drawBond"));
+        QCOMPARE(e->state().players[0].cash, Money(13750));
+        QVERIFY(e->apply(choose(0, QStringLiteral("skip"))).ok);
         QCOMPARE(e->state().players[0].cash, Money(13750 + 10000));
         QCOMPARE(e->state().players[0].bonds, QStringList{QStringLiteral("bond-5")});
         QCOMPARE(e->state().players[1].cash, Money(13750 + 3000));
         QVERIFY(e->state().players[1].bonds.isEmpty());
-        QVERIFY(e->state().bondPurchase);
+        QVERIFY(!e->state().bondPurchase); // the bond was offered before the draw
+    }
+
+    void aBondBoughtBeforeTheDrawCanWin()
+    {
+        // 55 -> 59; Anna buys no. 7, then the banker throws 4 + 3.
+        auto e = makeEngine({{2, 2}, {4, 3}});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.players[0].position = 55;
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        const QStringList options = e->state().choices.first().options;
+        QVERIFY(options.contains(QStringLiteral("bond-7")));
+        QVERIFY(!options.contains(QStringLiteral("bond-1"))); // the free bond is not sold
+        QVERIFY(e->apply(choose(0, QStringLiteral("bond-7"))).ok);
+        QCOMPARE(e->state().players[0].cash, Money(13750 - 50 + 10000));
+        QVERIFY(e->state().players[0].bonds.isEmpty()); // a winning bond goes back to the bank
+        QVERIFY(e->state().phase == Phase::AwaitEndTurn);
     }
 
     void equalDiceGiveTheLowestPrizeToTheNumberBelow()
@@ -504,6 +526,7 @@ private slots:
         s.players[0].position = 55;
         s.players[1].bonds = {QStringLiteral("bond-12")};
         QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->apply(choose(0, QStringLiteral("skip"))).ok);
         QCOMPARE(e->state().players[1].cash, Money(13750 + 3000));
     }
 
@@ -689,6 +712,7 @@ private slots:
         place(*e, 1, 55);
         QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
         QCOMPARE(e->state().players[1].position, 59);
+        QVERIFY(e->apply(choose(1, QStringLiteral("skip"))).ok);
         QCOMPARE(e->state().players[0].cash, Money(13750));
         QCOMPARE(e->state().players[0].bonds, QStringList{QStringLiteral("bond-2")});
     }

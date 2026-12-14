@@ -97,7 +97,7 @@ Page {
             anchors.fill: parent
             anchors.rightMargin: screen.boardRoom
             diceRolling: sidePanel.compact ? compactPanel.dice.busy : sidePanel.dice.busy
-            dimmed: cardPopup.visible || sidePanel.assetsShown || GameController.phase === "gameOver"
+            dimmed: cardPopup.visible || drawPopup.visible || sidePanel.assetsShown || GameController.phase === "gameOver"
 
             // The small side panel, over the board's top right corner.
             CompactPanel {
@@ -391,11 +391,22 @@ Page {
         id: cardPopup
         onClosed: boardView.stepDone("card")
     }
+    // A bond draw, in its turn likewise.
+    BondDrawPopup {
+        id: drawPopup
+        onClosed: boardView.stepDone("draw")
+    }
     Connections {
         target: boardView
         function onCardShown(deck, title, text, who) { cardPopup.showCard(deck, title, text, who) }
-        // More to show: a card already read for a while makes way.
-        function onWaitingChanged() { if (boardView.waiting > 0) cardPopup.hurry() }
+        function onDrawShown(draw) { drawPopup.showDraw(draw) }
+        // More to show: a card or draw already seen for a while makes way.
+        function onWaitingChanged() {
+            if (boardView.waiting > 0) {
+                cardPopup.hurry()
+                drawPopup.hurry()
+            }
+        }
     }
 
     ConfirmDialog {

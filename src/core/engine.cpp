@@ -127,7 +127,9 @@ QList<Command> GameEngine::legalCommands(PlayerId who) const
             if (((c.kind == QLatin1StringView("buyTicket") || c.kind == QLatin1StringView("buyBond")) && option == kBuy
                  && cash < c.data.value(QStringLiteral("price")).toInteger())
                 || (c.kind == QLatin1StringView("bail") && option == QLatin1StringView("pay")
-                    && cash < c.data.value(QStringLiteral("bail")).toInteger()))
+                    && cash < c.data.value(QStringLiteral("bail")).toInteger())
+                || (c.kind == QLatin1StringView("drawBond") && option != QLatin1StringView("skip")
+                    && cash < c.data.value(QStringLiteral("price")).toInteger()))
                 continue;
             add(CommandType::Choose, {{QStringLiteral("option"), option}});
         }
@@ -610,6 +612,9 @@ GameEngine::Result GameEngine::choose(const Command &cmd)
     if (c.kind == QLatin1StringView("bail") && option == QLatin1StringView("pay")
         && chooser->cash < c.data.value(QStringLiteral("bail")).toInteger())
         return Result::fail(QStringLiteral("Not enough cash"));
+    if (c.kind == QLatin1StringView("drawBond") && option != QLatin1StringView("skip")
+        && chooser->cash < c.data.value(QStringLiteral("price")).toInteger())
+        return Result::fail(QStringLiteral("Not enough cash"));
 
     m_state.choices.removeFirst();
     emitEvent(QStringLiteral("choiceMade"),
@@ -703,6 +708,22 @@ void GameEngine::resolveChoice(const Choice &c, const QString &option)
                    {QStringLiteral("permit"), permit}, {QStringLiteral("price"), price}});
     } else if (c.kind == QLatin1StringView("joinCartel")) {
         answerCartel(p->id, option == QLatin1StringView("join"));
+    } else if (c.kind == QLatin1StringView("drawBond")) {
+        // Rule t: the bond chosen (by its number), then the draw.
+        if (option != QLatin1StringView("skip")) {
+            for (const BondType &bt : m_securities.bonds) {
+                if (bt.id != option || bt.free || securityHeld(bt.id) || p->cash < bt.face)
+                    continue;
+                p->cash -= bt.face;
+                p->bonds.append(bt.id);
+                emitEvent(QStringLiteral("bondBought"),
+                          {{QStringLiteral("player"), p->id}, {QStringLiteral("bond"), bt.id}, {QStringLiteral("price"), bt.face}});
+            }
+        }
+        QList<Money> prizes;
+        for (const QJsonValue &v : d.value(QStringLiteral("prizes")).toArray())
+            prizes.append(v.toInteger());
+        runBondDraw(prizes, d.value(QStringLiteral("draw")).toString());
     } else if (c.kind == QLatin1StringView("buyBond")) {
         if (option != kBuy)
             return;
@@ -969,10 +990,8 @@ void GameEngine::resolveLanding(Player &p, int depth)
             startAuction(p);
         break;
     case SquareType::SmallBondDraw:
-        // Rule t: the small draw, then the player may buy a bond.
-        runBondDraw(m_rules.smallDrawPrizes, QStringLiteral("small"));
-        if (isCurrent)
-            m_state.bondPurchase = true;
+        // Rule t: the small draw; the player may buy a bond first.
+        bondDraw(p, m_rules.smallDrawPrizes, QStringLiteral("small"), isCurrent);
         break;
     case SquareType::BankDay:
         bankDay(p);
@@ -1341,13 +1360,12 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
     } else if (is("skipTurns")) {
         p.skipTurns += e.value(QStringLiteral("turns")).toInt(1);
     } else if (is("bondDraw")) {
-        // Rule t: the great draw; the player who took the card may buy a bond.
+        // Rule t: the great draw; the player who took the card may buy a
+        // bond first.
         QList<Money> prizes;
         for (const QJsonValue &v : e.value(QStringLiteral("prizes")).toArray())
             prizes.append(v.toInteger());
-        runBondDraw(prizes, QStringLiteral("great"));
-        if (isCurrent && e.value(QStringLiteral("mayBuyBond")).toBool(true))
-            m_state.bondPurchase = true;
+        bondDraw(p, prizes, QStringLiteral("great"), isCurrent && e.value(QStringLiteral("mayBuyBond")).toBool(true));
     } else if (is("stockPrices") || is("goodTimes") || is("badTimes") || is("buildStop") || is("buyStop")) {
         // Headlines that lie face up: see headlineEffect().
     } else if (is("payShareOfCash")) {
@@ -1765,6 +1783,36 @@ void GameEngine::payDividendToOthers(Player &p, int stockPercent, int percent)
     }
 }
 
+void GameEngine::bondDraw(Player &p, const QList<Money> &prizes, const QString &kind, bool mayBuy)
+{
+    // Rule t: "in both cases the player may buy a bond". The rule does not
+    // say when; it is bought before the dice are thrown, so that it takes
+    // part in the draw. The player picks it by number, among those the bank
+    // has and the player can pay for.
+    Choice c;
+    c.kind = QStringLiteral("drawBond");
+    c.player = p.id;
+    Money price = 0;
+    if (mayBuy && !cartelMemberOnly(p)) {
+        for (const BondType &bt : m_securities.bonds) {
+            if (bt.free || securityHeld(bt.id) || p.cash < bt.face)
+                continue;
+            c.options.append(bt.id);
+            price = qMax(price, bt.face);
+        }
+    }
+    if (c.options.isEmpty()) {
+        runBondDraw(prizes, kind);
+        return;
+    }
+    c.options.append(QStringLiteral("skip"));
+    QJsonArray prizeList;
+    for (const Money m : prizes)
+        prizeList.append(m);
+    c.data = {{QStringLiteral("draw"), kind}, {QStringLiteral("prizes"), prizeList}, {QStringLiteral("price"), price}};
+    pushChoice(c);
+}
+
 void GameEngine::runBondDraw(const QList<Money> &prizes, const QString &kind)
 {
     // Rule t: the sum of the dice wins the top prize, the higher die the
@@ -1778,8 +1826,25 @@ void GameEngine::runBondDraw(const QList<Money> &prizes, const QString &kind)
     if (a == b)
         low = a == 1 ? 12 : a - 1;
     const QList<int> numbers{a + b, high, low};
+    // Who holds the winning bonds, for the screens to show with the draw.
+    QJsonArray prizeList;
+    QJsonArray winners;
+    for (int i = 0; i < numbers.size() && i < prizes.size(); ++i) {
+        prizeList.append(prizes.at(i));
+        PlayerId holderId = NoPlayer;
+        for (const BondType &bt : m_securities.bonds) {
+            if (bt.number != numbers.at(i))
+                continue;
+            for (const Player &holder : m_state.players) {
+                if (!holder.bankrupt && holder.bonds.contains(bt.id))
+                    holderId = holder.id;
+            }
+        }
+        winners.append(holderId);
+    }
     emitEvent(QStringLiteral("bondDraw"),
-              {{QStringLiteral("kind"), kind}, {QStringLiteral("dice"), toJsonArray(dice)}, {QStringLiteral("numbers"), toJsonArray(numbers)}});
+              {{QStringLiteral("kind"), kind}, {QStringLiteral("dice"), toJsonArray(dice)}, {QStringLiteral("numbers"), toJsonArray(numbers)},
+               {QStringLiteral("prizes"), prizeList}, {QStringLiteral("winners"), winners}});
     for (int i = 0; i < numbers.size() && i < prizes.size(); ++i) {
         for (const BondType &bt : m_securities.bonds) {
             if (bt.number != numbers.at(i))

@@ -1,0 +1,101 @@
+// SPDX-FileCopyrightText: 2026 The Finans contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Finans
+
+// A bond draw (rule t), in its turn on the board like a drawn card: the
+// bank's two dice roll, then the three winning numbers, their prizes and
+// who holds each. Closes by itself after a while, or when clicked away.
+FinansDialog {
+    id: popup
+    property var draw: ({})
+    readonly property var rows: {
+        const r = []
+        const n = draw.numbers || []
+        for (let i = 0; i < n.length; ++i)
+            r.push({ number: n[i], prize: (draw.prizes || [])[i] || 0, winner: (draw.winners || [])[i] })
+        return r
+    }
+
+    function showDraw(d) {
+        draw = d
+        open()
+        dice.roll(d.dice || [1, 1])
+        shownAt = Date.now()
+        closeTimer.interval = 7000
+        closeTimer.restart()
+    }
+    // Something else waits to be shown: close soon, once read for a moment.
+    property double shownAt: 0
+    function hurry() {
+        if (!visible)
+            return
+        closeTimer.interval = Math.max(1, 3000 - (Date.now() - shownAt))
+        closeTimer.restart()
+    }
+    Timer { id: closeTimer; interval: 7000; onTriggered: popup.close() }
+
+    modal: false
+    closable: true
+    closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
+    width: 380
+    title: draw.kind === "great" ? qsTr("The great bond draw") : qsTr("The small bond draw")
+    subtitle: qsTr("The bank throws the dice")
+
+    DiceView {
+        id: dice
+        Layout.alignment: Qt.AlignHCenter
+        Layout.topMargin: 4
+        Layout.bottomMargin: 10
+        dieSize: 44
+    }
+
+    // The winners, once the dice have stopped.
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 6
+        opacity: dice.rolling ? 0 : 1
+        Behavior on opacity { NumberAnimation { duration: 250 } }
+        Repeater {
+            model: popup.rows
+            RowLayout {
+                id: row
+                required property var modelData
+                readonly property var holder: modelData.winner !== undefined && modelData.winner >= 0
+                                              ? GameController.players[modelData.winner] : undefined
+                Layout.fillWidth: true
+                spacing: 10
+                Text {
+                    Layout.preferredWidth: 90
+                    text: GameController.formatMoney(row.modelData.prize)
+                    color: Theme.surfaceText
+                    font.pixelSize: 15
+                    font.bold: true
+                }
+                Text {
+                    Layout.preferredWidth: 60
+                    text: qsTr("No. %1").arg(row.modelData.number)
+                    color: Theme.surfaceText
+                    font.pixelSize: 15
+                }
+                Rectangle {
+                    visible: row.holder !== undefined
+                    implicitWidth: 10
+                    implicitHeight: 10
+                    radius: 5
+                    color: row.holder && row.holder.color ? row.holder.color : Theme.surfaceBorder
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: row.holder ? row.holder.name : qsTr("No one holds it")
+                    color: row.holder ? Theme.surfaceText : Theme.surfaceTextDim
+                    font.pixelSize: 15
+                    elide: Text.ElideRight
+                }
+            }
+        }
+    }
+}

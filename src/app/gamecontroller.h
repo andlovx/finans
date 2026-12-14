@@ -243,6 +243,10 @@ signals:
     void playerMoved(int playerId, const QVariantList &path, const QString &reason);
     void diceRolled(int playerId, const QVariantList &dice);
     void cardDrawn(int playerId, const QString &deck, const QString &title, const QString &text);
+    // A bond draw (rule t): "great" or "small", the dice, the three winning
+    // numbers, their prizes and who holds each (-1: no one).
+    void bondDrawn(const QString &kind, const QVariantList &dice, const QVariantList &numbers,
+                   const QVariantList &prizes, const QVariantList &winners);
     void notify(const QString &text);
 
 private:

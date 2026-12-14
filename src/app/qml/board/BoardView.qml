@@ -460,6 +460,9 @@ Item {
     // Nothing left to show: choices and the next throw may follow.
     readonly property bool settled: timeline.length === 0 && telling === "" && !diceRolling && !anyMoving
     signal cardShown(string deck, string title, string text, string who)
+    // A bond draw: {kind, dice, numbers, prizes, winners}; shown by whoever
+    // listens, who calls stepDone("draw") when it has been seen.
+    signal drawShown(var draw)
 
     function tell(step) {
         timeline = timeline.concat([step])
@@ -478,6 +481,11 @@ Item {
             if (step.kind === "card") {
                 telling = "card"
                 cardShown(step.deck, step.title, step.text, step.who)
+                return
+            }
+            if (step.kind === "draw") {
+                telling = "draw"
+                drawShown(step.draw)
                 return
             }
             const m = markerFor(step.playerId)
@@ -509,6 +517,9 @@ Item {
             // A throw walks square by square; a square, card or ticket that
             // sends the player elsewhere moves the marker there in one go.
             view.tell({kind: "move", playerId: playerId, squares: reason === "dice" ? path : path.slice(-1)})
+        }
+        function onBondDrawn(kind, dice, numbers, prizes, winners) {
+            view.tell({kind: "draw", draw: {kind: kind, dice: dice, numbers: numbers, prizes: prizes, winners: winners}})
         }
         function onCardDrawn(playerId, deck, title, text) {
             const p = GameController.players[playerId]

@@ -14,6 +14,10 @@ FinansDialog {
     readonly property var c: GameController.choice
     readonly property var p: c.player !== undefined ? (GameController.players[c.player] || ({})) : ({})
     readonly property var options: c.options || []
+    // In a grid, declining ("skip") gets a button of its own below it.
+    readonly property bool grid: options.length > 4
+    readonly property var gridOptions: grid ? options.filter(o => o.id !== "skip") : options
+    readonly property var skipOption: grid ? options.find(o => o.id === "skip") : undefined
 
     // Shown once the board has shown what led to it.
     property bool ready: true
@@ -39,20 +43,29 @@ FinansDialog {
     // Many short options (1–10 steps) in a grid, few long ones in a column.
     GridLayout {
         Layout.fillWidth: true
-        columns: popup.options.length > 4 ? 5 : 1
+        columns: popup.grid ? 5 : 1
         rowSpacing: 6
         columnSpacing: 6
         Repeater {
-            model: popup.options
+            model: popup.gridOptions
             FinansButton {
                 required property var modelData
                 required property int index
                 Layout.fillWidth: true
+                Layout.preferredWidth: 1 // equal columns
                 text: modelData.label
                 // The first option is the one that does something.
-                tint: index === 0 || popup.options.length > 4 ? Theme.arrowGreen : "#56606f"
+                tint: index === 0 || popup.grid ? Theme.arrowGreen : "#56606f"
                 onClicked: GameController.choose(modelData.id)
             }
         }
+    }
+    FinansButton {
+        Layout.fillWidth: true
+        Layout.topMargin: 6
+        visible: popup.skipOption !== undefined
+        text: popup.skipOption ? popup.skipOption.label : ""
+        tint: "#56606f"
+        onClicked: GameController.choose("skip")
     }
 }

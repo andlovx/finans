@@ -56,7 +56,21 @@ std::optional<Command> BasicAi::decide(const GameState &state, const Board &boar
             option = pick("sell", "refuse", price >= 3000);
         else if (c.kind == QLatin1StringView("buyBond"))
             option = pick("buy", "skip", me->cash - price >= m_reserve);
-        else if (c.kind == QLatin1StringView("bail"))
+        else if (c.kind == QLatin1StringView("drawBond")) {
+            // Before a draw: the number most likely to win, 7 the likeliest
+            // sum of two dice, if the reserve allows.
+            option = QStringLiteral("skip");
+            if (me->cash - price >= m_reserve) {
+                int best = 99;
+                for (const QString &o : c.options) {
+                    const int n = o.section(QLatin1Char('-'), 1).toInt();
+                    if (n > 0 && qAbs(n - 7) < best) {
+                        best = qAbs(n - 7);
+                        option = o;
+                    }
+                }
+            }
+        } else if (c.kind == QLatin1StringView("bail"))
             option = pick("pay", "prison", me->cash - c.data.value(QStringLiteral("bail")).toInteger() >= m_reserve);
         else if (c.kind == QLatin1StringView("harbourStep"))
             option = QStringLiteral("plus");
