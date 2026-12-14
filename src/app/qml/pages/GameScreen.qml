@@ -132,10 +132,10 @@ Page {
                     id: gameMenu
                     y: menuButton.height + 4
 
-                    // What the camera and the board look like.
-                    SectionLabel { text: qsTr("View") }
+                    // How the board is looked at: changed while playing.
+                    SectionLabel { text: qsTr("Camera") }
                     DarkMenu {
-                        title: qsTr("Camera: %1").arg(screen.modeName(boardView.mode))
+                        title: qsTr("Mode: %1").arg(screen.modeName(boardView.mode))
                         // Items are written out: a Repeater inside a Menu re-creates its
                         // items in the wrong place when the language changes.
                         ViewMenuItem { mode: "overview"; text: screen.modeName(mode); key: "1" }
@@ -173,6 +173,9 @@ Page {
                             onTriggered: boardView.turnBack()
                         }
                     }
+                    // How things are drawn and said: set once, mostly.
+                    MenuSeparator {}
+                    SectionLabel { text: qsTr("Appearance") }
                     KeyMenuItem {
                         text: qsTr("3D board")
                         key: "B"
@@ -191,10 +194,23 @@ Page {
                         checked: boardView.glossyPieces
                         onTriggered: boardView.glossyPieces = checked
                     }
+                    DarkMenu {
+                        // The language's own name, so it can be found in either.
+                        title: qsTr("Language: %1").arg(GameController.language === "sv" ? "Svenska" : "English")
+                        LanguageMenuItem { language: "sv"; text: "Svenska" }
+                        LanguageMenuItem { language: "en"; text: "English" }
+                    }
 
                     // Where things go in the window.
                     MenuSeparator {}
                     SectionLabel { text: qsTr("Window") }
+                    KeyMenuItem {
+                        text: qsTr("Full screen")
+                        key: "F11"
+                        checkable: true
+                        checked: screen.ApplicationWindow.window ? screen.ApplicationWindow.window.fullScreen : false
+                        onTriggered: screen.ApplicationWindow.window.setFullScreen(checked)
+                    }
                     KeyMenuItem {
                         text: qsTr("Narrow side panel")
                         key: "P"
@@ -209,13 +225,6 @@ Page {
                         checked: screen.docked
                         onTriggered: screen.docked = checked
                     }
-                    KeyMenuItem {
-                        text: qsTr("Full screen")
-                        key: "F11"
-                        checkable: true
-                        checked: screen.ApplicationWindow.window ? screen.ApplicationWindow.window.fullScreen : false
-                        onTriggered: screen.ApplicationWindow.window.setFullScreen(checked)
-                    }
 
                     MenuSeparator {}
                     KeyMenuItem {
@@ -223,13 +232,6 @@ Page {
                         key: "F1"
                         onTriggered: screen.ApplicationWindow.window.toggleRules()
                     }
-                    DarkMenu {
-                        // The language's own name, so it can be found in either.
-                        title: qsTr("Language: %1").arg(GameController.language === "sv" ? "Svenska" : "English")
-                        LanguageMenuItem { language: "sv"; text: "Svenska" }
-                        LanguageMenuItem { language: "en"; text: "English" }
-                    }
-
                     MenuSeparator {}
                     KeyMenuItem {
                         text: qsTr("Leave game…")
