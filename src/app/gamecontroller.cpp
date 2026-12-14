@@ -6,6 +6,7 @@
 #include "ai/levels.h"
 #include "core/money.h"
 #include "core/protocol.h"
+#include "core/rules.h"
 
 #include <QColor>
 #include <QCoreApplication>
@@ -1425,6 +1426,24 @@ QVariantMap GameController::square(int number) const
         {QStringLiteral("anchorX"), g.anchor.x()},
         {QStringLiteral("anchorY"), g.anchor.y()},
     };
+}
+
+int GameController::shareDiscount(int square, int playerId) const
+{
+    const Player *p = m_state.findPlayer(playerId);
+    if (!p)
+        return 0;
+    // As the engine's purse(): a cartel member's shares are the director's.
+    if (m_state.cartel.has(p->id) && m_state.cartel.director != p->id) {
+        if (const Player *d = m_state.findPlayer(m_state.cartel.director))
+            p = d;
+    }
+    int shares = 0;
+    for (const QString &id : p->stocks) {
+        const StockType *st = m_securities.stock(id);
+        shares += st && st->squares.contains(square) ? 1 : 0;
+    }
+    return qMin(100, shares * Rules{}.shareDiscountPercent);
 }
 
 QVariantList GameController::squares() const

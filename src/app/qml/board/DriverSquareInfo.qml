@@ -7,7 +7,7 @@ import Finans
 
 // In the driver's seat (BoardView's "driver" mode), a card at the top of the
 // view about the square the vehicle has stopped on: what it is, its price,
-// rent, owner and building. It goes when the vehicle drives on or the card is
+// rent (less what the driver's shares in it take off), owner and building. It goes when the vehicle drives on or the card is
 // closed. In the dialog style (see "Dialogs" in docs/DEVELOPMENT.md).
 Item {
     id: info
@@ -77,6 +77,14 @@ Item {
         readonly property var owner: n > 0 ? info.ownerOf(n) : undefined
         readonly property bool built: n > 0 && GameController.buildings[n] !== undefined && !!sq.building
         readonly property bool mortgaged: n > 0 && GameController.mortgages[n] !== undefined
+        // Rule s: what the driver's shares in the plot take off the rent
+        // with a building, in percent; not on the driver's own plot.
+        readonly property int discount: {
+            if (n <= 0 || !info.rider || !(sq.rentBuilt > 0) || GameController.players.length === 0
+                || GameController.owners[n] === info.rider.playerId)
+                return 0
+            return GameController.shareDiscount(n, info.rider.playerId)
+        }
         accent: Theme.surfaceBorder
         anchors.horizontalCenter: parent.horizontalCenter
         y: 16
@@ -163,6 +171,13 @@ Item {
             Text {
                 visible: card.sq.rentBuilt > 0 && text.length > 0
                 text: info.rentText(card.sq.building, card.sq.rentBuilt || 0)
+                color: card.built ? Theme.surfaceText : Theme.surfaceTextDim
+                font.pixelSize: 14
+            }
+            Text {
+                visible: card.discount > 0
+                text: qsTr("Share discount −%1 %: %2").arg(card.discount)
+                      .arg(GameController.formatMoney(Math.floor((card.sq.rentBuilt || 0) * (100 - card.discount) / 100)))
                 color: card.built ? Theme.surfaceText : Theme.surfaceTextDim
                 font.pixelSize: 14
             }

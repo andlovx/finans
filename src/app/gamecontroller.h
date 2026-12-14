@@ -199,6 +199,10 @@ public:
     Q_INVOKABLE QString formatMoney(double amount) const;
     Q_INVOKABLE QVariantList banknotes(double amount) const;
     Q_INVOKABLE QVariantMap square(int number) const;
+    // Rule s: the percent off the rent with a building on `square` that
+    // `playerId` gets for the shares in it they own (a cartel member: the
+    // director's).
+    Q_INVOKABLE int shareDiscount(int square, int playerId) const;
     Q_INVOKABLE QVariantMap player(int id) const;
     // Everything a player owns: plots (with houses), shares and bonds grouped by
     // type, site permits, cash, bank deposit and value totals.
