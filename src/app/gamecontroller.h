@@ -265,6 +265,10 @@ private:
     void sendAs(finans::PlayerId id, finans::CommandType type, const QJsonObject &args = {});
     QString bondName(const QString &id) const;
     enum class BuildingPhrase { With, On, Rent };
+    // What the owner of `square` earns from it now: the rent, with the
+    // building if one stands there, or a traffic place's ticket or an
+    // amusement place's entrance; empty if nothing.
+    QString incomeText(int square) const;
     QString buildingPhrase(const QString &building, BuildingPhrase phrase, const QString &arg = {}) const;
     QString stockName(const QString &id) const;
     // The deed that applies to a square: Koncernen's for 41–43 while it is owned.

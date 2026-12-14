@@ -1146,11 +1146,31 @@ QVariantList GameController::loans() const
             {QStringLiteral("kind"), o.kind},
             {QStringLiteral("square"), o.square},
             {QStringLiteral("name"), squareName(o.square)},
+            {QStringLiteral("income"), incomeText(o.square)},
             {QStringLiteral("price"), static_cast<double>(o.price)},
             {QStringLiteral("affordable"), o.kind == QLatin1StringView("mortgage") || cash >= o.price},
         });
     }
     return l;
+}
+
+QString GameController::incomeText(int square) const
+{
+    const Deed *d = m_deeds.forSquare(square);
+    if (!d)
+        return {};
+    if (d->rent) {
+        const bool built = m_state.buildings.value(square, 0) > 0;
+        if (built && d->rent->built && !d->building.isEmpty())
+            return buildingPhrase(d->building, BuildingPhrase::Rent, finans::formatMoney(*d->rent->built));
+        if (d->rent->plain)
+            return tr("Rent %1").arg(finans::formatMoney(*d->rent->plain));
+    }
+    if (d->ticket && d->ticket->built)
+        return tr("Ticket %1").arg(finans::formatMoney(*d->ticket->built));
+    if (d->entrance && d->entrance->built)
+        return tr("Entrance %1").arg(finans::formatMoney(*d->entrance->built));
+    return {};
 }
 
 QVariantList GameController::sales() const
@@ -1163,6 +1183,7 @@ QVariantList GameController::sales() const
             {QStringLiteral("square"), o.square},
             {QStringLiteral("stock"), o.stock},
             {QStringLiteral("name"), stock ? stockName(o.stock) : squareName(o.square)},
+            {QStringLiteral("income"), stock ? QString() : incomeText(o.square)},
             {QStringLiteral("price"), static_cast<double>(o.price)},
             {QStringLiteral("affordable"), true},
         });

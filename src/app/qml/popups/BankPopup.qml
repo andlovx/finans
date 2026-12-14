@@ -198,7 +198,8 @@ FinansDialog {
                     required property var modelData
                     number: modelData.square
                     name: modelData.name
-                    detail: qsTr("No rent while mortgaged")
+                    // What the plot earns, and that a loan stops it.
+                    detail: [modelData.income, qsTr("No rent while mortgaged")].filter(t => t).join(" · ")
                     price: modelData.price
                     action: qsTr("Borrow")
                     onTriggered: GameController.mortgage(modelData.square)
@@ -212,6 +213,7 @@ FinansDialog {
                     required property var modelData
                     number: modelData.square
                     name: modelData.name
+                    detail: modelData.income || ""
                     price: modelData.price
                     enabled: modelData.affordable
                     action: qsTr("Repay")
@@ -231,7 +233,9 @@ FinansDialog {
                     required property var modelData
                     number: modelData.square
                     name: modelData.name
-                    detail: modelData.kind === "sellPlot" ? qsTr("Any loan is repaid from the price") : ""
+                    // What is given up, and what happens to a loan.
+                    detail: [modelData.income, modelData.kind === "sellPlot" ? qsTr("Any loan is repaid from the price") : ""]
+                            .filter(t => t).join(" · ")
                     price: modelData.price
                     action: qsTr("Sell")
                     onTriggered: modelData.kind === "sellStock" ? GameController.sellStock(modelData.stock)
