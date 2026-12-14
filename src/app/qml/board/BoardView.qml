@@ -71,6 +71,8 @@ Item {
     }
     // The walkers (PieceWalker), one per player, which the board shown
     // draws the pieces at.
+    // How much of the bottom edge something lies over (the status bar).
+    property real bottomInset: 0
     readonly property int walkerCount: walkers.count
     function walkerAt(i) {
         return walkers.itemAt(i)
@@ -775,6 +777,7 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 12
+        anchors.bottomMargin: 12 + view.bottomInset
         // The board shown's printed surface; on the 3D board, whose pieces
         // are not on it, the pieces as dots.
         boardItem: view.shownBoard ? view.shownBoard.surface : null

@@ -26,6 +26,7 @@ Page {
         // preview of the 3D board kept, off by default.)
         property bool flatBoard: false
         property bool driverCab: true
+        property bool statusBar: true
         // How far the board is turned (BoardView.boardRotation), 0-360.
         property real rotation: 0
         // The free camera (mode "free"): its centre in board units, and its
@@ -44,6 +45,7 @@ Page {
         boardView.tiltWanted = viewSettings.tilt
         sidePanel.compact = viewSettings.compactPanel
         screen.docked = viewSettings.dockedPanel
+        screen.statusShown = viewSettings.statusBar
         boardView.glossyPieces = viewSettings.glossyPieces
         boardView.board3DWanted = !viewSettings.flatBoard
         boardView.driverCab = viewSettings.driverCab
@@ -80,6 +82,7 @@ Page {
         target: screen
         enabled: screen.remember
         function onDockedChanged() { viewSettings.dockedPanel = screen.docked }
+        function onStatusShownChanged() { viewSettings.statusBar = screen.statusShown }
     }
 
     // Docked, the full side panel has a column of its own and the board
@@ -88,6 +91,10 @@ Page {
     readonly property real panelWidth: 340
     property real boardRoom: docked && !sidePanel.compact ? panelWidth : 0
     Behavior on boardRoom { NumberAnimation { duration: 250; easing.type: Easing.InOutCubic } }
+    // The status bar over the board's bottom edge, and how much of it shows.
+    property bool statusShown: true
+    property real statusRoom: statusShown ? statusBar.implicitHeight : 0
+    Behavior on statusRoom { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
 
     Item {
         anchors.fill: parent
@@ -96,6 +103,7 @@ Page {
             id: boardView
             anchors.fill: parent
             anchors.rightMargin: screen.boardRoom
+            bottomInset: screen.statusRoom
             diceRolling: sidePanel.compact ? compactPanel.dice.busy : sidePanel.dice.busy
             dimmed: cardPopup.visible || drawPopup.visible || sidePanel.assetsShown || GameController.phase === "gameOver"
 
@@ -252,6 +260,13 @@ Page {
                         onTriggered: sidePanel.compact = checked
                     }
                     KeyMenuItem {
+                        text: qsTr("Status bar")
+                        key: "S"
+                        checkable: true
+                        checked: screen.statusShown
+                        onTriggered: screen.statusShown = checked
+                    }
+                    KeyMenuItem {
                         text: qsTr("Dock side panel")
                         key: "D"
                         checkable: true
@@ -276,6 +291,21 @@ Page {
                     }
                 }
             }
+        }
+
+        StatusBar {
+            id: statusBar
+            anchors.left: parent.left
+            anchors.right: parent.right
+            // Clear of the side panel, also when it floats over the board.
+            anchors.rightMargin: screen.docked || sidePanel.compact ? screen.boardRoom : screen.panelWidth + 24
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: screen.statusRoom - implicitHeight
+            height: implicitHeight
+            z: 1
+            visible: screen.statusRoom > 0
+            hold: !boardView.settled
+            onHide: screen.statusShown = false
         }
 
         SidePanel {
@@ -368,6 +398,7 @@ Page {
     Shortcut { sequence: "6"; enabled: boardView.board3D; onActivated: boardView.setMode("driver") }
     Shortcut { sequence: "P"; onActivated: sidePanel.compact = !sidePanel.compact }
     Shortcut { sequence: "D"; onActivated: screen.docked = !screen.docked }
+    Shortcut { sequence: "S"; onActivated: screen.statusShown = !screen.statusShown }
     Shortcut { sequence: "C"; onActivated: boardView.driverCab = !boardView.driverCab }
     Shortcut { sequence: "G"; onActivated: boardView.glossyPieces = !boardView.glossyPieces }
     Shortcut {

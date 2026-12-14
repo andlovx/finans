@@ -675,16 +675,25 @@ void GameController::onEvent(const QJsonObject &ev)
                        toVariantList(ev.value(QStringLiteral("winners")).toArray()));
     }
     const QString line = describeEvent(ev);
-    if (!line.isEmpty())
-        appendLog(line);
+    if (line.isEmpty())
+        return;
+    // What every turn has, or what shows elsewhere as it happens: not for
+    // the status bar.
+    static const QStringList routine = {
+        QStringLiteral("turnStarted"), QStringLiteral("diceRolled"), QStringLiteral("moved"),
+        QStringLiteral("buyOffered"), QStringLiteral("bidPlaced"), QStringLiteral("choiceOffered"),
+    };
+    appendLog(line, !routine.contains(type));
 }
 
-void GameController::appendLog(const QString &line)
+void GameController::appendLog(const QString &line, bool forStatus)
 {
     m_log.prepend(line);
     while (m_log.size() > 200)
         m_log.removeLast();
     emit logChanged();
+    if (forStatus)
+        emit logAppended(line);
 }
 
 QString GameController::playerName(int id) const

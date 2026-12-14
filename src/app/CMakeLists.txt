@@ -62,6 +62,7 @@ qt_add_qml_module(finans
         qml/board/art/Zigzag.qml
         qml/panel/SidePanel.qml
         qml/panel/MessagesPanel.qml
+        qml/panel/StatusBar.qml
         qml/panel/DiceView.qml
         qml/panel/CompactPanel.qml
         qml/popups/CardPopup.qml

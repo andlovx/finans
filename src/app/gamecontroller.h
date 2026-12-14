@@ -236,6 +236,9 @@ signals:
     void stateChanged();
     void playerCountChanged();
     void logChanged();
+    // One new line of the game's events worth the status bar (also added
+    // to log); routine ones, such as rolls and moves, are left out.
+    void logAppended(const QString &line);
     void chatChanged();
     void languageChanged();
 
@@ -290,7 +293,7 @@ private:
     void onLobby(const QJsonObject &lobby);
     void onState(const QJsonObject &state);
     void onEvent(const QJsonObject &event);
-    void appendLog(const QString &line);
+    void appendLog(const QString &line, bool forStatus = true);
     QString describeEvent(const QJsonObject &event) const;
     QString playerName(int id) const;
     QString reasonText(const QString &reason) const;
