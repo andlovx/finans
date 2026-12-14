@@ -33,7 +33,10 @@ Item {
     width: walker.width
     height: walker.height
     z: walker.active ? 10 : 5
-    opacity: walker.bankrupt ? 0.3 : 1
+    // A bankrupt player's piece leaves the board.
+    opacity: walker.bankrupt ? 0 : 1
+    visible: opacity > 0
+    Behavior on opacity { NumberAnimation { duration: 600 } }
 
     // Shadow on the board; shrinks as the piece lifts.
     Rectangle {

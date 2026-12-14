@@ -292,9 +292,11 @@ Item {
         const sq = squareData[squareNumber - 1]
         if (!sq)
             return Qt.point(500, 500)
+        // Bankrupt players' pieces have left the board.
         const here = []
         for (let i = 0; i < GameController.playerCount; ++i) {
-            if (i === playerId || (at && at[i] === squareNumber))
+            const gone = i !== playerId && GameController.players[i] && GameController.players[i].bankrupt === true
+            if (!gone && (i === playerId || (at && at[i] === squareNumber)))
                 here.push(i)
         }
         const k = here.length

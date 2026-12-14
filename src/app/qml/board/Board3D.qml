@@ -297,9 +297,11 @@ View3D {
             required property int index
             readonly property Item marker: scene.boardView.walkerCount > index ? scene.boardView.walkerAt(index) : null
             readonly property bool known: marker !== null && marker.markerId !== ""
-            // Not the piece ridden in: seen from inside.
-            visible: known && !(scene.boardView.driverView && marker === scene.boardView.rider)
-            opacity: known && marker.bankrupt ? 0.3 : 1
+            // Not the piece ridden in: seen from inside. A bankrupt
+            // player's piece leaves the board.
+            visible: known && !(scene.boardView.driverView && marker === scene.boardView.rider) && opacity > 0
+            opacity: known && marker.bankrupt ? 0 : 1
+            Behavior on opacity { NumberAnimation { duration: 600 } }
             position: known ? Qt.vector3d(marker.centerX * scene.fillX, 0, marker.centerY * scene.fillY)
                             : Qt.vector3d(0, 0, 0)
             scale: Qt.vector3d(0.5, 0.5, 0.5)
