@@ -10,6 +10,7 @@
 #include <QObject>
 
 #include <memory>
+#include <optional>
 
 namespace finans::ai {
 
@@ -29,8 +30,19 @@ public:
     // Extra delay per square moved, so clients can finish animating first.
     void setStepDelay(int ms) { m_stepMs = ms; }
 
+    // Stepping: each decided command waits (stepReady) until step() is
+    // called, so a game of computer players can be followed move by move.
+    void setStepping(bool on) { m_stepping = on; }
+    bool stepping() const { return m_stepping; }
+    // Carries out the command waiting, if any.
+    void step();
+
     // Re-evaluates whether an AI should act now.
     void poke();
+
+signals:
+    // A command decided and waiting for step() (stepping only).
+    void stepReady(const QJsonObject &command);
 
 private:
     void act();
@@ -43,6 +55,8 @@ private:
     int m_delayMs = 700;
     int m_stepMs = 250;
     int m_pendingSteps = 0;
+    bool m_stepping = false;
+    std::optional<Command> m_held; // decided, waiting for step()
 };
 
 } // namespace finans::ai

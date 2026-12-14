@@ -54,7 +54,7 @@ PlayerId AiDirector::nextActor() const
 
 void AiDirector::poke()
 {
-    if (m_scheduled || nextActor() == NoPlayer)
+    if (m_scheduled || m_held || nextActor() == NoPlayer)
         return;
     m_scheduled = true;
     const int delay = m_delayMs + m_pendingSteps * m_stepMs;
@@ -72,9 +72,29 @@ void AiDirector::act()
     const std::optional<Command> cmd = (*it)->decide(*m_engine, id);
     if (!cmd)
         return;
+    if (m_stepping) {
+        m_held = cmd;
+        emit stepReady(cmd->toJson());
+        return;
+    }
     const GameEngine::Result r = m_engine->apply(*cmd);
     if (!r.ok)
         qWarning("AI %d command rejected: %s", id, qPrintable(r.error));
+}
+
+void AiDirector::step()
+{
+    if (!m_held)
+        return;
+    const Command cmd = *m_held;
+    m_held.reset();
+    const GameEngine::Result r = m_engine->apply(cmd);
+    if (!r.ok) {
+        // Something else changed the game meanwhile (a person at the table):
+        // decide again.
+        qWarning("AI %d command rejected: %s", cmd.player, qPrintable(r.error));
+        poke();
+    }
 }
 
 } // namespace finans::ai

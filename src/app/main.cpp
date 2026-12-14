@@ -51,7 +51,10 @@ int main(int argc, char *argv[])
     QCommandLineOption renderOpt(QStringLiteral("render-markers"),
                                  QStringLiteral("Save pictures of the 3D pieces as PNG files in <dir> and quit (development aid)."),
                                  QStringLiteral("dir"));
-    parser.addOptions({demoOpt, shotOpt, delayOpt, logOpt, fullScreenOpt, renderOpt});
+    QCommandLineOption stepOpt(QStringLiteral("step"),
+                               QStringLiteral("Let computer players in games hosted here wait for Next (N) before each action, "
+                                              "to follow a game step by step (development aid)."));
+    parser.addOptions({demoOpt, shotOpt, delayOpt, logOpt, fullScreenOpt, renderOpt, stepOpt});
     parser.process(app);
 
     // Fusion looks the same on Linux, Windows and macOS.
@@ -86,6 +89,7 @@ int main(int argc, char *argv[])
     auto *controller = engine.singletonInstance<GameController *>("Finans", "GameController");
     controller->attachEngine(&engine);
     controller->setLogFile(parser.value(logOpt));
+    controller->setStepping(parser.isSet(stepOpt));
     // Screenshot runs take the language from the system (LC_ALL), not from last time.
     if (!parser.isSet(shotOpt))
         controller->rememberLanguage();

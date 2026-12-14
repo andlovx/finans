@@ -211,6 +211,11 @@ void GameController::startLocalGame(const QVariantList &seats, bool lan, int por
     if (lan)
         m_server->enableDiscovery(protocol::DiscoveryPort);
     m_serverPort = m_server->port();
+    m_server->setAiStepping(m_stepping);
+    connect(m_server.get(), &server::GameServer::aiStepReady, this, [this](const QJsonObject &cmd) {
+        m_nextStep = describeCommand(cmd);
+        emit nextStepChanged();
+    });
 
     for (const QVariant &v : seats) {
         const QVariantMap m = v.toMap();
@@ -283,10 +288,31 @@ void GameController::startGame()
         primary()->startGame();
 }
 
+void GameController::setStepping(bool on)
+{
+    if (m_stepping == on)
+        return;
+    m_stepping = on;
+    emit steppingChanged();
+}
+
+void GameController::step()
+{
+    if (!m_server || m_nextStep.isEmpty())
+        return;
+    m_nextStep.clear();
+    emit nextStepChanged();
+    m_server->stepAi();
+}
+
 void GameController::leaveGame()
 {
     m_clients.clear();
     m_server.reset();
+    if (!m_nextStep.isEmpty()) {
+        m_nextStep.clear();
+        emit nextStepChanged();
+    }
     m_pendingLocal.clear();
     m_pendingAi.clear();
     m_lan = false;
@@ -739,6 +765,69 @@ QString GameController::reasonText(const QString &reason) const
     if (reason == QLatin1StringView("bail"))
         return tr("bail");
     return reason;
+}
+
+QString GameController::describeCommand(const QJsonObject &cmd) const
+{
+    const QString type = cmd.value(QStringLiteral("command")).toString();
+    const QJsonObject args = cmd.value(QStringLiteral("args")).toObject();
+    const int square = args.value(QStringLiteral("square")).toInt();
+    const auto money = [&args](const char *key) {
+        return finans::formatMoney(static_cast<Money>(args.value(QLatin1StringView(key)).toInteger()));
+    };
+    const auto sale = [&] {
+        return args.contains(QStringLiteral("stock")) ? stockName(args.value(QStringLiteral("stock")).toString())
+                                                      : squareName(square);
+    };
+    QString what;
+    if (type == QLatin1StringView("rollDice"))
+        what = tr("roll the dice");
+    else if (type == QLatin1StringView("buyProperty"))
+        what = tr("buy %1").arg(squareName(square > 0 ? square : m_state.pendingSquare));
+    else if (type == QLatin1StringView("declineProperty"))
+        what = tr("not buy %1").arg(squareName(m_state.pendingSquare));
+    else if (type == QLatin1StringView("endTurn"))
+        what = tr("end the turn");
+    else if (type == QLatin1StringView("buyStock"))
+        what = tr("buy a share: %1").arg(stockName(args.value(QStringLiteral("stock")).toString()));
+    else if (type == QLatin1StringView("build"))
+        what = tr("build on %1").arg(squareName(square));
+    else if (type == QLatin1StringView("deposit"))
+        what = tr("deposit %1").arg(money("amount"));
+    else if (type == QLatin1StringView("withdraw"))
+        what = tr("withdraw %1").arg(money("amount"));
+    else if (type == QLatin1StringView("mortgage"))
+        what = tr("mortgage %1").arg(squareName(square));
+    else if (type == QLatin1StringView("redeem"))
+        what = tr("redeem %1").arg(squareName(square));
+    else if (type == QLatin1StringView("sellToBank"))
+        what = tr("sell %1 to the bank").arg(sale());
+    else if (type == QLatin1StringView("buyBond"))
+        what = tr("buy %1").arg(bondName(args.value(QStringLiteral("bond")).toString()));
+    else if (type == QLatin1StringView("placeBid"))
+        what = args.value(QStringLiteral("amount")).toInteger() > 0 ? tr("bid %1").arg(money("amount")) : tr("pass");
+    else if (type == QLatin1StringView("bidForPermit"))
+        what = tr("offer %1 for site permit %2").arg(money("price"), args.value(QStringLiteral("permit")).toString());
+    else if (type == QLatin1StringView("auctionCard"))
+        what = tr("auction the card %1").arg(cardTitle(args.value(QStringLiteral("card")).toString()));
+    else if (type == QLatin1StringView("choose")) {
+        // The choice waiting, in the words a person would see it in.
+        const QString option = args.value(QStringLiteral("option")).toString();
+        QString label = option;
+        QString title;
+        if (m_state.phase == Phase::AwaitChoice && !m_state.choices.isEmpty()) {
+            const QVariantMap texts = choiceTexts(m_state.choices.first());
+            title = texts.value(QStringLiteral("title")).toString();
+            for (const QVariant &v : texts.value(QStringLiteral("options")).toList()) {
+                const QVariantMap o = v.toMap();
+                if (o.value(QStringLiteral("id")).toString() == option)
+                    label = o.value(QStringLiteral("label")).toString();
+            }
+        }
+        what = title.isEmpty() ? tr("choose \"%1\"").arg(label) : tr("%1: \"%2\"").arg(title, label);
+    } else
+        what = type;
+    return tr("%1: %2").arg(playerName(cmd.value(QStringLiteral("player")).toInt(NoPlayer)), what);
 }
 
 QString GameController::describeEvent(const QJsonObject &ev) const
@@ -1207,6 +1296,14 @@ QVariantMap GameController::choice() const
     const Choice &c = m_state.choices.first();
     const Player *p = m_state.findPlayer(c.player);
     if (!p || p->ai || !clientFor(c.player))
+        return {};
+    return choiceTexts(c);
+}
+
+QVariantMap GameController::choiceTexts(const Choice &c) const
+{
+    const Player *p = m_state.findPlayer(c.player);
+    if (!p)
         return {};
     const QJsonObject &d = c.data;
     const int square = d.value(QStringLiteral("square")).toInt();

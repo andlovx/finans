@@ -33,9 +33,13 @@ libraries and QML imports, using Qt's deploy script (windeployqt / macdeployqt o
 ```sh
 finans --demo 4                                    # start a game between 4 computer players
 finans --demo 3 --screenshot shot.png --screenshot-delay 5000
+finans --demo 4 --step                             # follow the game one action at a time
 ```
 
-The demo gives each computer player a random level. Without a display (over SSH, in CI),
+The demo gives each computer player a random level. With `--step`, computer players in games
+the app hosts decide each action and then wait: a bar over the board says what comes next
+("AI 2: buy Kyrkogatan"), and **Next** (or N) carries it out once the board has shown the
+last one. Use it with the Events tab or `--log-file` to check a game against the rules. Without a display (over SSH, in CI),
 run with `QT_QPA_PLATFORM=offscreen` to take screenshots. Offscreen, Qt Quick draws in
 software, and the 3D board then falls back to the flat board with pictures of the pieces.
 To see the 3D board, also set `QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl`; that needs

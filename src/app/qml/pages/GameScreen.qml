@@ -308,6 +308,42 @@ Page {
             onHide: screen.statusShown = false
         }
 
+        // Single stepping (finans --step): what a computer player will do
+        // next, done when Next is pressed, once the board has shown the rest.
+        Rectangle {
+            id: stepBar
+            readonly property bool ready: GameController.nextStep !== "" && boardView.settled
+            visible: GameController.stepping && GameController.inGame
+            anchors.horizontalCenter: boardView.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: screen.statusRoom + 12
+            z: 2
+            width: Math.min(stepRow.implicitWidth + 24, boardView.width - 24)
+            height: stepRow.implicitHeight + 16
+            radius: 8
+            color: Theme.surface
+            border.color: Theme.surfaceBorder
+            RowLayout {
+                id: stepRow
+                anchors.fill: parent
+                anchors.margins: 8
+                anchors.leftMargin: 12
+                spacing: 12
+                Label {
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: 520
+                    text: GameController.nextStep !== "" ? GameController.nextStep : qsTr("Waiting…")
+                    elide: Text.ElideRight
+                    color: stepBar.ready ? Theme.surfaceText : Theme.surfaceTextDim
+                }
+                FinansButton {
+                    text: qsTr("Next (N)")
+                    enabled: stepBar.ready
+                    onClicked: GameController.step()
+                }
+            }
+        }
+
         SidePanel {
             id: sidePanel
             boardSettled: boardView.settled
@@ -399,6 +435,11 @@ Page {
     Shortcut { sequence: "P"; onActivated: sidePanel.compact = !sidePanel.compact }
     Shortcut { sequence: "D"; onActivated: screen.docked = !screen.docked }
     Shortcut { sequence: "S"; onActivated: screen.statusShown = !screen.statusShown }
+    Shortcut {
+        sequence: "N"
+        enabled: stepBar.visible && stepBar.ready
+        onActivated: GameController.step()
+    }
     Shortcut { sequence: "C"; onActivated: boardView.driverCab = !boardView.driverCab }
     Shortcut { sequence: "G"; onActivated: boardView.glossyPieces = !boardView.glossyPieces }
     Shortcut {

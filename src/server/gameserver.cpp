@@ -302,6 +302,8 @@ void GameServer::handleStart(ClientInfo &c)
     m_ai = std::make_unique<ai::AiDirector>(m_engine.get());
     m_ai->setThinkDelay(m_aiDelayMs);
     m_ai->setStepDelay(m_aiStepMs);
+    m_ai->setStepping(m_aiStepping);
+    connect(m_ai.get(), &ai::AiDirector::stepReady, this, &GameServer::aiStepReady);
     for (const Seat &s : std::as_const(m_seats))
         m_engine->addPlayer(s.name, s.marker, s.ai);
 
@@ -352,6 +354,12 @@ void GameServer::handleStart(ClientInfo &c)
     }
     broadcastLobby();
     emit logMessage(QStringLiteral("Game started with %1 players").arg(m_seats.size()));
+}
+
+void GameServer::stepAi()
+{
+    if (m_ai)
+        m_ai->step();
 }
 
 void GameServer::handleCommand(ClientInfo &c, const QJsonObject &msg)

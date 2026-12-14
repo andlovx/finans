@@ -40,6 +40,11 @@ class GameController : public QObject
     Q_PROPERTY(bool hostingLan READ hostingLan NOTIFY connectionChanged)
     Q_PROPERTY(int serverPort READ serverPort NOTIFY connectionChanged)
     Q_PROPERTY(bool inGame READ inGame NOTIFY inGameChanged)
+    // Single stepping (--step): computer players in games hosted here wait
+    // for step() before each action; nextStep says what that action is,
+    // or is empty while none waits.
+    Q_PROPERTY(bool stepping READ stepping NOTIFY steppingChanged)
+    Q_PROPERTY(QString nextStep READ nextStep NOTIFY nextStepChanged)
     Q_PROPERTY(QVariantList lobbySeats READ lobbySeats NOTIFY lobbyChanged)
     Q_PROPERTY(QVariantList discoveredServers READ discoveredServers NOTIFY discoveredServersChanged)
 
@@ -160,6 +165,10 @@ public:
     // Lobby / connection
     // Games hosted by this app (local or LAN) append their server log here.
     void setLogFile(const QString &path) { m_logFile = path; }
+    bool stepping() const { return m_stepping; }
+    void setStepping(bool on);
+    QString nextStep() const { return m_nextStep; }
+    Q_INVOKABLE void step();
 
     Q_INVOKABLE void startLocalGame(const QVariantList &seats, bool lan, int port);
     Q_INVOKABLE void joinGame(const QString &host, int port, const QString &name, const QString &marker);
@@ -239,6 +248,8 @@ signals:
     // One new line of the game's events worth the status bar (also added
     // to log); routine ones, such as rolls and moves, are left out.
     void logAppended(const QString &line);
+    void steppingChanged();
+    void nextStepChanged();
     void chatChanged();
     void languageChanged();
 
@@ -295,6 +306,10 @@ private:
     void onEvent(const QJsonObject &event);
     void appendLog(const QString &line, bool forStatus = true);
     QString describeEvent(const QJsonObject &event) const;
+    // A command in words, for the step button: "AI 2: buy Kyrkogatan".
+    QString describeCommand(const QJsonObject &command) const;
+    // The title, text and labelled options of a choice.
+    QVariantMap choiceTexts(const finans::Choice &c) const;
     QString playerName(int id) const;
     QString reasonText(const QString &reason) const;
     void applyLanguage();
@@ -313,6 +328,8 @@ private:
 
     std::unique_ptr<finans::server::GameServer> m_server;
     QString m_logFile;
+    bool m_stepping = false;
+    QString m_nextStep;
     std::vector<std::unique_ptr<net::GameClient>> m_clients; // [0] is primary
     QList<Pending> m_pendingLocal;
     QList<Pending> m_pendingAi;

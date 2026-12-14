@@ -39,6 +39,10 @@ public:
         m_aiStepMs = perStepMs;
     }
 
+    // Computer players wait for stepAi() before each command (aiStepReady).
+    void setAiStepping(bool on) { m_aiStepping = on; }
+    void stepAi();
+
     // Appends a JSON Lines record of everything that happens at this table
     // (server messages, game start with seed and rules, every game event) to
     // path. An empty path turns the log off.
@@ -54,6 +58,8 @@ public:
 
 signals:
     void logMessage(const QString &message);
+    // A computer player's command, decided and waiting for stepAi().
+    void aiStepReady(const QJsonObject &command);
 
 private:
     struct ClientInfo {
@@ -98,6 +104,7 @@ private:
     quint32 m_seed;
     QString m_name;
     int m_aiDelayMs = 700;
+    bool m_aiStepping = false;
     int m_aiStepMs = 250;
     std::unique_ptr<GameEngine> m_engine;
     std::unique_ptr<ai::AiDirector> m_ai;
