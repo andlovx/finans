@@ -11,7 +11,7 @@ Page {
     id: screen
     background: Rectangle { color: Theme.table }
 
-    // The view mode and tilt last chosen, kept for the next start. Not for
+    // The view mode, tilt and free camera last chosen, kept for the next start. Not for
     // screenshot runs: those always start from the defaults.
     readonly property bool remember: !Qt.application.arguments.some(a => a.startsWith("--screenshot"))
     Settings {
@@ -28,11 +28,18 @@ Page {
         property bool driverCab: true
         // How far the board is turned (BoardView.boardRotation), 0-360.
         property real rotation: 0
+        // The free camera (mode "free"): its centre in board units, and its
+        // zoom over the fitted board (BoardView.freeZoomFactor).
+        property real freeX: 500
+        property real freeY: 500
+        property real freeZoom: 1
     }
     Component.onCompleted: {
         if (!remember)
             return
-        if (["overview", "follow", "director", "free", "fill", "driver"].includes(viewSettings.mode))
+        if (viewSettings.mode === "free")
+            boardView.restoreFree(viewSettings.freeX, viewSettings.freeY, viewSettings.freeZoom)
+        else if (["overview", "follow", "director", "fill", "driver"].includes(viewSettings.mode))
             boardView.setMode(viewSettings.mode)
         boardView.tiltWanted = viewSettings.tilt
         sidePanel.compact = viewSettings.compactPanel
@@ -46,12 +53,23 @@ Page {
     Connections {
         target: boardView
         enabled: screen.remember
-        function onModeChanged() { viewSettings.mode = boardView.mode }
+        function onModeChanged() {
+            viewSettings.mode = boardView.mode
+            // Turned free where it was: keep that, as it is not yet moved.
+            if (boardView.mode === "free") {
+                viewSettings.freeX = boardView.freeX
+                viewSettings.freeY = boardView.freeY
+                viewSettings.freeZoom = boardView.freeZoomFactor
+            }
+        }
         function onTiltWantedChanged() { viewSettings.tilt = boardView.tiltWanted }
         function onGlossyPiecesChanged() { viewSettings.glossyPieces = boardView.glossyPieces }
         function onBoard3DWantedChanged() { viewSettings.flatBoard = !boardView.board3DWanted }
         function onDriverCabChanged() { viewSettings.driverCab = boardView.driverCab }
         function onBoardRotationChanged() { viewSettings.rotation = ((boardView.boardRotation % 360) + 360) % 360 }
+        function onFreeXChanged() { if (boardView.mode === "free") viewSettings.freeX = boardView.freeX }
+        function onFreeYChanged() { if (boardView.mode === "free") viewSettings.freeY = boardView.freeY }
+        function onFreeZoomFactorChanged() { if (boardView.mode === "free") viewSettings.freeZoom = boardView.freeZoomFactor }
     }
     Connections {
         target: sidePanel

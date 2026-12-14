@@ -403,6 +403,19 @@ Item {
         mode = m
     }
 
+    // The free camera as kept between sessions: its centre, and its zoom
+    // over the fitted board, so that it suits another window size. Until
+    // the zoom is changed it follows the fit, as the window settles.
+    readonly property real freeZoomFactor: fitZoom > 0 ? freeZoom / fitZoom : 1
+    function restoreFree(x, y, factor) {
+        setMode("free")
+        smooth = false
+        freeX = x
+        freeY = y
+        freeZoom = Qt.binding(() => fitZoom * Math.max(0.7, Math.min(7, factor)))
+        smooth = true
+    }
+
     function focusSquare(n) {
         const s = GameController.square(n)
         setMode("free")
