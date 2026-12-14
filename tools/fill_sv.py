@@ -177,6 +177,7 @@ SV = {
     "Normal": "Normal",
     "Hard": "Svår",
     "3D board": "3D-bräde",
+    "Driver's seat": "Förarplats",
     "Turn board": "Vrid brädet",
     "Turn left": "Vrid åt vänster",
     "Turn right": "Vrid åt höger",

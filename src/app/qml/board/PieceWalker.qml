@@ -28,6 +28,10 @@ Item {
     property var queue: []
     // How high the piece is in its hop, 0 to 1.
     property real hop: 0
+    // A walk without hops, at an even speed from start to end: it speeds up
+    // on the first square and slows down on the last only. For riding in
+    // the piece (the "driver" camera mode).
+    property bool smoothWalk: false
 
     signal walkFinished()
     // The first step of a walk has begun: the piece leaves its square.
@@ -81,6 +85,7 @@ Item {
         }
         if (held)
             return
+        const first = !onTheWay
         if (!onTheWay) {
             onTheWay = true
             departed()
@@ -88,17 +93,33 @@ Item {
         const q = queue.slice()
         const pt = q.shift()
         queue = q
+        const last = q.length === 0
         const tx = pt.x - width / 2
         const ty = pt.y - height / 2
         if (Math.hypot(tx - x, ty - y) > 1)
             heading = Math.atan2(ty - y, tx - x) * 180 / Math.PI
         const dist = Math.hypot(tx - x, ty - y)
-        // One square at a time, at a steady pace, like a hand moving the piece.
-        const d = stepDuration * Math.max(1, Math.min(4, dist / 90))
+        let d, easing
+        if (smoothWalk) {
+            // At a square's length per stepDuration; a step that speeds up
+            // or slows down takes twice as long, to meet that speed.
+            const linear = !first && !last
+            d = Math.max(60, Math.min(2000, stepDuration * dist / 90 * (linear ? 1 : 2)))
+            easing = first && last ? Easing.InOutQuad : first ? Easing.InQuad
+                   : last ? Easing.OutQuad : Easing.Linear
+        } else {
+            // One square at a time, at a steady pace, like a hand moving the
+            // piece.
+            d = stepDuration * Math.max(1, Math.min(4, dist / 90))
+            easing = Easing.InOutQuad
+        }
         animX.to = tx
         animY.to = ty
         animX.duration = d
         animY.duration = d
+        animX.easing.type = easing
+        animY.easing.type = easing
+        hopUp.to = smoothWalk ? 0 : 1
         hopUp.duration = d / 2
         hopDown.duration = d / 2
         stepAnim.start()

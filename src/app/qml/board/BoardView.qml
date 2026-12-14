@@ -22,6 +22,10 @@ import Finans
 //                zoom to it; a minimap shows where you are
 //   "fill"     - the whole board, its width and height stretched apart to
 //                fill the view; no tilt
+//   "driver"   - the driver's seat: on the 3D board, looking out of the
+//                front of the piece whose turn it is, or of the one that
+//                walks (driverTarget), which walks evenly, without hops;
+//                on the flat board as "follow"
 // "tilt" leans the board back like sitting at the table; combines with any
 // mode but "fill".
 Item {
@@ -77,6 +81,8 @@ Item {
     // player's assets, the winner).
     property bool dimmed: false
     readonly property bool fill: mode === "fill"
+    // Riding in a piece, on the 3D board (Board3D's driver camera).
+    readonly property bool driverView: mode === "driver" && board3D
     readonly property bool tilt: tiltWanted && !fill
     property real followZoomFactor: 2.4
     property real directorZoomFactor: 1.8
@@ -119,9 +125,12 @@ Item {
     // Director keeps following for a moment after a walk ends.
     Timer { id: directorHold; interval: 1400 }
 
-    readonly property bool following: mode === "follow"
+    readonly property bool following: mode === "follow" || mode === "driver"
                                       || (mode === "director" && (anyMoving || directorHold.running))
     readonly property var followTarget: mode === "director" && movingMarker ? movingMarker : activeMarker
+    // The piece ridden in the driver's seat: the one that walks, until a
+    // moment after it stops, else the one whose turn it is.
+    readonly property var driverTarget: movingMarker && (anyMoving || directorHold.running) ? movingMarker : activeMarker
 
     // Free camera state (board units / zoom factor).
     property real freeX: 500
@@ -446,6 +455,7 @@ Item {
             active: GameController.currentPlayerId === index && GameController.inGame
             bankrupt: p.bankrupt === true
             held: view.diceRolling
+            smoothWalk: view.driverView
             readonly property int modelPosition: p.position || 1
             // The square it is shown on (0 on the way), and its spot there
             // given who else is shown there.
@@ -504,8 +514,10 @@ Item {
     DragHandler {
         id: drag
         target: null
-        // With Ctrl, a drag turns the board (turnDrag).
+        // With Ctrl, a drag turns the board (turnDrag). Not from the
+        // driver's seat.
         acceptedModifiers: Qt.NoModifier
+        enabled: !view.driverView
         grabPermissions: PointerHandler.CanTakeOverFromHandlersOfDifferentType | PointerHandler.ApprovesTakeOverByAnything
         // The board point first under the pointer, which stays under it.
         property point grabbed
@@ -546,10 +558,12 @@ Item {
     TurnDrag { acceptedButtons: Qt.RightButton }
     TurnDrag { acceptedButtons: Qt.LeftButton; acceptedModifiers: Qt.ControlModifier }
     WheelHandler {
+        enabled: !view.driverView
         onWheel: (event) => view.zoomBy(Math.pow(1.0015, event.angleDelta.y), event.x, event.y)
     }
     PinchHandler {
         target: null
+        enabled: !view.driverView
         grabPermissions: PointerHandler.CanTakeOverFromHandlersOfDifferentType | PointerHandler.ApprovesTakeOverByAnything
         property real startZoom: 1
         property real startRotation: 0
@@ -586,7 +600,7 @@ Item {
             return out
         }
         viewport: view.visibleRect
-        visible: !view.tilt && view.shownZoom > view.fitZoom * 1.3
+        visible: !view.tilt && !view.driverView && view.shownZoom > view.fitZoom * 1.3
         onJumpTo: (bx, by) => { view.setMode("free"); view.freeX = bx; view.freeY = by }
     }
 

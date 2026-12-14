@@ -31,7 +31,7 @@ Page {
     Component.onCompleted: {
         if (!remember)
             return
-        if (["overview", "follow", "director", "free", "fill"].includes(viewSettings.mode))
+        if (["overview", "follow", "director", "free", "fill", "driver"].includes(viewSettings.mode))
             boardView.setMode(viewSettings.mode)
         boardView.tiltWanted = viewSettings.tilt
         sidePanel.compact = viewSettings.compactPanel
@@ -143,6 +143,8 @@ Page {
                         ViewMenuItem { mode: "director"; text: screen.modeName(mode); key: "3" }
                         ViewMenuItem { mode: "free"; text: screen.modeName(mode); key: "4" }
                         ViewMenuItem { mode: "fill"; text: screen.modeName(mode); key: "5" }
+                        // Needs the 3D board.
+                        ViewMenuItem { mode: "driver"; text: screen.modeName(mode); key: "6"; enabled: boardView.board3D }
                     }
                     KeyMenuItem {
                         text: qsTr("Tilt")
@@ -296,6 +298,7 @@ Page {
         case "director": return qsTr("Director")
         case "free": return qsTr("Free")
         case "fill": return qsTr("Fill window")
+        case "driver": return qsTr("Driver's seat")
         }
         return ""
     }
@@ -331,6 +334,7 @@ Page {
     Shortcut { sequence: "3"; onActivated: boardView.setMode("director") }
     Shortcut { sequence: "4"; onActivated: boardView.setMode("free") }
     Shortcut { sequence: "5"; onActivated: boardView.setMode("fill") }
+    Shortcut { sequence: "6"; enabled: boardView.board3D; onActivated: boardView.setMode("driver") }
     Shortcut { sequence: "P"; onActivated: sidePanel.compact = !sidePanel.compact }
     Shortcut { sequence: "D"; onActivated: screen.docked = !screen.docked }
     Shortcut { sequence: "G"; onActivated: boardView.glossyPieces = !boardView.glossyPieces }

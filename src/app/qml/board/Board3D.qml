@@ -18,14 +18,18 @@ import Finans
 View3D {
     id: scene
     required property Item boardView
-    camera: camera
+    camera: boardView.driverView ? driverCamera : camera
 
     readonly property real fillX: boardView.shownFillX
     readonly property real fillY: boardView.shownFillY
     // The printed board's item, for the minimap, and its part to show
     // (without the rim).
     readonly property Item surface: surfaceItem
-    readonly property rect surfaceRect: Qt.rect(14, 14, 1000, 1000)
+    readonly property rect surfaceRect: Qt.rect(14 * surfaceItem.k, 14 * surfaceItem.k,
+                                                1000 * surfaceItem.k, 1000 * surfaceItem.k)
+
+    // The room round the table, seen from the driver's seat.
+    readonly property color roomColor: Qt.darker(Theme.table, 2.2)
 
     // A tap on a square, and a double tap.
     signal squareActivated(int number)
@@ -40,6 +44,9 @@ View3D {
         if (Math.abs(dy) < 1e-9)
             return null
         const t = -a.y / dy
+        // Above the horizon (from the driver's seat): the table is behind.
+        if (t < 0)
+            return null
         return Qt.point((a.x + (b.x - a.x) * t) / fillX, (a.z + (b.z - a.z) * t) / fillY)
     }
     // The square under view point (x, y), or 0.
@@ -53,7 +60,8 @@ View3D {
     readonly property int hoveredSquare: {
         // Follows the camera as well as the pointer.
         const camera = [boardView.shownX, boardView.shownY, boardView.shownZoom, boardView.tiltAngle,
-                        boardView.shownRotation, width, height]
+                        boardView.shownRotation, width, height, scene.camera,
+                        driverCamera.position, driverCamera.eulerRotation]
         return hover.hovered ? squareAt(hover.point.position.x, hover.point.position.y) : 0
     }
     HoverHandler { id: hover }
@@ -72,11 +80,21 @@ View3D {
 
     environment: SceneEnvironment {
         backgroundMode: SceneEnvironment.Color
-        clearColor: Theme.table
+        // From the driver's seat: a dim room, into which the far side of
+        // the board fades.
+        clearColor: scene.boardView.driverView ? scene.roomColor : Theme.table
         antialiasingMode: SceneEnvironment.MSAA
         antialiasingQuality: SceneEnvironment.High
         // What glossy pieces reflect (see Marker3D).
         lightProbe: scene.boardView.glossyPieces ? room : null
+        fog: Fog {
+            enabled: scene.boardView.driverView
+            color: scene.roomColor
+            depthEnabled: true
+            depthNear: 250
+            depthFar: 1400
+            depthCurve: 1.2
+        }
         probeExposure: 0.9
     }
     Texture {
@@ -107,6 +125,108 @@ View3D {
         eulerRotation: Qt.vector3d(-elevation, yaw, 0)
     }
 
+    // The driver's seat (BoardView.driverView): in the piece whose turn it
+    // is or that walks (`driverTarget`), at the same height in every one,
+    // looking out of its front. It goes with the piece, but not up and
+    // down in a hop, and turns smoothly where the piece turns.
+    PerspectiveCamera {
+        id: driverCamera
+        // Eye height and how far ahead of the piece's middle, board units
+        // (a car is 50 long), and how far it looks down from level.
+        readonly property real eyeHeight: 12
+        readonly property real ahead: 8
+        readonly property real lookDown: 9
+        readonly property Item rider: scene.boardView.driverView ? scene.boardView.driverTarget : null
+        // Which way it looks, degrees on the board (0 right, 90 down): the
+        // piece's way, turned to smoothly.
+        property real heading: 0
+        property bool turnSmoothly: false
+        Behavior on heading {
+            enabled: driverCamera.turnSmoothly
+            RotationAnimation { duration: 350; direction: RotationAnimation.Shortest; easing.type: Easing.OutQuad }
+        }
+        // Into another piece, or back in the seat: straight to it.
+        onRiderChanged: {
+            turnSmoothly = false
+            if (rider)
+                heading = rider.heading
+            turnSmoothly = true
+        }
+        readonly property real rad: heading * Math.PI / 180
+        position: rider ? Qt.vector3d(rider.centerX + Math.cos(rad) * ahead, eyeHeight,
+                                      rider.centerY + Math.sin(rad) * ahead)
+                        : Qt.vector3d(500, eyeHeight, 500)
+        // The camera looks down -z; turned by y it looks along the heading.
+        eulerRotation: Qt.vector3d(-lookDown, -heading - 90, 0)
+        fieldOfView: 55
+        clipNear: 1
+        clipFar: 5000
+    }
+    Connections {
+        target: driverCamera.rider
+        function onHeadingChanged() { driverCamera.heading = driverCamera.rider.heading }
+    }
+
+    // From the driver's seat the board is seen from close: a sharper picture
+    // of the part of it round and ahead of the piece ridden in, over the
+    // board's. Five times as fine as the board's own picture.
+    Model {
+        id: detail
+        readonly property real size: 200
+        readonly property int pixels: 4096
+        // Round and ahead of the piece ridden in, moved in steps (each move
+        // draws it again).
+        readonly property real step: size / 8
+        readonly property real centreX: driverCamera.rider
+            ? Math.round((driverCamera.rider.centerX + Math.cos(driverCamera.rad) * size * 0.3) / step) * step : -1000
+        readonly property real centreY: driverCamera.rider
+            ? Math.round((driverCamera.rider.centerY + Math.sin(driverCamera.rad) * size * 0.3) / step) * step : -1000
+        visible: scene.boardView.driverView
+        source: "#Rectangle"
+        position: Qt.vector3d(centreX, 0.05, centreY)
+        eulerRotation.x: -90
+        scale: Qt.vector3d(size / 100, size / 100, 1)
+        materials: PrincipledMaterial {
+            lighting: PrincipledMaterial.NoLighting
+            baseColorMap: Texture {
+                // No mipmaps: seen this flat, the GPU (with no anisotropic
+                // filtering here) would take a coarser one, as blurred as
+                // the board's own picture.
+                generateMipmaps: false
+                // Drawn as large as the picture: the 3D board draws an item
+                // at its own size.
+                sourceItem: Item {
+                    width: detail.pixels
+                    height: detail.pixels
+                    clip: true
+                    // The board's items only while riding.
+                    Loader {
+                        active: scene.boardView.driverView
+                        transform: Scale { xScale: detail.pixels / detail.size; yScale: detail.pixels / detail.size }
+                        x: (detail.size / 2 - detail.centreX) * detail.pixels / detail.size
+                        y: (detail.size / 2 - detail.centreY) * detail.pixels / detail.size
+                        sourceComponent: BoardSurface {
+                            hoveredSquare: scene.hoveredSquare
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // The table round the board, seen from the driver's seat.
+    Model {
+        visible: scene.boardView.driverView
+        source: "#Rectangle"
+        position: Qt.vector3d(500, -0.5, 500)
+        eulerRotation.x: -90
+        scale: Qt.vector3d(60, 60, 1)
+        materials: PrincipledMaterial {
+            baseColor: Theme.table
+            roughness: 0.8
+        }
+    }
+
     // The lamp over the table, as in Marker3D.
     DirectionalLight {
         eulerRotation.x: -50
@@ -125,30 +245,35 @@ View3D {
         brightness: 0.45
     }
 
-    // The printed board with its rim, rendered into a large texture so that
-    // it stays sharp close up, and shown as printed: unlit.
+    // The printed board with its rim (1028 units square), rendered into a
+    // large texture so that it stays sharp close up, and shown as printed:
+    // unlit.
     Model {
         source: "#Rectangle" // 100 units square, in the x-y plane
         position: Qt.vector3d(500 * scene.fillX, 0, 500 * scene.fillY)
         eulerRotation.x: -90
-        scale: Qt.vector3d(surfaceItem.width / 100 * scene.fillX, surfaceItem.height / 100 * scene.fillY, 1)
+        scale: Qt.vector3d(1028 / 100 * scene.fillX, 1028 / 100 * scene.fillY, 1)
         materials: PrincipledMaterial {
             lighting: PrincipledMaterial.NoLighting
             baseColorMap: Texture {
                 generateMipmaps: true
                 mipFilter: Texture.Linear
+                // As large as the texture, the board scaled up in it: the
+                // 3D board draws an item at its own size (a layer's
+                // textureSize does not count).
                 sourceItem: Item {
                     id: surfaceItem
-                    // The board and its 14-unit rim.
-                    width: 1028
-                    height: 1028
-                    layer.enabled: true
-                    layer.textureSize: Qt.size(4096, 4096)
-                    layer.smooth: true
-                    BoardSurface {
-                        x: 14
-                        y: 14
-                        hoveredSquare: scene.hoveredSquare
+                    // Pixels per board unit.
+                    readonly property real k: width / 1028
+                    width: 4096
+                    height: 4096
+                    Item {
+                        transform: Scale { xScale: surfaceItem.k; yScale: surfaceItem.k }
+                        BoardSurface {
+                            x: 14
+                            y: 14
+                            hoveredSquare: scene.hoveredSquare
+                        }
                     }
                 }
             }
@@ -184,7 +309,8 @@ View3D {
             required property int index
             readonly property Item marker: scene.boardView.walkerCount > index ? scene.boardView.walkerAt(index) : null
             readonly property bool known: marker !== null && marker.markerId !== ""
-            visible: known
+            // Not the piece ridden in: seen from inside.
+            visible: known && !(scene.boardView.driverView && marker === scene.boardView.driverTarget)
             opacity: known && marker.bankrupt ? 0.3 : 1
             position: known ? Qt.vector3d(marker.centerX * scene.fillX, 0, marker.centerY * scene.fillY)
                             : Qt.vector3d(0, 0, 0)
