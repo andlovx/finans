@@ -202,6 +202,8 @@ private:
     QHash<PlayerId, Money> m_bids; // sealed: not part of the published state
     int m_prisonSquare = 0;
     int m_billSquare = 0;
+    // Whether the last move came round past square 60 to square 1 (rule x).
+    bool m_cameRound = false;
     bool m_noFinanstidningen = false; // "Alla ett steg": no Finanstidningen while moving
 };
 

@@ -778,7 +778,8 @@ void GameEngine::movePlayer(Player &p, const QList<int> &path, const QString &re
     const bool jump = reason == QLatin1StringView("jump");
     // A lap is completed when a forward walk reaches or passes square 1.
     const bool forward = !jump && path.first() == m_board.next(from);
-    if (forward && path.contains(1) && from != 1) {
+    m_cameRound = forward && path.contains(1) && from != 1;
+    if (m_cameRound) {
         ++p.laps;
         emitEvent(QStringLiteral("lapCompleted"), {{QStringLiteral("player"), p.id}, {QStringLiteral("laps"), p.laps}});
         // The cartel ends when its director has gone two laps.
@@ -902,7 +903,10 @@ void GameEngine::resolveLanding(Player &p, int depth)
     case SquareType::Blank:
         break;
     case SquareType::Start:
-        drawCard(p, DeckType::Borstips, depth);
+        // Rule x: the Börstips is for coming round past square 60, not for
+        // being sent back here (square 11).
+        if (m_cameRound)
+            drawCard(p, DeckType::Borstips, depth);
         break;
     case SquareType::Prison:
         if (!useImmunity(p)) {

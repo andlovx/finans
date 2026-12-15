@@ -345,6 +345,33 @@ private slots:
         QCOMPARE(e->state().players[0].position, 18);
     }
 
+    void borstipsOnSquareOneOnlyWhenComingRound()
+    {
+        // Rule x: past 60 a player stops on 1 and takes a Börstips; sent back
+        // to 1 from square 11 ("Gå tillbaka till ruta 1") they take none.
+        auto drawn = [](const QSignalSpy &spy) {
+            for (const QList<QVariant> &args : spy) {
+                if (args.first().toJsonObject().value(QStringLiteral("type")).toString() == QLatin1StringView("cardDrawn"))
+                    return true;
+            }
+            return false;
+        };
+        auto e = makeEngine({{4, 6}});
+        e->start();
+        QSignalSpy back(e.get(), &GameEngine::eventOccurred);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok); // 1 -> 11 -> back to 1
+        QCOMPARE(e->state().players[0].position, 1);
+        QVERIFY(!drawn(back));
+
+        auto round = makeEngine({{2, 3}});
+        round->start();
+        place(*round, 0, 58);
+        QSignalSpy past(round.get(), &GameEngine::eventOccurred);
+        QVERIFY(round->apply(cmd(CommandType::RollDice, 0)).ok); // past 60, stops on 1
+        QCOMPARE(round->state().players[0].position, 1);
+        QVERIFY(drawn(past));
+    }
+
     void prisonSkipsTurns()
     {
         // 1 -> 2 (prison) with a single die of 1.
