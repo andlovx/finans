@@ -204,6 +204,8 @@ SV = {
     "%1: %2": "%1: %2",
     "Waiting…": "Väntar…",
     "Next (N)": "Nästa (N)",
+    "Entrance at %1: nobody owns it, so everyone pays %2.": "Entré på %1: ingen äger den, så alla betalar %2.",
+    "%1 paid %2 entrance; it waits on the square.": "%1 betalade %2 i entré; pengarna ligger kvar på rutan.",
     "OK": "OK",
     "Continue": "Fortsätt",
     "The great bond draw": "Stora obligationsdragningen",

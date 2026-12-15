@@ -40,11 +40,64 @@ Item {
             owner: GameController.owners[modelData.number] !== undefined ? GameController.owners[modelData.number] : -1
             ownerColor: owner >= 0 && GameController.players[owner] ? GameController.players[owner].color : "transparent"
             mortgaged: GameController.mortgages[modelData.number] !== undefined
-            pool: GameController.pools[modelData.number] || 0
             highlighted: hovered || surface.hoveredSquare === modelData.number
                          || GameController.pendingSquare === modelData.number
             onActivated: (n) => surface.squareActivated(n)
             onFocusRequested: (n) => surface.squareFocusRequested(n)
+        }
+    }
+
+    // Rule g: the entrance money waiting on an amusement place lies beside
+    // it, as the notes do above the square on the real board: a tag just
+    // outside the square, on the side away from its number strip.
+    Repeater {
+        model: GameController.squares.filter(q => q.group === "entertainment")
+        Item {
+            id: poolTag
+            required property var modelData
+            readonly property var sq: modelData
+            readonly property double pool: GameController.pools[sq.number] || 0
+            visible: pool > 0
+            // The strip's side in the square's own frame, and the way away
+            // from it on the board.
+            readonly property string side: sq.stripSide || "bottom"
+            readonly property bool across: side === "left" || side === "right"
+            readonly property real tx: side === "left" ? -1 : side === "right" ? 1 : 0
+            readonly property real ty: side === "top" ? -1 : side === "bottom" ? 1 : 0
+            readonly property real r: sq.labelRotation * Math.PI / 180
+            readonly property real ux: -(tx * Math.cos(r) - ty * Math.sin(r))
+            readonly property real uy: -(tx * Math.sin(r) + ty * Math.cos(r))
+            // How far the square reaches from its anchor that way.
+            readonly property real reach: {
+                let hi = 0
+                for (const p of sq.polygon)
+                    hi = Math.max(hi, (p.x - sq.anchorX) * ux + (p.y - sq.anchorY) * uy)
+                return hi
+            }
+            width: label.implicitWidth + 12
+            height: 15
+            x: sq.anchorX + ux * (reach + 3 + height / 2) - width / 2
+            y: sq.anchorY + uy * (reach + 3 + height / 2) - height / 2
+            // Reads like the square's own print, its long side along the edge.
+            rotation: sq.labelRotation + (across ? 90 : 0)
+            z: 3
+
+            Rectangle {
+                anchors.fill: parent
+                radius: height / 2
+                color: Theme.stripYellow
+                border.color: Theme.ink
+                border.width: 1
+            }
+            Text {
+                id: label
+                anchors.centerIn: parent
+                text: GameController.formatMoney(poolTag.pool)
+                font.family: Theme.printFont
+                font.pixelSize: 10
+                font.bold: true
+                color: Theme.ink
+            }
         }
     }
 }

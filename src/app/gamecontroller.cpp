@@ -943,6 +943,10 @@ QString GameController::describeEvent(const QJsonObject &ev) const
         return tr("%1 declined to buy %2.").arg(who, squareName(sq));
     if (type == QLatin1StringView("cannotAfford"))
         return tr("%1 cannot afford %2.").arg(who, squareName(sq));
+    // Entrance money goes on the square, not to the bank (rule g).
+    if (type == QLatin1StringView("cashTransferred") && ev.value(QStringLiteral("reason")).toString() == QLatin1StringView("entrance"))
+        return tr("%1 paid %2 entrance; it waits on the square.")
+            .arg(playerName(ev.value(QStringLiteral("from")).toInt()), money("amount"));
     if (type == QLatin1StringView("cashTransferred"))
         return tr("%1 paid %2 to %3 (%4).")
             .arg(playerName(ev.value(QStringLiteral("from")).toInt()), money("amount"),
@@ -997,8 +1001,12 @@ QString GameController::describeEvent(const QJsonObject &ev) const
         return tr("%1 decides whether %2 gets a ticket.")
             .arg(who, playerName(d.value(QStringLiteral("buyer")).toInt()));
     }
-    if (type == QLatin1StringView("entranceCharged"))
+    if (type == QLatin1StringView("entranceCharged")) {
+        // Rule g: with no owner everyone pays, and the money waits on the square.
+        if (m_state.ownerOf(sq) == NoPlayer)
+            return tr("Entrance at %1: nobody owns it, so everyone pays %2.").arg(squareName(sq), money("fee"));
         return tr("Entrance at %1: everyone but the owner pays %2.").arg(squareName(sq), money("fee"));
+    }
     if (type == QLatin1StringView("poolCollected"))
         return tr("%1 collects %2 of entrance money at %3.").arg(who, money("amount"), squareName(sq));
     if (type == QLatin1StringView("inheritedLotReceived"))

@@ -13,7 +13,6 @@ Shape {
     property int owner: -1
     property color ownerColor: "transparent"
     property bool mortgaged: false // rule c: the deed is turned face down
-    property double pool: 0 // rule g: entrance money waiting on an amusement place
     property bool highlighted: false
     readonly property bool hovered: hover.hovered
     signal activated(int number)
@@ -86,7 +85,6 @@ Shape {
         SquareFace {
             anchors.fill: parent
             sq: root.sq
-            pool: root.pool
         }
 
         // Mortgaged: the plot is greyed over.

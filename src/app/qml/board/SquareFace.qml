@@ -13,7 +13,6 @@ import Finans
 Item {
     id: squareFace
     required property var sq
-    property double pool: 0 // entrance money waiting on an amusement place (rule g)
 
     readonly property string side: sq.stripSide || "bottom"
     readonly property color ink: Theme.textColor(sq.type)
