@@ -165,19 +165,19 @@ build/release/src/train/finans-train --init resources/ai/hard.json --iterations 
 build/release/src/arena/finans-arena --players expert,hard --games 1500 --threads 16 --expert-network expert.json
 ```
 
-Both networks were trained again on 2026-12-10, after the rules were brought in line with
-the original rule sheet; retrain them whenever the rules change. Arena results on fresh
-seeds (2 dice, win rate with 95 % margin):
+Both networks were trained again on 2026-12-15, after site permits were limited to buying
+before the throw and the Börstips on square 1 to players coming round; retrain them whenever
+the rules change. Arena results on fresh seeds (2 dice, win rate with 95 % margin):
 
 | Players | Games | Results |
 | --- | --- | --- |
-| hard, normal | 2 000 | Hard 71.5 % ± 2.0, Normal 27.7 % |
-| hard, normal, normal | 2 000 | Hard 54.6 % ± 2.2, Normal 21.1 % and 23.9 % |
-| hard, hard, normal, normal | 2 000 | Hard 30.9 % and 35.1 %, Normal 17.2 % and 16.4 % |
-| expert, normal | 1 000 | Expert 73.4 % ± 2.7, Normal 25.7 % |
-| expert, normal, normal | 1 000 | Expert 62.1 % ± 3.0, Normal 19.2 % and 17.6 % |
-| expert, hard | 1 500 | Expert 58.1 % ± 2.5, Hard 41.3 % |
-| expert, hard, normal | 1 000 | Expert 50.2 % ± 3.1, Hard 36.3 %, Normal 12.6 % |
+| hard, normal | 2 000 | Hard 68.0 % ± 2.0, Normal 29.4 % |
+| hard, normal, normal | 2 000 | Hard 50.0 % ± 2.2, Normal 23.5 % and 23.3 % |
+| hard, hard, normal, normal | 2 000 | Hard 34.2 % and 33.3 %, Normal 13.9 % and 16.2 % |
+| expert, normal | 1 000 | Expert 79.7 % ± 2.5, Normal 19.0 % |
+| expert, normal, normal | 1 000 | Expert 65.2 % ± 3.0, Normal 15.7 % and 16.9 % |
+| expert, hard | 1 500 | Expert 53.2 % ± 2.5, Hard 44.9 % |
+| expert, hard, normal | 1 000 | Expert 43.4 % ± 3.1, Hard 41.7 %, Normal 12.1 % |
 
 For comparison, Easy wins 41 % heads-up against Normal.
 
