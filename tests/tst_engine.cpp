@@ -788,6 +788,25 @@ private slots:
         QVERIFY(e->state().purchases.isEmpty());
     }
 
+    void sitePermitsBuyOnlyBeforeTheThrow()
+    {
+        // Rule a's "before the player throws" holds for the permits too;
+        // building with permit A stays allowed for the rest of the turn.
+        auto e = makeEngine({{4, 4}});
+        e->start();
+        e->stateForTesting().players[0].permits = {QStringLiteral("A"), QStringLiteral("B")};
+        e->stateForTesting().owners.insert(14, 0);
+        e->refreshOffers();
+        QVERIFY(hasOffer(e->state().purchases, QStringLiteral("plot"), 15));
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->state().phase != Phase::AwaitRoll);
+        QVERIFY(!hasOffer(e->state().purchases, QStringLiteral("plot"), 15));
+        QVERIFY(!hasStock(e->state().purchases, QStringLiteral("jarnverket-10000")));
+        QVERIFY(!e->apply(buy(0, 15)).ok);
+        QVERIFY(hasOffer(e->state().builds, QStringLiteral("build"), 14));
+        QCOMPARE(e->state().players[0].permits.size(), 2);
+    }
+
     void koncernenForcesTheSaleOfTheIndustrialPlots()
     {
         // Rule v: Anna has the 100 000 kr share and the Sawmill (41); Bertil
