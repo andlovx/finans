@@ -372,6 +372,22 @@ private slots:
         QVERIFY(drawn(past));
     }
 
+    void cashCallOnTheThirtyAndFortyPercentShares()
+    {
+        // Square 44: holders of 30 % and 40 % shares pay 10 % of their face
+        // value (aktiekapital); other shares do not count. 40 -> 44, and the
+        // gratuity throw 1 + 1 pays 2 000 kr.
+        auto e = makeEngine({{2, 2}, {1, 1}});
+        e->start();
+        e->stateForTesting().players[0].position = 40;
+        e->stateForTesting().players[0].stocks = {QStringLiteral("jarnverket-20000-1"),     // 40 %
+                                                  QStringLiteral("pappersbruket-10000"),    // 30 %
+                                                  QStringLiteral("affarscentrum-50000-1")}; // 50 %
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 44);
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 2000 - 3000));
+    }
+
     void prisonSkipsTurns()
     {
         // 1 -> 2 (prison) with a single die of 1.

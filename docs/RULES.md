@@ -16,7 +16,7 @@ Game data in `resources/data` that has not yet been checked against the photos i
 | Area | Photos | Status |
 |------|--------|--------|
 | Rule sheet | `images/rules` | **Transcribed** and translated |
-| Board, squares 1–60 | `images/board` | Transcribed. Squares 6, 33, 44 and 52 are `unverified` |
+| Board, squares 1–60 | `images/board` | Transcribed, and the squares' texts confirmed by the owner of the game. Square 44: holders of 30 % and 40 % shares pay 10 % of those shares' face value |
 | Board geometry | | Approximate (`board_layout.json`) |
 | Title deeds ("bevis"), 28 | `images/plots` | **Transcribed** in `deeds.json`: price, building cost, rent with and without the building, loan (= redemption) value, buy-back value, ticket and entrance prices, ticket moves, inheritance tax, permit texts, Koncernen |
 | Shares, 16 | `images/stocks` | **Transcribed** in `securities.json`, one entry per certificate (11 kinds) with face value, rate, dividend, buy-back and the squares they belong to. Two buy-back values look odd but are printed so (Sågverket 10 000 kr and AB Affärscentrum) |
