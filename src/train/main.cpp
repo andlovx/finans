@@ -11,7 +11,9 @@
 // The first iterations ("warm-up") are games between the rule-based players,
 // fast and sensible; after that the network plays itself, now and then
 // against the rule-based players, exploring a little. Every few iterations
-// it plays Normal in an arena; the best network so far is kept.
+// it plays Normal in an arena; the best network so far is kept. With --rival
+// it plays that network as Hard instead, so the kept network is the one that
+// beats Hard best (how Expert's network is chosen).
 //
 //   finans-train --out resources/ai/hard.json
 
@@ -159,15 +161,17 @@ std::vector<Trajectory> playGame(const std::shared_ptr<const ai::ValueNetwork> &
 }
 
 struct Score {
-    double headsUp = 0; // Hard's win rate against one Normal
-    double threeWay = 0; // against two Normals (fair share 1/3)
+    double headsUp = 0; // win rate against one opponent: Normal, or the rival
+    double threeWay = 0; // against two Normals, or the rival and a Normal (fair share 1/3)
     double total() const { return headsUp / 0.5 + threeWay / (1.0 / 3.0); }
 };
 
-// Hard (this network, as the level plays) against Normal, seats rotating.
-Score evaluate(const std::shared_ptr<const ai::ValueNetwork> &network, int games, int threads, quint32 seed)
+// This network, played as Hard plays, against Normal, seats rotating. With a
+// rival, against Hard playing the rival network: one on one, and with a Normal.
+Score evaluate(const std::shared_ptr<const ai::ValueNetwork> &network, const std::shared_ptr<const ai::ValueNetwork> &rival,
+               int games, int threads, quint32 seed)
 {
-    ai::setLevelNetwork(ai::Level::Hard, network);
+    ai::setLevelNetwork(ai::Level::Hard, rival ? rival : network);
     Score score;
     for (int players : {2, 3}) {
         std::atomic<int> next = 0;
@@ -182,7 +186,14 @@ Score evaluate(const std::shared_ptr<const ai::ValueNetwork> &network, int games
                     QList<std::shared_ptr<ai::AiStrategy>> bots;
                     for (int i = 0; i < players; ++i) {
                         engine->addPlayer(QStringLiteral("P%1").arg(i), QStringLiteral("car_blue"), true);
-                        bots.append(ai::createAi(i == hardSeat ? ai::Level::Hard : ai::Level::Normal, s * 31 + static_cast<quint32>(i)));
+                        const quint32 botSeed = s * 31 + static_cast<quint32>(i);
+                        if (i == hardSeat && rival)
+                            bots.append(std::make_shared<ai::NeuralAi>(network, ai::NeuralAi::Options{}, botSeed,
+                                                                       std::make_shared<ai::BasicAi>()));
+                        else if (i == hardSeat)
+                            bots.append(ai::createAi(ai::Level::Hard, botSeed));
+                        else
+                            bots.append(ai::createAi(rival && i == (hardSeat + 1) % players ? ai::Level::Hard : ai::Level::Normal, botSeed));
                     }
                     engine->start();
                     for (int step = 0; step < 50000 && engine->state().phase != Phase::GameOver; ++step) {
@@ -229,7 +240,8 @@ int main(int argc, char *argv[])
     const auto lambdaOpt = option("lambda", "TD(lambda): 0 trusts the next estimate, 1 only the result.", "x", QString::number(st.lambda));
     const auto lrOpt = option("lr", "Learning rate.", "x", QString::number(st.learningRate));
     const auto exploreOpt = option("explore", "Chance of a random command in self-play.", "x", QString::number(st.explore));
-    const auto evalEveryOpt = option("eval-every", "Play Normal every n iterations.", "n", QStringLiteral("10"));
+    const auto evalEveryOpt = option("eval-every", "Play Normal (or the rival) every n iterations.", "n", QStringLiteral("10"));
+    const auto rivalOpt = option("rival", "Keep the network that beats Hard playing this network best, not Normal.", "file");
     const auto evalGamesOpt = option("eval-games", "Games per evaluation and player count.", "n", QStringLiteral("400"));
     const auto threadsOpt = option("threads", "Games played at the same time.", "n", QString::number(st.threads));
     const auto seedOpt = option("seed", "Seed of the run.", "seed", QStringLiteral("1"));
@@ -261,6 +273,17 @@ int main(int argc, char *argv[])
         }
         network = std::move(*loaded);
         st.warmup = 0;
+    }
+    std::shared_ptr<const ai::ValueNetwork> rival;
+    if (parser.isSet(rivalOpt)) {
+        QString error;
+        auto loaded = ai::ValueNetwork::load(parser.value(rivalOpt), &error);
+        if (!loaded || loaded->inputs() != encoder.size()) {
+            std::fprintf(stderr, "Cannot play against %s: %s\n", qPrintable(parser.value(rivalOpt)),
+                         loaded ? "it does not fit the features" : qPrintable(error));
+            return 2;
+        }
+        rival = std::make_shared<const ai::ValueNetwork>(std::move(*loaded));
     }
     std::printf("features %d, hidden %d, %d games per iteration, %d threads\n", encoder.size(), network.hidden(),
                 st.gamesPerIteration, st.threads);
@@ -336,9 +359,10 @@ int main(int argc, char *argv[])
 
         if (it % evalEvery == 0 || it == iterations) {
             const auto current = std::make_shared<const ai::ValueNetwork>(network);
-            const Score score = evaluate(current, evalGames, st.threads, 900000u + seed);
+            const Score score = evaluate(current, rival, evalGames, st.threads, 900000u + seed);
             const bool better = score.total() > best;
-            std::printf("  against Normal: heads-up %.1f %% (fair 50), three players %.1f %% (fair 33.3)%s, %.0f s\n",
+            std::printf(rival ? "  against Hard: heads-up %.1f %% (fair 50), with a Normal %.1f %% (fair 33.3)%s, %.0f s\n"
+                              : "  against Normal: heads-up %.1f %% (fair 50), three players %.1f %% (fair 33.3)%s, %.0f s\n",
                         100 * score.headsUp, 100 * score.threeWay, better ? ", best so far" : "",
                         timer.elapsed() / 1000.0);
             std::fflush(stdout);

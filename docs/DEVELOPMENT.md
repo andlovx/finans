@@ -156,28 +156,30 @@ build/release/src/arena/finans-arena --players hard,normal --games 2000 --thread
 `--help` lists the other settings (games per iteration, λ, learning rate, exploration,
 threads, seed). With 16 threads the two runs above take about an hour and a half; copy the
 result to `resources/ai/hard.json` and rebuild. The bundled network was trained exactly that
-way. Expert's network went on from it with a lower learning rate and larger batches
-(an hour), then went to `resources/ai/expert.json`:
+way. Expert's network went on from it with a lower learning rate and larger batches, keeping
+the network that beats Hard best (`--rival`) rather than Normal (under three hours), then
+went to `resources/ai/expert.json`:
 
 ```
-build/release/src/train/finans-train --init resources/ai/hard.json --iterations 120 --games 128 \
-      --lr 0.005 --eval-games 400 --seed 7 --out expert.json
+build/release/src/train/finans-train --init resources/ai/hard.json --rival resources/ai/hard.json \
+      --iterations 200 --games 128 --lr 0.005 --eval-games 400 --seed 11 --out expert.json
 build/release/src/arena/finans-arena --players expert,hard --games 1500 --threads 16 --expert-network expert.json
 ```
 
 Both networks were trained again on 2026-12-15, after site permits were limited to buying
 before the throw and the Börstips on square 1 to players coming round; retrain them whenever
-the rules change. Arena results on fresh seeds (2 dice, win rate with 95 % margin):
+the rules change. Expert's network was trained again on 2026-12-16 against Hard, to make
+the step from Hard to Expert clearer. Arena results on fresh seeds (2 dice, win rate with 95 % margin):
 
 | Players | Games | Results |
 | --- | --- | --- |
 | hard, normal | 2 000 | Hard 68.0 % ± 2.0, Normal 29.4 % |
 | hard, normal, normal | 2 000 | Hard 50.0 % ± 2.2, Normal 23.5 % and 23.3 % |
 | hard, hard, normal, normal | 2 000 | Hard 34.2 % and 33.3 %, Normal 13.9 % and 16.2 % |
-| expert, normal | 1 000 | Expert 79.7 % ± 2.5, Normal 19.0 % |
-| expert, normal, normal | 1 000 | Expert 65.2 % ± 3.0, Normal 15.7 % and 16.9 % |
-| expert, hard | 1 500 | Expert 53.2 % ± 2.5, Hard 44.9 % |
-| expert, hard, normal | 1 000 | Expert 43.4 % ± 3.1, Hard 41.7 %, Normal 12.1 % |
+| expert, normal | 1 000 | Expert 79.2 % ± 2.5, Normal 18.6 % |
+| expert, normal, normal | 1 000 | Expert 67.4 % ± 2.9, Normal 16.3 % and 14.4 % |
+| expert, hard | 1 500 | Expert 69.8 % ± 2.3, Hard 27.4 % |
+| expert, hard, normal | 1 000 | Expert 55.0 % ± 3.1, Hard 29.0 %, Normal 12.0 % |
 
 For comparison, Easy wins 41 % heads-up against Normal.
 
