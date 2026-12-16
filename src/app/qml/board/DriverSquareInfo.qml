@@ -88,7 +88,7 @@ Item {
         accent: Theme.surfaceBorder
         anchors.horizontalCenter: parent.horizontalCenter
         y: 16
-        width: Math.min(380, info.width - 32)
+        width: Math.min(440, info.width - 32)
         height: cardColumn.implicitHeight + 2 * 18
         opacity: n > 0 && info.closedOn !== n ? 1 : 0
         visible: opacity > 0
@@ -104,21 +104,28 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
+                // Some squares are named by what they do, a whole sentence:
+                // it wraps rather than being cut short.
                 Text {
                     Layout.fillWidth: true
-                    text: card.sq.name || ""
+                    // A blank square (50) has no name.
+                    text: card.n > 0 ? card.sq.name || qsTr("Empty square") : ""
                     color: Theme.surfaceText
                     font.pixelSize: 19
                     font.bold: true
-                    elide: Text.ElideRight
+                    wrapMode: Text.WordWrap
                 }
                 Text {
+                    Layout.alignment: Qt.AlignTop
+                    Layout.topMargin: 4
                     text: qsTr("Square %1").arg(card.n)
                     color: Theme.surfaceTextDim
                     font.pixelSize: 13
                 }
                 // Close until the vehicle drives on.
                 Text {
+                    Layout.alignment: Qt.AlignTop
+                    Layout.topMargin: 2
                     text: "✕"
                     color: closeArea.containsMouse ? Theme.surfaceText : Theme.surfaceTextDim
                     font.pixelSize: 15
