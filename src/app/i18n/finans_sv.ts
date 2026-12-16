@@ -368,84 +368,70 @@
 <context>
     <name>DriverSquareInfo</name>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="38"/>
         <source>House plot</source>
-        <translation>Hustomt</translation>
+        <translation type="vanished">Hustomt</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="39"/>
         <source>Shop plot</source>
-        <translation>Affärstomt</translation>
+        <translation type="vanished">Affärstomt</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="40"/>
         <source>Industrial plot</source>
-        <translation>Industritomt</translation>
+        <translation type="vanished">Industritomt</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="47"/>
         <source>Rent with a house: %1</source>
-        <translation>Hyra med hus: %1</translation>
+        <translation type="vanished">Hyra med hus: %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="48"/>
         <source>Rent with a shop: %1</source>
-        <translation>Hyra med affär: %1</translation>
+        <translation type="vanished">Hyra med affär: %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="49"/>
         <source>Rent with a factory: %1</source>
-        <translation>Hyra med fabrik: %1</translation>
+        <translation type="vanished">Hyra med fabrik: %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="55"/>
         <source>With a house</source>
-        <translation>Med hus</translation>
+        <translation type="vanished">Med hus</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="56"/>
         <source>With a shop</source>
-        <translation>Med affär</translation>
+        <translation type="vanished">Med affär</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="57"/>
         <source>With a factory</source>
-        <translation>Med fabrik</translation>
+        <translation type="vanished">Med fabrik</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="112"/>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="77"/>
         <source>Empty square</source>
         <translation>Tom ruta</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="121"/>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="86"/>
         <source>Square %1</source>
         <translation>Ruta %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="167"/>
         <source>Price: %1</source>
-        <translation>Pris: %1</translation>
+        <translation type="vanished">Pris: %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="174"/>
         <source>Rent: %1</source>
-        <translation>Hyra: %1</translation>
+        <translation type="vanished">Hyra: %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="186"/>
         <source>Share discount −%1 %: %2</source>
-        <translation>Aktieavdrag −%1 %: %2</translation>
+        <translation type="vanished">Aktieavdrag −%1 %: %2</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="201"/>
         <source>Owner: %1</source>
-        <translation>Ägare: %1</translation>
+        <translation type="vanished">Ägare: %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="214"/>
         <source>Mortgaged</source>
-        <translation>Belånad</translation>
+        <translation type="vanished">Belånad</translation>
     </message>
 </context>
 <context>
@@ -1165,22 +1151,22 @@
         <translation>Ingen obligation</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1611"/>
+        <location filename="../gamecontroller.cpp" line="1635"/>
         <source>Easy</source>
         <translation>Lätt</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1613"/>
+        <location filename="../gamecontroller.cpp" line="1637"/>
         <source>Normal</source>
         <translation>Normal</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1615"/>
+        <location filename="../gamecontroller.cpp" line="1639"/>
         <source>Hard</source>
         <translation>Svår</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1617"/>
+        <location filename="../gamecontroller.cpp" line="1641"/>
         <source>Expert</source>
         <translation>Expert</translation>
     </message>
@@ -2389,24 +2375,205 @@
     </message>
 </context>
 <context>
-    <name>SquareInfoPopup</name>
+    <name>SquareFacts</name>
     <message>
-        <location filename="../qml/popups/SquareInfoPopup.qml" line="24"/>
-        <source>Square %1</source>
-        <translation>Ruta %1</translation>
+        <location filename="../qml/board/SquareFacts.qml" line="40"/>
+        <source>House plot</source>
+        <translation>Hustomt</translation>
     </message>
     <message>
-        <location filename="../qml/popups/SquareInfoPopup.qml" line="28"/>
+        <location filename="../qml/board/SquareFacts.qml" line="41"/>
+        <source>Shop plot</source>
+        <translation>Affärstomt</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="42"/>
+        <source>Industrial plot</source>
+        <translation>Industritomt</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="48"/>
+        <source>Rent with a house: %1</source>
+        <translation>Hyra med hus: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="49"/>
+        <source>Rent with a shop: %1</source>
+        <translation>Hyra med affär: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="50"/>
+        <source>Rent with a factory: %1</source>
+        <translation>Hyra med fabrik: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="56"/>
+        <source>With a house</source>
+        <translation>Med hus</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="57"/>
+        <source>With a shop</source>
+        <translation>Med affär</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="58"/>
+        <source>With a factory</source>
+        <translation>Med fabrik</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="64"/>
+        <source>A house costs %1</source>
+        <translation>Ett hus kostar %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="65"/>
+        <source>A shop costs %1</source>
+        <translation>En affär kostar %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="66"/>
+        <source>A factory costs %1</source>
+        <translation>En fabrik kostar %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="72"/>
+        <source>Bank loan with a house: %1</source>
+        <translation>Banklån med hus: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="73"/>
+        <source>Bank loan with a shop: %1</source>
+        <translation>Banklån med affär: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="74"/>
+        <source>Bank loan with a factory: %1</source>
+        <translation>Banklån med fabrik: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="80"/>
+        <source>The bank buys it back with a house for %1</source>
+        <translation>Banken köper tillbaka den med hus för %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="81"/>
+        <source>The bank buys it back with a shop for %1</source>
+        <translation>Banken köper tillbaka den med affär för %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="82"/>
+        <source>The bank buys it back with a factory for %1</source>
+        <translation>Banken köper tillbaka den med fabrik för %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="110"/>
         <source>Price: %1</source>
         <translation>Pris: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/SquareInfoPopup.qml" line="32"/>
+        <location filename="../qml/board/SquareFacts.qml" line="113"/>
+        <source>Rent: %1</source>
+        <translation>Hyra: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="122"/>
+        <source>Share discount −%1 %: %2</source>
+        <translation>Aktieavdrag −%1 %: %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="134"/>
+        <source>Ticket: %1 from the bank, %2 from an owner</source>
+        <translation>Biljett: %1 från banken, %2 från en ägare</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="139"/>
+        <source>Entrance: %1 while the bank owns it, %2 once owned</source>
+        <translation>Entré: %1 medan banken äger den, %2 när den har en ägare</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="143"/>
+        <source>Entrance waiting on the square: %1</source>
+        <translation>Entrépengar på rutan: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="146"/>
+        <source>Inheritance tax: %1</source>
+        <translation>Arvsskatt: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="150"/>
+        <source>Bank</source>
+        <translation>Bank</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="154"/>
+        <source>Bank loan: %1</source>
+        <translation>Banklån: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="155"/>
+        <source>Cannot be mortgaged</source>
+        <translation>Kan inte belånas</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="163"/>
+        <source>The bank buys it back for %1</source>
+        <translation>Banken köper tillbaka den för %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="164"/>
+        <source>The bank buys it back only with a building</source>
+        <translation>Banken köper bara tillbaka den bebyggd</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="165"/>
+        <source>The bank does not buy it back</source>
+        <translation>Banken köper inte tillbaka den</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="181"/>
+        <source>Now</source>
+        <translation>Nu</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="193"/>
         <source>Owner: %1</source>
         <translation>Ägare: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/SquareInfoPopup.qml" line="35"/>
+        <location filename="../qml/board/SquareFacts.qml" line="200"/>
+        <source>Mortgaged for %1</source>
+        <translation>Belånad för %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="200"/>
+        <source>Mortgaged</source>
+        <translation>Belånad</translation>
+    </message>
+</context>
+<context>
+    <name>SquareInfoPopup</name>
+    <message>
+        <location filename="../qml/popups/SquareInfoPopup.qml" line="24"/>
+        <source>Empty square</source>
+        <translation>Tom ruta</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/SquareInfoPopup.qml" line="25"/>
+        <source>Square %1</source>
+        <translation>Ruta %1</translation>
+    </message>
+    <message>
+        <source>Price: %1</source>
+        <translation type="vanished">Pris: %1</translation>
+    </message>
+    <message>
+        <source>Owner: %1</source>
+        <translation type="vanished">Ägare: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/SquareInfoPopup.qml" line="32"/>
         <source>(Rule text not yet verified)</source>
         <translation>(Regeltexten är inte kontrollerad ännu)</translation>
     </message>

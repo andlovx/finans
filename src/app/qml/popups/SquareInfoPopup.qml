@@ -6,8 +6,9 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Finans
 
-// What a square is, its price and owner: shown at the bottom left of the
-// board when a square is clicked.
+// What a square is, all its deed says and how it stands (SquareFacts):
+// shown at the bottom left of the board when a square is clicked, above
+// the status bar.
 FinansDialog {
     id: squareInfo
     property var sq: ({})
@@ -18,19 +19,15 @@ FinansDialog {
     centred: false
     modal: false
     x: 16
-    y: squareInfo.parent ? squareInfo.parent.height - height - 16 : 0
-    width: 320
-    title: squareInfo.sq.name || ""
+    y: squareInfo.parent ? squareInfo.parent.height - (squareInfo.parent.bottomInset || 0) - height - 16 : 0
+    width: 360
+    title: squareInfo.sq.number > 0 ? squareInfo.sq.name || qsTr("Empty square") : ""
     subtitle: qsTr("Square %1").arg(squareInfo.sq.number)
     closable: true
 
-    Text { Layout.fillWidth: true; visible: (squareInfo.sq.note || "").length > 0; text: squareInfo.sq.note || ""; wrapMode: Text.WordWrap; color: Theme.surfaceText }
-    Text { visible: squareInfo.sq.price > 0; text: qsTr("Price: %1").arg(GameController.formatMoney(squareInfo.sq.price || 0)); color: Theme.surfaceText }
-    Text {
-        readonly property var owner: GameController.owners[squareInfo.sq.number]
-        visible: owner !== undefined
-        text: owner !== undefined && GameController.players[owner] ? qsTr("Owner: %1").arg(GameController.players[owner].name) : ""
-        color: Theme.surfaceText
+    SquareFacts {
+        Layout.fillWidth: true
+        number: squareInfo.sq.number || 0
     }
     Text { Layout.fillWidth: true; visible: squareInfo.sq.verified === false; text: qsTr("(Rule text not yet verified)"); wrapMode: Text.WordWrap; font.italic: true; color: Theme.surfaceNegative }
 }

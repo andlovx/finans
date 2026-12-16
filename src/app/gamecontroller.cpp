@@ -1536,6 +1536,12 @@ QVariantMap GameController::square(int number) const
     QVariantList strip;
     for (const QPointF &p : g.strip)
         strip.append(p);
+    const auto amount = [&](std::optional<DeedAmounts> Deed::*field, bool built) {
+        const Deed *d = deedAt(number);
+        if (!d || !(d->*field))
+            return 0.0;
+        return static_cast<double>((built ? (d->*field)->built : (d->*field)->plain).value_or(0));
+    };
     return {
         {QStringLiteral("number"), s.number},
         {QStringLiteral("type"), toString(s.type)},
@@ -1547,6 +1553,24 @@ QVariantMap GameController::square(int number) const
                                                      ? deedAt(number)->rent->plain.value_or(0) : 0)},
         {QStringLiteral("rentBuilt"), static_cast<double>(deedAt(number) && deedAt(number)->rent
                                                           ? deedAt(number)->rent->built.value_or(0) : 0)},
+        // The rest of the deed, for the square's details (0 or empty where
+        // the deed has none): what building costs, the bank loan and the
+        // bank's buy-back without and with the building, the tickets and
+        // entrance for a non-owner and the owner, the inheritance tax and
+        // the deed's own text.
+        {QStringLiteral("deed"), deedAt(number) != nullptr},
+        {QStringLiteral("buildCost"), static_cast<double>(deedAt(number) ? deedAt(number)->buildCost : 0)},
+        {QStringLiteral("mortgageable"), deedAt(number) && deedAt(number)->loan.has_value()},
+        {QStringLiteral("loan"), amount(&Deed::loan, false)},
+        {QStringLiteral("loanBuilt"), amount(&Deed::loan, true)},
+        {QStringLiteral("buyBack"), amount(&Deed::buyBack, false)},
+        {QStringLiteral("buyBackBuilt"), amount(&Deed::buyBack, true)},
+        {QStringLiteral("ticket"), amount(&Deed::ticket, false)},
+        {QStringLiteral("ticketOwned"), amount(&Deed::ticket, true)},
+        {QStringLiteral("entrance"), amount(&Deed::entrance, false)},
+        {QStringLiteral("entranceOwned"), amount(&Deed::entrance, true)},
+        {QStringLiteral("inheritanceTax"), static_cast<double>(deedAt(number) ? deedAt(number)->inheritanceTax : 0)},
+        {QStringLiteral("deedText"), deedAt(number) ? (sv ? deedAt(number)->textSv : deedAt(number)->textEn) : QString()},
         {QStringLiteral("group"), s.group},
         {QStringLiteral("name"), sv ? s.nameSv : s.nameEn},
         {QStringLiteral("note"), sv ? s.noteSv : s.noteEn},
