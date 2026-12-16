@@ -2354,6 +2354,14 @@
     </message>
 </context>
 <context>
+    <name>Signpost3D</name>
+    <message>
+        <location filename="../qml/board/Signpost3D.qml" line="81"/>
+        <source>Empty square</source>
+        <translation>Tom ruta</translation>
+    </message>
+</context>
+<context>
     <name>SkillBadge</name>
     <message>
         <location filename="../qml/controls/SkillBadge.qml" line="54"/>

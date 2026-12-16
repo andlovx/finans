@@ -292,6 +292,20 @@ View3D {
         }
     }
 
+    // From the driver's seat, a signpost at every square, facing the
+    // driver coming along the track: its number and name, and its owner's
+    // pennant (Signpost3D). Only there: from above they would be clutter.
+    Repeater3D {
+        model: scene.boardView.driverView ? scene.boardView.squareData : []
+        Signpost3D {
+            required property var modelData
+            sq: modelData
+            // The way the track comes in: from the square before.
+            heading: scene.boardView.headingAt(modelData.number > 1 ? modelData.number - 1
+                                                                    : scene.boardView.squareData.length)
+        }
+    }
+
     // The pieces, where their walkers are, half a board unit to a model
     // unit (the car is 50 units long on the board).
     Repeater3D {
