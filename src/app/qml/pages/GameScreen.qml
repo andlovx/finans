@@ -27,8 +27,11 @@ Page {
         property bool flatBoard: false
         property bool driverCab: true
         property bool statusBar: true
-        // How far the board is turned (BoardView.boardRotation), 0-360.
+        // How far the board is turned (BoardView.boardRotation), 0-360,
+        // rolled (boardRoll) and, tilted, leans back (tiltDegrees).
         property real rotation: 0
+        property real roll: 0
+        property real tiltAngle: 38
         // The free camera (mode "free"): its centre in board units, and its
         // zoom over the fitted board (BoardView.freeZoomFactor).
         property real freeX: 500
@@ -51,6 +54,8 @@ Page {
         boardView.driverCab = viewSettings.driverCab
         const r = viewSettings.rotation
         boardView.boardRotation = boardView.freeRotation ? r : Math.round(r / 90) * 90
+        boardView.boardRoll = boardView.freeRotation ? viewSettings.roll : 0
+        boardView.tiltDegrees = Math.max(0, Math.min(80, viewSettings.tiltAngle))
     }
     Connections {
         target: boardView
@@ -69,6 +74,8 @@ Page {
         function onBoard3DWantedChanged() { viewSettings.flatBoard = !boardView.board3DWanted }
         function onDriverCabChanged() { viewSettings.driverCab = boardView.driverCab }
         function onBoardRotationChanged() { viewSettings.rotation = ((boardView.boardRotation % 360) + 360) % 360 }
+        function onBoardRollChanged() { viewSettings.roll = ((boardView.boardRoll % 360) + 360) % 360 }
+        function onTiltDegreesChanged() { viewSettings.tiltAngle = boardView.tiltDegrees }
         function onFreeXChanged() { if (boardView.mode === "free") viewSettings.freeX = boardView.freeX }
         function onFreeYChanged() { if (boardView.mode === "free") viewSettings.freeY = boardView.freeY }
         function onFreeZoomFactorChanged() { if (boardView.mode === "free") viewSettings.freeZoom = boardView.freeZoomFactor }
@@ -184,7 +191,7 @@ Page {
                         checked: boardView.tilt
                         onTriggered: boardView.tiltWanted = checked
                     }
-                    // Tilted (on the 3D board), the board also turns freely
+                    // On the 3D board it also turns, leans and rolls freely
                     // with the right mouse button or Ctrl and the left.
                     DarkMenu {
                         title: qsTr("Turn board")
@@ -201,7 +208,7 @@ Page {
                         KeyMenuItem {
                             text: qsTr("Turn back")
                             key: "R"
-                            enabled: boardView.boardRotation % 360 !== 0
+                            enabled: boardView.turnedAway
                             onTriggered: boardView.turnBack()
                         }
                     }

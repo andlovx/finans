@@ -27,7 +27,8 @@ import Finans
 //                walks (driverTarget), which walks evenly, without hops;
 //                on the flat board as "follow"
 // "tilt" leans the board back like sitting at the table; combines with any
-// mode but "fill".
+// mode but "fill". On the 3D board it turns freely about every axis: round
+// (boardRotation), leaning back (tiltDegrees) and rolled (boardRoll).
 Item {
     id: view
     clip: true
@@ -45,16 +46,29 @@ Item {
     // is without a 3D graphics API.
     property bool board3DWanted: true
     readonly property bool board3D: board3DWanted && GraphicsInfo.api !== GraphicsInfo.Software
+    // How far the tilted board leans back, in degrees: set by hand on the 3D
+    // board (from flat to nearly edge on); the flat board's pictures of the
+    // pieces are taken at 38.
+    readonly property real defaultTilt: 38
+    property real tiltDegrees: defaultTilt
     // How far the board leans back, in degrees (as it animates).
-    property real tiltAngle: tilt ? 38 : 0
-    Behavior on tiltAngle { NumberAnimation { duration: 500; easing.type: Easing.InOutQuad } }
+    readonly property real tiltWantedAngle: tilt ? (board3D ? tiltDegrees : defaultTilt) : 0
+    property real tiltAngle: tiltWantedAngle
+    Behavior on tiltAngle { enabled: !view.turning; NumberAnimation { duration: 500; easing.type: Easing.InOutQuad } }
+    // How far the 3D board is rolled about the line of sight, in degrees
+    // clockwise on the screen. Kept, but not shown, while the board does not
+    // turn freely.
+    property real boardRoll: 0
+    readonly property real rollWanted: freeRotation ? boardRoll : 0
+    property real shownRoll: rollWanted
+    Behavior on shownRoll { enabled: !view.turning; NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
     // How far the board is turned on the screen, in degrees clockwise: the
-    // camera goes round it. Any angle on the tilted 3D board; otherwise in
+    // camera goes round it. Any angle on the 3D board; otherwise in
     // quarter turns (the flat board's pictures are taken from four sides),
     // to which it eases back when the board stops being one that turns
     // freely. Not kept within 0-360, so that it always turns the short way.
     property real boardRotation: 0
-    readonly property bool freeRotation: board3D && tilt
+    readonly property bool freeRotation: board3D && !fill
     onFreeRotationChanged: if (!freeRotation) boardRotation = Math.round(boardRotation / 90) * 90
     // Turning by hand follows the pointer; other turns ease.
     property bool turning: false
@@ -65,10 +79,15 @@ Item {
     function turnBy(quarters) {
         boardRotation = Math.round(boardRotation / 90) * 90 + quarters * 90
     }
-    // Back to the board as printed: GO at the bottom right.
+    // Back to the board as printed: GO at the bottom right, not rolled,
+    // and leaning back as far as it does at first.
     function turnBack() {
         boardRotation = Math.round(boardRotation / 360) * 360
+        boardRoll = Math.round(boardRoll / 360) * 360
+        tiltDegrees = defaultTilt
     }
+    readonly property bool turnedAway: boardRotation % 360 !== 0 || rollWanted % 360 !== 0
+                                       || (board3D && tilt && tiltDegrees !== defaultTilt)
     // The walkers (PieceWalker), one per player, which the board shown
     // draws the pieces at.
     // How much of the bottom edge something lies over (the status bar).
@@ -162,7 +181,8 @@ Item {
     // inner 8) is left just outside the view: only a thin black edge shows.
     // Turned part of a quarter, the board is wider across its corners.
     readonly property real fitZoom: {
-        const r = boardRotation * Math.PI / 180
+        // Seen from straight above, a roll turns it as well.
+        const r = (boardRotation + (tilt ? 0 : rollWanted)) * Math.PI / 180
         return Math.min(width, height) / (fill ? 1010 : 1060) * (tilt ? 0.8 : 1)
                 / (Math.abs(Math.cos(r)) + Math.abs(Math.sin(r)))
     }
@@ -732,23 +752,46 @@ Item {
         }
     }
 
-    // Turning the tilted 3D board by hand: a drag with the right button, or
-    // with Ctrl and the left one. Sideways, like a turntable taken by its
-    // near edge: dragging right turns it anticlockwise.
+    // Turning the 3D board by hand: a drag with the right button, or with
+    // Ctrl and the left one. Sideways, like a turntable taken by its near
+    // edge: dragging right turns it anticlockwise. Down leans it further
+    // back (tilting it first if it lies flat), up towards straight above.
+    // With Shift, sideways rolls it about the line of sight instead.
     component TurnDrag: DragHandler {
         target: null
-        enabled: view.freeRotation
+        enabled: view.freeRotation && !view.driverView
         grabPermissions: PointerHandler.CanTakeOverFromHandlersOfDifferentType | PointerHandler.ApprovesTakeOverByAnything
+        property bool rolls: false
         property real startRotation: 0
+        property real startRoll: 0
+        property real startTilt: 0
         onActiveChanged: {
-            if (active)
+            if (active) {
                 startRotation = view.boardRotation
+                startRoll = view.boardRoll
+                startTilt = view.tilt ? view.tiltDegrees : 0
+            }
             view.turning = active
         }
-        onTranslationChanged: if (active) view.boardRotation = startRotation - translation.x * 0.3
+        onTranslationChanged: {
+            if (!active)
+                return
+            if (rolls) {
+                view.boardRoll = startRoll + translation.x * 0.3
+                return
+            }
+            view.boardRotation = startRotation - translation.x * 0.3
+            const lean = Math.max(0, Math.min(80, startTilt + translation.y * 0.25))
+            if (lean !== startTilt || view.tilt) {
+                view.tiltDegrees = lean
+                view.tiltWanted = true
+            }
+        }
     }
-    TurnDrag { acceptedButtons: Qt.RightButton }
+    TurnDrag { acceptedButtons: Qt.RightButton; acceptedModifiers: Qt.NoModifier }
     TurnDrag { acceptedButtons: Qt.LeftButton; acceptedModifiers: Qt.ControlModifier }
+    TurnDrag { acceptedButtons: Qt.RightButton; acceptedModifiers: Qt.ShiftModifier; rolls: true }
+    TurnDrag { acceptedButtons: Qt.LeftButton; acceptedModifiers: Qt.ControlModifier | Qt.ShiftModifier; rolls: true }
     WheelHandler {
         enabled: !view.driverView
         // 8 % a notch (120).
@@ -795,6 +838,7 @@ Item {
         }
         viewport: view.visibleRect
         visible: !view.tilt && !view.driverView && view.shownZoom > view.fitZoom * 1.3
+                 && view.boardRotation % 90 === 0 && view.rollWanted % 90 === 0
         onJumpTo: (bx, by) => { view.setMode("free"); view.freeX = bx; view.freeY = by }
     }
 

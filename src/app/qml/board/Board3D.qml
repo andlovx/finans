@@ -60,7 +60,7 @@ View3D {
     readonly property int hoveredSquare: {
         // Follows the camera as well as the pointer.
         const camera = [boardView.shownX, boardView.shownY, boardView.shownZoom, boardView.tiltAngle,
-                        boardView.shownRotation, width, height, scene.camera,
+                        boardView.shownRotation, boardView.shownRoll, width, height, scene.camera,
                         driverCamera.position, driverCamera.eulerRotation]
         return hover.hovered ? squareAt(hover.point.position.x, hover.point.position.y) : 0
     }
@@ -103,7 +103,8 @@ View3D {
     }
 
     // Looks at the point of the board the view is centred on, from straight
-    // above on the flat board and from 52 degrees above when it is tilted,
+    // above on the flat board and from 90 - tiltAngle degrees above when it
+    // is tilted, rolled about its line of sight by shownRoll,
     // from as far away as makes a board unit there `shownZoom` pixels. To
     // turn the board clockwise on the screen it goes round it anticlockwise
     // (seen from above): turned 90 degrees it looks from the board's right
@@ -118,11 +119,12 @@ View3D {
                                          / Math.max(0.01, scene.boardView.shownZoom)
         fieldOfView: 30
         clipNear: distance * 0.2
-        clipFar: distance * 3
+        // Leaning far back, the far edge is well beyond the centre.
+        clipFar: distance * 3 + 2000
         position: Qt.vector3d(scene.boardView.shownX * scene.fillX + distance * Math.cos(rad) * Math.sin(yawRad),
                               distance * Math.sin(rad),
                               scene.boardView.shownY * scene.fillY + distance * Math.cos(rad) * Math.cos(yawRad))
-        eulerRotation: Qt.vector3d(-elevation, yaw, 0)
+        eulerRotation: Qt.vector3d(-elevation, yaw, -scene.boardView.shownRoll)
     }
 
     // The driver's seat (BoardView.driverView): in the piece whose turn it

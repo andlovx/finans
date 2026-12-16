@@ -32,8 +32,8 @@ packaging, development aids and the repository layout.
 | Driver's seat | `6` | On the 3D board: sit in the vehicle whose turn it is and look out of its front. It drives evenly from square to square, without hopping. A card at the top tells about the square it stops on. Drag to look round |
 | Driver's cab | `C` | In the driver's seat, show the inside of the vehicle round the view: windscreen, bonnet and steering wheel; cab windows, boiler and firebox; bow, wheel and compass; or canopy, nose and stick. The wheels turn with the track, the dials rise while driving and the plane banks in turns |
 | Tilt | `T` | Leans the board back, like sitting at the table. Combines with any mode |
-| Turn board | `Q` / `E` | Turns the board a quarter turn left or right, to see it from another side. Tilted on the 3D board, drag with the right mouse button (or `Ctrl` and the left) or twist two fingers to turn it freely |
-| Turn back | `R` | Turns the board back to how it is printed, GO at the bottom right |
+| Turn board | `Q` / `E` | Turns the board a quarter turn left or right, to see it from another side. On the 3D board it turns freely about every axis: drag with the right mouse button (or `Ctrl` and the left) sideways to turn it round, up and down to lean it back from straight above to nearly edge on, and with `Shift` sideways to roll it. Two fingers twisted turn it too |
+| Turn back | `R` | Turns the board back to how it is printed, GO at the bottom right, not rolled and leaning back as far as at first |
 | 3D board | `B` | The board, pieces and buildings in 3D, seen by one camera (default). Turned off, or without 3D graphics, a flat board with pictures of the pieces |
 | Glossy pieces | `G` | Polished pieces with crisp highlights, reflecting a room around them (3D board) |
 
