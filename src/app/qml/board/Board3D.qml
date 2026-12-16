@@ -361,6 +361,45 @@ View3D {
                 lift: piece.known ? piece.marker.hop : 0
                 glossy: scene.boardView.glossyPieces
             }
+
+            // From the driver's seat, a tag over the piece with its
+            // player's name, turned to face the driver and larger the
+            // further off it is, so that it can be read. In board units
+            // over the piece (whose node is at half scale).
+            Node {
+                id: tag
+                visible: piece.known && scene.boardView.driverView
+                readonly property vector3d eye: driverCamera.position
+                readonly property real dx: eye.x - piece.position.x
+                readonly property real dz: eye.z - piece.position.z
+                readonly property real away: Math.hypot(dx, dz)
+                readonly property real grow: Math.max(1, away / 140)
+                readonly property var player: piece.known ? GameController.players[piece.marker.playerId] : undefined
+                y: (24 + 4 * grow + (piece.known ? piece.marker.hop * 10 : 0)) * 2
+                // Its face (+z) towards the eye.
+                eulerRotation.y: Math.atan2(dx, dz) * 180 / Math.PI
+                // 0.1 board units a pixel, at half scale.
+                scale: Qt.vector3d(0.2 * grow, 0.2 * grow, 0.2 * grow)
+                Rectangle {
+                    x: -width / 2
+                    y: -height / 2
+                    width: nameText.implicitWidth + 36
+                    height: 60
+                    radius: 30
+                    color: Qt.rgba(0.075, 0.09, 0.125, 0.85)
+                    border.color: piece.known ? GameController.markerColor(piece.marker.markerId) : "white"
+                    border.width: 6
+                    antialiasing: true
+                    Text {
+                        id: nameText
+                        anchors.centerIn: parent
+                        text: tag.player ? tag.player.name : ""
+                        color: "white"
+                        font.pixelSize: 34
+                        font.bold: true
+                    }
+                }
+            }
         }
     }
 }
