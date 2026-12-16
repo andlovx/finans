@@ -11,7 +11,10 @@ import Finans
 // steering wheel; a steam engine's cab with its two front windows beside
 // the boiler, the firebox door and the regulator; a boat's bow seen from
 // the wheelhouse, its wheel and compass; a plane's canopy, nose, panel and
-// stick. Bonnet, boiler, hull and nose are in the vehicle's colour.
+// stick. Bonnet, boiler, hull and nose are in the vehicle's colour. Round
+// the seat, for looking round: the sides, the back, roof and floor (a car's
+// doors and back seat, the engine's cab walls and its tender, the
+// wheelhouse's walls and door, the cockpit's sides and the wing).
 //
 // It goes with the driving: the wheels and the stick turn as the track
 // turns (`steer`), the dials rise while driving (`drive`), the compasses
@@ -164,6 +167,170 @@ Item {
             GradientStop { position: 0; color: "transparent" }
             GradientStop { position: 0.5; color: "white" }
             GradientStop { position: 1; color: "transparent" }
+        }
+    }
+
+    // ---- round the driver: the vehicle's sides, its back, roof and floor,
+    // for looking round (lookYaw, lookPitch). Laid out in degrees round the
+    // seat: `az` to the right of straight ahead, `el` up from the middle of
+    // the view, where the front picture (the 1000 by 1000 box) spans
+    // `half` degrees either side and 27.5 up and down. Each side is drawn
+    // from the front picture's edge to half past straight behind, the left
+    // as the right mirrored, so that the back is whole whichever way the
+    // head has turned. Under the front picture, which covers its middle.
+    Item {
+        id: around
+        anchors.fill: parent
+        readonly property real ppd: cab.pixelsPerDegree
+        readonly property real half: width / 2 / ppd
+        // Straight behind, and as far as a side is drawn.
+        readonly property real end: 180 + half
+        function ax(az) { return width / 2 + az * ppd }
+        function ay(el) { return height / 2 - el * ppd }
+        // The colour at el of [el, colour] stops from the top down.
+        function shadeAt(stops, el) {
+            if (stops.length === 0)
+                return "transparent"
+            if (el >= stops[0][0])
+                return stops[0][1]
+            for (let i = 1; i < stops.length; ++i) {
+                if (el >= stops[i][0]) {
+                    const t = (stops[i - 1][0] - el) / (stops[i - 1][0] - stops[i][0])
+                    const c0 = Qt.color(stops[i - 1][1]), c1 = Qt.color(stops[i][1])
+                    return Qt.rgba(c0.r + (c1.r - c0.r) * t, c0.g + (c1.g - c0.g) * t, c0.b + (c1.b - c0.b) * t, 1)
+                }
+            }
+            return stops[stops.length - 1][1]
+        }
+
+        // The train cab's wall, shaded down as its front is (el, colour).
+        readonly property var trainWall: [[30.25, "#3a2c22"], [-6, "#2b211b"], [-30.25, "#1a1410"]]
+        readonly property color brass: "#9a7a4a"
+        readonly property color boatWhite: "#ecebe5"
+        readonly property color boatWood: "#4a3322"
+        // What is round the seat: across the whole way round (`all`), and on
+        // the right side (`side`, mirrored to the left): spans from az a to
+        // b and el lo to hi; `frame` draws only an outline, `round` rounds
+        // the corners, `shade` colours it down by el ([el, colour] from the
+        // top) instead. `shapes` are polygons of [az, el] points, mirrored.
+        readonly property var parts: {
+            const H = half - 2, E = end
+            switch (cab.kind) {
+            case "car": return {
+                all: [{ a: -E, b: E, lo: 21, hi: 95, color: "#3a3e46" },        // roof lining
+                      { a: -E, b: E, lo: -95, hi: -29, color: "#141619" }],     // floor
+                side: [{ a: H, b: 150, lo: -95, hi: -16, color: "#26292f" },    // the doors
+                       { a: H, b: 150, lo: -17, hi: -15.5, color: "#4a4f58" },  // window sill
+                       { a: H, b: 150, lo: -25, hi: -23.5, color: "#3a3e46" },  // armrests
+                       { a: 117.5, b: 118.5, lo: -95, hi: -16, color: "#17191d" }, // between the doors
+                       { a: 74, b: 84, lo: -20.5, hi: -18.5, color: "#50555f", round: true }, // handles
+                       { a: 134, b: 144, lo: -20.5, hi: -18.5, color: "#50555f", round: true },
+                       { a: H, b: H + 3, lo: -16, hi: 22, color: "#1b1e23" },   // windscreen pillar
+                       { a: 108, b: 118, lo: -16, hi: 22, color: "#1b1e23" },   // middle pillar
+                       { a: 150, b: 168, lo: -16, hi: 22, color: "#1b1e23" },   // back pillar
+                       { a: 150, b: E, lo: -95, hi: -11, color: "#2f3239" },    // back seat
+                       { a: 168, b: E, lo: -12, hi: -11, color: "#40444d" },
+                       { a: 166, b: 177, lo: -11, hi: -3, color: "#2f3239", round: true }, // headrests
+                       { a: 168, b: E, lo: 17, hi: 22, color: "#2a2d33" }],     // over the back window
+                shapes: [{ color: cab.color, points: [[H + 4, -14], [H + 13, -13], [H + 13, -7], [H + 5, -8]] }] // outside mirror
+            }
+            case "train": return {
+                all: [{ a: -E, b: E, lo: 23, hi: 95, color: "#241b16" },        // cab roof
+                      { a: -E, b: E, lo: -95, hi: -29, color: "#3b2d22" }],     // footplate
+                side: [{ a: H, b: 150, lo: -95, hi: -10, shade: around.trainWall }, // the cab's sides,
+                       { a: H, b: 150, lo: 16, hi: 23, shade: around.trainWall },  // round a window
+                       { a: H, b: 72, lo: -10, hi: 16, shade: around.trainWall },
+                       { a: 112, b: 150, lo: -10, hi: 16, shade: around.trainWall },
+                       { a: 72, b: 112, lo: -10, hi: 16, frame: around.brass, round: true },
+                       { a: H, b: 150, lo: -31, hi: -29.5, color: "#5c4a33" },
+                       { a: 150, b: 157, lo: -95, hi: 23, color: "#1c1612" },  // the open back's edge
+                       { a: 157, b: E, lo: -95, hi: -14, color: cab.paintDark }, // the tender,
+                       { a: 157, b: E, lo: -14, hi: -10, color: cab.color },
+                       { a: 157, b: E, lo: -10, hi: -6, color: "#151210" }],   // heaped with coal
+                shapes: [{ color: "#151210", points: [[157, -7], [166, -3], [175, -1.5], [185, -1.5], [194, -3], [203, -7]] }]
+            }
+            case "boat": return {
+                all: [{ a: -E, b: E, lo: 24, hi: 95, color: "#d9d6ce" },        // wheelhouse roof
+                      { a: -E, b: E, lo: -95, hi: -29, color: "#5a3d26" }],     // deck boards
+                side: [{ a: H, b: 160, lo: -95, hi: -24, color: around.boatWood }, // wooden sides
+                       { a: H, b: 160, lo: -25, hi: -23, color: "#6a4a30" },    // the sill
+                       { a: H, b: 160, lo: -40, hi: -39.5, color: "#3a281a" },  // planks
+                       { a: H, b: 160, lo: -55, hi: -54.5, color: "#3a281a" },
+                       { a: H, b: H + 4, lo: -23, hi: 24, color: around.boatWhite }, // window posts
+                       { a: 80, b: 84, lo: -23, hi: 24, color: around.boatWhite },
+                       { a: 122, b: 126, lo: -23, hi: 24, color: around.boatWhite },
+                       { a: 160, b: E, lo: -95, hi: 24, color: around.boatWhite }, // the back wall,
+                       { a: 171, b: 189, lo: -60, hi: 14, color: "#6a4a30", round: true }, // its door
+                       { a: 174, b: 186, lo: -2, hi: 10, color: "#2b2f36", round: true },  // and its window
+                       { a: 186.5, b: 188, lo: -24, hi: -21, color: around.brass, round: true }]
+            }
+            case "plane": return {
+                all: [{ a: -E, b: E, lo: -95, hi: -29, color: "#1e2125" }],     // cockpit floor
+                side: [{ a: H, b: E, lo: -95, hi: -15, color: "#2c3036" },      // cockpit sides, level
+                       { a: H, b: E, lo: -16, hi: -14, color: cab.paintLight }, // with the panel; the canopy rail
+                       { a: 98, b: 100, lo: -14, hi: 70, color: "#3a3f47" },    // canopy bows
+                       { a: 150, b: 152, lo: -14, hi: 70, color: "#3a3f47" },
+                       { a: 168, b: E, lo: -95, hi: -14, color: cab.paintDark }, // behind the seat
+                       { a: 170, b: 184, lo: -30, hi: 4, color: "#1b1d21", round: true }], // headrest
+                shapes: [{ color: cab.color, points: [[58, -14], [122, -14], [101, -3], [89, -3]] }] // the wing
+            }
+            default: return { all: [], side: [] }
+            }
+        }
+
+        component Span: Rectangle {
+            property var part
+            property real sign: 1
+            readonly property real a: sign > 0 ? part.a : -part.b
+            readonly property real b: sign > 0 ? part.b : -part.a
+            x: around.ax(a)
+            y: around.ay(part.hi)
+            width: (b - a) * around.ppd
+            height: (part.hi - part.lo) * around.ppd
+            radius: part.round ? Math.min(width, height) * 0.2 : 0
+            // Its colour, or shaded down: the colours at its top and bottom
+            // edge. (A Gradient given by id from among its children is not
+            // drawn; one set here is.)
+            readonly property color topColor: part.frame ? "transparent" : part.shade ? around.shadeAt(part.shade, part.hi) : part.color
+            readonly property color bottomColor: part.frame ? "transparent" : part.shade ? around.shadeAt(part.shade, part.lo) : part.color
+            color: topColor
+            gradient: Gradient {
+                GradientStop { position: 0; color: topColor }
+                GradientStop { position: 1; color: bottomColor }
+            }
+            border.width: part.frame ? Math.max(2, around.ppd * 0.8) : 0
+            border.color: part.frame || "transparent"
+        }
+        Repeater {
+            model: around.parts.all
+            Span { required property var modelData; part: modelData }
+        }
+        Repeater {
+            model: [1, -1]
+            Item {
+                id: sideItem
+                required property real modelData
+                anchors.fill: parent
+                Repeater {
+                    model: around.parts.side
+                    Span { required property var modelData; part: modelData; sign: sideItem.modelData }
+                }
+                Repeater {
+                    model: around.parts.shapes || []
+                    Shape {
+                        required property var modelData
+                        anchors.fill: parent
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeWidth: -1
+                            fillColor: modelData.color
+                            PathPolyline {
+                                path: modelData.points.map(p => Qt.point(around.ax(sideItem.modelData * p[0]), around.ay(p[1])))
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
