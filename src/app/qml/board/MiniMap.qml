@@ -5,6 +5,8 @@ import QtQuick
 import Finans
 
 // Live thumbnail of the board with the visible area marked. Click to jump.
+// From the driver's seat it shows instead where the driver is: their piece
+// as an arrow pointing the way it faces (`you`).
 Rectangle {
     id: map
     required property Item boardItem
@@ -14,6 +16,10 @@ Rectangle {
     // Pieces to mark with dots, where boardItem does not show them: a list
     // of { x, y, color } in board units.
     property var pieces: []
+    // The visible area's frame; and the piece ridden in, as an arrow:
+    // { x, y, heading (degrees, 0 right, 90 down), color }, or null.
+    property bool showViewport: true
+    property var you: null
     signal jumpTo(real bx, real by)
 
     width: 180
@@ -33,6 +39,7 @@ Rectangle {
     }
 
     Rectangle {
+        visible: map.showViewport
         readonly property real s: thumb.width / 1000
         readonly property real x0: Math.max(0, map.viewport.x)
         readonly property real y0: Math.max(0, map.viewport.y)
@@ -60,6 +67,49 @@ Rectangle {
             color: modelData.color
             border.color: "white"
             border.width: 1.5
+        }
+    }
+
+    // The driver: an arrow, in their colour with a white edge, and a ring
+    // round it to find it by.
+    Item {
+        visible: map.you !== null
+        readonly property real s: thumb.width / 1000
+        x: thumb.x + (map.you ? map.you.x : 0) * s
+        y: thumb.y + (map.you ? map.you.y : 0) * s
+        Rectangle {
+            anchors.centerIn: parent
+            width: 30
+            height: 30
+            radius: 15
+            color: "transparent"
+            border.color: "white"
+            border.width: 1.5
+            opacity: 0.8
+        }
+        Canvas {
+            id: arrow
+            anchors.centerIn: parent
+            width: 22
+            height: 22
+            rotation: map.you ? map.you.heading : 0
+            readonly property color fill: map.you ? map.you.color : "white"
+            onFillChanged: requestPaint()
+            onPaint: {
+                const g = getContext("2d")
+                g.reset()
+                g.beginPath()
+                g.moveTo(21, 11)
+                g.lineTo(2, 2)
+                g.lineTo(7, 11)
+                g.lineTo(2, 20)
+                g.closePath()
+                g.fillStyle = fill
+                g.fill()
+                g.lineWidth = 2
+                g.strokeStyle = "white"
+                g.stroke()
+            }
         }
     }
 

@@ -14,6 +14,9 @@ Shape {
     property color ownerColor: "transparent"
     property bool mortgaged: false // rule c: the deed is turned face down
     property bool highlighted: false
+    // On the route a piece walks (from the driver's seat): 1 on the way,
+    // 2 where it stops.
+    property int routeMark: 0
     readonly property bool hovered: hover.hovered
     signal activated(int number)
     signal focusRequested(int number)
@@ -68,6 +71,22 @@ Shape {
     }
 
     HoverHandler { id: hover }
+
+    // The route: an outline round each square still to pass, and a glow
+    // over the one it stops on. Over the print, under the pieces.
+    Shape {
+        anchors.fill: parent
+        visible: root.routeMark > 0
+        z: 1
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            fillColor: root.routeMark === 2 ? Qt.rgba(1, 0.84, 0.25, 0.45) : Qt.rgba(1, 1, 1, 0.16)
+            strokeColor: root.routeMark === 2 ? "#ffd23f" : "white"
+            strokeWidth: root.routeMark === 2 ? 6 : 3.5
+            joinStyle: ShapePath.RoundJoin
+            PathPolyline { path: root.points }
+        }
+    }
     TapHandler {
         onTapped: root.activated(root.sq.number)
         onDoubleTapped: root.focusRequested(root.sq.number)

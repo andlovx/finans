@@ -20,6 +20,8 @@ Item {
     // still rolling.
     property bool held: false
     readonly property bool moving: stepAnim.running || queue.length > 0
+    // Steps of the walk still to finish, the one under way included.
+    readonly property int stepsLeft: queue.length + (stepAnim.running ? 1 : 0)
     readonly property real centerX: x + width / 2
     readonly property real centerY: y + height / 2
     readonly property string kind: markerId.split("_")[0]

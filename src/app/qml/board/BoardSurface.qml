@@ -15,6 +15,9 @@ Item {
     // A square the pointer is over, shown lighter like a hovered one: on the
     // 3D board, where the squares cannot see the pointer themselves.
     property int hoveredSquare: 0
+    // The squares a piece is still to walk over, the last where it stops
+    // (BoardView.shownRoute), marked on the board.
+    property var route: []
 
     signal squareActivated(int number)
     signal squareFocusRequested(int number)
@@ -42,6 +45,10 @@ Item {
             mortgaged: GameController.mortgages[modelData.number] !== undefined
             highlighted: hovered || surface.hoveredSquare === modelData.number
                          || GameController.pendingSquare === modelData.number
+            routeMark: {
+                const i = surface.route.indexOf(modelData.number)
+                return i < 0 ? 0 : i === surface.route.length - 1 ? 2 : 1
+            }
             onActivated: (n) => surface.squareActivated(n)
             onFocusRequested: (n) => surface.squareFocusRequested(n)
         }

@@ -533,6 +533,21 @@ Item {
         telling = ""
         nextStep()
     }
+    // The route ahead: the squares a piece walks over on its move, the last
+    // the one it stops on, and whose move it is; the part still to walk
+    // (as the walker goes), shown on the board from the driver's seat.
+    property var route: []
+    property int routePlayer: -1
+    // Where the move began, and whether it walks along the track from
+    // there (a throw) rather than jumps (a card or a square that sends the
+    // piece elsewhere).
+    property int routeFrom: 0
+    readonly property bool routeWalks: route.length > 0 && route[0] === routeFrom % squareData.length + 1
+    readonly property var routeWalker: routePlayer >= 0 ? markerFor(routePlayer) : null
+    readonly property var routeAhead: routeWalker && route.length > 0
+                                      ? route.slice(Math.max(0, route.length - routeWalker.stepsLeft)) : []
+    readonly property var shownRoute: driverView ? routeAhead : []
+
     function nextStep() {
         while (telling === "" && timeline.length > 0) {
             const step = timeline[0]
@@ -554,6 +569,9 @@ Item {
             movingMarker = m
             const last = step.squares.length - 1
             m.destination = step.squares[last]
+            routeFrom = shownSquares[step.playerId] || 0
+            route = step.squares
+            routePlayer = step.playerId
             // On the way it passes through the middle of each square, or
             // round the pieces standing there; it lines up with the pieces
             // it joins on the last.
@@ -627,6 +645,10 @@ Item {
             onSpotChanged: if (!moving && shownSquare > 0) slideTo(spot)
             onDeparted: view.showAt(playerId, 0)
             onWalkFinished: {
+                if (view.routePlayer === playerId) {
+                    view.route = []
+                    view.routePlayer = -1
+                }
                 directorHold.restart()
                 view.showAt(playerId, destination)
                 // After a glide across the board, line up with the track.
@@ -682,6 +704,18 @@ Item {
         anchors.fill: parent
         visible: view.driverView
         rider: view.driverView ? view.rider : null
+        // Below the road ahead.
+        cardTop: driverStrip.visible ? driverStrip.y + driverStrip.height + 10 : 16
+    }
+    // The road ahead, at the top.
+    DriverStrip {
+        id: driverStrip
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 12
+        visible: view.driverView && rider !== null
+        rider: view.driverView ? view.rider : null
+        // Walking along the track; a jump goes straight to where it lands.
+        route: view.routeWalks && view.rider && view.routePlayer === view.rider.playerId ? view.routeAhead : []
     }
 
     // The fade between vehicles (seatChange).
@@ -836,15 +870,23 @@ Item {
             const out = []
             for (let i = 0; i < view.walkerCount; ++i) {
                 const m = view.walkerAt(i)
-                if (m && m.markerId !== "" && !m.bankrupt)
+                if (m && m.markerId !== "" && !m.bankrupt && !(view.driverView && m === view.rider))
                     out.push({ x: m.centerX, y: m.centerY, color: GameController.markerColor(m.markerId) })
             }
             return out
         }
         viewport: view.visibleRect
-        visible: !view.tilt && !view.driverView && view.shownZoom > view.fitZoom * 1.3
-                 && view.boardRotation % 90 === 0 && view.rollWanted % 90 === 0
-        onJumpTo: (bx, by) => { view.setMode("free"); view.freeX = bx; view.freeY = by }
+        // From the driver's seat, always: where on the board the driver is.
+        visible: view.driverView
+                 || (!view.tilt && view.shownZoom > view.fitZoom * 1.3
+                     && view.boardRotation % 90 === 0 && view.rollWanted % 90 === 0)
+        showViewport: !view.driverView
+        you: view.driverView && view.rider
+             ? { x: view.rider.centerX, y: view.rider.centerY, heading: view.driverHeading,
+                 color: GameController.markerColor(view.rider.markerId) }
+             : null
+        // Not from the driver's seat, which it would leave.
+        onJumpTo: (bx, by) => { if (view.driverView) return; view.setMode("free"); view.freeX = bx; view.freeY = by }
     }
 
     // The board in the shade while something is shown over it. It takes no

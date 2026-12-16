@@ -209,7 +209,7 @@
 <context>
     <name>BoardSquare</name>
     <message>
-        <location filename="../qml/board/BoardSquare.qml" line="100"/>
+        <location filename="../qml/board/BoardSquare.qml" line="119"/>
         <source>Mortgaged</source>
         <translation>Belånad</translation>
     </message>
@@ -404,12 +404,12 @@
         <translation type="vanished">Med fabrik</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="77"/>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="79"/>
         <source>Empty square</source>
         <translation>Tom ruta</translation>
     </message>
     <message>
-        <location filename="../qml/board/DriverSquareInfo.qml" line="86"/>
+        <location filename="../qml/board/DriverSquareInfo.qml" line="88"/>
         <source>Square %1</source>
         <translation>Ruta %1</translation>
     </message>
@@ -432,6 +432,29 @@
     <message>
         <source>Mortgaged</source>
         <translation type="vanished">Belånad</translation>
+    </message>
+</context>
+<context>
+    <name>DriverStrip</name>
+    <message>
+        <location filename="../qml/board/DriverStrip.qml" line="71"/>
+        <source>step to go</source>
+        <translation>steg kvar</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverStrip.qml" line="71"/>
+        <source>steps to go</source>
+        <translation>steg kvar</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverStrip.qml" line="71"/>
+        <source>You are here</source>
+        <translation>Du är här</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/DriverStrip.qml" line="129"/>
+        <source>Empty square</source>
+        <translation>Tom ruta</translation>
     </message>
 </context>
 <context>

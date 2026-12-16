@@ -23,6 +23,7 @@ qt_add_qml_module(finans
         qml/board/Board3D.qml
         qml/board/DriverCab.qml
         qml/board/DriverSquareInfo.qml
+        qml/board/DriverStrip.qml
         qml/board/SquareFacts.qml
         qml/board/PieceWalker.qml
         qml/board/SquareFace.qml

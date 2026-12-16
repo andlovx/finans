@@ -12,6 +12,8 @@ import Finans
 Item {
     id: info
     property Item rider: null
+    // Where the card's top is.
+    property real cardTop: 16
 
     readonly property bool driving: rider !== null && rider.moving
     // The square the card is about: where the vehicle stands.
@@ -52,7 +54,7 @@ Item {
         readonly property var owner: n > 0 ? info.ownerOf(n) : undefined
         accent: Theme.surfaceBorder
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 16
+        y: info.cardTop
         width: Math.min(440, info.width - 32)
         height: cardColumn.implicitHeight + 2 * 18
         opacity: n > 0 && info.closedOn !== n ? 1 : 0

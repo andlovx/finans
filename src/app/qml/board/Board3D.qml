@@ -197,6 +197,7 @@ View3D {
                         y: (detail.size / 2 - detail.centreY) * detail.pixels / detail.size
                         sourceComponent: BoardSurface {
                             hoveredSquare: scene.hoveredSquare
+                            route: scene.boardView.shownRoute
                         }
                     }
                 }
@@ -263,6 +264,7 @@ View3D {
                             x: 14
                             y: 14
                             hoveredSquare: scene.hoveredSquare
+                            route: scene.boardView.shownRoute
                         }
                     }
                 }
