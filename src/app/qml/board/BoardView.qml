@@ -166,7 +166,8 @@ Item {
         NumberAnimation { target: seatFade; property: "opacity"; to: 0; duration: 260; easing.type: Easing.OutQuad }
     }
     // Where the driver looks, away from straight ahead, in degrees: right
-    // and down. Back to straight ahead when let go.
+    // (all the way round, -180 to 180) and down (nearly straight down or
+    // up). Back to straight ahead when let go.
     property real lookYaw: 0
     property real lookPitch: 0
     property bool looking: false
@@ -725,8 +726,9 @@ Item {
         }
     }
     // Looking round from the driver's seat: a drag turns the head, as the
-    // mouse does in a game seen through someone's eyes; let go, it turns
-    // back to straight ahead.
+    // mouse does in a game seen through someone's eyes, any way: round and
+    // round, out of the back, down at the floor or up at the sky. Let go,
+    // it turns back to straight ahead (the short way).
     DragHandler {
         target: null
         enabled: view.driverView
@@ -747,8 +749,11 @@ Item {
         onTranslationChanged: {
             if (!active)
                 return
-            view.lookYaw = Math.max(-150, Math.min(150, startYaw + translation.x * 0.25))
-            view.lookPitch = Math.max(-25, Math.min(45, startPitch + translation.y * 0.2))
+            const yaw = startYaw + translation.x * 0.25
+            view.lookYaw = yaw - 360 * Math.round(yaw / 360)
+            // The camera already looks down by its lookDown (9 degrees);
+            // short of straight down or up, where the view would spin.
+            view.lookPitch = Math.max(-80, Math.min(80, startPitch + translation.y * 0.2))
         }
     }
 
