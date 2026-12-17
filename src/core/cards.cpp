@@ -31,8 +31,6 @@ Deck Deck::fromJson(DeckType type, const QByteArray &json, QString *error)
         Card c;
         c.id = o.value(QStringLiteral("id")).toString();
         c.deck = type;
-        c.title = LocalText::read(o, u"title");
-        c.text = LocalText::read(o);
         c.effect = o.value(QStringLiteral("effect")).toObject();
         c.staysFaceUp = o.value(QStringLiteral("staysFaceUp")).toBool(false);
         c.placeholder = o.value(QStringLiteral("placeholder")).toBool(false);
@@ -49,7 +47,12 @@ Deck Deck::loadDefault(DeckType type, QString *error)
             *error = QStringLiteral("cards: cannot open %1").arg(f.fileName());
         return Deck(type, {});
     }
-    return fromJson(type, f.readAll(), error);
+    Deck d = fromJson(type, f.readAll(), error);
+    for (Card &c : d.m_cards) {
+        c.title = LocalText::load(toString(type), c.id, QStringLiteral("title"));
+        c.text = LocalText::load(toString(type), c.id, QStringLiteral("text"));
+    }
+    return d;
 }
 
 void Deck::shuffle(QRandomGenerator &rng)

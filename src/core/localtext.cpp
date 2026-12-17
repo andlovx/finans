@@ -3,6 +3,9 @@
 
 #include "localtext.h"
 
+#include <QFile>
+#include <QJsonDocument>
+
 namespace finans {
 
 const QList<Language> &languages()
@@ -23,20 +26,6 @@ bool isLanguage(QStringView code)
     return false;
 }
 
-LocalText LocalText::read(const QJsonObject &object, QStringView prefix)
-{
-    LocalText t;
-    for (const Language &l : languages()) {
-        // "sv", or with a prefix "noteSv".
-        QString key = prefix.toString();
-        key += prefix.isEmpty() ? l.code : l.code.left(1).toUpper() + l.code.mid(1);
-        const QString text = object.value(key).toString();
-        if (!text.isEmpty())
-            t.set(l.code, text);
-    }
-    return t;
-}
-
 QString LocalText::in(QStringView language) const
 {
     for (const QString &code : {language.toString(), QStringLiteral("en"), QStringLiteral("sv")}) {
@@ -45,6 +34,41 @@ QString LocalText::in(QStringView language) const
             return text;
     }
     return {};
+}
+
+namespace {
+
+// Every language's texts file, read once.
+const QHash<QString, QJsonObject> &translations()
+{
+    static const QHash<QString, QJsonObject> files = [] {
+        QHash<QString, QJsonObject> out;
+        for (const Language &l : languages()) {
+            QFile f(QStringLiteral(":/finans/data/texts/%1.json").arg(l.code));
+            if (!f.open(QIODevice::ReadOnly)) {
+                qWarning("Cannot open %s", qPrintable(f.fileName()));
+                continue;
+            }
+            QJsonParseError e;
+            const QJsonDocument doc = QJsonDocument::fromJson(f.readAll(), &e);
+            if (e.error != QJsonParseError::NoError)
+                qWarning("%s: %s", qPrintable(f.fileName()), qPrintable(e.errorString()));
+            out.insert(l.code, doc.object());
+        }
+        return out;
+    }();
+    return files;
+}
+
+} // namespace
+
+LocalText LocalText::load(const QString &section, const QString &id, const QString &field)
+{
+    LocalText t;
+    const QHash<QString, QJsonObject> &files = translations();
+    for (auto it = files.cbegin(); it != files.cend(); ++it)
+        t.set(it.key(), it.value().value(section).toObject().value(id).toObject().value(field).toString());
+    return t;
 }
 
 void LocalText::set(const QString &language, const QString &text)

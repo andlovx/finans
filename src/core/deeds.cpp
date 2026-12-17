@@ -80,7 +80,6 @@ Deeds Deeds::fromJson(const QByteArray &json, QString *error)
             d.squares.append(o.value(QStringLiteral("square")).toInt());
         }
         d.kind = o.value(QStringLiteral("kind")).toString();
-        d.name = LocalText::read(o);
         d.price = optMoney(o.value(QStringLiteral("price")));
         d.building = o.value(QStringLiteral("building")).toString();
         d.buildCost = o.value(QStringLiteral("buildCost")).toInteger();
@@ -97,7 +96,6 @@ Deeds Deeds::fromJson(const QByteArray &json, QString *error)
         d.permit = o.value(QStringLiteral("permit")).toString();
         d.requiresStock = o.value(QStringLiteral("requiresStock")).toString();
         d.shortcutTo = o.value(QStringLiteral("shortcut")).toObject().value(QStringLiteral("to")).toInt();
-        d.text = LocalText::read(o, u"text");
         result.deeds.append(d);
     }
     return result;
@@ -111,7 +109,12 @@ Deeds Deeds::loadDefault(QString *error)
             *error = QStringLiteral("deeds: cannot open %1").arg(f.fileName());
         return {};
     }
-    return fromJson(f.readAll(), error);
+    Deeds result = fromJson(f.readAll(), error);
+    for (Deed &d : result.deeds) {
+        d.name = LocalText::load(QStringLiteral("deeds"), d.id, QStringLiteral("name"));
+        d.text = LocalText::load(QStringLiteral("deeds"), d.id, QStringLiteral("text"));
+    }
+    return result;
 }
 
 } // namespace finans

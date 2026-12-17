@@ -21,8 +21,8 @@ Game data in `resources/data` that has not yet been checked against the photos i
 | Title deeds ("bevis"), 28 | `images/plots` | **Transcribed** in `deeds.json`: price, building cost, rent with and without the building, loan (= redemption) value, buy-back value, ticket and entrance prices, ticket moves, inheritance tax, permit texts, Koncernen |
 | Shares, 16 | `images/stocks` | **Transcribed** in `securities.json`, one entry per certificate (11 kinds) with face value, rate, dividend, buy-back and the squares they belong to. Two buy-back values look odd but are printed so (Sågverket 10 000 kr and AB Affärscentrum) |
 | Bonds, 12 (numbered 1–12, rule t) | `images/bonds` | **Transcribed**: no. 1 is the free bond, 2–12 cost 50 kr (7–12 confirmed by the owner of the game, not photographed) |
-| Finanstidningen headlines, 12 | `images/finanstidningen` | **Transcribed** and translated in `finanstidningen.json`; cards that stay face up are marked `staysFaceUp` |
-| Börstips, 20 | `images/borstips` | **Transcribed** and translated in `borstips.json` |
+| Finanstidningen headlines, 12 | `images/finanstidningen` | **Transcribed** in `finanstidningen.json`, texts in `texts/sv.json` and translated; cards that stay face up are marked `staysFaceUp` |
+| Börstips, 20 | `images/borstips` | **Transcribed** in `borstips.json`, texts in `texts/sv.json` and translated |
 | Bank envelopes, 6 | `images/deposit` | Only printed ”Insatt kapital i banken av spelare nr 1–6”; no rules |
 | Banknotes | `images/money` | 10 000, 2 000, 1 000, 500, 200, 50 kr |
 | Buildings | `images/houses` | 8 houses, 6 shops, 3 factories |
@@ -94,5 +94,5 @@ The sheet leaves several points open; the engine reads them like this:
   the bank. The director also keeps the salary. Everyone moves to square 1.
 - If the cartel cannot pay a debt, every member goes bankrupt.
 
-Board squares not covered by the sheet keep their printed text (`board.json`). Square 44
+Board squares not covered by the sheet keep their printed text (`texts/sv.json`). Square 44
 ("Kontant inbetalning …") is also where the bank starts, so its effect and the gratuity both apply.

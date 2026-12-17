@@ -47,8 +47,6 @@ Board Board::fromJson(const QByteArray &json, QString *error)
             return {};
         }
         s.kind = propertyKindFromString(o.value(QStringLiteral("kind")).toString());
-        s.name = LocalText::read(o);
-        s.note = LocalText::read(o, u"note");
         s.group = o.value(QStringLiteral("group")).toString();
         s.price = o.value(QStringLiteral("price")).toInteger();
         s.target = o.value(QStringLiteral("target")).toInt();
@@ -82,7 +80,12 @@ Board Board::loadDefault(QString *error)
         setError(error, QStringLiteral("board: cannot open %1").arg(f.fileName()));
         return {};
     }
-    return fromJson(f.readAll(), error);
+    Board b = fromJson(f.readAll(), error);
+    for (Square &s : b.m_squares) {
+        s.name = LocalText::load(QStringLiteral("squares"), QString::number(s.number), QStringLiteral("name"));
+        s.note = LocalText::load(QStringLiteral("squares"), QString::number(s.number), QStringLiteral("note"));
+    }
+    return b;
 }
 
 const Square &Board::square(int number) const

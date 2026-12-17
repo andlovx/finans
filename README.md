@@ -41,7 +41,7 @@ packaging, development aids and the repository layout.
 `Space` rolls the dice when it is your turn. Click a square to see its details, or a player in
 the side panel to see everything they own.
 `F11` switches full screen on and off; to start in full screen, run `finans --fullscreen`.
-`F1` shows the rules of the original game, in Swedish or English (also in the main menu and the game menu).
+`F1` shows the rules of the original game, in the language you play in (also in the main menu and the game menu).
 
 ## License
 
@@ -56,8 +56,8 @@ drawn by the app. The following are not covered:
 - **Font.** The board print uses IBM Plex Sans Condensed (Bold and SemiBold), © IBM Corp.,
   under the SIL Open Font License 1.1; see `resources/fonts/OFL.txt`.
 - **Material from the original game.** The rule sheet in `resources/rules` (the Swedish
-  text and its English translation), the card texts in
-  `resources/data/finanstidningen.json` and `resources/data/borstips.json`, and the
+  text and its translations), the card and board texts in
+  `resources/data/texts/sv.json` (with their translations in the other files there), and the
   photo of the box cover in `docs/images/cover.jpg` reproduce the original 1950s
   *Finans* game. They belong to its rights holders and are included only so the game
   can be played as it was printed.

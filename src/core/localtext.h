@@ -24,16 +24,17 @@ const QList<Language> &languages();
 bool isLanguage(QStringView code);
 
 // A text from the game's data in each of its languages: a square's name, a
-// card's text. In the data files the texts stand side by side, each under
-// its language's key: "sv", "en", ... or, with a prefix, "noteSv",
-// "noteEn", ...
+// card's text. Each language has its texts in a file of its own,
+// resources/data/texts/<code>.json; sv.json is the original's.
 class LocalText
 {
 public:
     LocalText() = default;
 
-    // The texts under `prefix` in `object`, for every language of the game.
-    static LocalText read(const QJsonObject &object, QStringView prefix = {});
+    // The text from every language's file: in each, under `section`
+    // ("squares", "deeds", "finanstidningen", "borstips"), then the square's
+    // number or the id, then `field` ("name", "note", "title", "text").
+    static LocalText load(const QString &section, const QString &id, const QString &field);
 
     // The text in `language`; where it has none, the English text, and else
     // the Swedish one.

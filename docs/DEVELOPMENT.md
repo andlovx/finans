@@ -79,15 +79,16 @@ It fills `src/app/i18n/finans_<code>.ts` from the `TEXTS` table in
 `tools/translations/<code>.py` and lists any string still untranslated.
 
 The game's languages are listed in `languages()` in `src/core/localtext.cpp`, each with its
-code and its name in itself (for the menus). Texts in the game data (square names and notes,
-deed names and texts, card titles and texts) stand in the JSON files under each language's
-key: `"sv"`, `"en"`, … or with a prefix, `"noteSv"`, `"noteEn"`, …; `LocalText` reads them
-and falls back to English, then Swedish. `tst_board` checks that every text is there in
-every language. To add a language:
+code and its name in itself (for the menus). The game data in `resources/data` holds only
+numbers and rules; its texts (square names and notes, deed names and texts, card titles and
+texts) are in one file per language, `resources/data/texts/<code>.json`, by section
+(`squares`, `deeds`, `finanstidningen`, `borstips`), then square number or id. `sv.json` is
+the original's print. `LocalText` reads them and falls back to English, then Swedish.
+`tst_board` checks that every text is there in every language. To add a language:
 
 1. Add it to `languages()`.
-2. Add its texts to `resources/data/board.json`, `deeds.json`, `finanstidningen.json` and
-   `borstips.json`.
+2. Write `resources/data/texts/<code>.json` (copy `en.json`) and add it to the resources in
+   `src/core/CMakeLists.txt`.
 3. Add `src/app/i18n/finans_<code>.ts` to `TS_FILES` in `src/app/CMakeLists.txt`, build
    `update_translations`, write `tools/translations/<code>.py` and run
    `tools/fill_translations.py`.

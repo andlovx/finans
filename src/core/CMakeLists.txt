@@ -29,6 +29,9 @@ qt_add_resources(finans_core "finans_core_data"
         "${PROJECT_SOURCE_DIR}/resources/data/finanstidningen.json"
         "${PROJECT_SOURCE_DIR}/resources/data/borstips.json"
         "${PROJECT_SOURCE_DIR}/resources/data/securities.json"
+        # The game data's texts, in each language.
+        "${PROJECT_SOURCE_DIR}/resources/data/texts/sv.json"
+        "${PROJECT_SOURCE_DIR}/resources/data/texts/en.json"
         "${PROJECT_SOURCE_DIR}/resources/data/deeds.json"
         "${PROJECT_SOURCE_DIR}/resources/data/rules.json"
 )
