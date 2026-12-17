@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "core/localtext.h"
 #include "core/types.h"
 
 #include <QByteArray>
@@ -15,10 +16,8 @@ struct Square {
     int number = 0; // 1-based, as printed on the board
     SquareType type = SquareType::Blank;
     PropertyKind kind = PropertyKind::None;
-    QString nameSv;
-    QString nameEn;
-    QString noteSv;
-    QString noteEn;
+    LocalText name;
+    LocalText note; // what the square says besides its name, if anything
     QString group;
     Money price = 0;
     int target = 0; // MoveTo / DepositCheck

@@ -1301,10 +1301,13 @@ void GameEngine::drawCard(Player &p, DeckType deckType, int depth)
                {QStringLiteral("deck"), toString(deckType)},
                {QStringLiteral("card"), card->id},
                {QStringLiteral("staysFaceUp"), card->staysFaceUp},
-               {QStringLiteral("titleSv"), card->titleSv},
-               {QStringLiteral("titleEn"), card->titleEn},
-               {QStringLiteral("textSv"), card->textSv},
-               {QStringLiteral("textEn"), card->textEn}});
+               // For clients without the card in their own data: the
+               // original's Swedish and English (clients look the card up
+               // by id in their language).
+               {QStringLiteral("titleSv"), card->title.in(u"sv")},
+               {QStringLiteral("titleEn"), card->title.in(u"en")},
+               {QStringLiteral("textSv"), card->text.in(u"sv")},
+               {QStringLiteral("textEn"), card->text.in(u"en")}});
     applyCardEffect(p, *card, depth);
 }
 

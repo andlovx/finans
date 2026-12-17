@@ -75,9 +75,10 @@ Page {
                 spacing: 8
                 Text { text: qsTr("Language:"); color: Theme.surfaceText; font.pixelSize: 15 }
                 ComboBox {
-                    model: [ { value: "sv", text: "Svenska" }, { value: "en", text: "English" } ]
-                    textRole: "text"
-                    valueRole: "value"
+                    // Each language by its own name.
+                    model: GameController.languages
+                    textRole: "name"
+                    valueRole: "code"
                     Component.onCompleted: currentIndex = indexOfValue(GameController.language)
                     onActivated: GameController.language = currentValue
                 }

@@ -31,10 +31,8 @@ Deck Deck::fromJson(DeckType type, const QByteArray &json, QString *error)
         Card c;
         c.id = o.value(QStringLiteral("id")).toString();
         c.deck = type;
-        c.titleSv = o.value(QStringLiteral("titleSv")).toString();
-        c.titleEn = o.value(QStringLiteral("titleEn")).toString(c.titleSv);
-        c.textSv = o.value(QStringLiteral("sv")).toString();
-        c.textEn = o.value(QStringLiteral("en")).toString(c.textSv);
+        c.title = LocalText::read(o, u"title");
+        c.text = LocalText::read(o);
         c.effect = o.value(QStringLiteral("effect")).toObject();
         c.staysFaceUp = o.value(QStringLiteral("staysFaceUp")).toBool(false);
         c.placeholder = o.value(QStringLiteral("placeholder")).toBool(false);

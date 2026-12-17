@@ -43,7 +43,9 @@ before the state they lead to.
 `buyOffered{player, square, price}`, `propertyBought{…}`, `propertyDeclined{…}`,
 `cannotAfford{…}`, `cashChanged{player, delta, cash, reason}`,
 `cashTransferred{from, to, amount, reason}` (`to` = -1 means the bank),
-`cardDrawn{player, deck, card, titleSv, titleEn, textSv, textEn}`, `cardSkipped{…}`,
+`cardDrawn{player, deck, card, titleSv, titleEn, textSv, textEn}` (clients show the card
+`card` from their own data in their language; the Swedish and English texts are for a card
+they do not know), `cardSkipped{…}`,
 `imprisoned{player, turns}`, `extraThrow{player}`, `permitGranted{player, permit}`,
 `stockReceived{player, stock}`, `bondReceived{player, bond}`,
 `ruleNotImplemented{player, square, rule}`, `bankrupt{player}`, `gameOver{winner}`.

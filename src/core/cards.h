@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "core/localtext.h"
 #include "core/types.h"
 
 #include <QJsonObject>
@@ -16,10 +17,8 @@ namespace finans {
 struct Card {
     QString id;
     DeckType deck = DeckType::Finanstidningen;
-    QString titleSv;
-    QString titleEn;
-    QString textSv;
-    QString textEn;
+    LocalText title; // Finanstidningen's headlines; Börstips cards have none
+    LocalText text;
     QJsonObject effect; // {"type": "cash", "amount": 500}, ...
     bool staysFaceUp = false; // Finanstidningen: applies until the next card (rule d)
     bool placeholder = false;

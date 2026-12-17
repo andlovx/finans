@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "core/localtext.h"
 #include "core/types.h"
 
 #include <QList>
@@ -24,8 +25,7 @@ struct Deed {
     QString id;
     QList<int> squares;   // one square, or 41–43 for Koncernen
     QString kind;         // residential, commercial, industrial, transport, amusement, cabin, inheritedLot, permit, group
-    QString nameSv;
-    QString nameEn;
+    LocalText name;
     std::optional<Money> price;
     QString building;     // house, shop, factory, or empty
     Money buildCost = 0;
@@ -41,8 +41,7 @@ struct Deed {
     QString permit;         // "A" or "B"
     QString requiresStock;  // Koncernen: the share needed to buy it
     int shortcutTo = 0;     // Sports cabin: the owner may continue here (no gratuity)
-    QString textSv;
-    QString textEn;
+    LocalText text;
 
     int square() const { return squares.isEmpty() ? 0 : squares.first(); }
 };

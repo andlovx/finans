@@ -1,20 +1,9 @@
-#!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 The Finans contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Fills src/app/i18n/finans_sv.ts with Swedish translations from SV below.
+"""Swedish translations of the screen text, for tools/fill_translations.py."""
 
-Run after `cmake --build <dir> --target update_translations` has added new
-strings. Strings without an entry are left unfinished for Qt Linguist.
-"""
-import re
-import sys
-from pathlib import Path
-from xml.sax.saxutils import escape, unescape
-
-TS = Path(__file__).resolve().parent.parent / "src" / "app" / "i18n" / "finans_sv.ts"
-
-SV = {
+TEXTS = {
     "%1 % · dividend %2": "%1 % · utdelning %2",
     "%1 bought a share: %2.": "%1 köpte en aktie: %2.",
     "%1 built a factory on %2 for %3.": "%1 byggde en fabrik på %2 för %3.",
@@ -461,32 +450,3 @@ SV = {
     "Site permit": "Platsbevis",
     "to the first player to get here": "till den som först kommer hit",
 }
-
-# One <message>: the match must not run on into the next one. Entries that
-# lupdate marked vanished or obsolete are left alone.
-MESSAGE = re.compile(
-    r"(<source>)(.*?)(</source>(?:(?!</message>).)*?<translation)( type=\"(\w+)\")?(>)(.*?)(</translation>)", re.S)
-
-
-def main() -> int:
-    text = TS.read_text(encoding="utf-8")
-    missing = []
-
-    def repl(m: re.Match) -> str:
-        if m.group(5) in ("vanished", "obsolete"):
-            return m.group(0)
-        source = unescape(m.group(2), {"&apos;": "'", "&quot;": '"'})
-        sv = SV.get(source)
-        if sv is None:
-            missing.append(source)
-            return m.group(0)
-        return f"{m.group(1)}{m.group(2)}{m.group(3)}>{escape(sv)}{m.group(8)}"
-
-    TS.write_text(MESSAGE.sub(repl, text), encoding="utf-8")
-    for s in missing:
-        print(f"untranslated: {s}", file=sys.stderr)
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

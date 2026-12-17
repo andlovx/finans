@@ -68,7 +68,12 @@ GameController::GameController(QObject *parent)
     if (!m_layout.isValid())
         qWarning("%s", qPrintable(error));
 
-    m_language = QLocale::system().language() == QLocale::Swedish ? QStringLiteral("sv") : QStringLiteral("en");
+    // The system's language if the game has it, else English.
+    m_language = QStringLiteral("en");
+    for (const Language &l : languages()) {
+        if (QLocale(l.code).language() == QLocale::system().language())
+            m_language = l.code;
+    }
 
     connect(&m_browser, &net::DiscoveryBrowser::serverFound, this, [this](const QJsonObject &info) {
         const QVariantMap entry = info.toVariantMap();
@@ -100,14 +105,14 @@ void GameController::attachEngine(QQmlEngine *engine)
 void GameController::rememberLanguage()
 {
     const QString saved = QSettings().value(QStringLiteral("language")).toString();
-    if (saved == QLatin1StringView("sv") || saved == QLatin1StringView("en"))
+    if (isLanguage(saved))
         setLanguage(saved);
     m_rememberLanguage = true;
 }
 
 void GameController::setLanguage(const QString &language)
 {
-    if (language == m_language)
+    if (language == m_language || !isLanguage(language))
         return;
     m_language = language;
     if (m_rememberLanguage)
@@ -120,8 +125,9 @@ void GameController::setLanguage(const QString &language)
 void GameController::applyLanguage()
 {
     QCoreApplication::removeTranslator(&m_translator);
-    if (m_language == QLatin1StringView("sv")
-        && m_translator.load(QStringLiteral(":/i18n/finans_sv.qm"))) {
+    // English is the source text: it has no translation file.
+    if (m_language != QLatin1StringView("en")
+        && m_translator.load(QStringLiteral(":/i18n/finans_%1.qm").arg(m_language))) {
         QCoreApplication::installTranslator(&m_translator);
     }
     if (m_engine)
@@ -531,8 +537,10 @@ QVariantMap GameController::player(int id) const
 
 QString GameController::rulesText() const
 {
-    const bool sv = m_language == QLatin1StringView("sv");
-    QFile f(sv ? QStringLiteral(":/finans/rules/rules_sv.md") : QStringLiteral(":/finans/rules/rules_en.md"));
+    // In the language chosen, or else in English.
+    QFile f(QStringLiteral(":/finans/rules/rules_%1.md").arg(m_language));
+    if (!f.exists())
+        f.setFileName(QStringLiteral(":/finans/rules/rules_en.md"));
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
         qWarning("Cannot open %s", qPrintable(f.fileName()));
         return {};
@@ -583,8 +591,6 @@ QVariantMap GameController::assets(int id) const
     const Player *p = m_state.findPlayer(id);
     if (!p)
         return {};
-    const bool sv = m_language == QLatin1StringView("sv");
-
     QVariantList plots;
     Money plotTotal = 0;
     Money loanTotal = 0;
@@ -601,7 +607,7 @@ QVariantMap GameController::assets(int id) const
         loanTotal += loan;
         plots.append(QVariantMap{
             {QStringLiteral("number"), sq.number},
-            {QStringLiteral("name"), group ? tr("%1 (Koncernen)").arg(sv ? sq.nameSv : sq.nameEn) : (sv ? sq.nameSv : sq.nameEn)},
+            {QStringLiteral("name"), group ? tr("%1 (Koncernen)").arg(sq.name.in(m_language)) : sq.name.in(m_language)},
             {QStringLiteral("group"), sq.group},
             {QStringLiteral("price"), static_cast<double>(value)},
             {QStringLiteral("building"), built ? buildingPhrase(deed->building, BuildingPhrase::With) : QString()},
@@ -689,11 +695,8 @@ void GameController::onEvent(const QJsonObject &ev)
     } else if (type == QLatin1StringView("diceRolled")) {
         emit diceRolled(player, toVariantList(ev.value(QStringLiteral("dice")).toArray()));
     } else if (type == QLatin1StringView("cardDrawn")) {
-        const bool sv = m_language == QLatin1StringView("sv");
         const QString deck = ev.value(QStringLiteral("deck")).toString();
-        emit cardDrawn(player, deck,
-                       ev.value(sv ? QStringLiteral("titleSv") : QStringLiteral("titleEn")).toString(),
-                       ev.value(sv ? QStringLiteral("textSv") : QStringLiteral("textEn")).toString());
+        emit cardDrawn(player, deck, drawnCardText(ev, QStringLiteral("title")), drawnCardText(ev, QStringLiteral("text")));
     } else if (type == QLatin1StringView("bondDraw")) {
         emit bondDrawn(ev.value(QStringLiteral("kind")).toString(), toVariantList(ev.value(QStringLiteral("dice")).toArray()),
                        toVariantList(ev.value(QStringLiteral("numbers")).toArray()),
@@ -958,10 +961,9 @@ QString GameController::describeEvent(const QJsonObject &ev) const
                           : tr("%1 paid %2 (%3).").arg(who, formatMoney(-delta), reason);
     }
     if (type == QLatin1StringView("cardDrawn")) {
-        const bool sv = m_language == QLatin1StringView("sv");
         const QString deck = ev.value(QStringLiteral("deck")).toString() == QLatin1StringView("borstips")
             ? tr("Börstips") : tr("Finanstidningen");
-        return tr("%1 drew %2: %3").arg(who, deck, ev.value(sv ? QStringLiteral("textSv") : QStringLiteral("textEn")).toString());
+        return tr("%1 drew %2: %3").arg(who, deck, drawnCardText(ev, QStringLiteral("text")));
     }
     if (type == QLatin1StringView("cardSkipped")) {
         if (ev.value(QStringLiteral("reason")).toString() == QLatin1StringView("card"))
@@ -1316,7 +1318,6 @@ QVariantMap GameController::choiceTexts(const Choice &c) const
     const QJsonObject &d = c.data;
     const int square = d.value(QStringLiteral("square")).toInt();
     const QString price = finans::formatMoney(d.value(QStringLiteral("price")).toInteger());
-    const bool sv = m_language == QLatin1StringView("sv");
     QString title;
     QString text;
     QVariantList options;
@@ -1332,7 +1333,7 @@ QVariantMap GameController::choiceTexts(const Choice &c) const
     } else if (c.kind == QLatin1StringView("buyTicket")) {
         const Deed *deed = deedAt(square);
         title = d.value(QStringLiteral("change")).toBool() ? tr("Change vehicle?") : tr("Buy a ticket?");
-        text = deed ? (sv ? deed->textSv : deed->textEn) : QString();
+        text = deed ? deed->text.in(m_language) : QString();
         if (d.value(QStringLiteral("change")).toBool())
             text += QLatin1Char(' ') + tr("You pay the difference.");
         option(QStringLiteral("buy"), d.value(QStringLiteral("price")).toInteger() > 0 ? tr("Buy for %1").arg(price) : tr("Take it, free"));
@@ -1428,8 +1429,7 @@ QVariantMap GameController::headline() const
     const Card *c = m_state.headline.isEmpty() ? nullptr : m_finanstidningen.find(m_state.headline);
     if (!c)
         return {};
-    const bool sv = m_language == QLatin1StringView("sv");
-    return {{QStringLiteral("title"), sv ? c->titleSv : c->titleEn}, {QStringLiteral("text"), sv ? c->textSv : c->textEn}};
+    return {{QStringLiteral("title"), c->title.in(m_language)}, {QStringLiteral("text"), c->text.in(m_language)}};
 }
 
 QVariantMap GameController::pools() const
@@ -1455,20 +1455,41 @@ QString GameController::deedName(const Deed *deed) const
 {
     if (!deed)
         return {};
-    return m_language == QLatin1StringView("sv") ? deed->nameSv : deed->nameEn;
+    return deed->name.in(m_language);
 }
 
 QString GameController::cardTitle(const QString &id) const
 {
-    const bool sv = m_language == QLatin1StringView("sv");
     if (const Card *c = m_finanstidningen.find(id))
-        return sv ? c->titleSv : c->titleEn;
+        return c->title.in(m_language);
     if (const Card *c = m_borstips.find(id)) {
         // Börstips cards have no titles: the start of the text will do.
-        const QString text = sv ? c->textSv : c->textEn;
+        const QString text = c->text.in(m_language);
         return text.section(QLatin1Char('.'), 0, 0);
     }
     return id;
+}
+
+QString GameController::drawnCardText(const QJsonObject &ev, const QString &field) const
+{
+    // The card in the client's own data, in the language chosen; a card it
+    // does not know, as the server told it (Swedish or English).
+    const QString id = ev.value(QStringLiteral("card")).toString();
+    const Card *c = m_finanstidningen.find(id);
+    if (!c)
+        c = m_borstips.find(id);
+    if (c)
+        return (field == QLatin1StringView("title") ? c->title : c->text).in(m_language);
+    const QString lang = m_language == QLatin1StringView("sv") ? QStringLiteral("Sv") : QStringLiteral("En");
+    return ev.value(field + lang).toString();
+}
+
+QVariantList GameController::languageList() const
+{
+    QVariantList out;
+    for (const Language &l : languages())
+        out.append(QVariantMap{{QStringLiteral("code"), l.code}, {QStringLiteral("name"), l.name}});
+    return out;
 }
 
 int GameController::localBidder() const
@@ -1519,7 +1540,7 @@ QString GameController::squareName(int number) const
     if (number < 1 || number > m_board.size())
         return {};
     const Square &s = m_board.square(number);
-    const QString name = m_language == QLatin1StringView("sv") ? s.nameSv : s.nameEn;
+    const QString name = s.name.in(m_language);
     return name.isEmpty() ? tr("square %1").arg(number) : name;
 }
 
@@ -1529,7 +1550,6 @@ QVariantMap GameController::square(int number) const
         return {};
     const Square &s = m_board.square(number);
     const SquareGeometry &g = m_layout.square(number);
-    const bool sv = m_language == QLatin1StringView("sv");
     QVariantList poly;
     for (const QPointF &p : g.polygon)
         poly.append(p);
@@ -1570,10 +1590,10 @@ QVariantMap GameController::square(int number) const
         {QStringLiteral("entrance"), amount(&Deed::entrance, false)},
         {QStringLiteral("entranceOwned"), amount(&Deed::entrance, true)},
         {QStringLiteral("inheritanceTax"), static_cast<double>(deedAt(number) ? deedAt(number)->inheritanceTax : 0)},
-        {QStringLiteral("deedText"), deedAt(number) ? (sv ? deedAt(number)->textSv : deedAt(number)->textEn) : QString()},
+        {QStringLiteral("deedText"), deedAt(number) ? deedAt(number)->text.in(m_language) : QString()},
         {QStringLiteral("group"), s.group},
-        {QStringLiteral("name"), sv ? s.nameSv : s.nameEn},
-        {QStringLiteral("note"), sv ? s.noteSv : s.noteEn},
+        {QStringLiteral("name"), s.name.in(m_language)},
+        {QStringLiteral("note"), s.note.in(m_language)},
         {QStringLiteral("price"), static_cast<double>(s.price)},
         {QStringLiteral("verified"), s.verified},
         {QStringLiteral("polygon"), poly},

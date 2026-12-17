@@ -80,8 +80,7 @@ Deeds Deeds::fromJson(const QByteArray &json, QString *error)
             d.squares.append(o.value(QStringLiteral("square")).toInt());
         }
         d.kind = o.value(QStringLiteral("kind")).toString();
-        d.nameSv = o.value(QStringLiteral("sv")).toString();
-        d.nameEn = o.value(QStringLiteral("en")).toString(d.nameSv);
+        d.name = LocalText::read(o);
         d.price = optMoney(o.value(QStringLiteral("price")));
         d.building = o.value(QStringLiteral("building")).toString();
         d.buildCost = o.value(QStringLiteral("buildCost")).toInteger();
@@ -98,8 +97,7 @@ Deeds Deeds::fromJson(const QByteArray &json, QString *error)
         d.permit = o.value(QStringLiteral("permit")).toString();
         d.requiresStock = o.value(QStringLiteral("requiresStock")).toString();
         d.shortcutTo = o.value(QStringLiteral("shortcut")).toObject().value(QStringLiteral("to")).toInt();
-        d.textSv = o.value(QStringLiteral("textSv")).toString();
-        d.textEn = o.value(QStringLiteral("textEn")).toString(d.textSv);
+        d.text = LocalText::read(o, u"text");
         result.deeds.append(d);
     }
     return result;

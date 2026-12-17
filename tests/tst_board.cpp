@@ -69,7 +69,32 @@ private slots:
         QVERIFY2(error.isEmpty(), qPrintable(error));
         QCOMPARE(bt.size(), 20);
         for (const Card &c : ft.cards() + bt.cards())
-            QVERIFY2(!c.placeholder && !c.textEn.isEmpty() && !c.textSv.isEmpty(), qPrintable(c.id));
+            QVERIFY2(!c.placeholder && c.text.has(u"en") && c.text.has(u"sv"), qPrintable(c.id));
+    }
+
+    // Every text in the game's data is there in every language of the game:
+    // the cards, the squares' names and notes, the deeds' names and texts.
+    void textsInEveryLanguage()
+    {
+        const Board b = Board::loadDefault();
+        const Deeds deeds = Deeds::loadDefault();
+        const QList<Card> cards = Deck::loadDefault(DeckType::Finanstidningen).cards()
+                                  + Deck::loadDefault(DeckType::Borstips).cards();
+        for (const Language &l : languages()) {
+            const auto where = [&l](const QString &what) { return qPrintable(QStringLiteral("%1 in %2").arg(what, l.code)); };
+            for (const Card &c : cards) {
+                QVERIFY2(c.text.has(l.code), where(QStringLiteral("card %1").arg(c.id)));
+                QVERIFY2(!c.title.has(u"sv") || c.title.has(l.code), where(QStringLiteral("title of card %1").arg(c.id)));
+            }
+            for (const Square &sq : b.squares()) {
+                QVERIFY2(!sq.name.has(u"sv") || sq.name.has(l.code), where(QStringLiteral("name of square %1").arg(sq.number)));
+                QVERIFY2(!sq.note.has(u"sv") || sq.note.has(l.code), where(QStringLiteral("note of square %1").arg(sq.number)));
+            }
+            for (const Deed &d : deeds.deeds) {
+                QVERIFY2(d.name.has(l.code), where(QStringLiteral("name of deed %1").arg(d.id)));
+                QVERIFY2(!d.text.has(u"sv") || d.text.has(l.code), where(QStringLiteral("text of deed %1").arg(d.id)));
+            }
+        }
     }
 
     // Every plot on the board has a deed with the same price.
@@ -84,7 +109,9 @@ private slots:
             const Deed *d = deeds.forSquare(n);
             QVERIFY2(d, qPrintable(QStringLiteral("no deed for square %1").arg(n)));
             QCOMPARE(d->price.value_or(0), sq.price);
-            QCOMPARE(d->nameSv, sq.nameSv);
+            // The same name, in every language.
+            for (const Language &l : languages())
+                QCOMPARE(d->name.in(l.code), sq.name.in(l.code));
         }
         QCOMPARE(deeds.forSquare(6)->kind, QStringLiteral("inheritedLot"));
         QCOMPARE(deeds.forSquare(20)->permit, QStringLiteral("A"));

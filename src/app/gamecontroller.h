@@ -100,6 +100,9 @@ class GameController : public QObject
     // The player chat is sent as from this screen, or -1 (a spectator).
     Q_PROPERTY(int chatSender READ chatSender NOTIFY stateChanged)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
+    // The languages to choose from: [{code, name}], each name in its own
+    // language.
+    Q_PROPERTY(QVariantList languages READ languageList CONSTANT)
 
 public:
     explicit GameController(QObject *parent = nullptr);
@@ -160,6 +163,7 @@ public:
     QVariantList chat() const { return m_chat; }
     int chatSender() const;
     QString language() const { return m_language; }
+    QVariantList languageList() const;
     void setLanguage(const QString &language);
 
     // Lobby / connection
@@ -297,6 +301,8 @@ private:
     // A computer player's level from the lobby seats: level, levelName, levelRank (1-4).
     void addLevel(QVariantMap &map, int id, bool ai) const;
     QString cardTitle(const QString &id) const;
+    // A drawn card's title or text ("title", "text") in the language chosen.
+    QString drawnCardText(const QJsonObject &ev, const QString &field) const;
     void connectClient(net::GameClient *client, bool isPrimary);
     void connectNextLocal();
     void setStatus(const QString &status);

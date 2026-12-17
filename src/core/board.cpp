@@ -47,10 +47,8 @@ Board Board::fromJson(const QByteArray &json, QString *error)
             return {};
         }
         s.kind = propertyKindFromString(o.value(QStringLiteral("kind")).toString());
-        s.nameSv = o.value(QStringLiteral("sv")).toString();
-        s.nameEn = o.value(QStringLiteral("en")).toString(s.nameSv);
-        s.noteSv = o.value(QStringLiteral("noteSv")).toString();
-        s.noteEn = o.value(QStringLiteral("noteEn")).toString(s.noteSv);
+        s.name = LocalText::read(o);
+        s.note = LocalText::read(o, u"note");
         s.group = o.value(QStringLiteral("group")).toString();
         s.price = o.value(QStringLiteral("price")).toInteger();
         s.target = o.value(QStringLiteral("target")).toInt();

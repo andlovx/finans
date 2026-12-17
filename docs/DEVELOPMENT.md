@@ -68,12 +68,31 @@ plot shows in the frame round it.
 `MarkerStudio.qml` takes them all.
 
 User-visible strings use `qsTr` (QML) or `tr` (C++) with English source text. After
-changing them, refresh the Swedish translation with:
+changing them, refresh the translations with:
 
 ```sh
 cmake --build build/debug --target update_translations
-python3 tools/fill_sv.py      # add new strings to the SV table in this script first
+python3 tools/fill_translations.py   # add new strings to tools/translations/<code>.py first
 ```
+
+It fills `src/app/i18n/finans_<code>.ts` from the `TEXTS` table in
+`tools/translations/<code>.py` and lists any string still untranslated.
+
+The game's languages are listed in `languages()` in `src/core/localtext.cpp`, each with its
+code and its name in itself (for the menus). Texts in the game data (square names and notes,
+deed names and texts, card titles and texts) stand in the JSON files under each language's
+key: `"sv"`, `"en"`, … or with a prefix, `"noteSv"`, `"noteEn"`, …; `LocalText` reads them
+and falls back to English, then Swedish. `tst_board` checks that every text is there in
+every language. To add a language:
+
+1. Add it to `languages()`.
+2. Add its texts to `resources/data/board.json`, `deeds.json`, `finanstidningen.json` and
+   `borstips.json`.
+3. Add `src/app/i18n/finans_<code>.ts` to `TS_FILES` in `src/app/CMakeLists.txt`, build
+   `update_translations`, write `tools/translations/<code>.py` and run
+   `tools/fill_translations.py`.
+4. Translate the rules into `resources/rules/rules_<code>.md` and add it to the resources in
+   `src/app/CMakeLists.txt`.
 
 ### Game log
 
@@ -241,7 +260,7 @@ src/train    finans-train: trains the networks of Hard and Expert by self-play
 src/app      QML client: GameController bridge, board layout, QML UI
 resources    board/cards/rules data (JSON), pictures of the pieces (PNG), building artwork (SVG), the AI networks
 tests        Qt Test unit and integration tests
-tools        generators for the house SVGs and Swedish translations
+tools        generators for the house SVGs, and the translations of the screen text
 docs         development, architecture, protocol, glossary and rules transcription status
 images       photos of the original game (not in git, it is large)
 ```

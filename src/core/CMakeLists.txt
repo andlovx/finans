@@ -4,6 +4,7 @@
 qt_add_library(finans_core STATIC
     types.h types.cpp
     money.h money.cpp
+    localtext.h localtext.cpp
     rules.h rules.cpp
     board.h board.cpp
     cards.h cards.cpp

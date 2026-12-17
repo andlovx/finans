@@ -294,10 +294,21 @@ Page {
                         }
                         MenuSeparator {}
                         DarkMenu {
-                            // The language's own name, so it can be found in either.
-                            title: qsTr("Language: %1").arg(GameController.language === "sv" ? "Svenska" : "English")
-                            LanguageMenuItem { language: "sv"; text: "Svenska" }
-                            LanguageMenuItem { language: "en"; text: "English" }
+                            id: languageMenu
+                            // The language's own name, so it can be found in any.
+                            title: qsTr("Language: %1").arg(screen.languageName(GameController.language))
+                            // The list does not change, so its items are made
+                            // once (see the camera modes above).
+                            Instantiator {
+                                model: GameController.languages
+                                delegate: LanguageMenuItem {
+                                    required property var modelData
+                                    language: modelData.code
+                                    text: modelData.name
+                                }
+                                onObjectAdded: (index, object) => languageMenu.insertItem(index, object)
+                                onObjectRemoved: (index, object) => languageMenu.removeItem(object)
+                            }
                         }
                     }
                     KeyMenuItem {
@@ -417,6 +428,15 @@ Page {
             color: Theme.surface
             border.color: Theme.surfaceBorder
         }
+    }
+
+    // A language's name in itself, from its code.
+    function languageName(code) {
+        for (const l of GameController.languages) {
+            if (l.code === code)
+                return l.name
+        }
+        return code
     }
 
     // The camera modes' names, in the menu and its Camera entry.
