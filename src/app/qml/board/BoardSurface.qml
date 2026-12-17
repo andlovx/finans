@@ -35,6 +35,17 @@ Item {
     // FINANS round the bank, the card piles and the banking hall.
     BoardCentre { anchors.fill: parent }
 
+    // The black leads that carry the track on from one run to the next,
+    // across the blue between them, as on the original.
+    Repeater {
+        model: GameController.boardExtras.leads || []
+        Rectangle {
+            required property var modelData
+            x: modelData[0]; y: modelData[1]; width: modelData[2]; height: modelData[3]
+            color: Theme.boardBase
+        }
+    }
+
     Repeater {
         model: GameController.squares
         BoardSquare {

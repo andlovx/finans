@@ -91,6 +91,7 @@ qt_add_qml_module(finans
         gamecontroller.h gamecontroller.cpp
         boardlayout.h boardlayout.cpp
         extrudedgeometry.h extrudedgeometry.cpp
+        trackgeometry.h trackgeometry.cpp
         roomprobe.h roomprobe.cpp
 )
 

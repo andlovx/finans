@@ -24,7 +24,9 @@ Node {
     readonly property bool mortgaged: GameController.mortgages[sq.number] !== undefined
 
     readonly property real height_: 30
-    position: Qt.vector3d(sq.numberX, 0, sq.numberY)
+    // How high the ground it stands on is (the road, from the driver's seat).
+    property real base: 0
+    position: Qt.vector3d(sq.numberX, base, sq.numberY)
     // The camera looking along `heading` turns by -heading - 90; turned
     // the same, the sign's face looks back at it.
     eulerRotation.y: -heading - 90

@@ -21,6 +21,56 @@ View3D {
     camera: boardView.driverView ? driverCamera : camera
 
     readonly property real fillX: boardView.shownFillX
+    // From the driver's seat the squares are a road, raised this many
+    // board units over the rest of the board; elsewhere the board is flat.
+    readonly property real road: boardView.driverView ? 5 : 0
+    // The squares' outlines and their number strips', for the road.
+    readonly property var roadOutlines: {
+        const out = []
+        for (const q of boardView.squareData) {
+            out.push(q.polygon)
+            if (q.strip && q.strip.length > 2)
+                out.push(q.strip)
+        }
+        return out
+    }
+    // Where the track jumps from one run of squares to the next across a
+    // gap in the print (13 to 14, 30 to 31, 43 to 44, 60 to 1), a piece of
+    // road joins them over the gap; and at the corner from 17 to 18 the
+    // black lead between their number strips is road too. Worked out from
+    // the squares' outlines (with their strips), as rectangles.
+    readonly property var roadJoins: {
+        const data = boardView.squareData
+        if (data.length < 60)
+            return []
+        function box(n) {
+            const q = data[n - 1]
+            const pts = q.polygon.concat(q.strip || [])
+            const xs = pts.map(p => p.x), ys = pts.map(p => p.y)
+            return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }
+        }
+        function rect(l, t, r, b) {
+            return [Qt.point(l, t), Qt.point(r, t), Qt.point(r, b), Qt.point(l, b)]
+        }
+        const out = []
+        // Across a gap: as wide as both, from the one's edge to the other's.
+        for (const [m, n] of [[13, 14], [30, 31], [43, 44], [60, 1]]) {
+            const a = box(m), b = box(n)
+            const l = Math.max(a.l, b.l), r = Math.min(a.r, b.r)
+            const t = Math.min(a.b, b.b), btm = Math.max(a.t, b.t)
+            if (r > l && btm > t)
+                out.push(rect(l, t, r, btm))
+        }
+        // The leads round the inner corners: right of 17, under 18, down to
+        // 17's strip; right of 27, over 26, up to 27's strip.
+        const a = box(17), b = box(18)
+        if (b.r > a.r && a.b > b.b)
+            out.push(rect(a.r, b.b, b.r, a.b))
+        const c = box(27), d = box(26)
+        if (d.r > c.r && d.t > c.t)
+            out.push(rect(c.r, c.t, d.r, d.t))
+        return out
+    }
     readonly property real fillY: boardView.shownFillY
     // The printed board's item, for the minimap, and its part to show
     // (without the rim).
@@ -37,17 +87,27 @@ View3D {
 
     // The board point (board units) under view point (x, y): where the ray
     // from the camera through it meets the table, or null if it misses.
+    // From the driver's seat, where it meets the road if it does, else the
+    // board beside it.
     function boardPointAt(x, y) {
         const a = mapTo3DScene(Qt.vector3d(x, y, 0))
         const b = mapTo3DScene(Qt.vector3d(x, y, 100))
         const dy = b.y - a.y
         if (Math.abs(dy) < 1e-9)
             return null
-        const t = -a.y / dy
-        // Above the horizon (from the driver's seat): the table is behind.
-        if (t < 0)
-            return null
-        return Qt.point((a.x + (b.x - a.x) * t) / fillX, (a.z + (b.z - a.z) * t) / fillY)
+        function at(level) {
+            const t = (level - a.y) / dy
+            // Above the horizon (from the driver's seat): the table is behind.
+            if (t < 0)
+                return null
+            return Qt.point((a.x + (b.x - a.x) * t) / fillX, (a.z + (b.z - a.z) * t) / fillY)
+        }
+        if (road > 0) {
+            const top = at(road)
+            if (top && boardView.squareAtPoint(top.x, top.y) > 0)
+                return top
+        }
+        return at(0)
     }
     // The square under view point (x, y), or 0.
     function squareAt(x, y) {
@@ -144,9 +204,9 @@ View3D {
         readonly property real rad: heading * Math.PI / 180
         // Where the driver looks: ahead, or round (BoardView.lookYaw).
         readonly property real gaze: (heading + scene.boardView.lookYaw) * Math.PI / 180
-        position: rider ? Qt.vector3d(rider.centerX + Math.cos(rad) * ahead, eyeHeight,
+        position: rider ? Qt.vector3d(rider.centerX + Math.cos(rad) * ahead, scene.road + eyeHeight,
                                       rider.centerY + Math.sin(rad) * ahead)
-                        : Qt.vector3d(500, eyeHeight, 500)
+                        : Qt.vector3d(500, scene.road + eyeHeight, 500)
         // The camera looks down -z; turned by y it looks along the heading.
         // A plane leans into its turns (BoardView.bank).
         eulerRotation: Qt.vector3d(-lookDown - scene.boardView.lookPitch, -heading - scene.boardView.lookYaw - 90,
@@ -178,30 +238,99 @@ View3D {
         scale: Qt.vector3d(size / 100, size / 100, 1)
         materials: PrincipledMaterial {
             lighting: PrincipledMaterial.NoLighting
+            alphaMode: PrincipledMaterial.Mask
             baseColorMap: Texture {
+                id: detailTexture
                 // No mipmaps: seen this flat, the GPU (with no anisotropic
                 // filtering here) would take a coarser one, as blurred as
                 // the board's own picture.
                 generateMipmaps: false
+                // Clamped: the rim, left clear, is all there is outside it
+                // (on the road, whose tops reach beyond the patch).
+                tilingModeHorizontal: Texture.ClampToEdge
+                tilingModeVertical: Texture.ClampToEdge
                 // Drawn as large as the picture: the 3D board draws an item
                 // at its own size.
                 sourceItem: Item {
                     width: detail.pixels
                     height: detail.pixels
-                    clip: true
+                    Item {
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        clip: true
                     // The board's items only while riding.
                     Loader {
                         active: scene.boardView.driverView
                         transform: Scale { xScale: detail.pixels / detail.size; yScale: detail.pixels / detail.size }
-                        x: (detail.size / 2 - detail.centreX) * detail.pixels / detail.size
-                        y: (detail.size / 2 - detail.centreY) * detail.pixels / detail.size
+                        x: (detail.size / 2 - detail.centreX) * detail.pixels / detail.size - 2
+                        y: (detail.size / 2 - detail.centreY) * detail.pixels / detail.size - 2
                         sourceComponent: BoardSurface {
                             hoveredSquare: scene.hoveredSquare
                             route: scene.boardView.shownRoute
                         }
                     }
+                    }
                 }
             }
+        }
+    }
+
+    // From the driver's seat, the squares raised as a road (TrackGeometry):
+    // their tops printed as on the board, with the sharper picture round
+    // the piece over them, and the kerb down to the board.
+    Model {
+        visible: scene.road > 0
+        geometry: TrackGeometry {
+            outlines: scene.roadOutlines
+            height: scene.road
+            part: TrackGeometry.Top
+        }
+        materials: PrincipledMaterial {
+            lighting: PrincipledMaterial.NoLighting
+            cullMode: Material.NoCulling
+            baseColorMap: boardTexture
+        }
+    }
+    Model {
+        visible: scene.road > 0
+        y: 0.04
+        geometry: TrackGeometry {
+            outlines: scene.road > 0 ? scene.roadOutlines : []
+            height: scene.road
+            part: TrackGeometry.Top
+            uvRect: Qt.rect(detail.centreX - detail.size / 2, detail.centreY - detail.size / 2, detail.size, detail.size)
+        }
+        materials: PrincipledMaterial {
+            lighting: PrincipledMaterial.NoLighting
+            alphaMode: PrincipledMaterial.Mask
+            cullMode: Material.NoCulling
+            baseColorMap: detailTexture
+        }
+    }
+    // The joins, in the black of the print between the squares.
+    Model {
+        visible: scene.road > 0
+        geometry: TrackGeometry {
+            outlines: scene.road > 0 ? scene.roadJoins : []
+            height: scene.road
+            part: TrackGeometry.Top
+        }
+        materials: PrincipledMaterial {
+            lighting: PrincipledMaterial.NoLighting
+            cullMode: Material.NoCulling
+            baseColor: Theme.boardBase
+        }
+    }
+    Model {
+        visible: scene.road > 0
+        geometry: TrackGeometry {
+            outlines: scene.road > 0 ? scene.roadOutlines.concat(scene.roadJoins) : []
+            height: scene.road
+            part: TrackGeometry.Sides
+        }
+        materials: PrincipledMaterial {
+            baseColor: "#3a342e"
+            roughness: 0.85
         }
     }
 
@@ -247,6 +376,7 @@ View3D {
         materials: PrincipledMaterial {
             lighting: PrincipledMaterial.NoLighting
             baseColorMap: Texture {
+                id: boardTexture
                 generateMipmaps: true
                 mipFilter: Texture.Linear
                 // As large as the texture, the board scaled up in it: the
@@ -280,7 +410,7 @@ View3D {
             required property var modelData
             readonly property var spot: scene.boardView.buildingSpot(modelData)
             visible: GameController.buildings[modelData.number] !== undefined && !!modelData.building
-            position: Qt.vector3d(spot.x * scene.fillX, 0, spot.y * scene.fillY)
+            position: Qt.vector3d(spot.x * scene.fillX, scene.road, spot.y * scene.fillY)
             // The house is about 46 model units wide, `size` on the board.
             scale: Qt.vector3d(spot.size / 46, spot.size / 46, spot.size / 46)
             Piece3D {
@@ -300,6 +430,7 @@ View3D {
         Signpost3D {
             required property var modelData
             sq: modelData
+            base: scene.road
             // The way the track comes in: from the square before.
             heading: scene.boardView.headingAt(modelData.number > 1 ? modelData.number - 1
                                                                     : scene.boardView.squareData.length)
@@ -320,7 +451,7 @@ View3D {
             visible: known && !(scene.boardView.driverView && marker === scene.boardView.rider) && opacity > 0
             opacity: known && marker.bankrupt ? 0 : 1
             Behavior on opacity { NumberAnimation { duration: 600 } }
-            position: known ? Qt.vector3d(marker.centerX * scene.fillX, 0, marker.centerY * scene.fillY)
+            position: known ? Qt.vector3d(marker.centerX * scene.fillX, scene.road, marker.centerY * scene.fillY)
                             : Qt.vector3d(0, 0, 0)
             scale: Qt.vector3d(0.5, 0.5, 0.5)
 

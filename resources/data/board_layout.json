@@ -1,5 +1,5 @@
 {
-  "comment": "Board geometry in board units (the board is 1000 x 1000). 'strip' is the side of the run that carries the yellow number strip ('inner' for the arc), 'stripSize' its thickness. 'before' and 'after' on an arc are straight runs joined to its ends, out to x = 'toX', with a label rotation for each square in playing order. As on the original, the print in the fan and on 45, 46 and 58 has its top away from the bank; 44 reads top to bottom, 59 and 60 bottom to top. The bank's arc was measured on a straightened photo of the original: eleven squares (47-57) of 14.5 degrees around 180, ring radius 196-219, outer radius 335. Approximated from a photo of the original board; tweak freely. 'labelRotation' is in degrees. Arc angles are in degrees, screen coordinates (0 = right, 90 = down).",
+  "comment": "Board geometry in board units (the board is 1000 x 1000). 'strip' is the side of the run that carries the yellow number strip ('inner' for the arc), 'stripSize' its thickness. 'before' and 'after' on an arc are straight runs joined to its ends, out to x = 'toX', with a label rotation for each square in playing order. As on the original, the print in the fan and on 45, 46 and 58 has its top away from the bank; 44 reads top to bottom, 59 and 60 bottom to top. The bank's arc was measured on a straightened photo of the original: eleven squares (47-57) of 14.5 degrees around 180, ring radius 196-219, outer radius 335. Approximated from a photo of the original board; tweak freely. 'leads' are the black bands, [x, y, w, h], that carry the track on from one run to the next (13-14, 17-18, 26-27, 30-31, 43-44, 60-1). 'labelRotation' is in degrees. Arc angles are in degrees, screen coordinates (0 = right, 90 = down).",
   "size": [1000, 1000],
   "bank": { "cx": 862, "cy": 487, "r": 196 },
   "decks": {
@@ -7,6 +7,8 @@
     "borstips":        [95, 345, 160, 115]
   },
   "note": [18, 340, 58, 290],
+  "leads": [[0, 789, 68.5, 42], [274, 769, 102, 22], [274, 161, 102, 22],
+            [0, 143, 53, 20], [942.4, 143, 57.6, 15.3], [942.4, 815.7, 57.6, 15.3]],
   "pictures": { "1": "go", "2": "prison", "6": "inherited", "7": "taxi", "10": "station", "13": "airport",
                 "21": "cinema", "22": "tivoli", "23": "racecourse", "31": "harbour", "39": "cabin", "45": "hand" },
   "segments": [
