@@ -107,7 +107,7 @@ Item {
     // The inside of the vehicle round the view (DriverCab).
     property bool driverCab: true
     // The room round the table, seen from the driver's seat.
-    readonly property color roomColor: Qt.darker(Theme.table, 2.2)
+    readonly property color roomColor: "#12161d"
     // The piece the driver's seat is in: driverTarget, which it moves to
     // through a short fade (seatChange).
     property Item rider: null

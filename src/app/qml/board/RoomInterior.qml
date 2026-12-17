@@ -39,8 +39,8 @@ Node {
     function tone(c) { return Qt.darker(c, 1 / shade) }
     function glow(c) { return Qt.darker(c, 1 / glowShade) }
 
-    readonly property color wood: "#5a3b26"
-    readonly property color darkWood: "#3b281b"
+    readonly property color wood: "#4e3a2c"
+    readonly property color darkWood: "#2e241d"
 
     // A box: its middle, its size and its colour.
     component Box: Model {
@@ -101,17 +101,17 @@ Node {
         tilesV: h / (60 * room.cm)
         picture: Rectangle {
             width: 512; height: 512
-            color: "#7d5636"
+            color: "#6c675f"
             Repeater {
                 model: 4
                 Rectangle {
                     required property int index
                     y: index * 128
                     width: 512; height: 128
-                    color: ["#80583a", "#74502f", "#86603e", "#7a5434"][index]
+                    color: ["#6f6a62", "#66625b", "#757067", "#6b665e"][index]
                     // The seams: along the plank and its ends, staggered.
-                    Rectangle { width: parent.width; height: 3; color: "#4a3220" }
-                    Rectangle { x: (index * 197) % 512; width: 3; height: parent.height; color: "#4a3220" }
+                    Rectangle { width: parent.width; height: 3; color: "#3e3b37" }
+                    Rectangle { x: (index * 197) % 512; width: 3; height: parent.height; color: "#3e3b37" }
                     Repeater {
                         model: 5
                         Rectangle {
@@ -119,7 +119,7 @@ Node {
                             x: (index * 113 + parent.y * 0.7) % 512
                             y: 20 + index * 21
                             width: 90 + index * 17; height: 2
-                            color: "#6a4629"
+                            color: "#5c5852"
                             opacity: 0.5
                         }
                     }
@@ -135,14 +135,14 @@ Node {
         h: 170 * room.cm
         picture: Rectangle {
             width: 1024; height: 724
-            color: "#7a2e2a"
+            color: "#22344f"
             Rectangle {
                 anchors.fill: parent; anchors.margins: 40
                 color: "transparent"; border.color: "#d9b46a"; border.width: 14
             }
             Rectangle {
                 anchors.fill: parent; anchors.margins: 90
-                color: "#5d2321"; border.color: "#2f4f5e"; border.width: 22
+                color: "#1b2a40"; border.color: "#7a2e45"; border.width: 22
             }
             Repeater {
                 model: 3
@@ -151,8 +151,8 @@ Node {
                     width: 120; height: 120
                     rotation: 45
                     x: 512 - 60 + (index - 1) * 260; y: 362 - 60
-                    color: index === 1 ? "#d9b46a" : "#2f4f5e"
-                    Rectangle { anchors.centerIn: parent; width: 50; height: 50; color: "#7a2e2a" }
+                    color: index === 1 ? "#d9b46a" : "#3d7a86"
+                    Rectangle { anchors.centerIn: parent; width: 50; height: 50; color: "#1b2a40" }
                 }
             }
         }
@@ -160,7 +160,7 @@ Node {
     Box {
         at: Qt.vector3d(room.midX, room.ceilingY + 10, room.midZ)
         size: Qt.vector3d(room.right - room.left, 20, room.front - room.back)
-        color: "#6f675b"
+        color: "#5d6670"
         unlit: true
     }
 
@@ -169,13 +169,13 @@ Node {
     // Wallpaper: faint stripes and small flowers, in tiles 50 cm wide.
     component Wallpaper: Rectangle {
         width: 256; height: 256
-        color: "#c2b38c"
+        color: "#5e7a88"
         Repeater {
             model: 4
             Rectangle {
                 required property int index
                 x: index * 64 + 30; width: 4; height: 256
-                color: "#b5a680"
+                color: "#56707d"
             }
         }
         Repeater {
@@ -185,7 +185,7 @@ Node {
                 x: (index % 4) * 64 + (index < 4 ? 0 : 32) - 5
                 y: (index < 4 ? 50 : 178) - 5
                 width: 10; height: 10; radius: 5
-                color: index % 2 ? "#a88a5c" : "#7f9a76"
+                color: index % 2 ? "#c9a75c" : "#8fa7b0"
             }
         }
     }
@@ -205,7 +205,7 @@ Node {
         Box {
             at: Qt.vector3d(0, 5 * room.cm, 0.75 * room.cm)
             size: Qt.vector3d(wall.w, 10 * room.cm, 1.5 * room.cm)
-            color: "#e0d8c8"
+            color: "#dfe3e6"
         }
     }
     // Each wall's middle at the floor, turned to face into the room.
@@ -245,12 +245,12 @@ Node {
             }
         }
         // The frame and the bars, white paint.
-        Box { at: Qt.vector3d(0, parent.h + 3 * room.cm, 4 * room.cm); size: Qt.vector3d(parent.w + 12 * room.cm, 6 * room.cm, 8 * room.cm); color: "#ece6da" }
-        Box { at: Qt.vector3d(0, -3 * room.cm, 8 * room.cm); size: Qt.vector3d(parent.w + 20 * room.cm, 6 * room.cm, 16 * room.cm); color: "#ece6da" }
-        Box { at: Qt.vector3d(-parent.w / 2 - 3 * room.cm, parent.h / 2, 4 * room.cm); size: Qt.vector3d(6 * room.cm, parent.h, 8 * room.cm); color: "#ece6da" }
-        Box { at: Qt.vector3d(parent.w / 2 + 3 * room.cm, parent.h / 2, 4 * room.cm); size: Qt.vector3d(6 * room.cm, parent.h, 8 * room.cm); color: "#ece6da" }
-        Box { at: Qt.vector3d(0, parent.h / 2, 2 * room.cm); size: Qt.vector3d(4 * room.cm, parent.h, 3 * room.cm); color: "#ece6da" }
-        Box { at: Qt.vector3d(0, parent.h * 0.62, 2 * room.cm); size: Qt.vector3d(parent.w, 3 * room.cm, 3 * room.cm); color: "#ece6da" }
+        Box { at: Qt.vector3d(0, parent.h + 3 * room.cm, 4 * room.cm); size: Qt.vector3d(parent.w + 12 * room.cm, 6 * room.cm, 8 * room.cm); color: "#e6e9ec" }
+        Box { at: Qt.vector3d(0, -3 * room.cm, 8 * room.cm); size: Qt.vector3d(parent.w + 20 * room.cm, 6 * room.cm, 16 * room.cm); color: "#e6e9ec" }
+        Box { at: Qt.vector3d(-parent.w / 2 - 3 * room.cm, parent.h / 2, 4 * room.cm); size: Qt.vector3d(6 * room.cm, parent.h, 8 * room.cm); color: "#e6e9ec" }
+        Box { at: Qt.vector3d(parent.w / 2 + 3 * room.cm, parent.h / 2, 4 * room.cm); size: Qt.vector3d(6 * room.cm, parent.h, 8 * room.cm); color: "#e6e9ec" }
+        Box { at: Qt.vector3d(0, parent.h / 2, 2 * room.cm); size: Qt.vector3d(4 * room.cm, parent.h, 3 * room.cm); color: "#e6e9ec" }
+        Box { at: Qt.vector3d(0, parent.h * 0.62, 2 * room.cm); size: Qt.vector3d(parent.w, 3 * room.cm, 3 * room.cm); color: "#e6e9ec" }
         // A plant on the sill.
         Box { at: Qt.vector3d(parent.w * 0.3, 7 * room.cm, 8 * room.cm); size: Qt.vector3d(14 * room.cm, 14 * room.cm, 14 * room.cm); color: "#a5523a" }
         Model {
@@ -266,7 +266,7 @@ Node {
                 required property var modelData
                 at: Qt.vector3d(modelData * (70 * room.cm + 28 * room.cm), 55 * room.cm, 6 * room.cm)
                 size: Qt.vector3d(40 * room.cm, 190 * room.cm, 6 * room.cm)
-                color: "#6d7f4e"
+                color: "#8a3550"
                 rough: 0.95
             }
         }
@@ -467,7 +467,7 @@ Node {
         eulerRotation.y: -90
         readonly property real w: 80 * room.cm
         readonly property real h: 205 * room.cm
-        Box { at: Qt.vector3d(0, parent.h / 2, 1.5 * room.cm); size: Qt.vector3d(parent.w, parent.h, 3 * room.cm); color: "#d8cfbd" }
+        Box { at: Qt.vector3d(0, parent.h / 2, 1.5 * room.cm); size: Qt.vector3d(parent.w, parent.h, 3 * room.cm); color: "#cfd3d6" }
         // Its panels, the frame and the handle.
         Repeater3D {
             model: [0.3, 0.72]
@@ -475,12 +475,12 @@ Node {
                 required property var modelData
                 at: Qt.vector3d(0, modelData * 205 * room.cm, 3.5 * room.cm)
                 size: Qt.vector3d(56 * room.cm, 70 * room.cm, 1 * room.cm)
-                color: "#cbc1ad"
+                color: "#c2c7cb"
             }
         }
-        Box { at: Qt.vector3d(0, parent.h + 4 * room.cm, 1.5 * room.cm); size: Qt.vector3d(parent.w + 16 * room.cm, 8 * room.cm, 3 * room.cm); color: "#ece6da" }
-        Box { at: Qt.vector3d(-parent.w / 2 - 4 * room.cm, parent.h / 2, 1.5 * room.cm); size: Qt.vector3d(8 * room.cm, parent.h, 3 * room.cm); color: "#ece6da" }
-        Box { at: Qt.vector3d(parent.w / 2 + 4 * room.cm, parent.h / 2, 1.5 * room.cm); size: Qt.vector3d(8 * room.cm, parent.h, 3 * room.cm); color: "#ece6da" }
+        Box { at: Qt.vector3d(0, parent.h + 4 * room.cm, 1.5 * room.cm); size: Qt.vector3d(parent.w + 16 * room.cm, 8 * room.cm, 3 * room.cm); color: "#e6e9ec" }
+        Box { at: Qt.vector3d(-parent.w / 2 - 4 * room.cm, parent.h / 2, 1.5 * room.cm); size: Qt.vector3d(8 * room.cm, parent.h, 3 * room.cm); color: "#e6e9ec" }
+        Box { at: Qt.vector3d(parent.w / 2 + 4 * room.cm, parent.h / 2, 1.5 * room.cm); size: Qt.vector3d(8 * room.cm, parent.h, 3 * room.cm); color: "#e6e9ec" }
         Box { at: Qt.vector3d(parent.w / 2 - 8 * room.cm, 100 * room.cm, 6 * room.cm); size: Qt.vector3d(12 * room.cm, 2 * room.cm, 3 * room.cm); color: "#c8a24a"; rough: 0.3 }
     }
     Node {
