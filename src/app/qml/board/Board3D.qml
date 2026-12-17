@@ -140,8 +140,9 @@ View3D {
 
     environment: SceneEnvironment {
         backgroundMode: SceneEnvironment.Color
-        // From the driver's seat: a dim room, into which the far side of
-        // the board fades.
+        // From the driver's seat: the room (RoomInterior), kept dim and
+        // dimmer with distance, so the board stands out; nothing shows
+        // beyond it.
         clearColor: scene.boardView.driverView ? scene.roomColor : Theme.table
         antialiasingMode: SceneEnvironment.MSAA
         antialiasingQuality: SceneEnvironment.High
@@ -151,9 +152,10 @@ View3D {
             enabled: scene.boardView.driverView
             color: scene.roomColor
             depthEnabled: true
-            depthNear: 250
-            depthFar: 1400
-            depthCurve: 1.2
+            depthNear: 1200
+            depthFar: 9000
+            depthCurve: 1.0
+            density: 0.8
         }
         probeExposure: 0.9
     }
@@ -213,7 +215,8 @@ View3D {
                                    -scene.boardView.bank)
         fieldOfView: 55
         clipNear: 1
-        clipFar: 5000
+        // The room's far corner.
+        clipFar: 16000
     }
 
     // From the driver's seat the board is seen from close: a sharper picture
@@ -334,17 +337,10 @@ View3D {
         }
     }
 
-    // The table round the board, seen from the driver's seat.
-    Model {
+    // The room round the board, seen from the driver's seat: the table it
+    // lies on, the floor far below, the walls, the window and the furniture.
+    RoomInterior {
         visible: scene.boardView.driverView
-        source: "#Rectangle"
-        position: Qt.vector3d(500, -0.5, 500)
-        eulerRotation.x: -90
-        scale: Qt.vector3d(60, 60, 1)
-        materials: PrincipledMaterial {
-            baseColor: Theme.table
-            roughness: 0.8
-        }
     }
 
     // The lamp over the table, as in Marker3D.

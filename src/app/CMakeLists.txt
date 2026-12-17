@@ -26,6 +26,7 @@ qt_add_qml_module(finans
         qml/board/DriverStrip.qml
         qml/board/SquareFacts.qml
         qml/board/Signpost3D.qml
+        qml/board/RoomInterior.qml
         qml/board/PieceWalker.qml
         qml/board/SquareFace.qml
         qml/board/Piece2D.qml
