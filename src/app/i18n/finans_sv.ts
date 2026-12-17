@@ -2401,17 +2401,17 @@
 <context>
     <name>SquareFace</name>
     <message>
-        <location filename="../qml/board/SquareFace.qml" line="78"/>
+        <location filename="../qml/board/SquareFace.qml" line="81"/>
         <source>House plot</source>
         <translation>Hustomt</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFace.qml" line="79"/>
+        <location filename="../qml/board/SquareFace.qml" line="82"/>
         <source>Shop plot</source>
         <translation>Affärstomt</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFace.qml" line="80"/>
+        <location filename="../qml/board/SquareFace.qml" line="83"/>
         <source>Industrial plot</source>
         <translation>Industritomt</translation>
     </message>
