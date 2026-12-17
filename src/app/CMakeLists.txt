@@ -167,6 +167,7 @@ qt_add_resources(finans "finans_assets"
         "${PROJECT_SOURCE_DIR}/resources/rules/rules_nb.md"
         "${PROJECT_SOURCE_DIR}/resources/rules/rules_fi.md"
         "${PROJECT_SOURCE_DIR}/resources/rules/rules_de.md"
+        "${PROJECT_SOURCE_DIR}/resources/rules/rules_es.md"
         "${PROJECT_SOURCE_DIR}/resources/fonts/IBMPlexSansCondensed-Bold.ttf"
         "${PROJECT_SOURCE_DIR}/resources/fonts/IBMPlexSansCondensed-SemiBold.ttf"
 )
@@ -179,7 +180,7 @@ if(TARGET finans_tooling)
 endif()
 
 qt_add_translations(finans
-    TS_FILES i18n/finans_sv.ts i18n/finans_da.ts i18n/finans_nb.ts i18n/finans_fi.ts i18n/finans_de.ts
+    TS_FILES i18n/finans_sv.ts i18n/finans_da.ts i18n/finans_nb.ts i18n/finans_fi.ts i18n/finans_de.ts i18n/finans_es.ts
     RESOURCE_PREFIX "/i18n"
 )
 

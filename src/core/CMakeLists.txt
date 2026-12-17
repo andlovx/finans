@@ -36,6 +36,7 @@ qt_add_resources(finans_core "finans_core_data"
         "${PROJECT_SOURCE_DIR}/resources/data/texts/nb.json"
         "${PROJECT_SOURCE_DIR}/resources/data/texts/fi.json"
         "${PROJECT_SOURCE_DIR}/resources/data/texts/de.json"
+        "${PROJECT_SOURCE_DIR}/resources/data/texts/es.json"
         "${PROJECT_SOURCE_DIR}/resources/data/deeds.json"
         "${PROJECT_SOURCE_DIR}/resources/data/rules.json"
 )

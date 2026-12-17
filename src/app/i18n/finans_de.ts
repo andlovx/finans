@@ -2053,12 +2053,12 @@
     <message>
         <location filename="../qml/panel/SidePanel.qml" line="87"/>
         <source>Computer (%1) is thinking...</source>
-        <translation>Der Computer (%1) denkt nach...</translation>
+        <translation>Computer (%1) überlegt...</translation>
     </message>
     <message>
         <location filename="../qml/panel/SidePanel.qml" line="88"/>
         <source>Computer is thinking...</source>
-        <translation>Der Computer denkt nach...</translation>
+        <translation>Computer überlegt...</translation>
     </message>
     <message>
         <location filename="../qml/panel/SidePanel.qml" line="89"/>
