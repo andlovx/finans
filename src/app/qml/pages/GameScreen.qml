@@ -134,7 +134,7 @@ Page {
                 onShowBank: sidePanel.showBank()
             }
 
-            // Menu button: the view, the window, rules and language, leaving.
+            // Menu button: the camera, the settings, rules, leaving.
             ToolButton {
                 id: menuButton
                 anchors.top: parent.top
@@ -215,55 +215,91 @@ Page {
                             onTriggered: boardView.turnBack()
                         }
                     }
-                    // How things are drawn and said: set once, mostly.
+                    // The game itself: its settings, set once mostly (how the
+                    // board is drawn, the driver's seat, the language and
+                    // where things go in the window), full screen, its rules,
+                    // leaving.
                     MenuSeparator {}
-                    SectionLabel { text: qsTr("Appearance") }
-                    KeyMenuItem {
-                        text: qsTr("3D board")
-                        key: "B"
-                        checkable: true
-                        // Needs a 3D graphics API.
-                        enabled: GraphicsInfo.api !== GraphicsInfo.Software
-                        checked: boardView.board3D
-                        onTriggered: boardView.board3DWanted = checked
-                    }
-                    KeyMenuItem {
-                        text: qsTr("Driver's cab")
-                        key: "C"
-                        checkable: true
-                        // Seen from the driver's seat, on the 3D board.
-                        enabled: boardView.board3D
-                        checked: boardView.driverCab
-                        onTriggered: boardView.driverCab = checked
-                    }
-                    KeyMenuItem {
-                        text: qsTr("Room round the board")
-                        key: "I"
-                        checkable: true
-                        // Seen from the driver's seat, on the 3D board.
-                        enabled: boardView.board3D
-                        checked: boardView.driverRoom
-                        onTriggered: boardView.driverRoom = checked
-                    }
-                    KeyMenuItem {
-                        text: qsTr("Glossy pieces")
-                        key: "G"
-                        checkable: true
-                        // Only the 3D board's pieces can shine.
-                        enabled: boardView.board3D
-                        checked: boardView.glossyPieces
-                        onTriggered: boardView.glossyPieces = checked
-                    }
+                    SectionLabel { text: qsTr("Game") }
                     DarkMenu {
-                        // The language's own name, so it can be found in either.
-                        title: qsTr("Language: %1").arg(GameController.language === "sv" ? "Svenska" : "English")
-                        LanguageMenuItem { language: "sv"; text: "Svenska" }
-                        LanguageMenuItem { language: "en"; text: "English" }
+                        title: qsTr("Settings")
+                        SectionLabel { text: qsTr("Board") }
+                        KeyMenuItem {
+                            text: qsTr("3D board")
+                            key: "B"
+                            checkable: true
+                            // Needs a 3D graphics API.
+                            enabled: GraphicsInfo.api !== GraphicsInfo.Software
+                            checked: boardView.board3D
+                            onTriggered: boardView.board3DWanted = checked
+                        }
+                        KeyMenuItem {
+                            text: qsTr("Glossy pieces")
+                            key: "G"
+                            checkable: true
+                            // Only the 3D board's pieces can shine.
+                            enabled: boardView.board3D
+                            checked: boardView.glossyPieces
+                            onTriggered: boardView.glossyPieces = checked
+                        }
+                        // From the driver's seat, which only the 3D board has.
+                        MenuSeparator { visible: boardView.board3D; height: visible ? implicitHeight : 0 }
+                        // Wrapped, to take no room when hidden.
+                        Item {
+                            visible: boardView.board3D
+                            implicitWidth: driverLabel.implicitWidth
+                            implicitHeight: visible ? driverLabel.implicitHeight : 0
+                            SectionLabel { id: driverLabel; text: screen.modeName("driver") }
+                        }
+                        KeyMenuItem {
+                            text: qsTr("Driver's cab")
+                            key: "C"
+                            checkable: true
+                            visible: boardView.board3D
+                            height: visible ? implicitHeight : 0
+                            checked: boardView.driverCab
+                            onTriggered: boardView.driverCab = checked
+                        }
+                        KeyMenuItem {
+                            text: qsTr("Room round the board")
+                            key: "I"
+                            checkable: true
+                            visible: boardView.board3D
+                            height: visible ? implicitHeight : 0
+                            checked: boardView.driverRoom
+                            onTriggered: boardView.driverRoom = checked
+                        }
+                        MenuSeparator {}
+                        SectionLabel { text: qsTr("Window") }
+                        KeyMenuItem {
+                            text: qsTr("Narrow side panel")
+                            key: "P"
+                            checkable: true
+                            checked: sidePanel.compact
+                            onTriggered: sidePanel.compact = checked
+                        }
+                        KeyMenuItem {
+                            text: qsTr("Status bar")
+                            key: "S"
+                            checkable: true
+                            checked: screen.statusShown
+                            onTriggered: screen.statusShown = checked
+                        }
+                        KeyMenuItem {
+                            text: qsTr("Dock side panel")
+                            key: "D"
+                            checkable: true
+                            checked: screen.docked
+                            onTriggered: screen.docked = checked
+                        }
+                        MenuSeparator {}
+                        DarkMenu {
+                            // The language's own name, so it can be found in either.
+                            title: qsTr("Language: %1").arg(GameController.language === "sv" ? "Svenska" : "English")
+                            LanguageMenuItem { language: "sv"; text: "Svenska" }
+                            LanguageMenuItem { language: "en"; text: "English" }
+                        }
                     }
-
-                    // Where things go in the window.
-                    MenuSeparator {}
-                    SectionLabel { text: qsTr("Window") }
                     KeyMenuItem {
                         text: qsTr("Full screen")
                         key: "F11"
@@ -271,29 +307,6 @@ Page {
                         checked: screen.ApplicationWindow.window ? screen.ApplicationWindow.window.fullScreen : false
                         onTriggered: screen.ApplicationWindow.window.setFullScreen(checked)
                     }
-                    KeyMenuItem {
-                        text: qsTr("Narrow side panel")
-                        key: "P"
-                        checkable: true
-                        checked: sidePanel.compact
-                        onTriggered: sidePanel.compact = checked
-                    }
-                    KeyMenuItem {
-                        text: qsTr("Status bar")
-                        key: "S"
-                        checkable: true
-                        checked: screen.statusShown
-                        onTriggered: screen.statusShown = checked
-                    }
-                    KeyMenuItem {
-                        text: qsTr("Dock side panel")
-                        key: "D"
-                        checkable: true
-                        checked: screen.docked
-                        onTriggered: screen.docked = checked
-                    }
-
-                    MenuSeparator {}
                     KeyMenuItem {
                         text: qsTr("Rules")
                         key: "F1"
