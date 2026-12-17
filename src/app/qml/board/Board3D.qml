@@ -430,7 +430,11 @@ View3D {
         Signpost3D {
             required property var modelData
             sq: modelData
-            base: scene.road
+            // Where the track runs across the number strip (14 and 30), the
+            // post stands beside the road instead, on the board.
+            readonly property var moved: (GameController.boardExtras.signs || {})[modelData.number]
+            spot: moved ? Qt.point(moved[0], moved[1]) : Qt.point(modelData.numberX, modelData.numberY)
+            base: moved ? 0 : scene.road
             // The way the track comes in: from the square before.
             heading: scene.boardView.headingAt(modelData.number > 1 ? modelData.number - 1
                                                                     : scene.boardView.squareData.length)

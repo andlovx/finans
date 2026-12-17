@@ -368,6 +368,7 @@ BoardLayout BoardLayout::load(const QString &path, int squareCount, QString *err
         {QStringLiteral("decks"), root.value(QStringLiteral("decks")).toObject().toVariantMap()},
         {QStringLiteral("note"), root.value(QStringLiteral("note")).toArray().toVariantList()},
         {QStringLiteral("leads"), root.value(QStringLiteral("leads")).toArray().toVariantList()}, // [x, y, w, h] each
+        {QStringLiteral("signs"), root.value(QStringLiteral("signs")).toObject().toVariantMap()}, // square: [x, y]
     };
     return layout;
 }
