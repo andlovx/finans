@@ -61,12 +61,14 @@ Node {
             roughness: box.rough
         }
     }
-    // A flat picture on a wall or the floor: a texture drawn from an item.
+    // A flat picture on a wall or the floor: a texture drawn from an item,
+    // made inside the texture (an item made elsewhere and handed to it once
+    // it is in the window makes Qt warn).
     component Panel: Model {
         id: panel
         property real w: 100
         property real h: 100
-        property Item picture
+        property Component picture
         property bool glows: false
         property real tilesU: 1
         property real tilesV: 1
@@ -78,7 +80,7 @@ Node {
             // Tints the picture.
             baseColor: panel.glows ? room.glow("white") : room.tone("white")
             baseColorMap: Texture {
-                sourceItem: panel.picture
+                sourceItem: Loader { sourceComponent: panel.picture }
                 generateMipmaps: true
                 mipFilter: Texture.Linear
                 scaleU: panel.tilesU
@@ -99,28 +101,30 @@ Node {
         // Oak planks, 15 cm wide, along the room.
         tilesU: w / (60 * room.cm)
         tilesV: h / (60 * room.cm)
-        picture: Rectangle {
-            width: 512; height: 512
-            color: "#6c675f"
-            Repeater {
-                model: 4
-                Rectangle {
-                    required property int index
-                    y: index * 128
-                    width: 512; height: 128
-                    color: ["#6f6a62", "#66625b", "#757067", "#6b665e"][index]
-                    // The seams: along the plank and its ends, staggered.
-                    Rectangle { width: parent.width; height: 3; color: "#3e3b37" }
-                    Rectangle { x: (index * 197) % 512; width: 3; height: parent.height; color: "#3e3b37" }
-                    Repeater {
-                        model: 5
-                        Rectangle {
-                            required property int index
-                            x: (index * 113 + parent.y * 0.7) % 512
-                            y: 20 + index * 21
-                            width: 90 + index * 17; height: 2
-                            color: "#5c5852"
-                            opacity: 0.5
+        picture: Component {
+            Rectangle {
+                width: 512; height: 512
+                color: "#6c675f"
+                Repeater {
+                    model: 4
+                    Rectangle {
+                        required property int index
+                        y: index * 128
+                        width: 512; height: 128
+                        color: ["#6f6a62", "#66625b", "#757067", "#6b665e"][index]
+                        // The seams: along the plank and its ends, staggered.
+                        Rectangle { width: parent.width; height: 3; color: "#3e3b37" }
+                        Rectangle { x: (index * 197) % 512; width: 3; height: parent.height; color: "#3e3b37" }
+                        Repeater {
+                            model: 5
+                            Rectangle {
+                                required property int index
+                                x: (index * 113 + parent.y * 0.7) % 512
+                                y: 20 + index * 21
+                                width: 90 + index * 17; height: 2
+                                color: "#5c5852"
+                                opacity: 0.5
+                            }
                         }
                     }
                 }
@@ -133,26 +137,28 @@ Node {
         eulerRotation.x: -90
         w: 240 * room.cm
         h: 170 * room.cm
-        picture: Rectangle {
-            width: 1024; height: 724
-            color: "#22344f"
+        picture: Component {
             Rectangle {
-                anchors.fill: parent; anchors.margins: 40
-                color: "transparent"; border.color: "#d9b46a"; border.width: 14
-            }
-            Rectangle {
-                anchors.fill: parent; anchors.margins: 90
-                color: "#1b2a40"; border.color: "#7a2e45"; border.width: 22
-            }
-            Repeater {
-                model: 3
+                width: 1024; height: 724
+                color: "#22344f"
                 Rectangle {
-                    required property int index
-                    width: 120; height: 120
-                    rotation: 45
-                    x: 512 - 60 + (index - 1) * 260; y: 362 - 60
-                    color: index === 1 ? "#d9b46a" : "#3d7a86"
-                    Rectangle { anchors.centerIn: parent; width: 50; height: 50; color: "#1b2a40" }
+                    anchors.fill: parent; anchors.margins: 40
+                    color: "transparent"; border.color: "#d9b46a"; border.width: 14
+                }
+                Rectangle {
+                    anchors.fill: parent; anchors.margins: 90
+                    color: "#1b2a40"; border.color: "#7a2e45"; border.width: 22
+                }
+                Repeater {
+                    model: 3
+                    Rectangle {
+                        required property int index
+                        width: 120; height: 120
+                        rotation: 45
+                        x: 512 - 60 + (index - 1) * 260; y: 362 - 60
+                        color: index === 1 ? "#d9b46a" : "#3d7a86"
+                        Rectangle { anchors.centerIn: parent; width: 50; height: 50; color: "#1b2a40" }
+                    }
                 }
             }
         }
@@ -199,7 +205,7 @@ Node {
             h: room.ceilingY - room.floorY
             tilesU: w / (50 * room.cm)
             tilesV: h / (50 * room.cm)
-            picture: Wallpaper {}
+            picture: Component { Wallpaper {} }
         }
         // The skirting board, 10 cm.
         Box {
@@ -225,22 +231,24 @@ Node {
             w: parent.w
             h: parent.h
             glows: true
-            picture: Item {
-                width: 512; height: 476
-                Rectangle {
-                    anchors.fill: parent
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: "#2c3f66" }
-                        GradientStop { position: 0.55; color: "#5d80ae" }
-                        GradientStop { position: 0.8; color: "#e9a690" }
-                        GradientStop { position: 1; color: "#f2c3a9" }
+            picture: Component {
+                Item {
+                    width: 512; height: 476
+                    Rectangle {
+                        anchors.fill: parent
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: "#2c3f66" }
+                            GradientStop { position: 0.55; color: "#5d80ae" }
+                            GradientStop { position: 0.8; color: "#e9a690" }
+                            GradientStop { position: 1; color: "#f2c3a9" }
+                        }
                     }
-                }
-                Skyline {
-                    x: 0; y: parent.height * 0.45
-                    width: parent.width; height: parent.height * 0.55
-                    blueEnd: 0
-                    seed: 11
+                    Skyline {
+                        x: 0; y: parent.height * 0.45
+                        width: parent.width; height: parent.height * 0.55
+                        blueEnd: 0
+                        seed: 11
+                    }
                 }
             }
         }
@@ -424,7 +432,7 @@ Node {
         id: painting
         property real w: 60 * room.cm
         property real h: 45 * room.cm
-        property Item picture
+        property Component picture
         // The frame: gilt, unless told otherwise, and how wide.
         property color frame: "#a8873e"
         property real frameWidth: 4 * room.cm
@@ -434,27 +442,29 @@ Node {
     Painting {
         position: Qt.vector3d(room.left, room.floorY + 150 * room.cm, 500 + 80 * room.cm)
         eulerRotation.y: 90
-        picture: Item {
-            width: 400; height: 300
-            Rectangle {
-                anchors.fill: parent
-                gradient: Gradient {
-                    GradientStop { position: 0; color: "#9fb8c8" }
-                    GradientStop { position: 0.55; color: "#e6d6b0" }
-                    GradientStop { position: 0.56; color: "#4d6f7c" }
-                    GradientStop { position: 1; color: "#2c4a55" }
-                }
-            }
-            Repeater {
-                model: 9
+        picture: Component {
+            Item {
+                width: 400; height: 300
                 Rectangle {
-                    required property int index
-                    readonly property real s: 40 + (index * 37) % 50
-                    x: (index < 5 ? index * 30 : 270 + (index - 5) * 32)
-                    y: 168 - s
-                    width: 26; height: s
-                    radius: 3
-                    color: index % 2 ? "#2d4a2a" : "#38582f"
+                    anchors.fill: parent
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: "#9fb8c8" }
+                        GradientStop { position: 0.55; color: "#e6d6b0" }
+                        GradientStop { position: 0.56; color: "#4d6f7c" }
+                        GradientStop { position: 1; color: "#2c4a55" }
+                    }
+                }
+                Repeater {
+                    model: 9
+                    Rectangle {
+                        required property int index
+                        readonly property real s: 40 + (index * 37) % 50
+                        x: (index < 5 ? index * 30 : 270 + (index - 5) * 32)
+                        y: 168 - s
+                        width: 26; height: s
+                        radius: 3
+                        color: index % 2 ? "#2d4a2a" : "#38582f"
+                    }
                 }
             }
         }
@@ -549,63 +559,65 @@ Node {
         h: 84 * room.cm
         frame: "#151515"
         frameWidth: 1.5 * room.cm
-        picture: Grid {
-            width: 512; height: 512
-            columns: 2
-            Repeater {
-                // Ground, die and pips for each print; the pips it shows.
-                model: [
-                    { ground: "#ff4f9a", die: "#ffe14a", pip: "#1b3fd1", face: 5 },
-                    { ground: "#1fc7c1", die: "#ff7a1f", pip: "#7a1fa8", face: 3 },
-                    { ground: "#ffd21f", die: "#e8247a", pip: "#14a05a", face: 6 },
-                    { ground: "#7b4dff", die: "#9cf04a", pip: "#ff3b30", face: 2 }
-                ]
-                Rectangle {
-                    id: print
-                    required property var modelData
-                    required property int index
-                    width: 256; height: 256
-                    color: modelData.ground
-                    // Which of the nine pip places (row by row) a face uses.
-                    readonly property var spots: ({ 2: [0, 8], 3: [0, 4, 8], 5: [0, 2, 4, 6, 8],
-                                                    6: [0, 2, 3, 5, 6, 8] })[modelData.face]
-                    // The colour, laid down off the black: each print a
-                    // little differently.
-                    readonly property real dx: [7, -6, 5, -8][index]
-                    readonly property real dy: [-5, 6, 8, -4][index]
+        picture: Component {
+            Grid {
+                width: 512; height: 512
+                columns: 2
+                Repeater {
+                    // Ground, die and pips for each print; the pips it shows.
+                    model: [
+                        { ground: "#ff4f9a", die: "#ffe14a", pip: "#1b3fd1", face: 5 },
+                        { ground: "#1fc7c1", die: "#ff7a1f", pip: "#7a1fa8", face: 3 },
+                        { ground: "#ffd21f", die: "#e8247a", pip: "#14a05a", face: 6 },
+                        { ground: "#7b4dff", die: "#9cf04a", pip: "#ff3b30", face: 2 }
+                    ]
                     Rectangle {
-                        x: 48 + print.dx; y: 48 + print.dy
-                        width: 160; height: 160; radius: 26
-                        color: print.modelData.die
-                    }
-                    Repeater {
-                        model: print.spots
+                        id: print
+                        required property var modelData
+                        required property int index
+                        width: 256; height: 256
+                        color: modelData.ground
+                        // Which of the nine pip places (row by row) a face uses.
+                        readonly property var spots: ({ 2: [0, 8], 3: [0, 4, 8], 5: [0, 2, 4, 6, 8],
+                                                        6: [0, 2, 3, 5, 6, 8] })[modelData.face]
+                        // The colour, laid down off the black: each print a
+                        // little differently.
+                        readonly property real dx: [7, -6, 5, -8][index]
+                        readonly property real dy: [-5, 6, 8, -4][index]
                         Rectangle {
-                            required property var modelData
-                            x: 48 + 30 + (modelData % 3) * 50 - 14 + print.dx
-                            y: 48 + 30 + Math.floor(modelData / 3) * 50 - 14 + print.dy
-                            width: 28; height: 28; radius: 14
-                            color: print.modelData.pip
+                            x: 48 + print.dx; y: 48 + print.dy
+                            width: 160; height: 160; radius: 26
+                            color: print.modelData.die
                         }
-                    }
-                    // The black screen: the die's outline and its pips.
-                    Rectangle {
-                        x: 48; y: 48
-                        width: 160; height: 160; radius: 26
-                        color: "transparent"
-                        border.color: "#111111"
-                        border.width: 9
-                    }
-                    Repeater {
-                        model: print.spots
+                        Repeater {
+                            model: print.spots
+                            Rectangle {
+                                required property var modelData
+                                x: 48 + 30 + (modelData % 3) * 50 - 14 + print.dx
+                                y: 48 + 30 + Math.floor(modelData / 3) * 50 - 14 + print.dy
+                                width: 28; height: 28; radius: 14
+                                color: print.modelData.pip
+                            }
+                        }
+                        // The black screen: the die's outline and its pips.
                         Rectangle {
-                            required property var modelData
-                            x: 48 + 30 + (modelData % 3) * 50 - 12
-                            y: 48 + 30 + Math.floor(modelData / 3) * 50 - 12
-                            width: 24; height: 24; radius: 12
+                            x: 48; y: 48
+                            width: 160; height: 160; radius: 26
                             color: "transparent"
                             border.color: "#111111"
-                            border.width: 5
+                            border.width: 9
+                        }
+                        Repeater {
+                            model: print.spots
+                            Rectangle {
+                                required property var modelData
+                                x: 48 + 30 + (modelData % 3) * 50 - 12
+                                y: 48 + 30 + Math.floor(modelData / 3) * 50 - 12
+                                width: 24; height: 24; radius: 12
+                                color: "transparent"
+                                border.color: "#111111"
+                                border.width: 5
+                            }
                         }
                     }
                 }
@@ -662,16 +674,18 @@ Node {
         w: 90 * room.cm
         h: 55 * room.cm
         // A harbour at dusk, as the board's own.
-        picture: Item {
-            width: 480; height: 294
-            Skyline {
-                anchors.fill: parent
-                blueEnd: 0.3
-                seed: 3
-            }
-            Rectangle {
-                y: parent.height * 0.82; width: parent.width; height: parent.height * 0.18
-                color: "#2c4a55"
+        picture: Component {
+            Item {
+                width: 480; height: 294
+                Skyline {
+                    anchors.fill: parent
+                    blueEnd: 0.3
+                    seed: 3
+                }
+                Rectangle {
+                    y: parent.height * 0.82; width: parent.width; height: parent.height * 0.18
+                    color: "#2c4a55"
+                }
             }
         }
     }
