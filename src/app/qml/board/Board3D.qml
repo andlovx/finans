@@ -340,7 +340,7 @@ View3D {
     // The room round the board, seen from the driver's seat: the table it
     // lies on, the floor far below, the walls, the window and the furniture.
     RoomInterior {
-        visible: scene.boardView.driverView
+        visible: scene.boardView.driverView && scene.boardView.driverRoom
     }
 
     // The lamp over the table, as in Marker3D.

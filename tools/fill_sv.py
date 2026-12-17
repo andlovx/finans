@@ -179,6 +179,7 @@ SV = {
     "3D board": "3D-bräde",
     "Driver's seat": "Förarplats",
     "Driver's cab": "Förarhytt",
+    "Room round the board": "Rummet runt brädet",
     "With a house": "Med hus",
     "Rent: %1": "Hyra: %1",
     "Status bar": "Statusrad",

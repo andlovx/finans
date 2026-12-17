@@ -26,6 +26,7 @@ Page {
         // preview of the 3D board kept, off by default.)
         property bool flatBoard: false
         property bool driverCab: true
+        property bool driverRoom: true
         property bool statusBar: true
         // How far the board is turned (BoardView.boardRotation), 0-360,
         // rolled (boardRoll) and, tilted, leans back (tiltDegrees).
@@ -52,6 +53,7 @@ Page {
         boardView.glossyPieces = viewSettings.glossyPieces
         boardView.board3DWanted = !viewSettings.flatBoard
         boardView.driverCab = viewSettings.driverCab
+        boardView.driverRoom = viewSettings.driverRoom
         const r = viewSettings.rotation
         boardView.boardRotation = boardView.freeRotation ? r : Math.round(r / 90) * 90
         boardView.boardRoll = boardView.freeRotation ? viewSettings.roll : 0
@@ -73,6 +75,7 @@ Page {
         function onGlossyPiecesChanged() { viewSettings.glossyPieces = boardView.glossyPieces }
         function onBoard3DWantedChanged() { viewSettings.flatBoard = !boardView.board3DWanted }
         function onDriverCabChanged() { viewSettings.driverCab = boardView.driverCab }
+        function onDriverRoomChanged() { viewSettings.driverRoom = boardView.driverRoom }
         function onBoardRotationChanged() { viewSettings.rotation = ((boardView.boardRotation % 360) + 360) % 360 }
         function onBoardRollChanged() { viewSettings.roll = ((boardView.boardRoll % 360) + 360) % 360 }
         function onTiltDegreesChanged() { viewSettings.tiltAngle = boardView.tiltDegrees }
@@ -232,6 +235,15 @@ Page {
                         enabled: boardView.board3D
                         checked: boardView.driverCab
                         onTriggered: boardView.driverCab = checked
+                    }
+                    KeyMenuItem {
+                        text: qsTr("Room round the board")
+                        key: "I"
+                        checkable: true
+                        // Seen from the driver's seat, on the 3D board.
+                        enabled: boardView.board3D
+                        checked: boardView.driverRoom
+                        onTriggered: boardView.driverRoom = checked
                     }
                     KeyMenuItem {
                         text: qsTr("Glossy pieces")
@@ -448,6 +460,7 @@ Page {
         onActivated: GameController.step()
     }
     Shortcut { sequence: "C"; onActivated: boardView.driverCab = !boardView.driverCab }
+    Shortcut { sequence: "I"; onActivated: boardView.driverRoom = !boardView.driverRoom }
     Shortcut { sequence: "G"; onActivated: boardView.glossyPieces = !boardView.glossyPieces }
     Shortcut {
         sequence: "B"

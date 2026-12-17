@@ -106,6 +106,8 @@ Item {
     readonly property bool driverView: mode === "driver" && board3D
     // The inside of the vehicle round the view (DriverCab).
     property bool driverCab: true
+    // The room round the board (RoomInterior), seen from the driver's seat.
+    property bool driverRoom: true
     // The room round the table, seen from the driver's seat.
     readonly property color roomColor: "#12161d"
     // The piece the driver's seat is in: driverTarget, which it moves to
