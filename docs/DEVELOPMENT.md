@@ -89,7 +89,8 @@ the original's print. `LocalText` reads them and falls back to English, then Swe
 
 1. Add it to `languages()`.
 2. Write `resources/data/texts/<code>.json` (copy `en.json`) and add it to the resources in
-   `src/core/CMakeLists.txt`.
+   `src/core/CMakeLists.txt`. A soft hyphen (`\u00ad`) marks where the board may break a
+   long word (`"Ota pörssi\u00advinkki"`); the rest of the game does not show it.
 3. Add `src/app/i18n/finans_<code>.ts` to `TS_FILES` in `src/app/CMakeLists.txt`, build
    `update_translations`, write `tools/translations/<code>.py` and run
    `tools/fill_translations.py`.

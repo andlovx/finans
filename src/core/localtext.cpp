@@ -15,6 +15,7 @@ const QList<Language> &languages()
         {QStringLiteral("en"), QStringLiteral("English")},
         {QStringLiteral("da"), QStringLiteral("Dansk")},
         {QStringLiteral("nb"), QStringLiteral("Norsk bokmål")},
+        {QStringLiteral("fi"), QStringLiteral("Suomi")},
     };
     return list;
 }

@@ -67,8 +67,11 @@ Item {
 
     // Keeps "40 %" and "4 500 kr" on one line, and lets a few long Swedish
     // words break as on the original: FINANS-TIDNING, KAPPLÖPNINGS-BANA.
+    // Other languages mark such breaks in their texts with a soft hyphen
+    // (U+00AD), which the rest of the game does not show.
     function print(text) {
         return text.replace(/(\d) (?=[%\d]|kr)/g, "$1\u00a0")
+                   .replace(/\u00ad/g, "-\u200b")
                    .replace(/(finans|kapplöpnings|obligations|gratis|central|högst)(tidning|bana|dragning|obligation|aktie|station|bjudande)/gi,
                             "$1-\u200b$2")
     }
