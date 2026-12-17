@@ -81,8 +81,9 @@ It fills `src/app/i18n/finans_<code>.ts` from the `TEXTS` table in
 The game's languages are listed in `languages()` in `src/core/localtext.cpp`, each with its
 code and its name in itself (for the menus). The game data in `resources/data` holds only
 numbers and rules; its texts (square names and notes, deed names and texts, card titles and
-texts) are in one file per language, `resources/data/texts/<code>.json`, by section
-(`squares`, `deeds`, `finanstidningen`, `borstips`), then square number or id. `sv.json` is
+texts, company names, the texts on the free share and bond) are in one file per language,
+`resources/data/texts/<code>.json`, by section (`squares`, `deeds`, `finanstidningen`,
+`borstips`, `companies`, `shares`, `bonds`), then square number or id. `sv.json` is
 the original's print. `LocalText` reads them and falls back to English, then Swedish.
 `tst_board` checks that every text is there in every language. To add a language:
 

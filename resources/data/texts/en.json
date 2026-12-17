@@ -1,5 +1,5 @@
 {
-  "comment": "English texts of the game data, translated from the Swedish original (sv.json): the squares' names and notes, the deeds' names and texts, and the cards' titles and texts, by square number or id.",
+  "comment": "English texts of the game data, translated from the Swedish original (sv.json): the squares' names and notes, the deeds' names and texts, the cards' titles and texts, the companies' names, and the texts on the free share and the free bond, by square number or id.",
   "squares": {
     "1": {"name": "GO", "note": "Stop on square 1 and take a stock tip"},
     "2": {"name": "Prison – miss 2 throws"},
@@ -126,5 +126,20 @@
     "gratisobligationen": {"text": "The free bond has won 10,000 kr. If it is not yours, you must give 5,000 kr to its owner. The bond goes back to the bank."},
     "vaxel": {"text": "The bank grants you a bill of 10,000 kr, which you need not repay until you have passed square 60 and then stop on square 50."},
     "tag-finanstidning": {"text": "Take the top card of »Finanstidningen« and put it at the bottom."}
+  },
+  "companies": {
+    "affarscentrum": {"name": "Shopping Centre Ltd"},
+    "finanstidningen": {"name": "Finanstidningen"},
+    "koncernen": {"name": "The Group"},
+    "jarnverket": {"name": "The Ironworks"},
+    "pappersbruket": {"name": "The Paper Mill"},
+    "sagverket": {"name": "The Sawmill"},
+    "hantverkshusen": {"name": "Craftsmen's Houses Ltd"}
+  },
+  "shares": {
+    "gratisaktie": {"text": "Returned after the bank has paid its dividend."}
+  },
+  "bonds": {
+    "bond-1": {"text": "Free bond. Returned after a win."}
   }
 }

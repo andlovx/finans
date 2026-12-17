@@ -73,11 +73,13 @@ private slots:
     }
 
     // Every text in the game's data is there in every language of the game:
-    // the cards, the squares' names and notes, the deeds' names and texts.
+    // the cards, the squares' names and notes, the deeds' names and texts,
+    // the companies' names and the texts on the free share and bond.
     void textsInEveryLanguage()
     {
         const Board b = Board::loadDefault();
         const Deeds deeds = Deeds::loadDefault();
+        const Securities sec = Securities::loadDefault();
         const QList<Card> cards = Deck::loadDefault(DeckType::Finanstidningen).cards()
                                   + Deck::loadDefault(DeckType::Borstips).cards();
         for (const Language &l : languages()) {
@@ -94,6 +96,12 @@ private slots:
                 QVERIFY2(d.name.has(l.code), where(QStringLiteral("name of deed %1").arg(d.id)));
                 QVERIFY2(!d.text.has(u"sv") || d.text.has(l.code), where(QStringLiteral("text of deed %1").arg(d.id)));
             }
+            for (const StockType &st : sec.stocks) {
+                QVERIFY2(st.companyName.has(l.code), where(QStringLiteral("company of share %1").arg(st.id)));
+                QVERIFY2(!st.free || st.text.has(l.code), where(QStringLiteral("text of share %1").arg(st.id)));
+            }
+            for (const BondType &bt : sec.bonds)
+                QVERIFY2(!bt.free || bt.text.has(l.code), where(QStringLiteral("text of bond %1").arg(bt.id)));
         }
     }
 

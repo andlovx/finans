@@ -154,7 +154,7 @@ FinansDialog {
                     required property var modelData
                     indented: true
                     label: qsTr("%1 × %2, %3 (%4 % dividend)")
-                           .arg(modelData.count).arg(modelData.company)
+                           .arg(modelData.count).arg(modelData.companyName)
                            .arg(GameController.formatMoney(modelData.face)).arg(modelData.percent)
                     value: GameController.formatMoney(modelData.face * modelData.count)
                 }

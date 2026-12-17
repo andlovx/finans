@@ -634,6 +634,7 @@ QVariantMap GameController::assets(int id) const
         }
         stocks.append(QVariantMap{
             {QStringLiteral("company"), t.company},
+            {QStringLiteral("companyName"), t.companyName.in(m_language)},
             {QStringLiteral("face"), static_cast<double>(t.face)},
             {QStringLiteral("percent"), t.percent},
             {QStringLiteral("count"), 1},
@@ -1524,8 +1525,8 @@ QString GameController::stockName(const QString &id) const
     if (!st)
         return id;
     if (st->free)
-        return tr("Free share in %1").arg(st->company);
-    return tr("%1, %2").arg(st->company, finans::formatMoney(st->face));
+        return tr("Free share in %1").arg(st->companyName.in(m_language));
+    return tr("%1, %2").arg(st->companyName.in(m_language), finans::formatMoney(st->face));
 }
 
 int GameController::diceCount() const

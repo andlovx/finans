@@ -1,5 +1,5 @@
 {
-  "comment": "Swedish texts of the game data, transcribed from the original game: the squares' names and notes as printed on the board, the deeds' names and texts, and the cards' titles and texts, by square number or id.",
+  "comment": "Swedish texts of the game data, transcribed from the original game: the squares' names and notes as printed on the board, the deeds' names and texts, the cards' titles and texts, the companies' names, and the texts on the free share and the free bond, by square number or id.",
   "squares": {
     "1": {"name": "GÅ", "note": "Stanna på ruta 1 och tag ett börstips"},
     "2": {"name": "Fängelse – stå över 2 kast"},
@@ -126,5 +126,20 @@
     "gratisobligationen": {"text": "Gratisobligationen har utfallit med vinst 10.000 kr. Är den icke Er får Ni avstå 5.000 kr till ägaren. Obligationen återlämnas till banken."},
     "vaxel": {"text": "Banken beviljar Er en växel på 10.000 kr, som Ni ej behöver betala förrän Ni passerat ruta 60 och därefter stannar på ruta 50."},
     "tag-finanstidning": {"text": "Tag översta kortet i »Finanstidningen» och lägg det underst."}
+  },
+  "companies": {
+    "affarscentrum": {"name": "AB Affärscentrum"},
+    "finanstidningen": {"name": "Finanstidningen"},
+    "koncernen": {"name": "Koncernen"},
+    "jarnverket": {"name": "Järnverket"},
+    "pappersbruket": {"name": "Pappersbruket"},
+    "sagverket": {"name": "Sågverket"},
+    "hantverkshusen": {"name": "AB Hantverkshusen"}
+  },
+  "shares": {
+    "gratisaktie": {"text": "Återlämnas efter utdelning från banken."}
+  },
+  "bonds": {
+    "bond-1": {"text": "Gratisobligation. Återlämnas efter vinst."}
   }
 }

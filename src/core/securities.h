@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "core/localtext.h"
 #include "core/types.h"
 
 #include <QList>
@@ -15,7 +16,9 @@ namespace finans {
 // Aktie: one certificate. Two certificates can share company and face value.
 struct StockType {
     QString id;
-    QString company;
+    QString company;     // the company's id: two certificates of one company share it
+    LocalText companyName;
+    LocalText text;      // printed on the free share
     Money face = 0;
     int percent = 0;     // dividend percentage printed on the share
     Money dividend = 0;  // printed dividend ("Utdelning")
@@ -30,6 +33,7 @@ struct BondType {
     Money face = 0;
     int number = 0;
     bool free = false;   // the free bond ("Gratisobligation")
+    LocalText text;      // printed on the free bond
 };
 
 struct Securities {

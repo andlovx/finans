@@ -32,7 +32,8 @@ public:
     LocalText() = default;
 
     // The text from every language's file: in each, under `section`
-    // ("squares", "deeds", "finanstidningen", "borstips"), then the square's
+    // ("squares", "deeds", "finanstidningen", "borstips", "companies",
+    // "shares", "bonds"), then the square's
     // number or the id, then `field` ("name", "note", "title", "text").
     static LocalText load(const QString &section, const QString &id, const QString &field);
 

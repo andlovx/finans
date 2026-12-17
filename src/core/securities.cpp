@@ -92,7 +92,14 @@ Securities Securities::loadDefault(QString *error)
             *error = QStringLiteral("securities: cannot open %1").arg(f.fileName());
         return {};
     }
-    return fromJson(f.readAll(), error);
+    Securities sec = fromJson(f.readAll(), error);
+    for (StockType &st : sec.stocks) {
+        st.companyName = LocalText::load(QStringLiteral("companies"), st.company, QStringLiteral("name"));
+        st.text = LocalText::load(QStringLiteral("shares"), st.id, QStringLiteral("text"));
+    }
+    for (BondType &bt : sec.bonds)
+        bt.text = LocalText::load(QStringLiteral("bonds"), bt.id, QStringLiteral("text"));
+    return sec;
 }
 
 } // namespace finans
