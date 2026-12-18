@@ -150,8 +150,14 @@ Item {
                         currentIndex: count > 0 ? indexOfValue(seatRow.level) : -1
                         onActivated: seats.setProperty(seatRow.index, "level", currentValue)
                     }
-                    ToolButton {
+                    // Removes the seat: a square FinansButton, red under the mouse.
+                    FinansButton {
+                        implicitWidth: implicitHeight
+                        padding: 0
                         text: "✕"
+                        tint: Theme.buttonNeutral
+                        hoverTint: Theme.bankRed
+                        downTint: Qt.darker(Theme.bankRed, 1.25)
                         enabled: seats.count > 1
                         onClicked: seats.remove(seatRow.index)
                     }
