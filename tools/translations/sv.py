@@ -62,7 +62,7 @@ TEXTS = {
     "Cash": "Kontanter",
     "cash call": "kontant inbetalning",
     "Cash: %1": "Kontanter: %1",
-    "Clear train": "Genomskinligt tåg",
+    "White train": "Vitt tåg",
     "(computer)": "(dator)",
     "Close": "Stäng",
     "Computer": "Dator",

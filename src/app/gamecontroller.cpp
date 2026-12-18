@@ -33,7 +33,7 @@ struct MarkerInfo {
 constexpr MarkerInfo kMarkers[] = {
     {"car_blue", "#1c3394", QT_TRANSLATE_NOOP("GameController", "Blue car")},
     {"car_yellow", "#f3c228", QT_TRANSLATE_NOOP("GameController", "Yellow car")},
-    {"train_clear", "#b9cbd6", QT_TRANSLATE_NOOP("GameController", "Clear train")},
+    {"train_clear", "#b9cbd6", QT_TRANSLATE_NOOP("GameController", "White train")},
     {"train_red", "#c81f3c", QT_TRANSLATE_NOOP("GameController", "Red train")},
     {"boat_teal", "#12957a", QT_TRANSLATE_NOOP("GameController", "Green boat")},
     {"plane_orange", "#e8521f", QT_TRANSLATE_NOOP("GameController", "Orange airplane")},

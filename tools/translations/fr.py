@@ -66,7 +66,7 @@ TEXTS = {
     "Cash": "Liquidités",
     "cash call": "versement comptant",
     "Cash: %1": "Liquidités\u00a0: %1",
-    "Clear train": "Train transparent",
+    "White train": "Train blanc",
     "(computer)": "(ordinateur)",
     "Close": "Fermer",
     "Computer": "Ordinateur",

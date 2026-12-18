@@ -67,7 +67,7 @@ TEXTS = {
     "Cash": "Käteinen",
     "cash call": "käteismaksu",
     "Cash: %1": "Käteinen: %1",
-    "Clear train": "Läpinäkyvä juna",
+    "White train": "Valkoinen juna",
     "(computer)": "(tietokone)",
     "Close": "Sulje",
     "Computer": "Tietokone",

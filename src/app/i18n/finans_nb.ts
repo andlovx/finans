@@ -371,9 +371,13 @@
         <translation>Gul bil</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="36"/>
         <source>Clear train</source>
-        <translation>Gjennomsiktig tog</translation>
+        <translation type="vanished">Gjennomsiktig tog</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="36"/>
+        <source>White train</source>
+        <translation>Hvitt tog</translation>
     </message>
     <message>
         <location filename="../gamecontroller.cpp" line="37"/>
@@ -1872,32 +1876,32 @@
         <translation>Datamaskin</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="163"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="169"/>
         <source>Add player</source>
         <translation>Legg til spiller</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="164"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="170"/>
         <source>Add computer</source>
         <translation>Legg til datamaskin</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="166"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="172"/>
         <source>Port:</source>
         <translation>Port:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="171"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="177"/>
         <source>Back</source>
         <translation>Tilbake</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="174"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="180"/>
         <source>Open table</source>
         <translation>Åpent bord</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="174"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="180"/>
         <source>Start game</source>
         <translation>Start spillet</translation>
     </message>

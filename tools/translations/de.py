@@ -62,7 +62,7 @@ TEXTS = {
     "Cash": "Bargeld",
     "cash call": "Barzahlung",
     "Cash: %1": "Bargeld: %1",
-    "Clear train": "Durchsichtiger Zug",
+    "White train": "Weißer Zug",
     "(computer)": "(Computer)",
     "Close": "Schließen",
     "Computer": "Computer",
