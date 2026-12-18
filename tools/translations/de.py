@@ -448,4 +448,17 @@ TEXTS = {
     "Industrial plot": "Industriegrund",
     "Site permit": "Platzschein",
     "to the first player to get here": "für den, der zuerst hierher kommt",
+    # Share and bond cards
+    "Bond": "Obligation",
+    "Face value": "Nennwert",
+    "Held by": "Im Besitz von",
+    "The bank": "Die Bank",
+    "In the small bond draw on square 59 the dice pick three numbers, which win %1, %2 and %3. The great draw's prizes are on its card. A winning bond goes back to the bank.": "Bei der kleinen Obligationsziehung auf Feld 59 bestimmen die Würfel drei Nummern, die %1, %2 und %3 gewinnen. Die Gewinne der großen Ziehung stehen auf ihrer Karte. Eine Gewinnobligation geht an die Bank zurück.",
+    "Free share": "Gratisaktie",
+    "Dividend %1 %: %2": "Dividende %1 %: %2",
+    "bought back for %1": "Rückkauf für %1",
+    "not bought back": "kein Rückkauf",
+    "Counts for": "Gilt für",
+    "Each share takes %1 % off the rent its holder pays on these plots when they are built. The bank pays the dividend on square 60.": "Jede Aktie zieht ihrem Besitzer %1 % von der Miete auf diesen Grundstücken ab, wenn sie bebaut sind. Die Bank zahlt die Dividende auf Feld 60.",
+    "The bank pays the dividend on square 60.": "Die Bank zahlt die Dividende auf Feld 60.",
 }

@@ -24,6 +24,9 @@ FinansDialog {
     readonly property var bonds: GameController.purchases.filter(o => o.kind === "bond")
     readonly property var me: GameController.players[GameController.bankPlayer] || ({})
     readonly property bool canBuy: GameController.purchases.length > 0
+
+    // A plot, share or bond clicked: show its card (BoardView.showDetails()).
+    signal detailsRequested(string kind, var key)
     readonly property bool canBank: GameController.canDeposit || GameController.canWithdraw
 
     // Open on the most useful tab.
@@ -106,8 +109,10 @@ FinansDialog {
                     name: modelData.name
                     detail: modelData.detail || ""
                     price: modelData.price
-                    enabled: modelData.affordable
+                    available: modelData.affordable
                     action: qsTr("Buy")
+                    infoKind: "square"
+                    infoKey: modelData.square
                     onTriggered: GameController.buyProperty(modelData.square)
                 }
             }
@@ -119,8 +124,10 @@ FinansDialog {
                     name: modelData.name
                     detail: modelData.detail || ""
                     price: modelData.price
-                    enabled: modelData.affordable
+                    available: modelData.affordable
                     action: qsTr("Buy")
+                    infoKind: "share"
+                    infoKey: modelData.stock
                     onTriggered: GameController.buyStock(modelData.stock)
                 }
             }
@@ -131,8 +138,10 @@ FinansDialog {
                     required property var modelData
                     name: modelData.name
                     price: modelData.price
-                    enabled: modelData.affordable
+                    available: modelData.affordable
                     action: qsTr("Buy")
+                    infoKind: "bond"
+                    infoKey: modelData.bond
                     onTriggered: GameController.buyBond(modelData.bond)
                 }
             }
@@ -199,6 +208,8 @@ FinansDialog {
                     detail: [modelData.income, qsTr("No rent while mortgaged")].filter(t => t).join(" · ")
                     price: modelData.price
                     action: qsTr("Borrow")
+                    infoKind: "square"
+                    infoKey: modelData.square
                     onTriggered: GameController.mortgage(modelData.square)
                 }
             }
@@ -212,8 +223,10 @@ FinansDialog {
                     name: modelData.name
                     detail: modelData.income || ""
                     price: modelData.price
-                    enabled: modelData.affordable
+                    available: modelData.affordable
                     action: qsTr("Repay")
+                    infoKind: "square"
+                    infoKey: modelData.square
                     onTriggered: GameController.redeem(modelData.square)
                 }
             }
@@ -235,6 +248,8 @@ FinansDialog {
                             .filter(t => t).join(" · ")
                     price: modelData.price
                     action: qsTr("Sell")
+                    infoKind: modelData.kind === "sellStock" ? "share" : "square"
+                    infoKey: modelData.kind === "sellStock" ? modelData.stock : modelData.square
                     onTriggered: modelData.kind === "sellStock" ? GameController.sellStock(modelData.stock)
                                                                  : GameController.sellPlot(modelData.square)
                 }
@@ -283,6 +298,8 @@ FinansDialog {
         tint: Theme.arrowGreen
     }
 
+    // An offer: number and name (click for the plot's, share's or bond's
+    // card), what it costs and the action, which needs `available`.
     component OfferRow: RowLayout {
         id: row
         property int number: 0
@@ -290,32 +307,59 @@ FinansDialog {
         property string detail
         property double price
         property string action
+        property bool available: true
+        property string infoKind // see BoardView.showDetails()
+        property var infoKey
         signal triggered()
         Layout.fillWidth: true
         spacing: 8
-        Text {
-            Layout.preferredWidth: 22
-            horizontalAlignment: Text.AlignRight
-            text: row.number > 0 ? row.number : ""
-            font.pixelSize: 13
-            font.bold: true
-            color: Theme.surfaceTextDim
-        }
-        ColumnLayout {
+        Item {
             Layout.fillWidth: true
-            spacing: 0
-            Text { Layout.fillWidth: true; text: row.name; elide: Text.ElideRight; font.pixelSize: 14; font.bold: true; color: Theme.surfaceText }
-            Text { Layout.fillWidth: true; visible: row.detail.length > 0; text: row.detail; elide: Text.ElideRight; font.pixelSize: 12; color: Theme.surfaceTextDim }
+            implicitHeight: nameRow.implicitHeight + 4
+            Rectangle {
+                anchors.fill: parent
+                anchors.leftMargin: -4
+                radius: 4
+                color: Theme.surfaceHover
+                visible: nameMouse.containsMouse
+            }
+            MouseArea {
+                id: nameMouse
+                anchors.fill: parent
+                enabled: row.infoKind.length > 0
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: popup.detailsRequested(row.infoKind, row.infoKey)
+            }
+            RowLayout {
+                id: nameRow
+                anchors.fill: parent
+                spacing: 8
+                Text {
+                    Layout.preferredWidth: 22
+                    horizontalAlignment: Text.AlignRight
+                    text: row.number > 0 ? row.number : ""
+                    font.pixelSize: 13
+                    font.bold: true
+                    color: Theme.surfaceTextDim
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 0
+                    Text { Layout.fillWidth: true; text: row.name; elide: Text.ElideRight; font.pixelSize: 14; font.bold: true; color: Theme.surfaceText }
+                    Text { Layout.fillWidth: true; visible: row.detail.length > 0; text: row.detail; elide: Text.ElideRight; font.pixelSize: 12; color: Theme.surfaceTextDim }
+                }
+            }
         }
         Text {
             text: GameController.formatMoney(row.price)
             font.pixelSize: 14
             font.bold: true
-            color: row.enabled ? Theme.surfaceText : Theme.surfaceTextDim
+            color: row.available ? Theme.surfaceText : Theme.surfaceTextDim
         }
         ActionButton {
             text: row.action
-            enabled: row.enabled
+            enabled: row.available
             onClicked: row.triggered()
             Layout.preferredWidth: 76
         }

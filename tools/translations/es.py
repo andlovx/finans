@@ -448,4 +448,17 @@ TEXTS = {
     "Industrial plot": "Solar industrial",
     "Site permit": "Licencia",
     "to the first player to get here": "para quien llegue primero",
+    # Share and bond cards
+    "Bond": "Obligación",
+    "Face value": "Valor nominal",
+    "Held by": "En manos de",
+    "The bank": "El banco",
+    "In the small bond draw on square 59 the dice pick three numbers, which win %1, %2 and %3. The great draw's prizes are on its card. A winning bond goes back to the bank.": "En el pequeño sorteo de obligaciones de la casilla 59 los dados eligen tres números, que ganan %1, %2 y %3. Los premios del gran sorteo están en su carta. Una obligación premiada vuelve al banco.",
+    "Free share": "Acción gratuita",
+    "Dividend %1 %: %2": "Dividendo %1 %: %2",
+    "bought back for %1": "recompra por %1",
+    "not bought back": "sin recompra",
+    "Counts for": "Vale para",
+    "Each share takes %1 % off the rent its holder pays on these plots when they are built. The bank pays the dividend on square 60.": "Cada acción descuenta un %1 % del alquiler que paga su titular en estos solares cuando están edificados. El banco paga el dividendo en la casilla 60.",
+    "The bank pays the dividend on square 60.": "El banco paga el dividendo en la casilla 60.",
 }

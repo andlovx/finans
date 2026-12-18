@@ -453,4 +453,17 @@ TEXTS = {
     "Industrial plot": "Tehdastontti",
     "Site permit": "Paikkalupa",
     "to the first player to get here": "sille, joka ehtii tänne ensin",
+    # Share and bond cards
+    "Bond": "Obligaatio",
+    "Face value": "Nimellisarvo",
+    "Held by": "Omistaja",
+    "The bank": "Pankki",
+    "In the small bond draw on square 59 the dice pick three numbers, which win %1, %2 and %3. The great draw's prizes are on its card. A winning bond goes back to the bank.": "Pienessä obligaatioarvonnassa ruudussa 59 nopat valitsevat kolme numeroa, jotka voittavat %1, %2 ja %3. Suuren arvonnan voitot ovat sen kortissa. Voittanut obligaatio palaa pankille.",
+    "Free share": "Ilmainen osake",
+    "Dividend %1 %: %2": "Osinko %1 %: %2",
+    "bought back for %1": "pankki ostaa takaisin hintaan %1",
+    "not bought back": "ei osteta takaisin",
+    "Counts for": "Koskee",
+    "Each share takes %1 % off the rent its holder pays on these plots when they are built. The bank pays the dividend on square 60.": "Jokainen osake vähentää %1 % vuokrasta, jonka omistaja maksaa näillä tonteilla, kun niille on rakennettu. Pankki maksaa osingon ruudussa 60.",
+    "The bank pays the dividend on square 60.": "Pankki maksaa osingon ruudussa 60.",
 }

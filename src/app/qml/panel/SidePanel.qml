@@ -42,9 +42,12 @@ Rectangle {
         onTriggered: if (panel.turnEndsItself) GameController.endTurn()
     }
 
-    PlayerAssetsPopup { id: assetsPopup }
+    // A plot, share or bond clicked in the assets or the bank: see
+    // BoardView.showDetails().
+    signal detailsRequested(string kind, var key)
+    PlayerAssetsPopup { id: assetsPopup; onDetailsRequested: (kind, key) => panel.detailsRequested(kind, key) }
     readonly property bool assetsShown: assetsPopup.visible
-    BankPopup { id: bankPopup }
+    BankPopup { id: bankPopup; onDetailsRequested: (kind, key) => panel.detailsRequested(kind, key) }
     AuctionPopup { ready: panel.boardSettled }
     ChoicePopup { ready: panel.boardSettled }
 

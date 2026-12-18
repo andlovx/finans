@@ -216,6 +216,13 @@ public:
     // `playerId` gets for the shares in it they own (a cartel member: the
     // director's).
     Q_INVOKABLE int shareDiscount(int square, int playerId) const;
+    // All about one company's shares, for the share card: name, the squares
+    // they count for (rule s), and each certificate with its face value,
+    // dividend, buy-back price and holder. Takes a company or a share id.
+    Q_INVOKABLE QVariantMap shareInfo(const QString &companyOrStock) const;
+    // All about one bond, for the bond card: number, face value, holder and
+    // the small draw's prizes (rule t).
+    Q_INVOKABLE QVariantMap bondInfo(const QString &bond) const;
     Q_INVOKABLE QVariantMap player(int id) const;
     // Everything a player owns: plots (with houses), shares and bonds grouped by
     // type, site permits, cash, bank deposit and value totals.

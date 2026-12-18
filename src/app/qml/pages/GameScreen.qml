@@ -390,6 +390,7 @@ Page {
         SidePanel {
             id: sidePanel
             boardSettled: boardView.settled
+            onDetailsRequested: (kind, key) => boardView.showDetails(kind, key)
             floating: !screen.docked
             anchors.top: parent.top
             anchors.bottom: parent.bottom

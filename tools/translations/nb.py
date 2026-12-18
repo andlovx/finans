@@ -448,4 +448,17 @@ TEXTS = {
     "Industrial plot": "Industritomt",
     "Site permit": "Plassbevis",
     "to the first player to get here": "til den som først kommer hit",
+    # Share and bond cards
+    "Bond": "Obligasjon",
+    "Face value": "Pålydende verdi",
+    "Held by": "Eies av",
+    "The bank": "Banken",
+    "In the small bond draw on square 59 the dice pick three numbers, which win %1, %2 and %3. The great draw's prizes are on its card. A winning bond goes back to the bank.": "I den lille obligasjonstrekningen på rute 59 velger terningene tre numre, som vinner %1, %2 og %3. Den store trekningens gevinster står på kortet. En vinnende obligasjon går tilbake til banken.",
+    "Free share": "Gratisaksje",
+    "Dividend %1 %: %2": "Utbytte %1 %: %2",
+    "bought back for %1": "kjøpes tilbake for %1",
+    "not bought back": "kjøpes ikke tilbake",
+    "Counts for": "Gjelder for",
+    "Each share takes %1 % off the rent its holder pays on these plots when they are built. The bank pays the dividend on square 60.": "Hver aksje trekker %1 % fra leien eieren betaler på disse tomtene når de er bebygd. Banken betaler utbyttet på rute 60.",
+    "The bank pays the dividend on square 60.": "Banken betaler utbyttet på rute 60.",
 }

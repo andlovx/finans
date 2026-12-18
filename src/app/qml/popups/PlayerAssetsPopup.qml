@@ -29,6 +29,9 @@ FinansDialog {
 
     PermitBidDialog { id: permitBid; parent: Overlay.overlay }
 
+    // A plot, share or bond clicked: show its card (BoardView.showDetails()).
+    signal detailsRequested(string kind, var key)
+
     // Clicking the shown player again closes; another player switches.
     function toggle(id) {
         if (visible && playerId === id) {
@@ -135,6 +138,8 @@ FinansDialog {
                 AssetRow {
                     required property var modelData
                     number: modelData.number
+                    clickable: true
+                    onClicked: popup.detailsRequested("square", modelData.number)
                     label: modelData.name
                            + (modelData.building ? " · " + modelData.building : "")
                            + (modelData.mortgaged ? " · " + qsTr("mortgaged") : "")
@@ -153,6 +158,8 @@ FinansDialog {
                 AssetRow {
                     required property var modelData
                     indented: true
+                    clickable: true
+                    onClicked: popup.detailsRequested("share", modelData.company)
                     label: qsTr("%1 × %2, %3 (%4 % dividend)")
                            .arg(modelData.count).arg(modelData.companyName)
                            .arg(GameController.formatMoney(modelData.face)).arg(modelData.percent)
@@ -171,6 +178,8 @@ FinansDialog {
                 AssetRow {
                     required property var modelData
                     indented: true
+                    clickable: true
+                    onClicked: popup.detailsRequested("bond", modelData.id)
                     label: modelData.free ? qsTr("No. %1 (free bond)").arg(modelData.number)
                                           : qsTr("No. %1").arg(modelData.number)
                     value: GameController.formatMoney(modelData.face)
@@ -270,37 +279,63 @@ FinansDialog {
         tint: Theme.arrowGreen
     }
 
-    component AssetRow: RowLayout {
+    // A line of the list. One with a card (a plot, share or bond) is
+    // clickable: it lights up under the mouse and opens the card.
+    component AssetRow: Item {
+        id: assetRow
         property int number: 0
         property bool indented: number > 0
         property string label
         property string value
         property bool negative: false
         property bool bold: false
+        property bool clickable: false
+        signal clicked()
         Layout.fillWidth: true
-        spacing: 8
-        Text {
-            visible: indented
-            Layout.preferredWidth: 26
-            horizontalAlignment: Text.AlignRight
-            text: number > 0 ? number : ""
-            font.pixelSize: 13
-            font.bold: true
-            color: Theme.surfaceTextDim
+        implicitHeight: rowContent.implicitHeight + 4
+        Rectangle {
+            anchors.fill: parent
+            anchors.leftMargin: -4
+            anchors.rightMargin: -4
+            radius: 4
+            color: Theme.surfaceHover
+            visible: rowMouse.containsMouse
         }
-        Text {
-            Layout.fillWidth: true
-            text: label
-            wrapMode: Text.WordWrap
-            font.pixelSize: 13
-            font.bold: bold
-            color: Theme.surfaceText
+        MouseArea {
+            id: rowMouse
+            anchors.fill: parent
+            enabled: assetRow.clickable
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: assetRow.clicked()
         }
-        Text {
-            text: value
-            font.pixelSize: 13
-            font.bold: true
-            color: negative ? Theme.surfaceNegative : Theme.surfaceText
+        RowLayout {
+            id: rowContent
+            anchors.fill: parent
+            spacing: 8
+            Text {
+                visible: assetRow.indented
+                Layout.preferredWidth: 26
+                horizontalAlignment: Text.AlignRight
+                text: assetRow.number > 0 ? assetRow.number : ""
+                font.pixelSize: 13
+                font.bold: true
+                color: Theme.surfaceTextDim
+            }
+            Text {
+                Layout.fillWidth: true
+                text: assetRow.label
+                wrapMode: Text.WordWrap
+                font.pixelSize: 13
+                font.bold: assetRow.bold
+                color: Theme.surfaceText
+            }
+            Text {
+                text: assetRow.value
+                font.pixelSize: 13
+                font.bold: true
+                color: assetRow.negative ? Theme.surfaceNegative : Theme.surfaceText
+            }
         }
     }
 

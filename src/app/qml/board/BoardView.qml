@@ -670,7 +670,7 @@ Item {
         active: !view.board3D
         sourceComponent: Board2D {
             boardView: view
-            onSquareActivated: (n) => squareInfo.showSquare(n)
+            onSquareActivated: (n) => view.showDetails("square", n)
             onSquareFocusRequested: (n) => view.focusSquare(n)
         }
     }
@@ -680,7 +680,7 @@ Item {
         active: view.board3D
         sourceComponent: Board3D {
             boardView: view
-            onSquareActivated: (n) => squareInfo.showSquare(n)
+            onSquareActivated: (n) => view.showDetails("square", n)
             onSquareFocusRequested: (n) => view.focusSquare(n)
         }
     }
@@ -901,6 +901,19 @@ Item {
         visible: opacity > 0
     }
 
-    // Square details on click
-    SquareInfoPopup { id: squareInfo; parent: view } // at the board's corner
+    // Details of a square (clicked on the board), a share or a bond (clicked
+    // in a player's assets or the bank), at the board's corner; one at a time.
+    // kind: "square" (key: its number), "share" (a company or share id) or
+    // "bond" (a bond id).
+    function showDetails(kind, key) {
+        if (kind !== "square") squareInfo.close()
+        if (kind !== "share") shareInfo.close()
+        if (kind !== "bond") bondInfo.close()
+        if (kind === "square") squareInfo.showSquare(key)
+        else if (kind === "share") shareInfo.showShare(key)
+        else if (kind === "bond") bondInfo.showBond(key)
+    }
+    SquareInfoPopup { id: squareInfo; parent: view }
+    ShareInfoPopup { id: shareInfo; parent: view }
+    BondInfoPopup { id: bondInfo; parent: view }
 }

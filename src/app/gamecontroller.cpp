@@ -648,6 +648,7 @@ QVariantMap GameController::assets(int id) const
             continue;
         bondValue += t.face;
         bonds.append(QVariantMap{
+            {QStringLiteral("id"), t.id},
             {QStringLiteral("number"), t.number},
             {QStringLiteral("face"), static_cast<double>(t.face)},
             {QStringLiteral("free"), t.free},
@@ -1622,6 +1623,72 @@ QVariantMap GameController::square(int number) const
         {QStringLiteral("anchorX"), g.anchor.x()},
         {QStringLiteral("anchorY"), g.anchor.y()},
     };
+}
+
+// Who holds a share or bond now: a player's name, or empty for the bank.
+static QVariantMap holderOf(const GameState &state, const QString &id, bool bond)
+{
+    for (const Player &p : state.players) {
+        if (bond ? p.bonds.contains(id) : p.stocks.contains(id))
+            return {{QStringLiteral("holderId"), p.id}, {QStringLiteral("holder"), p.name}};
+    }
+    return {{QStringLiteral("holderId"), -1}, {QStringLiteral("holder"), QString()}};
+}
+
+QVariantMap GameController::shareInfo(const QString &companyOrStock) const
+{
+    QString company = companyOrStock;
+    if (const StockType *st = m_securities.stock(companyOrStock))
+        company = st->company;
+    QVariantMap info;
+    QVariantList certificates;
+    for (const StockType &t : m_securities.stocks) {
+        if (t.company != company)
+            continue;
+        if (certificates.isEmpty()) {
+            QVariantList squares;
+            for (int n : t.squares)
+                squares.append(QVariantMap{{QStringLiteral("number"), n},
+                                           {QStringLiteral("name"), m_board.square(n).name.in(m_language)}});
+            info = {
+                {QStringLiteral("company"), company},
+                {QStringLiteral("name"), t.companyName.in(m_language)},
+                {QStringLiteral("free"), t.free},
+                {QStringLiteral("text"), t.text.in(m_language)},
+                {QStringLiteral("squares"), squares},
+                {QStringLiteral("discount"), Rules{}.shareDiscountPercent},
+            };
+        }
+        QVariantMap c = holderOf(m_state, t.id, false);
+        c.insert(QStringLiteral("id"), t.id);
+        c.insert(QStringLiteral("face"), static_cast<double>(t.face));
+        c.insert(QStringLiteral("percent"), t.percent);
+        c.insert(QStringLiteral("dividend"), static_cast<double>(t.dividend));
+        c.insert(QStringLiteral("buyBack"), t.buyBack ? static_cast<double>(*t.buyBack) : -1.0);
+        certificates.append(c);
+    }
+    if (!info.isEmpty())
+        info.insert(QStringLiteral("certificates"), certificates);
+    return info;
+}
+
+QVariantMap GameController::bondInfo(const QString &bond) const
+{
+    const BondType *b = m_securities.bond(bond);
+    if (!b)
+        return {};
+    QVariantMap info = holderOf(m_state, b->id, true);
+    QVariantList prizes;
+    for (Money m : Rules{}.smallDrawPrizes)
+        prizes.append(static_cast<double>(m));
+    info.insert(QStringLiteral("id"), b->id);
+    info.insert(QStringLiteral("name"), bondName(b->id));
+    info.insert(QStringLiteral("number"), b->number);
+    info.insert(QStringLiteral("face"), static_cast<double>(b->face));
+    info.insert(QStringLiteral("free"), b->free);
+    info.insert(QStringLiteral("text"), b->text.in(m_language));
+    info.insert(QStringLiteral("prizes"), prizes);
+    return info;
 }
 
 int GameController::shareDiscount(int square, int playerId) const
