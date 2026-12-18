@@ -10,11 +10,17 @@ Page {
     id: page
     background: Rectangle { color: Theme.table }
 
-    // Striped border reminiscent of the box cover.
+    // Striped border reminiscent of the box cover. Sized to what it holds,
+    // and scaled down as a whole when the window is smaller, so the buttons
+    // never spill over the border.
     DialogBackground {
+        id: card
+        // The stripes and the space between them and the content.
+        readonly property real band: 52
         anchors.centerIn: parent
-        width: Math.min(parent.width * 0.6, 560)
-        height: Math.min(parent.height * 0.85, 640)
+        width: 560
+        height: column.implicitHeight + 2 * band
+        scale: Math.min(1, (parent.width - 32) / width, (parent.height - 32) / height)
 
         Repeater {
             model: 2
@@ -30,6 +36,7 @@ Page {
         }
 
         ColumnLayout {
+            id: column
             anchors.centerIn: parent
             width: parent.width * 0.7
             spacing: 14
@@ -75,12 +82,20 @@ Page {
                 spacing: 8
                 Text { text: qsTr("Language:"); color: Theme.surfaceText; font.pixelSize: 15 }
                 ComboBox {
+                    id: languageBox
                     // Each language by its own name.
                     model: GameController.languages
                     textRole: "name"
                     valueRole: "code"
-                    Component.onCompleted: currentIndex = indexOfValue(GameController.language)
+                    // Follows the language, which the saved setting may change
+                    // after the page is built.
+                    function show() { currentIndex = indexOfValue(GameController.language) }
+                    Component.onCompleted: show()
                     onActivated: GameController.language = currentValue
+                    Connections {
+                        target: GameController
+                        function onLanguageChanged() { languageBox.show() }
+                    }
                 }
             }
             FinansButton {
