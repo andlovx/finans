@@ -466,4 +466,9 @@ TEXTS = {
     "Counts for": "Koskee",
     "Each share takes %1 % off the rent its holder pays on these plots when they are built. The bank pays the dividend on square 60.": "Jokainen osake vähentää %1 % vuokrasta, jonka omistaja maksaa näillä tonteilla, kun niille on rakennettu. Pankki maksaa osingon ruudussa 60.",
     "The bank pays the dividend on square 60.": "Pankki maksaa osingon ruudussa 60.",
+    # The bond offer in the side panel
+    "Buy a bond for %1?": "Ostatko obligaation hintaan %1?",
+    "One bond, picked by its number in the bank, until the turn ends.": "Yksi obligaatio, jonka valitset numeron mukaan pankissa, kunnes vuoro päättyy.",
+    "Choose a bond…": "Valitse obligaatio…",
+    "Buy a bond?": "Ostatko obligaation?",
 }

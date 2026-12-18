@@ -27,6 +27,9 @@ Rectangle {
     readonly property var current: GameController.players[GameController.currentPlayerId] || ({})
     readonly property bool myTurn: GameController.localTurn
     readonly property string phase: GameController.phase
+    // A bond on offer this turn (rule a: squares 59 and 60, the great draw).
+    readonly property var bondOffer: myTurn && phase === "awaitEndTurn"
+                                     ? GameController.purchases.find(o => o.kind === "bond") : undefined
     // Landed, with nothing on offer that only this turn allows (a bond on
     // 59 and 60, business on 45, building on a plot passed or stopped on,
     // buying with a site permit), the turn ends by itself a moment after
@@ -273,6 +276,38 @@ Rectangle {
                     FinansButton { text: qsTr("Buy"); tint: Theme.arrowGreen; onClicked: GameController.buyProperty() }
                     FinansButton { text: qsTr("No thanks"); tint: "#56606f"; onClicked: GameController.declineProperty() }
                 }
+            }
+        }
+
+        // A bond may be bought, as a plot stopped on above; it is picked by
+        // its number in the bank.
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: bondColumn.implicitHeight + 20
+            visible: panel.bondOffer !== undefined && !bankPopup.visible
+            radius: 6
+            color: Theme.surfaceRaised
+            border.color: Theme.accent
+            ColumnLayout {
+                id: bondColumn
+                anchors.fill: parent
+                anchors.margins: 10
+                Text {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Buy a bond for %1?").arg(GameController.formatMoney(panel.bondOffer ? panel.bondOffer.price : 0))
+                    font.pixelSize: 16
+                    font.bold: true
+                    color: Theme.surfaceText
+                }
+                Text {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: qsTr("One bond, picked by its number in the bank, until the turn ends.")
+                    font.pixelSize: 12
+                    color: Theme.surfaceTextDim
+                }
+                FinansButton { text: qsTr("Choose a bond…"); tint: Theme.arrowGreen; onClicked: bankPopup.show() }
             }
         }
 

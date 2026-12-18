@@ -324,7 +324,17 @@
         <translation>Ei kiitos</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="118"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="123"/>
+        <source>Buy a bond?</source>
+        <translation>Ostatko obligaation?</translation>
+    </message>
+    <message>
+        <location filename="../qml/panel/CompactPanel.qml" line="130"/>
+        <source>Choose a bond…</source>
+        <translation>Valitse obligaatio…</translation>
+    </message>
+    <message>
+        <location filename="../qml/panel/CompactPanel.qml" line="137"/>
         <source>End turn</source>
         <translation>Lopeta vuoro</translation>
     </message>
@@ -2160,134 +2170,149 @@
 <context>
     <name>SidePanel</name>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="83"/>
+        <location filename="../qml/panel/SidePanel.qml" line="86"/>
         <source>Game over</source>
         <translation>Peli päättyi</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="84"/>
+        <location filename="../qml/panel/SidePanel.qml" line="87"/>
         <source>%1&apos;s turn</source>
         <translation>Pelaajan %1 vuoro</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="90"/>
+        <location filename="../qml/panel/SidePanel.qml" line="93"/>
         <source>Computer (%1) is thinking...</source>
         <translation>Tietokone (%1) miettii...</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="91"/>
+        <location filename="../qml/panel/SidePanel.qml" line="94"/>
         <source>Computer is thinking...</source>
         <translation>Tietokone miettii...</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="92"/>
+        <location filename="../qml/panel/SidePanel.qml" line="95"/>
         <source>Your move</source>
         <translation>Sinun siirtosi</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="92"/>
+        <location filename="../qml/panel/SidePanel.qml" line="95"/>
         <source>Waiting for another player</source>
         <translation>Odotetaan toista pelaajaa</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="106"/>
+        <location filename="../qml/panel/SidePanel.qml" line="109"/>
         <source>Make the side panel narrow (P)</source>
         <translation>Kavenna sivupaneeli (P)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="107"/>
+        <location filename="../qml/panel/SidePanel.qml" line="110"/>
         <source>Make the side panel narrow</source>
         <translation>Kavenna sivupaneeli</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="119"/>
+        <location filename="../qml/panel/SidePanel.qml" line="122"/>
         <source>Roll</source>
         <translation>Heitä</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="174"/>
-        <location filename="../qml/panel/SidePanel.qml" line="185"/>
+        <location filename="../qml/panel/SidePanel.qml" line="177"/>
+        <location filename="../qml/panel/SidePanel.qml" line="188"/>
         <source>Bank: loans and sales…</source>
         <translation>Pankki: lainat ja myynnit…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="185"/>
+        <location filename="../qml/panel/SidePanel.qml" line="188"/>
         <source>Bank: buy and deposit…</source>
         <translation>Pankki: osta ja talleta…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="204"/>
-        <location filename="../qml/panel/SidePanel.qml" line="245"/>
+        <location filename="../qml/panel/SidePanel.qml" line="207"/>
+        <location filename="../qml/panel/SidePanel.qml" line="248"/>
         <source>Build</source>
         <translation>Rakenna</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="228"/>
+        <location filename="../qml/panel/SidePanel.qml" line="231"/>
         <source>Uses site permit %1</source>
         <translation>Käyttää paikkaluvan %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="229"/>
+        <location filename="../qml/panel/SidePanel.qml" line="232"/>
         <source>Rent then %1</source>
         <translation>Vuokra on silloin %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="267"/>
+        <location filename="../qml/panel/SidePanel.qml" line="270"/>
         <source>Buy %1 for %2?</source>
         <translation>Ostetaanko %1 hintaan %2?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="273"/>
+        <location filename="../qml/panel/SidePanel.qml" line="276"/>
         <source>Buy</source>
         <translation>Osta</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="274"/>
+        <location filename="../qml/panel/SidePanel.qml" line="277"/>
         <source>No thanks</source>
         <translation>Ei kiitos</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="281"/>
+        <location filename="../qml/panel/SidePanel.qml" line="298"/>
+        <source>Buy a bond for %1?</source>
+        <translation>Ostatko obligaation hintaan %1?</translation>
+    </message>
+    <message>
+        <location filename="../qml/panel/SidePanel.qml" line="306"/>
+        <source>One bond, picked by its number in the bank, until the turn ends.</source>
+        <translation>Yksi obligaatio, jonka valitset numeron mukaan pankissa, kunnes vuoro päättyy.</translation>
+    </message>
+    <message>
+        <location filename="../qml/panel/SidePanel.qml" line="310"/>
+        <source>Choose a bond…</source>
+        <translation>Valitse obligaatio…</translation>
+    </message>
+    <message>
+        <location filename="../qml/panel/SidePanel.qml" line="316"/>
         <source>End turn</source>
         <translation>Lopeta vuoro</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="287"/>
+        <location filename="../qml/panel/SidePanel.qml" line="322"/>
         <source>Players</source>
         <translation>Pelaajat</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="296"/>
+        <location filename="../qml/panel/SidePanel.qml" line="331"/>
         <source>cartel director</source>
         <translation>kartellin johtaja</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="297"/>
+        <location filename="../qml/panel/SidePanel.qml" line="332"/>
         <source>in the cartel</source>
         <translation>kartellissa</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="298"/>
+        <location filename="../qml/panel/SidePanel.qml" line="333"/>
         <source>in prison (%1)</source>
         <translation>vankilassa (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="299"/>
+        <location filename="../qml/panel/SidePanel.qml" line="334"/>
         <source>to prison after this turn</source>
         <translation>vankilaan tämän vuoron jälkeen</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="300"/>
+        <location filename="../qml/panel/SidePanel.qml" line="335"/>
         <source>ticket: %1</source>
         <translation>lippu: %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="319"/>
+        <location filename="../qml/panel/SidePanel.qml" line="354"/>
         <source>Show assets</source>
         <translation>Näytä omaisuus</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="351"/>
+        <location filename="../qml/panel/SidePanel.qml" line="386"/>
         <source>Plots %1 · Shares %2 · Bonds %3</source>
         <translation>Tontit %1 · Osakkeet %2 · Obligaatiot %3</translation>
     </message>

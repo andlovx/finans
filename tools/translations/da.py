@@ -461,4 +461,9 @@ TEXTS = {
     "Counts for": "Gælder for",
     "Each share takes %1 % off the rent its holder pays on these plots when they are built. The bank pays the dividend on square 60.": "Hver aktie trækker %1 % fra lejen, som ejeren betaler på disse grunde, når de er bebygget. Banken betaler udbyttet på felt 60.",
     "The bank pays the dividend on square 60.": "Banken betaler udbyttet på felt 60.",
+    # The bond offer in the side panel
+    "Buy a bond for %1?": "Købe en obligation for %1?",
+    "One bond, picked by its number in the bank, until the turn ends.": "Én obligation, som du vælger efter nummer i banken, indtil turen er slut.",
+    "Choose a bond…": "Vælg obligation…",
+    "Buy a bond?": "Købe en obligation?",
 }

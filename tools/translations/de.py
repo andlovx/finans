@@ -461,4 +461,9 @@ TEXTS = {
     "Counts for": "Gilt für",
     "Each share takes %1 % off the rent its holder pays on these plots when they are built. The bank pays the dividend on square 60.": "Jede Aktie zieht ihrem Besitzer %1 % von der Miete auf diesen Grundstücken ab, wenn sie bebaut sind. Die Bank zahlt die Dividende auf Feld 60.",
     "The bank pays the dividend on square 60.": "Die Bank zahlt die Dividende auf Feld 60.",
+    # The bond offer in the side panel
+    "Buy a bond for %1?": "Eine Obligation für %1 kaufen?",
+    "One bond, picked by its number in the bank, until the turn ends.": "Eine Obligation, nach ihrer Nummer in der Bank gewählt, bis der Zug endet.",
+    "Choose a bond…": "Obligation wählen…",
+    "Buy a bond?": "Eine Obligation kaufen?",
 }

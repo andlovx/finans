@@ -114,6 +114,25 @@ Rectangle {
             SmallButton { text: qsTr("Buy"); tint: Theme.arrowGreen; onClicked: GameController.buyProperty() }
             SmallButton { text: qsTr("No thanks"); tint: Theme.buttonNeutral; onClicked: GameController.declineProperty() }
         }
+        // A bond on offer this turn: picked in the bank.
+        Text {
+            Layout.fillWidth: true
+            visible: bondButton.visible
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            text: qsTr("Buy a bond?")
+            font.pixelSize: 12
+            font.bold: true
+            color: Theme.surfaceText
+        }
+        SmallButton {
+            id: bondButton
+            text: qsTr("Choose a bond…")
+            visible: compact.myTurn && compact.phase === "awaitEndTurn"
+                     && GameController.purchases.some(o => o.kind === "bond")
+            tint: Theme.arrowGreen
+            onClicked: compact.showBank()
+        }
         SmallButton {
             text: qsTr("End turn")
             visible: compact.myTurn && compact.phase === "awaitEndTurn" && !compact.turnEndsItself

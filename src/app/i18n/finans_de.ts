@@ -324,7 +324,17 @@
         <translation>Nein danke</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="118"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="123"/>
+        <source>Buy a bond?</source>
+        <translation>Eine Obligation kaufen?</translation>
+    </message>
+    <message>
+        <location filename="../qml/panel/CompactPanel.qml" line="130"/>
+        <source>Choose a bond…</source>
+        <translation>Obligation wählen…</translation>
+    </message>
+    <message>
+        <location filename="../qml/panel/CompactPanel.qml" line="137"/>
         <source>End turn</source>
         <translation>Zug beenden</translation>
     </message>
@@ -2160,134 +2170,149 @@
 <context>
     <name>SidePanel</name>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="83"/>
+        <location filename="../qml/panel/SidePanel.qml" line="86"/>
         <source>Game over</source>
         <translation>Spiel vorbei</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="84"/>
+        <location filename="../qml/panel/SidePanel.qml" line="87"/>
         <source>%1&apos;s turn</source>
         <translation>%1 ist am Zug</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="90"/>
+        <location filename="../qml/panel/SidePanel.qml" line="93"/>
         <source>Computer (%1) is thinking...</source>
         <translation>Computer (%1) überlegt...</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="91"/>
+        <location filename="../qml/panel/SidePanel.qml" line="94"/>
         <source>Computer is thinking...</source>
         <translation>Computer überlegt...</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="92"/>
+        <location filename="../qml/panel/SidePanel.qml" line="95"/>
         <source>Your move</source>
         <translation>Du bist dran</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="92"/>
+        <location filename="../qml/panel/SidePanel.qml" line="95"/>
         <source>Waiting for another player</source>
         <translation>Warte auf einen weiteren Spieler</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="106"/>
+        <location filename="../qml/panel/SidePanel.qml" line="109"/>
         <source>Make the side panel narrow (P)</source>
         <translation>Seitenleiste schmal machen (P)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="107"/>
+        <location filename="../qml/panel/SidePanel.qml" line="110"/>
         <source>Make the side panel narrow</source>
         <translation>Seitenleiste schmal machen</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="119"/>
+        <location filename="../qml/panel/SidePanel.qml" line="122"/>
         <source>Roll</source>
         <translation>Würfeln</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="174"/>
-        <location filename="../qml/panel/SidePanel.qml" line="185"/>
+        <location filename="../qml/panel/SidePanel.qml" line="177"/>
+        <location filename="../qml/panel/SidePanel.qml" line="188"/>
         <source>Bank: loans and sales…</source>
         <translation>Bank: Kredite und Verkäufe…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="185"/>
+        <location filename="../qml/panel/SidePanel.qml" line="188"/>
         <source>Bank: buy and deposit…</source>
         <translation>Bank: kaufen und einzahlen…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="204"/>
-        <location filename="../qml/panel/SidePanel.qml" line="245"/>
+        <location filename="../qml/panel/SidePanel.qml" line="207"/>
+        <location filename="../qml/panel/SidePanel.qml" line="248"/>
         <source>Build</source>
         <translation>Bauen</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="228"/>
+        <location filename="../qml/panel/SidePanel.qml" line="231"/>
         <source>Uses site permit %1</source>
         <translation>Nutzt Platzschein %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="229"/>
+        <location filename="../qml/panel/SidePanel.qml" line="232"/>
         <source>Rent then %1</source>
         <translation>Die Miete beträgt dann %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="267"/>
+        <location filename="../qml/panel/SidePanel.qml" line="270"/>
         <source>Buy %1 for %2?</source>
         <translation>%1 für %2 kaufen?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="273"/>
+        <location filename="../qml/panel/SidePanel.qml" line="276"/>
         <source>Buy</source>
         <translation>Kaufen</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="274"/>
+        <location filename="../qml/panel/SidePanel.qml" line="277"/>
         <source>No thanks</source>
         <translation>Nein danke</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="281"/>
+        <location filename="../qml/panel/SidePanel.qml" line="298"/>
+        <source>Buy a bond for %1?</source>
+        <translation>Eine Obligation für %1 kaufen?</translation>
+    </message>
+    <message>
+        <location filename="../qml/panel/SidePanel.qml" line="306"/>
+        <source>One bond, picked by its number in the bank, until the turn ends.</source>
+        <translation>Eine Obligation, nach ihrer Nummer in der Bank gewählt, bis der Zug endet.</translation>
+    </message>
+    <message>
+        <location filename="../qml/panel/SidePanel.qml" line="310"/>
+        <source>Choose a bond…</source>
+        <translation>Obligation wählen…</translation>
+    </message>
+    <message>
+        <location filename="../qml/panel/SidePanel.qml" line="316"/>
         <source>End turn</source>
         <translation>Zug beenden</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="287"/>
+        <location filename="../qml/panel/SidePanel.qml" line="322"/>
         <source>Players</source>
         <translation>Spieler</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="296"/>
+        <location filename="../qml/panel/SidePanel.qml" line="331"/>
         <source>cartel director</source>
         <translation>Kartelldirektor</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="297"/>
+        <location filename="../qml/panel/SidePanel.qml" line="332"/>
         <source>in the cartel</source>
         <translation>im Kartell</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="298"/>
+        <location filename="../qml/panel/SidePanel.qml" line="333"/>
         <source>in prison (%1)</source>
         <translation>im Gefängnis (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="299"/>
+        <location filename="../qml/panel/SidePanel.qml" line="334"/>
         <source>to prison after this turn</source>
         <translation>nach diesem Zug ins Gefängnis</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="300"/>
+        <location filename="../qml/panel/SidePanel.qml" line="335"/>
         <source>ticket: %1</source>
         <translation>Fahrkarte: %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="319"/>
+        <location filename="../qml/panel/SidePanel.qml" line="354"/>
         <source>Show assets</source>
         <translation>Vermögen zeigen</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="351"/>
+        <location filename="../qml/panel/SidePanel.qml" line="386"/>
         <source>Plots %1 · Shares %2 · Bonds %3</source>
         <translation>Grundstücke %1 · Aktien %2 · Obligationen %3</translation>
     </message>
