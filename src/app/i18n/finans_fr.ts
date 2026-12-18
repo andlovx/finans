@@ -34,12 +34,12 @@
         <translation>Montant</translation>
     </message>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="67"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="64"/>
         <source>Bid</source>
         <translation>Enchérir</translation>
     </message>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="75"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="72"/>
         <source>Pass</source>
         <translation>Passer</translation>
     </message>
@@ -76,7 +76,7 @@
     </message>
     <message>
         <location filename="../qml/popups/BankPopup.qml" line="64"/>
-        <location filename="../qml/popups/BankPopup.qml" line="240"/>
+        <location filename="../qml/popups/BankPopup.qml" line="237"/>
         <source>Sell</source>
         <translation>Vendre</translation>
     </message>
@@ -111,67 +111,67 @@
         <translation>Montant</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="166"/>
+        <location filename="../qml/popups/BankPopup.qml" line="163"/>
         <source>Deposit</source>
         <translation>Déposer</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="172"/>
+        <location filename="../qml/popups/BankPopup.qml" line="169"/>
         <source>Withdraw</source>
         <translation>Retirer</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="181"/>
+        <location filename="../qml/popups/BankPopup.qml" line="178"/>
         <source>Withdraw everything, with %1 interest</source>
         <translation>Tout retirer, avec %1 d'intérêts</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="187"/>
+        <location filename="../qml/popups/BankPopup.qml" line="184"/>
         <source>You cannot deposit or withdraw here and now.</source>
         <translation>Tu ne peux ni déposer ni retirer ici et maintenant.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="193"/>
+        <location filename="../qml/popups/BankPopup.qml" line="190"/>
         <source>Mortgage</source>
         <translation>Hypothéquer</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="202"/>
+        <location filename="../qml/popups/BankPopup.qml" line="199"/>
         <source>No rent while mortgaged</source>
         <translation>Pas de loyer tant qu'il est hypothéqué</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="204"/>
+        <location filename="../qml/popups/BankPopup.qml" line="201"/>
         <source>Borrow</source>
         <translation>Emprunter</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="208"/>
+        <location filename="../qml/popups/BankPopup.qml" line="205"/>
         <source>Redeem</source>
         <translation>Lever l'hypothèque</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="219"/>
+        <location filename="../qml/popups/BankPopup.qml" line="216"/>
         <source>Repay</source>
         <translation>Rembourser</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="224"/>
+        <location filename="../qml/popups/BankPopup.qml" line="221"/>
         <source>House and shop plots, and houses, can be mortgaged at any time; see the deeds. A mortgage is repaid before you throw.</source>
         <translation>Les terrains d'habitation et de commerce, ainsi que les maisons, peuvent être hypothéqués à tout moment ; voir les titres de propriété. Une hypothèque se rembourse avant de lancer les dés.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="237"/>
+        <location filename="../qml/popups/BankPopup.qml" line="234"/>
         <source>Any loan is repaid from the price</source>
         <translation>Tout prêt est déduit du prix</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="247"/>
+        <location filename="../qml/popups/BankPopup.qml" line="244"/>
         <source>The bank buys back at the prices on the deeds and shares. Residential plots are not bought back.</source>
         <translation>La banque rachète aux prix inscrits sur les titres de propriété et les actions. Les terrains d'habitation ne sont pas rachetés.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="248"/>
+        <location filename="../qml/popups/BankPopup.qml" line="245"/>
         <source>You own nothing the bank buys back.</source>
         <translation>Tu ne possèdes rien que la banque rachète.</translation>
     </message>
@@ -1862,42 +1862,42 @@
         <translation>Les joueurs jouent à tour de rôle sur cet ordinateur. Les joueurs de l'ordinateur jouent seuls.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="150"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="138"/>
         <source>Human</source>
         <translation>Humain</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="150"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="138"/>
         <source>Computer</source>
         <translation>Ordinateur</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="175"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="163"/>
         <source>Add player</source>
         <translation>Ajouter un joueur</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="176"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="164"/>
         <source>Add computer</source>
         <translation>Ajouter l'ordinateur</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="178"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="166"/>
         <source>Port:</source>
         <translation>Port :</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="183"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="171"/>
         <source>Back</source>
         <translation>Retour</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="186"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="174"/>
         <source>Open table</source>
         <translation>Table ouverte</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="186"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="174"/>
         <source>Start game</source>
         <translation>Commencer la partie</translation>
     </message>
@@ -1920,7 +1920,7 @@
         <translation>Montant</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PermitBidDialog.qml" line="63"/>
+        <location filename="../qml/popups/PermitBidDialog.qml" line="60"/>
         <source>Bid</source>
         <translation>Enchérir</translation>
     </message>

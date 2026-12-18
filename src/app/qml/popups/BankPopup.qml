@@ -152,15 +152,12 @@ FinansDialog {
                 Layout.topMargin: 8
                 spacing: 8
                 visible: GameController.canDeposit || GameController.canWithdraw
-                TextField {
+                FinansTextField {
                     id: amountField
                     Layout.fillWidth: true
                     placeholderText: qsTr("Amount")
                     inputMethodHints: Qt.ImhDigitsOnly
                     validator: IntValidator { bottom: 1 }
-                    color: Theme.surfaceText
-                    placeholderTextColor: Theme.surfaceTextDim
-                    background: Rectangle { radius: 5; color: Theme.surfaceRaised; border.color: Theme.surfaceBorder }
                 }
                 ActionButton {
                     text: qsTr("Deposit")

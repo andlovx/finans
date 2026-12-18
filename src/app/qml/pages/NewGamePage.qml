@@ -109,12 +109,12 @@ Item {
                         Layout.preferredWidth: 61
                         Layout.preferredHeight: 34
                     }
-                    TextField {
+                    FinansTextField {
                         Layout.fillWidth: true
                         text: seatRow.name
                         onTextEdited: seats.setProperty(seatRow.index, "name", text)
                     }
-                    ComboBox {
+                    FinansComboBox {
                         id: markerBox
                         Layout.preferredWidth: 170
                         model: GameController.markers
@@ -124,35 +124,23 @@ Item {
                         currentIndex: count > 0 ? indexOfValue(seatRow.marker) : -1
                         onActivated: page.pickMarker(seatRow.index, currentValue)
                         // Pieces other players have are greyed out.
-                        delegate: ItemDelegate {
+                        delegate: FinansComboDelegate {
                             required property var modelData
-                            required property int index
-                            width: ListView.view ? ListView.view.width : implicitWidth
-                            text: modelData.label
-                            highlighted: markerBox.highlightedIndex === index
+                            combo: markerBox
                             enabled: {
                                 const at = page.usedMarkers.indexOf(modelData.id)
                                 return at < 0 || at === seatRow.index
                             }
-                            // The style draws a disabled entry like any other.
-                            contentItem: Text {
-                                text: parent.text
-                                font: parent.font
-                                elide: Text.ElideRight
-                                verticalAlignment: Text.AlignVCenter
-                                color: !parent.enabled ? Theme.surfaceTextDim
-                                     : parent.highlighted ? parent.palette.highlightedText : parent.palette.text
-                            }
                         }
                     }
-                    ComboBox {
+                    FinansComboBox {
                         Layout.preferredWidth: 130
                         model: [qsTr("Human"), qsTr("Computer")]
                         currentIndex: seatRow.ai ? 1 : 0
                         onActivated: seats.setProperty(seatRow.index, "ai", currentIndex === 1)
                     }
                     // How well the computer plays; kept while switching to human and back.
-                    ComboBox {
+                    FinansComboBox {
                         Layout.preferredWidth: 110
                         opacity: seatRow.ai ? 1 : 0
                         enabled: seatRow.ai
@@ -175,8 +163,8 @@ Item {
                 FinansButton { text: qsTr("Add player"); enabled: seats.count < 6; onClicked: page.addSeat(false) }
                 FinansButton { text: qsTr("Add computer"); enabled: seats.count < 6; tint: Theme.arrowGreen; onClicked: page.addSeat(true) }
                 Item { Layout.fillWidth: true }
-                Text { visible: page.lan; text: qsTr("Port:"); color: Theme.surfaceText }
-                SpinBox { id: port; visible: page.lan; from: 1024; to: 65535; value: 45454; editable: true }
+                Text { visible: page.lan; text: qsTr("Port:"); color: Theme.surfaceText; font.pixelSize: 15 }
+                FinansSpinBox { id: port; visible: page.lan; from: 1024; to: 65535; value: 45454; editable: true }
             }
 
             RowLayout {

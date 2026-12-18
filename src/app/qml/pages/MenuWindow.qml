@@ -158,7 +158,7 @@ FinansWindow {
                 Layout.topMargin: 10
                 spacing: 8
                 Text { text: qsTr("Language:"); color: Theme.surfaceText; font.pixelSize: 15 }
-                ComboBox {
+                FinansComboBox {
                     id: languageBox
                     // Each language by its own name.
                     model: GameController.languages

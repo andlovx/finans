@@ -46,15 +46,12 @@ FinansDialog {
         font.pixelSize: 14
         color: Theme.surfaceText
     }
-    TextField {
+    FinansTextField {
         id: priceField
         Layout.fillWidth: true
         placeholderText: qsTr("Amount")
         inputMethodHints: Qt.ImhDigitsOnly
         validator: IntValidator { bottom: 1 }
-        color: Theme.surfaceText
-        placeholderTextColor: Theme.surfaceTextDim
-        background: Rectangle { radius: 5; color: Theme.surfaceRaised; border.color: Theme.surfaceBorder }
         onAccepted: if (bidButton.enabled) bidButton.clicked()
     }
     FinansButton {

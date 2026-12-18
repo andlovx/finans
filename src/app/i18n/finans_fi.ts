@@ -34,12 +34,12 @@
         <translation>Summa</translation>
     </message>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="67"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="64"/>
         <source>Bid</source>
         <translation>Tarjoa</translation>
     </message>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="75"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="72"/>
         <source>Pass</source>
         <translation>Passaa</translation>
     </message>
@@ -76,7 +76,7 @@
     </message>
     <message>
         <location filename="../qml/popups/BankPopup.qml" line="64"/>
-        <location filename="../qml/popups/BankPopup.qml" line="240"/>
+        <location filename="../qml/popups/BankPopup.qml" line="237"/>
         <source>Sell</source>
         <translation>Myy</translation>
     </message>
@@ -111,67 +111,67 @@
         <translation>Summa</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="166"/>
+        <location filename="../qml/popups/BankPopup.qml" line="163"/>
         <source>Deposit</source>
         <translation>Talleta</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="172"/>
+        <location filename="../qml/popups/BankPopup.qml" line="169"/>
         <source>Withdraw</source>
         <translation>Nosta</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="181"/>
+        <location filename="../qml/popups/BankPopup.qml" line="178"/>
         <source>Withdraw everything, with %1 interest</source>
         <translation>Nosta kaikki, korkoa %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="187"/>
+        <location filename="../qml/popups/BankPopup.qml" line="184"/>
         <source>You cannot deposit or withdraw here and now.</source>
         <translation>Et voi tallettaa etkä nostaa tässä ja nyt.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="193"/>
+        <location filename="../qml/popups/BankPopup.qml" line="190"/>
         <source>Mortgage</source>
         <translation>Pantti</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="202"/>
+        <location filename="../qml/popups/BankPopup.qml" line="199"/>
         <source>No rent while mortgaged</source>
         <translation>Ei vuokraa, kun se on pantattu</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="204"/>
+        <location filename="../qml/popups/BankPopup.qml" line="201"/>
         <source>Borrow</source>
         <translation>Lainaa</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="208"/>
+        <location filename="../qml/popups/BankPopup.qml" line="205"/>
         <source>Redeem</source>
         <translation>Lunasta</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="219"/>
+        <location filename="../qml/popups/BankPopup.qml" line="216"/>
         <source>Repay</source>
         <translation>Maksa</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="224"/>
+        <location filename="../qml/popups/BankPopup.qml" line="221"/>
         <source>House and shop plots, and houses, can be mortgaged at any time; see the deeds. A mortgage is repaid before you throw.</source>
         <translation>Talo- ja liiketontit sekä talot voi pantata milloin tahansa; katso omistuskirjat. Laina maksetaan takaisin ennen heittoa.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="237"/>
+        <location filename="../qml/popups/BankPopup.qml" line="234"/>
         <source>Any loan is repaid from the price</source>
         <translation>Mahdollinen laina vähennetään hinnasta</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="247"/>
+        <location filename="../qml/popups/BankPopup.qml" line="244"/>
         <source>The bank buys back at the prices on the deeds and shares. Residential plots are not bought back.</source>
         <translation>Pankki ostaa takaisin omistuskirjoihin ja osakkeisiin merkityillä hinnoilla. Talotontteja ei osteta takaisin.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="248"/>
+        <location filename="../qml/popups/BankPopup.qml" line="245"/>
         <source>You own nothing the bank buys back.</source>
         <translation>Sinulla ei ole mitään, mitä pankki ostaa takaisin.</translation>
     </message>
@@ -1862,42 +1862,42 @@
         <translation>Pelaajat vuorottelevat tällä tietokoneella. Tietokonepelaajat siirtyvät itse.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="150"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="138"/>
         <source>Human</source>
         <translation>Ihminen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="150"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="138"/>
         <source>Computer</source>
         <translation>Tietokone</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="175"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="163"/>
         <source>Add player</source>
         <translation>Lisää pelaaja</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="176"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="164"/>
         <source>Add computer</source>
         <translation>Lisää tietokone</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="178"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="166"/>
         <source>Port:</source>
         <translation>Portti:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="183"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="171"/>
         <source>Back</source>
         <translation>Takaisin</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="186"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="174"/>
         <source>Open table</source>
         <translation>Avoin pöytä</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="186"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="174"/>
         <source>Start game</source>
         <translation>Aloita peli</translation>
     </message>
@@ -1920,7 +1920,7 @@
         <translation>Summa</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PermitBidDialog.qml" line="63"/>
+        <location filename="../qml/popups/PermitBidDialog.qml" line="60"/>
         <source>Bid</source>
         <translation>Tarjoa</translation>
     </message>

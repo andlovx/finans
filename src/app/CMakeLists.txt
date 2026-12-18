@@ -81,6 +81,11 @@ qt_add_qml_module(finans
         qml/popups/RulesWindow.qml
         qml/popups/SquareInfoPopup.qml
         qml/controls/FinansButton.qml
+        qml/controls/FieldBackground.qml
+        qml/controls/FinansTextField.qml
+        qml/controls/FinansComboBox.qml
+        qml/controls/FinansComboDelegate.qml
+        qml/controls/FinansSpinBox.qml
         qml/controls/FinansWindow.qml
         qml/controls/CardShadow.qml
         qml/controls/SkillBadge.qml

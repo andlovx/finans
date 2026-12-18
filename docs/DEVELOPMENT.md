@@ -226,8 +226,14 @@ panels of the start pages (main menu, new game, join, lobby).
   `Theme.surfaceNegative`. No dark text on light paper.
 - **Buttons:** `FinansButton`. The main action uses the accent, going back or leaving
   uses `Theme.buttonNeutral`.
-- **Qt controls** (text fields, combo boxes, spin boxes) take their colours from the dark
-  palette set on the window in `Main.qml`. Don't give them light colours of their own.
+- **Inputs:** `FinansTextField`, `FinansComboBox` and `FinansSpinBox` (decided
+  2026-12-18), shaped like `FinansButton`: as tall (40 px), as round, a dark fill
+  (`controls/FieldBackground.qml`) and an accent edge while in use. A combo box's list is a
+  dark rounded panel; a list with entries of its own uses `FinansComboDelegate` (see the
+  marker list of the new game page, which dims pieces taken). The chat field in the side
+  panel is a smaller one of the same look.
+- **Other Qt controls** take their colours from the dark palette that
+  `controls/FinansWindow.qml` sets on every window. Don't give them light colours of their own.
 - **Yes/no questions:** `controls/ConfirmDialog.qml`. Qt's standard buttons have no
   Swedish translation.
 - **Behind a dialog:** a modal dialog darkens the whole window (`Overlay.modal: Shade {}`).

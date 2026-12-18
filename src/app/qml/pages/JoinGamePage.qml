@@ -52,14 +52,14 @@ Item {
             GridLayout {
                 columns: 2
                 columnSpacing: 10
-                Text { text: qsTr("Server:"); color: Theme.surfaceText }
-                TextField { id: host; Layout.fillWidth: true; placeholderText: "192.168.1.10" }
-                Text { text: qsTr("Port:"); color: Theme.surfaceText }
-                SpinBox { id: portBox; from: 1024; to: 65535; value: 45454; editable: true }
-                Text { text: qsTr("Your name:"); color: Theme.surfaceText }
-                TextField { id: nameField; Layout.fillWidth: true; text: qsTr("Player") }
-                Text { text: qsTr("Marker:"); color: Theme.surfaceText }
-                ComboBox {
+                Text { text: qsTr("Server:"); color: Theme.surfaceText; font.pixelSize: 15 }
+                FinansTextField { id: host; Layout.fillWidth: true; placeholderText: "192.168.1.10" }
+                Text { text: qsTr("Port:"); color: Theme.surfaceText; font.pixelSize: 15 }
+                FinansSpinBox { id: portBox; from: 1024; to: 65535; value: 45454; editable: true }
+                Text { text: qsTr("Your name:"); color: Theme.surfaceText; font.pixelSize: 15 }
+                FinansTextField { id: nameField; Layout.fillWidth: true; text: qsTr("Player") }
+                Text { text: qsTr("Marker:"); color: Theme.surfaceText; font.pixelSize: 15 }
+                FinansComboBox {
                     id: markerBox
                     Layout.fillWidth: true
                     model: GameController.markers

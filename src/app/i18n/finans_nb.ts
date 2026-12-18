@@ -34,12 +34,12 @@
         <translation>Beløp</translation>
     </message>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="67"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="64"/>
         <source>Bid</source>
         <translation>By</translation>
     </message>
     <message>
-        <location filename="../qml/popups/AuctionPopup.qml" line="75"/>
+        <location filename="../qml/popups/AuctionPopup.qml" line="72"/>
         <source>Pass</source>
         <translation>Stå over</translation>
     </message>
@@ -76,7 +76,7 @@
     </message>
     <message>
         <location filename="../qml/popups/BankPopup.qml" line="64"/>
-        <location filename="../qml/popups/BankPopup.qml" line="240"/>
+        <location filename="../qml/popups/BankPopup.qml" line="237"/>
         <source>Sell</source>
         <translation>Selg</translation>
     </message>
@@ -111,67 +111,67 @@
         <translation>Beløp</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="166"/>
+        <location filename="../qml/popups/BankPopup.qml" line="163"/>
         <source>Deposit</source>
         <translation>Sett inn</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="172"/>
+        <location filename="../qml/popups/BankPopup.qml" line="169"/>
         <source>Withdraw</source>
         <translation>Ta ut</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="181"/>
+        <location filename="../qml/popups/BankPopup.qml" line="178"/>
         <source>Withdraw everything, with %1 interest</source>
         <translation>Ta ut alt, med %1 i rente</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="187"/>
+        <location filename="../qml/popups/BankPopup.qml" line="184"/>
         <source>You cannot deposit or withdraw here and now.</source>
         <translation>Du kan ikke sette inn eller ta ut her og nå.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="193"/>
+        <location filename="../qml/popups/BankPopup.qml" line="190"/>
         <source>Mortgage</source>
         <translation>Belån</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="202"/>
+        <location filename="../qml/popups/BankPopup.qml" line="199"/>
         <source>No rent while mortgaged</source>
         <translation>Ingen leie mens den er belånt</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="204"/>
+        <location filename="../qml/popups/BankPopup.qml" line="201"/>
         <source>Borrow</source>
         <translation>Lån</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="208"/>
+        <location filename="../qml/popups/BankPopup.qml" line="205"/>
         <source>Redeem</source>
         <translation>Innfri</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="219"/>
+        <location filename="../qml/popups/BankPopup.qml" line="216"/>
         <source>Repay</source>
         <translation>Betal</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="224"/>
+        <location filename="../qml/popups/BankPopup.qml" line="221"/>
         <source>House and shop plots, and houses, can be mortgaged at any time; see the deeds. A mortgage is repaid before you throw.</source>
         <translation>Hus- og butikktomter, og hus, kan belånes når som helst; se skjøtene. Et lån betales tilbake før kastet.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="237"/>
+        <location filename="../qml/popups/BankPopup.qml" line="234"/>
         <source>Any loan is repaid from the price</source>
         <translation>Eventuelt lån trekkes fra prisen</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="247"/>
+        <location filename="../qml/popups/BankPopup.qml" line="244"/>
         <source>The bank buys back at the prices on the deeds and shares. Residential plots are not bought back.</source>
         <translation>Banken kjøper tilbake til prisene på skjøtene og aksjene. Hustomter kjøpes ikke tilbake.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="248"/>
+        <location filename="../qml/popups/BankPopup.qml" line="245"/>
         <source>You own nothing the bank buys back.</source>
         <translation>Du eier ingenting som banken kjøper tilbake.</translation>
     </message>
@@ -1862,42 +1862,42 @@
         <translation>Spillerne bytter på ved denne datamaskinen. Datamaskinspillere flytter selv.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="150"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="138"/>
         <source>Human</source>
         <translation>Menneske</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="150"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="138"/>
         <source>Computer</source>
         <translation>Datamaskin</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="175"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="163"/>
         <source>Add player</source>
         <translation>Legg til spiller</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="176"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="164"/>
         <source>Add computer</source>
         <translation>Legg til datamaskin</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="178"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="166"/>
         <source>Port:</source>
         <translation>Port:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="183"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="171"/>
         <source>Back</source>
         <translation>Tilbake</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="186"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="174"/>
         <source>Open table</source>
         <translation>Åpent bord</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="186"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="174"/>
         <source>Start game</source>
         <translation>Start spillet</translation>
     </message>
@@ -1920,7 +1920,7 @@
         <translation>Beløp</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PermitBidDialog.qml" line="63"/>
+        <location filename="../qml/popups/PermitBidDialog.qml" line="60"/>
         <source>Bid</source>
         <translation>By</translation>
     </message>
