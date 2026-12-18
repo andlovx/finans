@@ -86,6 +86,15 @@ int main(int argc, char *argv[])
     engine.loadFromModule("Finans", "Main");
     if (engine.rootObjects().isEmpty())
         return EXIT_FAILURE;
+    // The menu window has a see-through background, and none of the 3D or
+    // multisampling of the format above: with it, some drivers show nothing
+    // of the window. Set before the window is first shown.
+    if (auto *menu = engine.rootObjects().constFirst()->findChild<QQuickWindow *>(QStringLiteral("menuWindow"))) {
+        QSurfaceFormat format = QSurfaceFormat::defaultFormat();
+        format.setSamples(0);
+        format.setAlphaBufferSize(8);
+        menu->setFormat(format);
+    }
     auto *controller = engine.singletonInstance<GameController *>("Finans", "GameController");
     controller->attachEngine(&engine);
     controller->setLogFile(parser.value(logOpt));
@@ -117,7 +126,12 @@ int main(int argc, char *argv[])
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
         const QString file = parser.value(shotOpt);
         QTimer::singleShot(parser.value(delayOpt).toInt(), &app, [window, file] {
-            window->grabWindow().save(file);
+            // At the menu the game window is hidden: take the menu window.
+            QQuickWindow *shown = window;
+            if (!window->isVisible())
+                if (auto *menu = window->findChild<QQuickWindow *>(QStringLiteral("menuWindow")))
+                    shown = menu;
+            shown->grabWindow().save(file);
             // exit(), not quit(): quit() asks the window to close, and during a
             // game the window asks the player first.
             QCoreApplication::exit(0);

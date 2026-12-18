@@ -11,7 +11,7 @@ qt_add_qml_module(finans
     QML_FILES
         qml/Main.qml
         qml/Theme.qml
-        qml/pages/MainMenu.qml
+        qml/pages/MenuWindow.qml
         qml/pages/NewGamePage.qml
         qml/pages/JoinGamePage.qml
         qml/pages/LobbyPage.qml
@@ -77,8 +77,12 @@ qt_add_qml_module(finans
         qml/popups/BankPopup.qml
         qml/popups/PlayerAssetsPopup.qml
         qml/popups/RulesPopup.qml
+        qml/popups/RulesText.qml
+        qml/popups/RulesWindow.qml
         qml/popups/SquareInfoPopup.qml
         qml/controls/FinansButton.qml
+        qml/controls/FinansWindow.qml
+        qml/controls/CardShadow.qml
         qml/controls/SkillBadge.qml
         qml/controls/KeyMenuItem.qml
         qml/controls/PanelTab.qml

@@ -544,7 +544,6 @@ Page {
         title: qsTr("Leave the game?")
         onAccepted: {
             GameController.leaveGame()
-            screen.StackView.view.replace(null, Qt.resolvedUrl("MainMenu.qml"))
         }
     }
 
@@ -569,7 +568,6 @@ Page {
                 text: qsTr("Back to menu")
                 onClicked: {
                     GameController.leaveGame()
-                    screen.StackView.view.replace(null, Qt.resolvedUrl("MainMenu.qml"))
                 }
             }
         }

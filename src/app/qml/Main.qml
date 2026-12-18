@@ -6,47 +6,55 @@ import QtQuick
 import QtQuick.Controls
 import Finans
 
-ApplicationWindow {
+// The game window. Hidden while there is no game: the start window
+// (pages/MenuWindow.qml), with the menu and the start pages, shows instead.
+FinansWindow {
     id: window
     width: 1400
     height: 900
     minimumWidth: 900
     minimumHeight: 600
-    visible: true
     title: "Finans"
     color: Theme.table
 
-    // Dark controls everywhere (text fields, combo boxes and their lists,
-    // spin boxes, dialogs), to go with the dark dialogs. See "Dialogs" in
-    // docs/DEVELOPMENT.md.
-    palette {
-        window: "#1b212b"
-        windowText: Theme.surfaceText
-        base: "#232a36"
-        alternateBase: "#1b212b"
-        text: Theme.surfaceText
-        button: "#2a313d"
-        buttonText: Theme.surfaceText
-        brightText: "#ffffff"
-        highlight: Theme.accent
-        highlightedText: "#ffffff"
-        placeholderText: Theme.surfaceTextDim
-        toolTipBase: "#1b212b"
-        toolTipText: Theme.surfaceText
-        link: Theme.accent
-        light: "#3a4250"
-        midlight: "#323946"
-        mid: "#262c36"
-        dark: "#141820"
-        shadow: "#000000"
-        disabled.windowText: "#6c7584"
-        disabled.text: "#6c7584"
-        disabled.buttonText: "#6c7584"
+    readonly property bool atMenu: !GameController.inGame
+    // Not while the window is still being built: Component.onCompleted
+    // shows the first one.
+    onAtMenuChanged: if (restored) showWindows()
+    // Shows the start window or this one, whichever is due. The one going
+    // is hidden first: two windows of one title at once, and the window
+    // manager tells them apart as "Finans <2>".
+    function showWindows() {
+        if (atMenu) {
+            if (visible)
+                hide()
+            if (!menuWindow.visible) {
+                menuWindow.centre()
+                menuWindow.show()
+                menuWindow.requestActivate()
+            }
+        } else {
+            menuWindow.hide()
+            visibility = shownVisibility
+            requestActivate()
+        }
+    }
+    MenuWindow {
+        id: menuWindow
+        objectName: "menuWindow" // what screenshots take at the menu
+    }
+
+    // How the window is when shown: normal, maximized or full screen. Kept
+    // while it is hidden for the menu.
+    property int shownVisibility: Window.Windowed
+    onVisibilityChanged: (shown) => {
+        if (shown === Window.Windowed || shown === Window.Maximized || shown === Window.FullScreen)
+            shownVisibility = shown
     }
 
     // Full screen: F11, --fullscreen or the game menu. Leaving restores the
     // window as it was before (normal or maximized).
-    readonly property bool fullScreen: visibility === Window.FullScreen
+    readonly property bool fullScreen: shownVisibility === Window.FullScreen
     property int restoreVisibility: Window.Windowed
     function setFullScreen(on) {
         // Kept as chosen (F11, the menu, --fullscreen), not as the window
@@ -56,12 +64,12 @@ ApplicationWindow {
             windowSettings.fullScreen = on
         if (on === fullScreen)
             return
-        if (on) {
-            restoreVisibility = visibility === Window.Maximized ? Window.Maximized : Window.Windowed
-            showFullScreen()
-        } else {
-            visibility = restoreVisibility
-        }
+        if (on)
+            restoreVisibility = shownVisibility === Window.Maximized ? Window.Maximized : Window.Windowed
+        shownVisibility = on ? Window.FullScreen : restoreVisibility
+        // At the menu it takes effect when the window is next shown.
+        if (!atMenu)
+            visibility = shownVisibility
     }
     function toggleFullScreen() { setFullScreen(!fullScreen) }
 
@@ -78,11 +86,13 @@ ApplicationWindow {
         if (remember && windowSettings.fullScreen)
             setFullScreen(true)
         restored = true
+        // Later, so that a game started at once (--demo) skips the menu.
+        Qt.callLater(showWindows)
     }
 
     Shortcut { sequence: "F11"; onActivated: window.toggleFullScreen() }
 
-    // The rule sheet: F1, the main menu or the game menu.
+    // The rule sheet over the game: F1 or the game menu.
     RulesPopup { id: rulesPopup }
     function toggleRules() { rulesPopup.toggle() }
     Shortcut { sequence: "F1"; onActivated: window.toggleRules() }
@@ -109,7 +119,6 @@ ApplicationWindow {
     StackView {
         id: stack
         anchors.fill: parent
-        initialItem: MainMenu {}
     }
 
     Component {
@@ -122,6 +131,8 @@ ApplicationWindow {
         function onInGameChanged() {
             if (GameController.inGame)
                 stack.replace(null, gameScreen)
+            else // later: this may come from a button of the game screen
+                Qt.callLater(stack.clear)
         }
         function onNotify(text) {
             toast.show(text)

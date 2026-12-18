@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1">
+<TS version="2.1" language="fr_FR">
 <context>
     <name>AuctionPopup</name>
     <message>
@@ -1598,12 +1598,12 @@
         <translation>Quitter la partie ?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="562"/>
+        <location filename="../qml/pages/GameScreen.qml" line="561"/>
         <source>%1 wins!</source>
         <translation>%1 gagne !</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="569"/>
+        <location filename="../qml/pages/GameScreen.qml" line="568"/>
         <source>Back to menu</source>
         <translation>Au menu</translation>
     </message>
@@ -1611,62 +1611,62 @@
 <context>
     <name>JoinGamePage</name>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="26"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="27"/>
         <source>Join a LAN game</source>
         <translation>Rejoindre une partie en réseau</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="27"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="28"/>
         <source>Games found on the local network:</source>
         <translation>Parties sur le réseau local :</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="38"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="39"/>
         <source>%1 — %2:%3 (%4 players%5)</source>
         <translation>%1 — %2:%3 (%4 joueurs%5)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="40"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="41"/>
         <source>, started</source>
         <translation>, commencée</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="46"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="47"/>
         <source>Searching...</source>
         <translation>Recherche...</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="54"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="55"/>
         <source>Server:</source>
         <translation>Serveur :</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="56"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="57"/>
         <source>Port:</source>
         <translation>Port :</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="58"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="59"/>
         <source>Your name:</source>
         <translation>Ton nom :</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="59"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="60"/>
         <source>Player</source>
         <translation>Joueur</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="60"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="61"/>
         <source>Marker:</source>
         <translation>Pion :</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="72"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="73"/>
         <source>Back</source>
         <translation>Retour</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="75"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="76"/>
         <source>Join</source>
         <translation>Rejoindre</translation>
     </message>
@@ -1674,32 +1674,32 @@
 <context>
     <name>LobbyPage</name>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="23"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="24"/>
         <source>Lobby</source>
         <translation>Salle d'attente</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="26"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="27"/>
         <source>Others can join on port %1.</source>
         <translation>Les autres peuvent se joindre sur le port %1.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="43"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="44"/>
         <source>(computer, %1)</source>
         <translation>(ordinateur, %1)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="44"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="45"/>
         <source>(computer)</source>
         <translation>(ordinateur)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="52"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="53"/>
         <source>Leave</source>
         <translation>Quitter</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="59"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="60"/>
         <source>Start game</source>
         <translation>Commencer la partie</translation>
     </message>
@@ -1707,7 +1707,7 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="102"/>
+        <location filename="../qml/Main.qml" line="112"/>
         <source>Quit Finans?</source>
         <translation>Quitter Finans ?</translation>
     </message>
@@ -1715,37 +1715,68 @@
 <context>
     <name>MainMenu</name>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="50"/>
+        <source>Plots, shares and bonds</source>
+        <translation type="vanished">Terrains, actions et obligations</translation>
+    </message>
+    <message>
+        <source>New local game</source>
+        <translation type="vanished">Nouvelle partie sur cet ordinateur</translation>
+    </message>
+    <message>
+        <source>Host LAN game</source>
+        <translation type="vanished">Héberger une partie en réseau</translation>
+    </message>
+    <message>
+        <source>Join LAN game</source>
+        <translation type="vanished">Rejoindre une partie en réseau</translation>
+    </message>
+    <message>
+        <source>Language:</source>
+        <translation type="vanished">Langue&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Rules</source>
+        <translation type="vanished">Règle du jeu</translation>
+    </message>
+    <message>
+        <source>Quit</source>
+        <translation type="vanished">Quitter</translation>
+    </message>
+</context>
+<context>
+    <name>MenuWindow</name>
+    <message>
+        <location filename="../qml/pages/MenuWindow.qml" line="134"/>
         <source>Plots, shares and bonds</source>
         <translation>Terrains, actions et obligations</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="57"/>
+        <location filename="../qml/pages/MenuWindow.qml" line="141"/>
         <source>New local game</source>
         <translation>Nouvelle partie sur cet ordinateur</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="62"/>
+        <location filename="../qml/pages/MenuWindow.qml" line="146"/>
         <source>Host LAN game</source>
         <translation>Héberger une partie en réseau</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="68"/>
+        <location filename="../qml/pages/MenuWindow.qml" line="152"/>
         <source>Join LAN game</source>
         <translation>Rejoindre une partie en réseau</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="76"/>
+        <location filename="../qml/pages/MenuWindow.qml" line="160"/>
         <source>Language:</source>
         <translation>Langue :</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="88"/>
+        <location filename="../qml/pages/MenuWindow.qml" line="180"/>
         <source>Rules</source>
         <translation>Règle du jeu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="94"/>
+        <location filename="../qml/pages/MenuWindow.qml" line="186"/>
         <source>Quit</source>
         <translation>Quitter</translation>
     </message>
@@ -1801,72 +1832,72 @@
 <context>
     <name>NewGamePage</name>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="55"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="54"/>
         <source>Computer %1</source>
         <translation>Ordinateur %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="55"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="54"/>
         <source>Player %1</source>
         <translation>Joueur %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="75"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="76"/>
         <source>Host a LAN game</source>
         <translation>Héberger une partie en réseau</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="75"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="76"/>
         <source>New local game</source>
         <translation>Nouvelle partie sur cet ordinateur</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="85"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="86"/>
         <source>Add the players sitting at this computer and any computer players. Others join over the network from their own computers.</source>
         <translation>Ajoute les joueurs assis devant cet ordinateur et les éventuels joueurs de l'ordinateur. Les autres se joignent par le réseau depuis leur propre ordinateur.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="86"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="87"/>
         <source>Players take turns at this computer. Computer players move on their own.</source>
         <translation>Les joueurs jouent à tour de rôle sur cet ordinateur. Les joueurs de l'ordinateur jouent seuls.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="149"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="150"/>
         <source>Human</source>
         <translation>Humain</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="149"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="150"/>
         <source>Computer</source>
         <translation>Ordinateur</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="174"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="175"/>
         <source>Add player</source>
         <translation>Ajouter un joueur</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="175"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="176"/>
         <source>Add computer</source>
         <translation>Ajouter l'ordinateur</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="177"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="178"/>
         <source>Port:</source>
         <translation>Port :</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="182"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="183"/>
         <source>Back</source>
         <translation>Retour</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="185"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="186"/>
         <source>Open table</source>
         <translation>Table ouverte</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="185"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="186"/>
         <source>Start game</source>
         <translation>Commencer la partie</translation>
     </message>
@@ -2033,7 +2064,15 @@
 <context>
     <name>RulesPopup</name>
     <message>
-        <location filename="../qml/popups/RulesPopup.qml" line="35"/>
+        <location filename="../qml/popups/RulesPopup.qml" line="26"/>
+        <source>Rules</source>
+        <translation>Règle du jeu</translation>
+    </message>
+</context>
+<context>
+    <name>RulesWindow</name>
+    <message>
+        <location filename="../qml/popups/RulesWindow.qml" line="26"/>
         <source>Rules</source>
         <translation>Règle du jeu</translation>
     </message>

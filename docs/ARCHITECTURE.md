@@ -64,6 +64,16 @@ where the player takes a Börstips card.
   `board/faces/` has one file per kind of square face, `board/art/` the drawings),
   `panel/` (the side panel), `popups/` and `controls/` (small reusable controls). All
   of it is one module, `Finans`, so types are used by name whatever their folder.
+- There are two windows. `pages/MenuWindow.qml`, the start window, holds the menu card and
+  the start pages (new game, join, lobby) in a stack, each page sliding in over the one
+  before. It has no frame and a see-through background, so only the cards show, with a
+  shadow (`controls/CardShadow.qml`); a card's empty parts are dragged to move it. Its
+  rules open in a window of their own (`popups/RulesWindow.qml`), as it is too small for
+  the rules popup. `Main.qml`, the game window, holds the game screen, and only one of the
+  two windows shows: the game window while there is a game (`GameController.inGame`), the
+  start window otherwise. `controls/FinansWindow.qml` gives every window the same dark
+  controls. The start window does without the multisampling of the 3D format
+  (`main.cpp`): with it, some drivers draw nothing of a see-through window.
 - `board/BoardView.qml` holds what both boards share: the camera (see the README for the
   view modes), the pieces' walks (`PieceWalker`, one per player, which draws nothing),
   where pieces and buildings stand, the mouse, the minimap and the popups. The board is

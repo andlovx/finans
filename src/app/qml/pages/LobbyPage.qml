@@ -6,12 +6,13 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Finans
 
-Page {
+Item {
     id: page
-    background: Rectangle { color: Theme.table }
 
     DialogBackground {
         anchors.centerIn: parent
+        opaque: true // on the see-through menu window
+        CardShadow {}
         width: Math.min(parent.width - 40, 600)
         height: Math.min(parent.height - 40, 560)
 

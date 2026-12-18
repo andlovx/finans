@@ -6,15 +6,16 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Finans
 
-Page {
+Item {
     id: page
-    background: Rectangle { color: Theme.table }
 
     Component.onCompleted: GameController.refreshServers()
     Timer { interval: 3000; running: true; repeat: true; onTriggered: GameController.refreshServers() }
 
     DialogBackground {
         anchors.centerIn: parent
+        opaque: true // on the see-through menu window
+        CardShadow {}
         width: Math.min(parent.width - 40, 640)
         height: Math.min(parent.height - 40, 600)
 

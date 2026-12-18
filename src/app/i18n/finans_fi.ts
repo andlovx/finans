@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1">
+<TS version="2.1" language="fi_FI">
 <context>
     <name>AuctionPopup</name>
     <message>
@@ -1598,12 +1598,12 @@
         <translation>Poistutaanko pelistä?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="562"/>
+        <location filename="../qml/pages/GameScreen.qml" line="561"/>
         <source>%1 wins!</source>
         <translation>%1 voittaa!</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="569"/>
+        <location filename="../qml/pages/GameScreen.qml" line="568"/>
         <source>Back to menu</source>
         <translation>Valikkoon</translation>
     </message>
@@ -1611,62 +1611,62 @@
 <context>
     <name>JoinGamePage</name>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="26"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="27"/>
         <source>Join a LAN game</source>
         <translation>Liity verkkopeliin</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="27"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="28"/>
         <source>Games found on the local network:</source>
         <translation>Lähiverkon pelit:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="38"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="39"/>
         <source>%1 — %2:%3 (%4 players%5)</source>
         <translation>%1 — %2:%3 (%4 pelaajaa%5)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="40"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="41"/>
         <source>, started</source>
         <translation>, alkanut</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="46"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="47"/>
         <source>Searching...</source>
         <translation>Haetaan...</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="54"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="55"/>
         <source>Server:</source>
         <translation>Palvelin:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="56"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="57"/>
         <source>Port:</source>
         <translation>Portti:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="58"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="59"/>
         <source>Your name:</source>
         <translation>Nimesi:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="59"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="60"/>
         <source>Player</source>
         <translation>Pelaaja</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="60"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="61"/>
         <source>Marker:</source>
         <translation>Pelinappula:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="72"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="73"/>
         <source>Back</source>
         <translation>Takaisin</translation>
     </message>
     <message>
-        <location filename="../qml/pages/JoinGamePage.qml" line="75"/>
+        <location filename="../qml/pages/JoinGamePage.qml" line="76"/>
         <source>Join</source>
         <translation>Liity</translation>
     </message>
@@ -1674,32 +1674,32 @@
 <context>
     <name>LobbyPage</name>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="23"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="24"/>
         <source>Lobby</source>
         <translation>Odotushuone</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="26"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="27"/>
         <source>Others can join on port %1.</source>
         <translation>Muut voivat liittyä porttiin %1.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="43"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="44"/>
         <source>(computer, %1)</source>
         <translation>(tietokone, %1)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="44"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="45"/>
         <source>(computer)</source>
         <translation>(tietokone)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="52"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="53"/>
         <source>Leave</source>
         <translation>Poistu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/LobbyPage.qml" line="59"/>
+        <location filename="../qml/pages/LobbyPage.qml" line="60"/>
         <source>Start game</source>
         <translation>Aloita peli</translation>
     </message>
@@ -1707,7 +1707,7 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="102"/>
+        <location filename="../qml/Main.qml" line="112"/>
         <source>Quit Finans?</source>
         <translation>Lopetetaanko Finans?</translation>
     </message>
@@ -1715,37 +1715,68 @@
 <context>
     <name>MainMenu</name>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="50"/>
+        <source>Plots, shares and bonds</source>
+        <translation type="vanished">Tontteja, osakkeita ja obligaatioita</translation>
+    </message>
+    <message>
+        <source>New local game</source>
+        <translation type="vanished">Uusi peli tällä tietokoneella</translation>
+    </message>
+    <message>
+        <source>Host LAN game</source>
+        <translation type="vanished">Aloita verkkopeli</translation>
+    </message>
+    <message>
+        <source>Join LAN game</source>
+        <translation type="vanished">Liity verkkopeliin</translation>
+    </message>
+    <message>
+        <source>Language:</source>
+        <translation type="vanished">Kieli:</translation>
+    </message>
+    <message>
+        <source>Rules</source>
+        <translation type="vanished">Säännöt</translation>
+    </message>
+    <message>
+        <source>Quit</source>
+        <translation type="vanished">Lopeta</translation>
+    </message>
+</context>
+<context>
+    <name>MenuWindow</name>
+    <message>
+        <location filename="../qml/pages/MenuWindow.qml" line="134"/>
         <source>Plots, shares and bonds</source>
         <translation>Tontteja, osakkeita ja obligaatioita</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="57"/>
+        <location filename="../qml/pages/MenuWindow.qml" line="141"/>
         <source>New local game</source>
         <translation>Uusi peli tällä tietokoneella</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="62"/>
+        <location filename="../qml/pages/MenuWindow.qml" line="146"/>
         <source>Host LAN game</source>
         <translation>Aloita verkkopeli</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="68"/>
+        <location filename="../qml/pages/MenuWindow.qml" line="152"/>
         <source>Join LAN game</source>
         <translation>Liity verkkopeliin</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="76"/>
+        <location filename="../qml/pages/MenuWindow.qml" line="160"/>
         <source>Language:</source>
         <translation>Kieli:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="88"/>
+        <location filename="../qml/pages/MenuWindow.qml" line="180"/>
         <source>Rules</source>
         <translation>Säännöt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainMenu.qml" line="94"/>
+        <location filename="../qml/pages/MenuWindow.qml" line="186"/>
         <source>Quit</source>
         <translation>Lopeta</translation>
     </message>
@@ -1801,72 +1832,72 @@
 <context>
     <name>NewGamePage</name>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="55"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="54"/>
         <source>Computer %1</source>
         <translation>Tietokone %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="55"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="54"/>
         <source>Player %1</source>
         <translation>Pelaaja %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="75"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="76"/>
         <source>Host a LAN game</source>
         <translation>Isännöi verkkopeliä</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="75"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="76"/>
         <source>New local game</source>
         <translation>Uusi peli tällä tietokoneella</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="85"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="86"/>
         <source>Add the players sitting at this computer and any computer players. Others join over the network from their own computers.</source>
         <translation>Lisää tämän tietokoneen ääressä istuvat pelaajat ja mahdolliset tietokonepelaajat. Muut liittyvät verkon kautta omilta tietokoneiltaan.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="86"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="87"/>
         <source>Players take turns at this computer. Computer players move on their own.</source>
         <translation>Pelaajat vuorottelevat tällä tietokoneella. Tietokonepelaajat siirtyvät itse.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="149"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="150"/>
         <source>Human</source>
         <translation>Ihminen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="149"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="150"/>
         <source>Computer</source>
         <translation>Tietokone</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="174"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="175"/>
         <source>Add player</source>
         <translation>Lisää pelaaja</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="175"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="176"/>
         <source>Add computer</source>
         <translation>Lisää tietokone</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="177"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="178"/>
         <source>Port:</source>
         <translation>Portti:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="182"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="183"/>
         <source>Back</source>
         <translation>Takaisin</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="185"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="186"/>
         <source>Open table</source>
         <translation>Avoin pöytä</translation>
     </message>
     <message>
-        <location filename="../qml/pages/NewGamePage.qml" line="185"/>
+        <location filename="../qml/pages/NewGamePage.qml" line="186"/>
         <source>Start game</source>
         <translation>Aloita peli</translation>
     </message>
@@ -2033,7 +2064,15 @@
 <context>
     <name>RulesPopup</name>
     <message>
-        <location filename="../qml/popups/RulesPopup.qml" line="35"/>
+        <location filename="../qml/popups/RulesPopup.qml" line="26"/>
+        <source>Rules</source>
+        <translation>Säännöt</translation>
+    </message>
+</context>
+<context>
+    <name>RulesWindow</name>
+    <message>
+        <location filename="../qml/popups/RulesWindow.qml" line="26"/>
         <source>Rules</source>
         <translation>Säännöt</translation>
     </message>
@@ -2202,17 +2241,17 @@
 <context>
     <name>SquareFace</name>
     <message>
-        <location filename="../qml/board/SquareFace.qml" line="78"/>
+        <location filename="../qml/board/SquareFace.qml" line="81"/>
         <source>House plot</source>
         <translation>Talotontti</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFace.qml" line="79"/>
+        <location filename="../qml/board/SquareFace.qml" line="82"/>
         <source>Shop plot</source>
         <translation>Liiketontti</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFace.qml" line="80"/>
+        <location filename="../qml/board/SquareFace.qml" line="83"/>
         <source>Industrial plot</source>
         <translation>Tehdastontti</translation>
     </message>

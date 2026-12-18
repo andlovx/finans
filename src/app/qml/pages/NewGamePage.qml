@@ -6,10 +6,9 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Finans
 
-Page {
+Item {
     id: page
     property bool lan: false
-    background: Rectangle { color: Theme.table }
 
     ListModel { id: seats }
 
@@ -63,6 +62,8 @@ Page {
 
     DialogBackground {
         anchors.centerIn: parent
+        opaque: true // on the see-through menu window
+        CardShadow {}
         width: Math.min(parent.width - 40, 720)
         height: Math.min(parent.height - 40, 640)
 

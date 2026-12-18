@@ -1,0 +1,194 @@
+// SPDX-FileCopyrightText: 2026 The Finans contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Finans
+
+// The start window: the main menu card and the start pages (new game, join,
+// lobby), alone in a window with no frame and nothing around them. Each page
+// slides in over the one before. Shown while there is no game; the game
+// window (Main.qml) is hidden meanwhile. Drag a card's empty parts to move
+// it. The rules open in a window of their own.
+FinansWindow {
+    id: menu
+
+    // Room around the cards for their shadows; the pages keep 20 more.
+    readonly property real margin: 24
+    // The menu card's height, which follows the language.
+    property real menuHeight: 672
+    // As big as the biggest card: the new game page, or the menu.
+    readonly property size area: Qt.size(720 + 2 * margin, Math.max(640, menuHeight + 40) + 2 * margin)
+    // Never taller than the screen: everything shrinks to fit.
+    readonly property real fit: Math.min(1, (Screen.desktopAvailableHeight - 40) / area.height)
+
+    // In the middle of the screen it is on.
+    function centre() {
+        x = Screen.virtualX + (Screen.width - width) / 2
+        y = Screen.virtualY + (Screen.height - height) / 2
+    }
+
+    // Shown by the game window, never with it.
+    transientParent: null
+    flags: Qt.Window | Qt.FramelessWindowHint
+    color: "transparent"
+    background: null
+    title: "Finans"
+    width: Math.ceil(area.width * fit)
+    height: Math.ceil(area.height * fit)
+    onClosing: Qt.quit()
+    // Back at the menu for next time, once the game has started.
+    onVisibleChanged: if (!visible) stack.pop(null, StackView.Immediate)
+
+    Shortcut { sequence: "F1"; onActivated: rulesWindow.toggle() }
+
+    RulesWindow { id: rulesWindow }
+
+    Item {
+        anchors.centerIn: parent
+        width: menu.area.width
+        height: menu.area.height
+        scale: menu.fit
+        // Esc quits from the menu, unless something inside (the language
+        // list) uses it.
+        focus: true
+        Keys.onEscapePressed: if (stack.depth === 1) Qt.quit()
+
+        // Drag what is not a control to move the window: it has no title bar.
+        DragHandler {
+            target: null
+            onActiveChanged: if (active) menu.startSystemMove()
+        }
+
+        StackView {
+            id: stack
+            anchors.fill: parent
+            initialItem: menuPage
+
+            // The next page slides in from the right, over the one before.
+            readonly property int slide: 300
+            pushEnter: Transition {
+                XAnimator { from: stack.width; to: 0; duration: stack.slide; easing.type: Easing.OutCubic }
+            }
+            pushExit: Transition {
+                XAnimator { from: 0; to: -stack.width; duration: stack.slide; easing.type: Easing.OutCubic }
+            }
+            popEnter: Transition {
+                XAnimator { from: -stack.width; to: 0; duration: stack.slide; easing.type: Easing.OutCubic }
+            }
+            popExit: Transition {
+                XAnimator { from: 0; to: stack.width; duration: stack.slide; easing.type: Easing.OutCubic }
+            }
+        }
+    }
+
+    Component {
+        id: menuPage
+        Item {
+            // Striped border reminiscent of the box cover, sized to what it holds.
+            DialogBackground {
+                id: card
+                // The stripes and the space between them and the content.
+                readonly property real band: 52
+                anchors.centerIn: parent
+                width: 560
+                height: column.implicitHeight + 2 * band
+                onHeightChanged: menu.menuHeight = height
+                Component.onCompleted: menu.menuHeight = height
+                opaque: true // nothing of the desktop shows through
+                CardShadow {}
+
+        Repeater {
+            model: 2
+            Row {
+                y: index === 0 ? 10 : parent.height - 34
+                x: 10
+                spacing: 6
+                Repeater {
+                    model: Math.max(0, Math.floor((parent.parent.width - 20) / 10))
+                    Rectangle { width: 4; height: 24; color: Theme.surfaceBorder }
+                }
+            }
+        }
+
+        ColumnLayout {
+            id: column
+            anchors.centerIn: parent
+            width: parent.width * 0.7
+            spacing: 14
+
+            Text {
+                Layout.alignment: Qt.AlignHCenter
+                text: "FINANS"
+                font.pixelSize: 84
+                font.bold: true
+                font.letterSpacing: 6
+                color: Theme.accent
+                style: Text.Raised
+                styleColor: "#7a3010"
+            }
+            Text {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.bottomMargin: 18
+                text: qsTr("Plots, shares and bonds")
+                font.pixelSize: 18
+                font.italic: true
+                color: Theme.surfaceTextDim
+            }
+            FinansButton {
+                Layout.fillWidth: true
+                text: qsTr("New local game")
+                onClicked: stack.push(Qt.resolvedUrl("NewGamePage.qml"), { lan: false })
+            }
+            FinansButton {
+                Layout.fillWidth: true
+                text: qsTr("Host LAN game")
+                tint: Theme.dividendBlue
+                onClicked: stack.push(Qt.resolvedUrl("NewGamePage.qml"), { lan: true })
+            }
+            FinansButton {
+                Layout.fillWidth: true
+                text: qsTr("Join LAN game")
+                tint: Theme.dividendBlue
+                onClicked: stack.push(Qt.resolvedUrl("JoinGamePage.qml"))
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 10
+                spacing: 8
+                Text { text: qsTr("Language:"); color: Theme.surfaceText; font.pixelSize: 15 }
+                ComboBox {
+                    id: languageBox
+                    // Each language by its own name.
+                    model: GameController.languages
+                    textRole: "name"
+                    valueRole: "code"
+                    // Follows the language, which the saved setting may change
+                    // after the page is built.
+                    function show() { currentIndex = indexOfValue(GameController.language) }
+                    Component.onCompleted: show()
+                    onActivated: GameController.language = currentValue
+                    Connections {
+                        target: GameController
+                        function onLanguageChanged() { languageBox.show() }
+                    }
+                }
+            }
+            FinansButton {
+                Layout.fillWidth: true
+                text: qsTr("Rules")
+                tint: Theme.buttonNeutral
+                onClicked: rulesWindow.toggle()
+            }
+            FinansButton {
+                Layout.fillWidth: true
+                text: qsTr("Quit")
+                tint: Theme.buttonNeutral
+                onClicked: Qt.quit()
+            }
+        }
+            }
+        }
+    }
+}
