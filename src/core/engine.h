@@ -144,6 +144,7 @@ private:
     void buyGroup(Player &p, Money price);
     void checkGroup();
     void usePermit(Player &p, const QString &permit);
+    void returnPermits(Player &p);
     const Deed *vehicleDeed(const Player &p) const;
     bool canDoBusiness(const Player &p) const;
     bool inTurn(const Player &p) const;

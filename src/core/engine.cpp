@@ -283,6 +283,8 @@ void GameEngine::beginTurn(bool advance)
 {
     const int n = static_cast<int>(m_state.players.size());
     if (advance) {
+        // Rule h: a site permit used on the turn that ends goes back to the bank.
+        returnPermits(current());
         m_state.currentIndex = (m_state.currentIndex + 1) % n;
         ++m_state.turn;
     }
@@ -694,7 +696,7 @@ void GameEngine::resolveChoice(const Choice &c, const QString &option)
         const QString permit = d.value(QStringLiteral("permit")).toString();
         const Money price = d.value(QStringLiteral("price")).toInteger();
         if (option != QLatin1StringView("sell") || !buyer || buyer->bankrupt || !p->permits.contains(permit)
-            || purse(*buyer).cash < price) {
+            || p->permitsInUse.contains(permit) || purse(*buyer).cash < price) {
             emitEvent(QStringLiteral("permitRefused"),
                       {{QStringLiteral("player"), p->id}, {QStringLiteral("buyer"), d.value(QStringLiteral("buyer"))}, {QStringLiteral("permit"), permit}});
             return;
@@ -2390,10 +2392,21 @@ void GameEngine::checkGroup()
 
 void GameEngine::usePermit(Player &p, const QString &permit)
 {
-    // Rule h: a site permit is used once, then it goes back to the bank.
-    if (permit.isEmpty() || !p.permits.removeOne(permit))
+    // Rule h: a site permit is used once, on one turn: "tomter" and "aktier",
+    // so it buys any number that turn, and goes back to the bank when the
+    // turn ends (returnPermits).
+    if (permit.isEmpty() || !p.permits.contains(permit) || p.permitsInUse.contains(permit))
         return;
-    emitEvent(QStringLiteral("permitUsed"), {{QStringLiteral("player"), p.id}, {QStringLiteral("permit"), permit}});
+    p.permitsInUse.append(permit);
+}
+
+void GameEngine::returnPermits(Player &p)
+{
+    for (const QString &permit : std::as_const(p.permitsInUse)) {
+        if (p.permits.removeOne(permit))
+            emitEvent(QStringLiteral("permitUsed"), {{QStringLiteral("player"), p.id}, {QStringLiteral("permit"), permit}});
+    }
+    p.permitsInUse.clear();
 }
 
 const Deed *GameEngine::vehicleDeed(const Player &p) const
@@ -2461,7 +2474,8 @@ GameEngine::Result GameEngine::bidForPermit(const Command &cmd)
     const Player *seller = m_state.findPlayer(sellerId);
     if (!buyer || buyer->bankrupt || cartelMemberOnly(*buyer))
         return Result::fail(QStringLiteral("You cannot bid now"));
-    if (!seller || seller->bankrupt || !seller->permits.contains(permit) || samePurse(sellerId, buyer->id))
+    if (!seller || seller->bankrupt || !seller->permits.contains(permit) || seller->permitsInUse.contains(permit)
+        || samePurse(sellerId, buyer->id))
         return Result::fail(QStringLiteral("That permit is not for sale"));
     if (price <= 0 || price > purse(*buyer).cash)
         return Result::fail(QStringLiteral("Invalid bid"));
@@ -2531,8 +2545,8 @@ QList<Offer> GameEngine::computePurchases(const Player &p) const
     // "Köpstopp" (rule d), except for holders of the site permits it names.
     const bool stopped = head.value(QStringLiteral("type")).toString() == QLatin1StringView("buyStop") && !exempt(p, head);
     // Rule a: on the bank squares, and only before throwing; rule h: anywhere
-    // with a site permit (A: plots and places, B: shares), used up by the
-    // purchase, but also only before throwing: the permit lifts the place,
+    // with a site permit (A: plots and places, B: shares), any number of them
+    // on the turn it is used, but also only before throwing: the permit lifts the place,
     // not the time. A permit received on landing is first used next turn.
     // Rule i: on square 45 the player does business before going to prison.
     const bool beforeThrow = m_state.phase == Phase::AwaitRoll || p.prisonPending;

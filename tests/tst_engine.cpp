@@ -46,6 +46,13 @@ Command buy(PlayerId p, int square)
     return c;
 }
 
+Command buyStock(PlayerId p, const QString &stock)
+{
+    Command c = cmd(CommandType::BuyStock, p);
+    c.args.insert(QStringLiteral("stock"), stock);
+    return c;
+}
+
 bool hasOffer(const QList<Offer> &offers, const QString &kind, int square)
 {
     return std::any_of(offers.cbegin(), offers.cend(),
@@ -827,8 +834,36 @@ private slots:
         QVERIFY(hasOffer(e->state().purchases, QStringLiteral("plot"), 14));
         QVERIFY(!hasStock(e->state().purchases, QStringLiteral("jarnverket-10000")));
         QVERIFY(e->apply(buy(0, 14)).ok);
+        // "Tomter": more plots the same turn, before the throw.
+        QVERIFY(hasOffer(e->state().purchases, QStringLiteral("plot"), 15));
+        QVERIFY(e->apply(buy(0, 15)).ok);
+        QCOMPARE(e->state().ownerOf(15), PlayerId(0));
+        QCOMPARE(e->state().players[0].permits, QStringList{QStringLiteral("A")});
+        // Not for sale while in use.
+        Command bid = cmd(CommandType::BidForPermit, 1);
+        bid.args.insert(QStringLiteral("permit"), QStringLiteral("A"));
+        bid.args.insert(QStringLiteral("seller"), 0);
+        bid.args.insert(QStringLiteral("price"), 1000);
+        QVERIFY(!e->apply(bid).ok);
+    }
+
+    void sitePermitBGoesBackToTheBankWhenTheTurnEnds()
+    {
+        // Rule h: used once, on one turn: "aktier", so several shares.
+        auto e = makeEngine({{1, 2}});
+        e->start();
+        e->stateForTesting().players[0].permits = {QStringLiteral("B")};
+        e->stateForTesting().players[0].cash = 40000;
+        place(*e, 0, 8);
+        QVERIFY(e->apply(buyStock(0, QStringLiteral("jarnverket-10000"))).ok);
+        QVERIFY(e->apply(buyStock(0, QStringLiteral("sagverket-10000"))).ok);
+        QCOMPARE(e->state().players[0].permits, QStringList{QStringLiteral("B")});
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        while (e->state().phase == Phase::AwaitChoice)
+            QVERIFY(e->apply(choose(e->state().choices.first().player, e->state().choices.first().options.first())).ok);
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
         QVERIFY(e->state().players[0].permits.isEmpty());
-        QVERIFY(e->state().purchases.isEmpty());
+        QVERIFY(e->state().players[0].permitsInUse.isEmpty());
     }
 
     void sitePermitsBuyOnlyBeforeTheThrow()

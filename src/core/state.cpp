@@ -39,6 +39,7 @@ QJsonObject Player::toJson() const
         {QStringLiteral("stocks"), toArray(stocks)},
         {QStringLiteral("bonds"), toArray(bonds)},
         {QStringLiteral("permits"), toArray(permits)},
+        {QStringLiteral("permitsInUse"), toArray(permitsInUse)},
         {QStringLiteral("cards"), toArray(cards)},
         {QStringLiteral("vehicle"), vehicle},
         {QStringLiteral("ticketPrice"), ticketPrice},
@@ -66,6 +67,7 @@ Player Player::fromJson(const QJsonObject &o)
     p.stocks = toStringList(o.value(QStringLiteral("stocks")));
     p.bonds = toStringList(o.value(QStringLiteral("bonds")));
     p.permits = toStringList(o.value(QStringLiteral("permits")));
+    p.permitsInUse = toStringList(o.value(QStringLiteral("permitsInUse")));
     p.cards = toStringList(o.value(QStringLiteral("cards")));
     p.vehicle = o.value(QStringLiteral("vehicle")).toString();
     p.ticketPrice = o.value(QStringLiteral("ticketPrice")).toInteger();

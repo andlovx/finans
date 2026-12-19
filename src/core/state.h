@@ -31,6 +31,9 @@ struct Player {
     QStringList stocks;  // StockType ids, one entry per certificate
     QStringList bonds;   // BondType ids
     QStringList permits; // "A", "B"
+    // Permits used this turn (rule h): they buy any number of plots or shares
+    // this turn, then go back to the bank when it ends.
+    QStringList permitsInUse;
     QStringList cards;   // cards kept in hand (the Börstips "Fängelsefri")
 
     // Rule f: a ticket for a vehicle (the traffic place's deed id) and what
