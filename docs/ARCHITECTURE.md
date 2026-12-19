@@ -91,6 +91,22 @@ where the player takes a Börstips card.
   animated. Snapshots only place a marker directly when it is idle, for example after
   joining a game in progress.
 
+## Saved games
+
+- `GameEngine::saveJson()` holds everything the engine needs to go on: the rules, the
+  `GameState`, the order of both decks (and the cards held) and the sealed bids.
+  `GameEngine::restore()` builds the engine of a saved game from it, with dice of its own.
+  A save of other cards (another version of the game) is refused.
+- `GameServer::saveGame()` adds the seats, with the computer players' levels.
+  `GameServer::loadGame()` sets the table of a saved game: the computer players are
+  seated, and each other player takes their seat again by joining under the same name.
+  When the host starts, the game goes on where it was saved, and a seat still empty is
+  played by the computer, as when a player leaves.
+- `GameController` writes the save file (`saves/` in the app's data folder) with a
+  summary for the list: the name, when, the turn, and the players, marking those who
+  were at this computer. Played on at this computer, all the people play here; hosted on
+  the LAN, those who were here sit here again and the others join over the network.
+
 ## Extending the rules
 
 1. Add the data to `resources/data/*.json` (a new square type also needs an entry in `core/types.*`).

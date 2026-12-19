@@ -47,6 +47,12 @@ public:
     const Card *find(const QString &id) const;
     void moveToTop(const QString &id); // for tests
 
+    // A saved game keeps the order of the deck and the cards held:
+    // {"cards": [id...], "held": [id...]}. restore() takes them back, and
+    // fails, leaving the deck as it was, unless they are this deck's cards.
+    QJsonObject saveJson() const;
+    bool restore(const QJsonObject &o);
+
 private:
     DeckType m_type = DeckType::Finanstidningen;
     QList<Card> m_cards;

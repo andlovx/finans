@@ -46,6 +46,13 @@ class GameController : public QObject
     Q_PROPERTY(bool stepping READ stepping NOTIFY steppingChanged)
     Q_PROPERTY(QString nextStep READ nextStep NOTIFY nextStepChanged)
     Q_PROPERTY(QVariantList lobbySeats READ lobbySeats NOTIFY lobbyChanged)
+    // The lobby of a saved game: its players take their seats by name.
+    Q_PROPERTY(bool lobbyResumed READ lobbyResumed NOTIFY lobbyChanged)
+    // The game hosted here can be saved (not once it is over).
+    Q_PROPERTY(bool canSave READ canSave NOTIFY stateChanged)
+    // The saved games, newest first: {file, name, saved, turn, lan,
+    // players: [{name, marker, ai, level, local}]}.
+    Q_PROPERTY(QVariantList savedGames READ savedGames NOTIFY savedGamesChanged)
     Q_PROPERTY(QVariantList discoveredServers READ discoveredServers NOTIFY discoveredServersChanged)
 
     Q_PROPERTY(QVariantList players READ players NOTIFY stateChanged)
@@ -121,6 +128,9 @@ public:
     int serverPort() const { return m_server ? m_server->port() : 0; }
     bool inGame() const { return m_inGame; }
     QVariantList lobbySeats() const { return m_lobbySeats; }
+    bool lobbyResumed() const { return m_lobbyResumed; }
+    bool canSave() const;
+    QVariantList savedGames() const { return m_savedGames; }
     QVariantList discoveredServers() const { return m_discovered; }
 
     QVariantList players() const { return m_players; }
@@ -180,6 +190,22 @@ public:
     Q_INVOKABLE void startGame();
     Q_INVOKABLE void leaveGame();
     Q_INVOKABLE void refreshServers();
+
+    // Saved games, in the app's data folder ("saves"). Only the game hosted
+    // here (a local or LAN game) can be saved; saveGame() returns an error
+    // message, or nothing.
+    Q_INVOKABLE QString saveGame(const QString &name);
+    Q_INVOKABLE QString defaultSaveName() const;
+    Q_INVOKABLE void refreshSavedGames();
+    Q_INVOKABLE void deleteSavedGame(const QString &file);
+    // Plays a saved game on: on this computer, every player who is not a
+    // computer at this computer; hosted on the network, the players who
+    // were at this computer here, the others joining by name. False, with
+    // the reason in status, if the game cannot be loaded.
+    Q_INVOKABLE bool loadSavedGame(const QString &file, bool lan, int port);
+    // In the lobby of a saved game hosted here: a seat still empty is
+    // played at this computer.
+    Q_INVOKABLE void takeSeat(const QString &name);
 
     // Turn actions (routed to the connection that controls the current player)
     Q_INVOKABLE void rollDice();
@@ -263,6 +289,7 @@ signals:
     void nextStepChanged();
     void chatChanged();
     void languageChanged();
+    void savedGamesChanged();
 
     // Fine-grained events for animation
     void playerMoved(int playerId, const QVariantList &path, const QString &reason);
@@ -286,6 +313,8 @@ private:
         QString level; // computer players
     };
 
+    bool openServer(bool lan, int port);
+    QString savesFolder() const;
     net::GameClient *primary() const;
     net::GameClient *clientFor(finans::PlayerId id) const;
     net::GameClient *chatClient() const;
@@ -360,6 +389,8 @@ private:
     QString m_status;
     bool m_inGame = false;
     QVariantList m_lobbySeats;
+    bool m_lobbyResumed = false;
+    QVariantList m_savedGames;
     finans::GameState m_state;
     QVariantList m_players;
     QStringList m_log;

@@ -113,4 +113,38 @@ const Card *Deck::find(const QString &id) const
     return nullptr;
 }
 
+QJsonObject Deck::saveJson() const
+{
+    QJsonArray cards;
+    for (const Card &c : m_cards)
+        cards.append(c.id);
+    QJsonArray held;
+    for (const Card &c : m_held)
+        held.append(c.id);
+    return {{QStringLiteral("cards"), cards}, {QStringLiteral("held"), held}};
+}
+
+bool Deck::restore(const QJsonObject &o)
+{
+    QList<Card> all = m_cards + m_held;
+    const auto take = [&all](const QJsonArray &ids, QList<Card> &into) {
+        for (const QJsonValue &v : ids) {
+            const auto it = std::find_if(all.begin(), all.end(), [&](const Card &c) { return c.id == v.toString(); });
+            if (it == all.end())
+                return false;
+            into.append(*it);
+            all.erase(it);
+        }
+        return true;
+    };
+    QList<Card> cards;
+    QList<Card> held;
+    if (!take(o.value(QStringLiteral("cards")).toArray(), cards) || !take(o.value(QStringLiteral("held")).toArray(), held)
+        || !all.isEmpty())
+        return false;
+    m_cards = cards;
+    m_held = held;
+    return true;
+}
+
 } // namespace finans

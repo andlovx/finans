@@ -10,11 +10,17 @@
 
 #include <QColor>
 #include <QCoreApplication>
+#include <QDateTime>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QFont>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QLocale>
+#include <QSaveFile>
 #include <QSettings>
+#include <QStandardPaths>
 #include <QSysInfo>
 #include <QTextBlock>
 #include <QTextCursor>
@@ -200,6 +206,21 @@ void GameController::connectClient(net::GameClient *client, bool isPrimary)
 void GameController::startLocalGame(const QVariantList &seats, bool lan, int port)
 {
     leaveGame();
+    if (!openServer(lan, port))
+        return;
+    for (const QVariant &v : seats) {
+        const QVariantMap m = v.toMap();
+        Pending p{m.value(QStringLiteral("name")).toString(), m.value(QStringLiteral("marker")).toString(),
+                  m.value(QStringLiteral("ai")).toBool(), m.value(QStringLiteral("level")).toString()};
+        (p.ai ? m_pendingAi : m_pendingLocal).append(p);
+    }
+    m_autoStart = !lan;
+    connectNextLocal();
+}
+
+// The server for a game hosted here: on this computer only, or on the LAN.
+bool GameController::openServer(bool lan, int port)
+{
     m_lan = lan;
     m_server = std::make_unique<server::GameServer>();
     connect(m_server.get(), &server::GameServer::logMessage, this, [](const QString &m) { qInfo("server: %s", qPrintable(m)); });
@@ -212,7 +233,8 @@ void GameController::startLocalGame(const QVariantList &seats, bool lan, int por
     if (!m_server->listen(address, lan ? static_cast<quint16>(port) : 0, &error)) {
         setStatus(tr("Could not start server: %1").arg(error));
         m_server.reset();
-        return;
+        m_lan = false;
+        return false;
     }
     if (lan)
         m_server->enableDiscovery(protocol::DiscoveryPort);
@@ -222,17 +244,9 @@ void GameController::startLocalGame(const QVariantList &seats, bool lan, int por
         m_nextStep = describeCommand(cmd);
         emit nextStepChanged();
     });
-
-    for (const QVariant &v : seats) {
-        const QVariantMap m = v.toMap();
-        Pending p{m.value(QStringLiteral("name")).toString(), m.value(QStringLiteral("marker")).toString(),
-                  m.value(QStringLiteral("ai")).toBool(), m.value(QStringLiteral("level")).toString()};
-        (p.ai ? m_pendingAi : m_pendingLocal).append(p);
-    }
-    m_autoStart = !lan;
     setStatus(tr("Starting local server..."));
     emit connectionChanged();
-    connectNextLocal();
+    return true;
 }
 
 // Local players connect one after another so that the first one becomes host.
@@ -325,6 +339,7 @@ void GameController::leaveGame()
     m_state = {};
     m_players.clear();
     m_lobbySeats.clear();
+    m_lobbyResumed = false;
     m_log.clear();
     m_chat.clear();
     m_chatIds.clear();
@@ -335,6 +350,155 @@ void GameController::leaveGame()
     emit stateChanged();
     emit logChanged();
     emit connectionChanged();
+}
+
+// ---------------------------------------------------------------- saved games
+
+namespace {
+constexpr int SaveFileVersion = 1;
+const QString SaveFormat = QStringLiteral("finans-save");
+}
+
+QString GameController::savesFolder() const
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/saves");
+}
+
+bool GameController::canSave() const
+{
+    return m_server && m_server->gameStarted() && m_state.phase != Phase::GameOver;
+}
+
+QString GameController::defaultSaveName() const
+{
+    QStringList names;
+    for (const Player &p : m_state.players)
+        names.append(p.name);
+    return names.join(QStringLiteral(", "));
+}
+
+QString GameController::saveGame(const QString &name)
+{
+    if (!canSave())
+        return tr("There is no game to save.");
+    const QJsonObject game = m_server->saveGame();
+    // Which players were at this computer, so that they sit here again.
+    QSet<int> here;
+    for (const auto &c : m_clients)
+        here.insert(c->clientId());
+    QJsonArray players;
+    const QJsonArray seats = game.value(QStringLiteral("seats")).toArray();
+    for (int i = 0; i < seats.size(); ++i) {
+        QJsonObject seat = seats.at(i).toObject();
+        const int client = m_lobbySeats.value(i).toMap().value(QStringLiteral("clientId"), -1).toInt();
+        seat.insert(QStringLiteral("local"), !seat.value(QStringLiteral("ai")).toBool() && here.contains(client));
+        players.append(seat);
+    }
+    const QDateTime now = QDateTime::currentDateTime();
+    const QJsonObject save{
+        {QStringLiteral("format"), SaveFormat},
+        {QStringLiteral("version"), SaveFileVersion},
+        {QStringLiteral("name"), name.trimmed().isEmpty() ? defaultSaveName() : name.trimmed()},
+        {QStringLiteral("saved"), now.toString(Qt::ISODate)},
+        {QStringLiteral("turn"), m_state.turn},
+        {QStringLiteral("lan"), m_lan},
+        {QStringLiteral("players"), players},
+        {QStringLiteral("game"), game},
+    };
+    if (!QDir().mkpath(savesFolder()))
+        return tr("Could not create the folder %1.").arg(QDir::toNativeSeparators(savesFolder()));
+    QString path = savesFolder() + now.toString(QStringLiteral("/yyyyMMdd-HHmmss")) + QStringLiteral(".json");
+    for (int n = 2; QFile::exists(path); ++n)
+        path = savesFolder() + now.toString(QStringLiteral("/yyyyMMdd-HHmmss")) + QStringLiteral("-%1.json").arg(n);
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly) || file.write(QJsonDocument(save).toJson()) < 0 || !file.commit())
+        return tr("Could not save the game: %1").arg(file.errorString());
+    refreshSavedGames();
+    return {};
+}
+
+void GameController::refreshSavedGames()
+{
+    struct Entry {
+        QDateTime saved;
+        QVariantMap map;
+    };
+    QList<Entry> entries;
+    const QDir dir(savesFolder());
+    for (const QFileInfo &info : dir.entryInfoList({QStringLiteral("*.json")}, QDir::Files)) {
+        QFile f(info.absoluteFilePath());
+        if (!f.open(QIODevice::ReadOnly))
+            continue;
+        const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
+        if (o.value(QStringLiteral("format")).toString() != SaveFormat)
+            continue;
+        const QDateTime saved = QDateTime::fromString(o.value(QStringLiteral("saved")).toString(), Qt::ISODate);
+        QVariantMap m{
+            {QStringLiteral("file"), info.absoluteFilePath()},
+            {QStringLiteral("name"), o.value(QStringLiteral("name")).toString()},
+            {QStringLiteral("saved"), QLocale().toString(saved, QLocale::ShortFormat)},
+            {QStringLiteral("turn"), o.value(QStringLiteral("turn")).toInt() + 1},
+            {QStringLiteral("lan"), o.value(QStringLiteral("lan")).toBool()},
+            {QStringLiteral("players"), o.value(QStringLiteral("players")).toArray().toVariantList()},
+        };
+        entries.append({saved, m});
+    }
+    std::sort(entries.begin(), entries.end(), [](const Entry &a, const Entry &b) { return a.saved > b.saved; });
+    m_savedGames.clear();
+    for (const Entry &e : std::as_const(entries))
+        m_savedGames.append(e.map);
+    emit savedGamesChanged();
+}
+
+void GameController::deleteSavedGame(const QString &file)
+{
+    // Only a save in the saves folder.
+    if (QFileInfo(file).absolutePath() == QDir(savesFolder()).absolutePath())
+        QFile::remove(file);
+    refreshSavedGames();
+}
+
+bool GameController::loadSavedGame(const QString &file, bool lan, int port)
+{
+    leaveGame();
+    QFile f(file);
+    if (!f.open(QIODevice::ReadOnly)) {
+        setStatus(tr("Could not open the saved game: %1").arg(f.errorString()));
+        return false;
+    }
+    const QJsonObject save = QJsonDocument::fromJson(f.readAll()).object();
+    if (save.value(QStringLiteral("format")).toString() != SaveFormat
+        || save.value(QStringLiteral("version")).toInt() != SaveFileVersion) {
+        setStatus(tr("This is not a saved game of this version of Finans."));
+        return false;
+    }
+    if (!openServer(lan, port))
+        return false;
+    QString error;
+    if (!m_server->loadGame(save.value(QStringLiteral("game")).toObject(), &error)) {
+        m_server.reset();
+        m_lan = false;
+        setStatus(tr("Could not load the saved game: %1").arg(error));
+        emit connectionChanged();
+        return false;
+    }
+    for (const QJsonValue &v : save.value(QStringLiteral("players")).toArray()) {
+        const QJsonObject p = v.toObject();
+        if (!p.value(QStringLiteral("ai")).toBool() && (!lan || p.value(QStringLiteral("local")).toBool()))
+            m_pendingLocal.append({p.value(QStringLiteral("name")).toString(), p.value(QStringLiteral("marker")).toString(), false, {}});
+    }
+    m_autoStart = !lan;
+    connectNextLocal();
+    return true;
+}
+
+void GameController::takeSeat(const QString &name)
+{
+    if (!m_server || !m_lobbyResumed)
+        return;
+    m_pendingLocal.append({name, {}, false, {}});
+    if (m_pendingLocal.size() == 1)
+        connectNextLocal();
 }
 
 void GameController::refreshServers()
@@ -469,6 +633,7 @@ bool GameController::localTurn() const
 void GameController::onLobby(const QJsonObject &lobby)
 {
     m_lobbySeats = lobby.value(QStringLiteral("seats")).toArray().toVariantList();
+    m_lobbyResumed = lobby.value(QStringLiteral("resumed")).toBool();
     emit lobbyChanged();
     // The players' levels come from the seats.
     if (m_state.phase != Phase::Lobby)

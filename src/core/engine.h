@@ -45,6 +45,13 @@ public:
 
     void setDiceProvider(DiceProvider provider) { m_diceProvider = std::move(provider); }
 
+    // A saved game: the rules, the state, the order of both decks and the
+    // sealed bids. restore() makes the engine of a saved game, with dice
+    // of its own from `seed`; nullptr (and `error`) if it cannot.
+    static constexpr int SaveVersion = 1;
+    QJsonObject saveJson() const;
+    static std::unique_ptr<GameEngine> restore(const QJsonObject &save, quint32 seed, QString *error = nullptr);
+
     PlayerId addPlayer(const QString &name, const QString &marker, bool ai);
     Result start();
     Result apply(const Command &cmd);

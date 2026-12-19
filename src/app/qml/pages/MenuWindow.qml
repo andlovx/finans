@@ -143,6 +143,11 @@ FinansWindow {
             }
             FinansButton {
                 Layout.fillWidth: true
+                text: qsTr("Saved games")
+                onClicked: stack.push(Qt.resolvedUrl("SavedGamesPage.qml"))
+            }
+            FinansButton {
+                Layout.fillWidth: true
                 text: qsTr("Host LAN game")
                 tint: Theme.dividendBlue
                 onClicked: stack.push(Qt.resolvedUrl("NewGamePage.qml"), { lan: true })

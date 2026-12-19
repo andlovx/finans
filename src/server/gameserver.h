@@ -52,6 +52,17 @@ public:
     quint16 port() const { return m_tcp.serverPort(); }
     bool enableDiscovery(quint16 port);
 
+    // A saved game: the engine's save and the seats, with the computer
+    // players' levels. Empty while no game is going on.
+    QJsonObject saveGame() const;
+    // Sets the table of a saved game, before anyone has joined. Its players
+    // take their seats again by joining under their own names (the marker
+    // is the one they had); the computer players are seated already. When
+    // the host starts it, the game goes on where it was saved; a seat
+    // still empty then is played by the computer.
+    bool loadGame(const QJsonObject &save, QString *error = nullptr);
+    bool resuming() const { return m_resume != nullptr; }
+
     bool gameStarted() const { return m_engine != nullptr; }
     const GameEngine *engine() const { return m_engine.get(); }
     QJsonObject info() const;
@@ -83,6 +94,7 @@ private:
 
     void handleHello(ClientInfo &c, const QJsonObject &msg);
     void handleJoin(ClientInfo &c, const QJsonObject &msg, bool ai);
+    void takeSavedSeat(ClientInfo &c, const QString &name, bool ai);
     void handleStart(ClientInfo &c);
     void handleCommand(ClientInfo &c, const QJsonObject &msg);
     void handleChat(ClientInfo &c, const QJsonObject &msg);
@@ -107,6 +119,7 @@ private:
     bool m_aiStepping = false;
     int m_aiStepMs = 250;
     std::unique_ptr<GameEngine> m_engine;
+    std::unique_ptr<GameEngine> m_resume; // a saved game, until it is started
     std::unique_ptr<ai::AiDirector> m_ai;
     std::unique_ptr<net::DiscoveryResponder> m_discovery;
     QFile m_logFile;

@@ -14,11 +14,11 @@ with JSON: `{name, port, players, maxPlayers, started, version}`.
 |-----------|------|---------|
 | C→S | `hello` | `{version, name}`. Must come first |
 | S→C | `welcome` | `{clientId, host, serverName}`. The first client becomes host |
-| C→S | `join` | `{name, marker}`. Takes a seat for a human player |
+| C→S | `join` | `{name, marker}`. Takes a seat for a human player. At the table of a saved game it takes back the empty seat of the player with that name (any case); `marker` is not used |
 | S→C | `joined` | `{seat}`. Reply to `join` only |
-| C→S | `addAi` | `{name, marker, level}`. Host only. `level` is `easy`, `normal` (the default), `hard` or `expert` (the last two when the server has their networks); an unknown level is refused |
-| C→S | `start` | `{}`. Host only |
-| S→C | `lobby` | `{seats:[{name, marker, ai, clientId, level}], started, serverName, maxPlayers}`. `level` only for computer players |
+| C→S | `addAi` | `{name, marker, level}`. Host only; not at the table of a saved game. `level` is `easy`, `normal` (the default), `hard` or `expert` (the last two when the server has their networks); an unknown level is refused |
+| C→S | `start` | `{}`. Host only. A saved game goes on where it was saved; a seat still empty is played by the computer |
+| S→C | `lobby` | `{seats:[{name, marker, ai, clientId, level}], started, resumed, serverName, maxPlayers}`. `level` only for computer players. `resumed`: the table of a saved game, its seats fixed; `clientId` is -1 for a seat not yet taken |
 | S→C | `seats` | `{players:[playerId…]}`. Sent at game start: the players this connection controls |
 | S→C | `error` | `{message}` |
 | C→S | `chat` | `{text, to}`. `to` is a list of player ids; leave it out or empty to send to everyone. At most 500 characters; an empty text is dropped and an unknown player refused with an error |

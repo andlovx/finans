@@ -8,6 +8,7 @@
 #include "ai/strategies/neuralai.h"
 #include "core/engine.h"
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QSignalSpy>
 
@@ -1295,6 +1296,43 @@ private slots:
         };
         QVERIFY(order(*view, DeckType::Borstips) != order(*e, DeckType::Borstips)
                 || order(*view, DeckType::Finanstidningen) != order(*e, DeckType::Finanstidningen));
+    }
+
+    void savedGameIsRestoredExactly()
+    {
+        Rules rules;
+        rules.maxPlayers = 5;
+        auto e = GameEngine::createDefault(rules, 8);
+        for (const char *name : {"Anna", "Bertil", "Cecilia"})
+            e->addPlayer(QString::fromLatin1(name), QStringLiteral("car_blue"), true);
+        e->start();
+        ai::BasicAi bot;
+        for (int i = 0; i < 300 && e->state().phase != Phase::GameOver; ++i)
+            QVERIFY(e->apply(*bot.decide(e->state(), e->board(), e->state().actor())).ok);
+        QVERIFY(e->state().phase != Phase::GameOver);
+
+        // Through text, as on disk.
+        const QJsonObject save = QJsonDocument::fromJson(QJsonDocument(e->saveJson()).toJson()).object();
+        QString error;
+        auto loaded = GameEngine::restore(save, 77, &error);
+        QVERIFY2(loaded, qPrintable(error));
+        QCOMPARE(loaded->saveJson(), e->saveJson());
+        QCOMPARE(loaded->rules().maxPlayers, 5);
+
+        // It plays on exactly like the original, given the same dice.
+        auto twin = e->clone(77);
+        for (int i = 0; i < 300 && loaded->state().phase != Phase::GameOver; ++i) {
+            const auto c = bot.decide(loaded->state(), loaded->board(), loaded->state().actor());
+            QVERIFY(loaded->apply(*c).ok);
+            QVERIFY(twin->apply(*c).ok);
+        }
+        QCOMPARE(loaded->saveJson(), twin->saveJson());
+
+        // A save from another version of the cards, or none at all, is refused.
+        QJsonObject wrong = save;
+        wrong.insert(QStringLiteral("borstips"), QJsonObject{{QStringLiteral("cards"), QJsonArray{QStringLiteral("x")}}});
+        QVERIFY(!GameEngine::restore(wrong, 1, &error));
+        QVERIFY(!GameEngine::restore(QJsonObject{}, 1, &error));
     }
 
     // Throughout whole games, every command listed as legal is accepted, the

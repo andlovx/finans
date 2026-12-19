@@ -210,6 +210,48 @@ std::unique_ptr<GameEngine> GameEngine::createDefault(const Rules &rules, quint3
                                         std::move(sec), rules, seed);
 }
 
+QJsonObject GameEngine::saveJson() const
+{
+    QJsonObject bids;
+    for (auto it = m_bids.cbegin(); it != m_bids.cend(); ++it)
+        bids.insert(QString::number(it.key()), it.value());
+    return {
+        {QStringLiteral("version"), SaveVersion},
+        {QStringLiteral("rules"), m_rules.toJson()},
+        {QStringLiteral("state"), m_state.toJson()},
+        {QStringLiteral("finanstidningen"), m_finanstidningen.saveJson()},
+        {QStringLiteral("borstips"), m_borstips.saveJson()},
+        {QStringLiteral("bids"), bids},
+        {QStringLiteral("noFinanstidningen"), m_noFinanstidningen},
+    };
+}
+
+std::unique_ptr<GameEngine> GameEngine::restore(const QJsonObject &save, quint32 seed, QString *error)
+{
+    const auto fail = [error](const QString &e) {
+        if (error)
+            *error = e;
+        return nullptr;
+    };
+    if (save.value(QStringLiteral("version")).toInt() != SaveVersion)
+        return fail(QStringLiteral("Unknown save version"));
+    auto e = createDefault(Rules::fromJson(save.value(QStringLiteral("rules")).toObject()), seed, error);
+    if (!e)
+        return nullptr;
+    e->m_state = GameState::fromJson(save.value(QStringLiteral("state")).toObject());
+    if (e->m_state.players.empty() || e->m_state.phase == Phase::Lobby)
+        return fail(QStringLiteral("The save holds no game"));
+    if (!e->m_finanstidningen.restore(save.value(QStringLiteral("finanstidningen")).toObject())
+        || !e->m_borstips.restore(save.value(QStringLiteral("borstips")).toObject()))
+        return fail(QStringLiteral("The save's cards do not match this version of the game"));
+    const QJsonObject bids = save.value(QStringLiteral("bids")).toObject();
+    for (auto it = bids.constBegin(); it != bids.constEnd(); ++it)
+        e->m_bids.insert(it.key().toInt(), it.value().toInteger());
+    e->m_noFinanstidningen = save.value(QStringLiteral("noFinanstidningen")).toBool();
+    e->refreshOffers();
+    return e;
+}
+
 PlayerId GameEngine::addPlayer(const QString &name, const QString &marker, bool ai)
 {
     if (m_state.phase != Phase::Lobby || static_cast<int>(m_state.players.size()) >= m_rules.maxPlayers)

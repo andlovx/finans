@@ -15,6 +15,7 @@ qt_add_qml_module(finans
         qml/pages/NewGamePage.qml
         qml/pages/JoinGamePage.qml
         qml/pages/LobbyPage.qml
+        qml/pages/SavedGamesPage.qml
         qml/pages/GameScreen.qml
         qml/board/BoardView.qml
         qml/board/BoardSquare.qml
@@ -72,6 +73,7 @@ qt_add_qml_module(finans
         qml/popups/CardPopup.qml
         qml/popups/BondDrawPopup.qml
         qml/popups/GratuityPopup.qml
+        qml/popups/SaveGameDialog.qml
         qml/popups/ChoicePopup.qml
         qml/popups/AuctionPopup.qml
         qml/popups/PermitBidDialog.qml

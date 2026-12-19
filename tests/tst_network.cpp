@@ -131,6 +131,85 @@ private slots:
         QCOMPARE(c.count(), 1);
     }
 
+    void savedGameTakesItsPlayersBack()
+    {
+        // Anna and Bertil play with a hard computer player, then save.
+        QJsonObject save;
+        {
+            server::GameServer srv;
+            srv.setAiThinkDelay(0, 0);
+            QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+            net::GameClient a;
+            QSignalSpy welcome(&a, &net::GameClient::welcomed);
+            a.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("a"));
+            QVERIFY(welcome.wait());
+            QSignalSpy joined(&a, &net::GameClient::joined);
+            a.join(QStringLiteral("Anna"), QStringLiteral("car_blue"));
+            a.join(QStringLiteral("Bertil"), QStringLiteral("train_red"));
+            a.addAi(QStringLiteral("Datorn"), QStringLiteral("boat_teal"), QStringLiteral("hard"));
+            QTRY_COMPARE(joined.count(), 2);
+            QVERIFY(srv.saveGame().isEmpty()); // nothing to save before the game
+            QSignalSpy state(&a, &net::GameClient::stateReceived);
+            a.startGame();
+            QVERIFY(state.wait());
+            save = srv.saveGame();
+        }
+        QVERIFY(!save.isEmpty());
+
+        server::GameServer srv;
+        srv.setAiThinkDelay(100000, 0); // the computer waits: the state stays as saved
+        QString error;
+        QVERIFY2(srv.loadGame(QJsonDocument::fromJson(QJsonDocument(save).toJson()).object(), &error), qPrintable(error));
+        QVERIFY(srv.resuming());
+        QVERIFY(!srv.gameStarted());
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+
+        net::GameClient host;
+        net::GameClient bertil;
+        QSignalSpy welcome(&host, &net::GameClient::welcomed);
+        QSignalSpy lobby(&host, &net::GameClient::lobbyReceived);
+        host.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("host"));
+        QVERIFY(welcome.wait());
+        QTRY_VERIFY(!lobby.isEmpty());
+        QVERIFY(lobby.last().constFirst().toJsonObject().value(QStringLiteral("resumed")).toBool());
+        QCOMPARE(lobby.last().constFirst().toJsonObject().value(QStringLiteral("seats")).toArray().size(), 3);
+
+        // Only the saved game's players, by name; no new ones, no computers.
+        QSignalSpy hostError(&host, &net::GameClient::errorOccurred);
+        host.join(QStringLiteral("Cecilia"), QStringLiteral("plane_white"));
+        QVERIFY(hostError.wait());
+        QVERIFY(hostError.last().constFirst().toString().contains(QStringLiteral("Anna, Bertil")));
+        host.addAi(QStringLiteral("More"), QStringLiteral("plane_white"));
+        QVERIFY(hostError.wait());
+
+        QSignalSpy hostJoined(&host, &net::GameClient::joined);
+        host.join(QStringLiteral("anna"), QString());
+        QVERIFY(hostJoined.wait());
+        QCOMPARE(hostJoined.last().constFirst().toInt(), 0);
+        QSignalSpy bWelcome(&bertil, &net::GameClient::welcomed);
+        bertil.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("b"));
+        QVERIFY(bWelcome.wait());
+        QSignalSpy bJoined(&bertil, &net::GameClient::joined);
+        bertil.join(QStringLiteral("Bertil"), QString());
+        QVERIFY(bJoined.wait());
+        QCOMPARE(bJoined.last().constFirst().toInt(), 1);
+
+        QSignalSpy state(&host, &net::GameClient::stateReceived);
+        QSignalSpy seatsB(&bertil, &net::GameClient::seatsReceived);
+        host.startGame();
+        QVERIFY(state.wait());
+        QVERIFY(seatsB.count() || seatsB.wait());
+        QCOMPARE(host.players(), QList<PlayerId>{0});
+        QCOMPARE(bertil.players(), QList<PlayerId>{1});
+        QVERIFY(srv.gameStarted());
+        QVERIFY(!srv.resuming());
+        // Where it was saved.
+        QCOMPARE(srv.engine()->saveJson().value(QStringLiteral("state")),
+                 save.value(QStringLiteral("engine")).toObject().value(QStringLiteral("state")));
+        QCOMPARE(srv.saveGame().value(QStringLiteral("seats")).toArray().at(2).toObject().value(QStringLiteral("level")).toString(),
+                 QStringLiteral("hard"));
+    }
+
     void computerLevelsReachTheLobby()
     {
         server::GameServer srv;

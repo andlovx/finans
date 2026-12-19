@@ -27,6 +27,16 @@ Item {
                 text: qsTr("Others can join on port %1.").arg(GameController.serverPort)
                 color: Theme.surfaceText
             }
+            // A saved game: its players sit down again under their own names.
+            Text {
+                visible: GameController.lobbyResumed
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                color: Theme.surfaceText
+                text: GameController.isHost
+                      ? qsTr("A saved game. The other players join under the names they had. A seat still empty when the game starts is played by the computer.")
+                      : qsTr("A saved game. Join under the name you had in it.")
+            }
             Text { text: GameController.status; color: Qt.lighter(Theme.accent, 1.3); wrapMode: Text.WordWrap; Layout.fillWidth: true }
 
             ListView {
@@ -37,13 +47,23 @@ Item {
                 model: GameController.lobbySeats
                 delegate: RowLayout {
                     required property var modelData
+                    // A saved game's seat whose player has not joined yet.
+                    readonly property bool empty: GameController.lobbyResumed && !modelData.ai && modelData.clientId < 0
+                    width: ListView.view.width
                     spacing: 10
                     Image { source: GameController.markerSource(modelData.marker); sourceSize: Qt.size(55, 31) }
                     Text { text: modelData.name; font.pixelSize: 18; color: Theme.surfaceText }
                     Text {
-                        text: !modelData.ai ? "" : modelData.level ? qsTr("(computer, %1)").arg(GameController.aiLevelName(modelData.level).toLowerCase())
+                        text: parent.empty ? qsTr("(waiting)")
+                            : !modelData.ai ? "" : modelData.level ? qsTr("(computer, %1)").arg(GameController.aiLevelName(modelData.level).toLowerCase())
                                                                    : qsTr("(computer)")
                         color: Theme.surfaceTextDim
+                    }
+                    Item { Layout.fillWidth: true }
+                    FinansButton {
+                        visible: parent.empty && GameController.isHost
+                        text: qsTr("Play here")
+                        onClicked: GameController.takeSeat(modelData.name)
                     }
                 }
             }

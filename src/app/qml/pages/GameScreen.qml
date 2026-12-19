@@ -324,6 +324,13 @@ Page {
                         onTriggered: screen.ApplicationWindow.window.toggleRules()
                     }
                     MenuSeparator {}
+                    // Only the game hosted here, and not once it is over.
+                    KeyMenuItem {
+                        text: qsTr("Save game…")
+                        key: "Ctrl+S"
+                        enabled: GameController.canSave
+                        onTriggered: saveDialog.ask()
+                    }
                     KeyMenuItem {
                         text: qsTr("Leave game…")
                         onTriggered: leaveDialog.open()
@@ -546,6 +553,13 @@ Page {
                 gratuityPopup.hurry()
             }
         }
+    }
+
+    SaveGameDialog { id: saveDialog }
+    Shortcut {
+        sequence: "Ctrl+S"
+        enabled: GameController.canSave
+        onActivated: saveDialog.ask()
     }
 
     ConfirmDialog {
