@@ -9,6 +9,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QRandomGenerator>
+#include <QSaveFile>
 #include <QSysInfo>
 
 namespace finans::server {
@@ -116,6 +117,67 @@ bool GameServer::loadGame(const QJsonObject &save, QString *error)
     m_resume = std::move(engine);
     emit logMessage(QStringLiteral("Saved game loaded with %1 players").arg(m_seats.size()));
     return true;
+}
+
+namespace {
+const QString SaveFormat = QStringLiteral("finans-save");
+}
+
+bool GameServer::isSaveFile(const QJsonObject &doc)
+{
+    return doc.value(QStringLiteral("format")).toString() == SaveFormat
+        && doc.value(QStringLiteral("version")).toInt() == SaveFileVersion;
+}
+
+QJsonObject GameServer::saveFile(const QString &name) const
+{
+    const QJsonObject game = saveGame();
+    if (game.isEmpty())
+        return {};
+    QStringList names;
+    for (const Seat &s : m_seats)
+        names.append(s.name);
+    return {
+        {QStringLiteral("format"), SaveFormat},
+        {QStringLiteral("version"), SaveFileVersion},
+        {QStringLiteral("name"), name.trimmed().isEmpty() ? names.join(QStringLiteral(", ")) : name.trimmed()},
+        {QStringLiteral("saved"), QDateTime::currentDateTime().toString(Qt::ISODate)},
+        {QStringLiteral("turn"), m_engine->state().turn},
+        {QStringLiteral("players"), game.value(QStringLiteral("seats"))},
+        {QStringLiteral("game"), game},
+    };
+}
+
+bool GameServer::loadFile(const QJsonObject &doc, QString *error)
+{
+    if (!isSaveFile(doc)) {
+        if (error)
+            *error = QStringLiteral("Not a saved game of this version of Finans");
+        return false;
+    }
+    return loadGame(doc.value(QStringLiteral("game")).toObject(), error);
+}
+
+bool GameServer::writeFile(const QString &path, const QJsonObject &doc, QString *error)
+{
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly) || file.write(QJsonDocument(doc).toJson()) < 0 || !file.commit()) {
+        if (error)
+            *error = file.errorString();
+        return false;
+    }
+    return true;
+}
+
+void GameServer::autosave()
+{
+    if (m_autosave.isEmpty() || !m_engine || m_engine->state().phase == Phase::GameOver
+        || m_engine->state().turn == m_autosavedTurn)
+        return;
+    m_autosavedTurn = m_engine->state().turn;
+    QString error;
+    if (!writeFile(m_autosave, saveFile(), &error))
+        emit logMessage(QStringLiteral("Cannot save the game to %1: %2").arg(m_autosave, error));
 }
 
 QJsonObject GameServer::info() const
@@ -424,6 +486,7 @@ void GameServer::handleStart(ClientInfo &c)
         broadcast(makeMessage(Event, {{QStringLiteral("event"), ev}}));
     });
     connect(m_engine.get(), &GameEngine::stateChanged, this, &GameServer::broadcastState);
+    connect(m_engine.get(), &GameEngine::stateChanged, this, &GameServer::autosave);
 
     // Tell each client which players it controls.
     for (ClientInfo &client : m_clients) {
@@ -448,6 +511,7 @@ void GameServer::handleStart(ClientInfo &c)
             m_ai->control(i, ai::createAi(m_seats[i].level, m_seed + static_cast<quint32>(i)));
     }
     broadcastLobby();
+    autosave();
     emit logMessage(QStringLiteral("Game %1 with %2 players").arg(resumed ? QStringLiteral("resumed") : QStringLiteral("started")).arg(m_seats.size()));
 }
 

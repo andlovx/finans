@@ -16,6 +16,11 @@ ctest --test-dir build/debug --output-on-failure
 ./build/debug/src/server/finans-server  # headless LAN server (--help for options)
 ```
 
+A game on `finans-server` can outlive the server: `--save game.json` saves it whenever a
+new turn begins, and `--load game.json` opens its table again, where the players join under
+the names they had. Give both to keep one game going across restarts. The file is the
+app's save format, so a save can also move between the app's saved games and the server.
+
 With a Qt online installer setup, `CMAKE_PREFIX_PATH` is for example
 `~/Qt/6.7.2/gcc_64`, `C:/Qt/6.7.2/msvc2019_64` or `~/Qt/6.7.2/macos`. Use
 `CMakePresets.json` (`cmake --preset debug`) if Qt is already on your path.

@@ -102,9 +102,12 @@ where the player takes a Börstips card.
   seated, and each other player takes their seat again by joining under the same name.
   When the host starts, the game goes on where it was saved, and a seat still empty is
   played by the computer, as when a player leaves.
-- `GameController` writes the save file (`saves/` in the app's data folder) with a
-  summary for the list: the name, when, the turn, and the players, marking those who
-  were at this computer. Played on at this computer, all the people play here; hosted on
+- The save file is the same for the app and `finans-server`: `GameServer::saveFile()`
+  wraps the game with a summary for the list (the name, when, the turn and the players),
+  and `GameServer::loadFile()` takes it back. `GameServer::setAutosave()`, used by
+  `finans-server --save`, writes it whenever a new turn begins.
+- `GameController` keeps the app's saves in `saves/` in its data folder, and marks the
+  players who were at this computer. Played on at this computer, all the people play here; hosted on
   the LAN, those who were here sit here again and the others join over the network.
 
 ## Extending the rules

@@ -210,6 +210,47 @@ private slots:
                  QStringLiteral("hard"));
     }
 
+    void serverSavesEveryTurn()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("game.json"));
+        const auto readSave = [&path] {
+            QFile f(path);
+            return f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll()).object() : QJsonObject();
+        };
+        {
+            server::GameServer srv;
+            srv.setAiThinkDelay(0, 0);
+            srv.setAutosave(path);
+            QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+            net::GameClient host;
+            QSignalSpy welcome(&host, &net::GameClient::welcomed);
+            host.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("host"));
+            QVERIFY(welcome.wait());
+            host.addAi(QStringLiteral("Anna"), QStringLiteral("car_blue"));
+            host.addAi(QStringLiteral("Bertil"), QStringLiteral("train_red"), QStringLiteral("easy"));
+            QSignalSpy state(&host, &net::GameClient::stateReceived);
+            host.startGame();
+            QVERIFY(state.wait());
+            QVERIFY(QFile::exists(path)); // from the start
+            // The computer players play on; the file follows the turns.
+            QTRY_VERIFY_WITH_TIMEOUT(readSave().value(QStringLiteral("turn")).toInt() >= 3, 20000);
+        }
+        const QJsonObject doc = readSave();
+        QVERIFY(server::GameServer::isSaveFile(doc));
+        QCOMPARE(doc.value(QStringLiteral("name")).toString(), QStringLiteral("Anna, Bertil"));
+        QCOMPARE(doc.value(QStringLiteral("players")).toArray().size(), 2);
+
+        server::GameServer srv;
+        QString error;
+        QVERIFY2(srv.loadFile(doc, &error), qPrintable(error));
+        QVERIFY(srv.resuming());
+        QCOMPARE(doc.value(QStringLiteral("players")).toArray().at(1).toObject().value(QStringLiteral("level")).toString(),
+                 QStringLiteral("easy"));
+        server::GameServer other;
+        QVERIFY(!other.loadFile(QJsonObject{{QStringLiteral("format"), QStringLiteral("something")}}, &error));
+    }
+
     void computerLevelsReachTheLobby()
     {
         server::GameServer srv;

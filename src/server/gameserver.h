@@ -63,6 +63,19 @@ public:
     bool loadGame(const QJsonObject &save, QString *error = nullptr);
     bool resuming() const { return m_resume != nullptr; }
 
+    // The save file, the same for the app and finans-server: {format,
+    // version, name, saved (ISO date), turn, players: the seats, game: the
+    // saveGame()}. Empty while no game is going on. An empty name is the
+    // players' names.
+    static constexpr int SaveFileVersion = 1;
+    static bool isSaveFile(const QJsonObject &doc);
+    QJsonObject saveFile(const QString &name = {}) const;
+    bool loadFile(const QJsonObject &doc, QString *error = nullptr);
+    static bool writeFile(const QString &path, const QJsonObject &doc, QString *error = nullptr);
+    // Saves the game to path whenever a new turn begins, from the start (or
+    // the resumption) to the end of the game. An empty path turns it off.
+    void setAutosave(const QString &path) { m_autosave = path; }
+
     bool gameStarted() const { return m_engine != nullptr; }
     const GameEngine *engine() const { return m_engine.get(); }
     QJsonObject info() const;
@@ -106,6 +119,7 @@ private:
     void broadcastState();
     QJsonObject lobbyMessage() const;
     void writeLog(const QString &kind, QJsonObject record);
+    void autosave();
 
     QTcpServer m_tcp;
     QHash<int, ClientInfo> m_clients;
@@ -120,6 +134,8 @@ private:
     int m_aiStepMs = 250;
     std::unique_ptr<GameEngine> m_engine;
     std::unique_ptr<GameEngine> m_resume; // a saved game, until it is started
+    QString m_autosave;
+    int m_autosavedTurn = -1;
     std::unique_ptr<ai::AiDirector> m_ai;
     std::unique_ptr<net::DiscoveryResponder> m_discovery;
     QFile m_logFile;

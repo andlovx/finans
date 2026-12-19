@@ -18,7 +18,6 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLocale>
-#include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QSysInfo>
@@ -354,11 +353,6 @@ void GameController::leaveGame()
 
 // ---------------------------------------------------------------- saved games
 
-namespace {
-constexpr int SaveFileVersion = 1;
-const QString SaveFormat = QStringLiteral("finans-save");
-}
-
 QString GameController::savesFolder() const
 {
     return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/saves");
@@ -381,38 +375,28 @@ QString GameController::saveGame(const QString &name)
 {
     if (!canSave())
         return tr("There is no game to save.");
-    const QJsonObject game = m_server->saveGame();
+    QJsonObject save = m_server->saveFile(name);
     // Which players were at this computer, so that they sit here again.
     QSet<int> here;
     for (const auto &c : m_clients)
         here.insert(c->clientId());
-    QJsonArray players;
-    const QJsonArray seats = game.value(QStringLiteral("seats")).toArray();
-    for (int i = 0; i < seats.size(); ++i) {
-        QJsonObject seat = seats.at(i).toObject();
+    QJsonArray players = save.value(QStringLiteral("players")).toArray();
+    for (int i = 0; i < players.size(); ++i) {
+        QJsonObject seat = players.at(i).toObject();
         const int client = m_lobbySeats.value(i).toMap().value(QStringLiteral("clientId"), -1).toInt();
         seat.insert(QStringLiteral("local"), !seat.value(QStringLiteral("ai")).toBool() && here.contains(client));
-        players.append(seat);
+        players.replace(i, seat);
     }
+    save.insert(QStringLiteral("players"), players);
+    save.insert(QStringLiteral("lan"), m_lan);
     const QDateTime now = QDateTime::currentDateTime();
-    const QJsonObject save{
-        {QStringLiteral("format"), SaveFormat},
-        {QStringLiteral("version"), SaveFileVersion},
-        {QStringLiteral("name"), name.trimmed().isEmpty() ? defaultSaveName() : name.trimmed()},
-        {QStringLiteral("saved"), now.toString(Qt::ISODate)},
-        {QStringLiteral("turn"), m_state.turn},
-        {QStringLiteral("lan"), m_lan},
-        {QStringLiteral("players"), players},
-        {QStringLiteral("game"), game},
-    };
     if (!QDir().mkpath(savesFolder()))
         return tr("Could not create the folder %1.").arg(QDir::toNativeSeparators(savesFolder()));
     QString path = savesFolder() + now.toString(QStringLiteral("/yyyyMMdd-HHmmss")) + QStringLiteral(".json");
     for (int n = 2; QFile::exists(path); ++n)
         path = savesFolder() + now.toString(QStringLiteral("/yyyyMMdd-HHmmss")) + QStringLiteral("-%1.json").arg(n);
-    QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly) || file.write(QJsonDocument(save).toJson()) < 0 || !file.commit())
-        return tr("Could not save the game: %1").arg(file.errorString());
+    if (QString error; !server::GameServer::writeFile(path, save, &error))
+        return tr("Could not save the game: %1").arg(error);
     refreshSavedGames();
     return {};
 }
@@ -430,7 +414,7 @@ void GameController::refreshSavedGames()
         if (!f.open(QIODevice::ReadOnly))
             continue;
         const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
-        if (o.value(QStringLiteral("format")).toString() != SaveFormat)
+        if (!server::GameServer::isSaveFile(o))
             continue;
         const QDateTime saved = QDateTime::fromString(o.value(QStringLiteral("saved")).toString(), Qt::ISODate);
         QVariantMap m{
@@ -467,15 +451,14 @@ bool GameController::loadSavedGame(const QString &file, bool lan, int port)
         return false;
     }
     const QJsonObject save = QJsonDocument::fromJson(f.readAll()).object();
-    if (save.value(QStringLiteral("format")).toString() != SaveFormat
-        || save.value(QStringLiteral("version")).toInt() != SaveFileVersion) {
+    if (!server::GameServer::isSaveFile(save)) {
         setStatus(tr("This is not a saved game of this version of Finans."));
         return false;
     }
     if (!openServer(lan, port))
         return false;
     QString error;
-    if (!m_server->loadGame(save.value(QStringLiteral("game")).toObject(), &error)) {
+    if (!m_server->loadFile(save, &error)) {
         m_server.reset();
         m_lan = false;
         setStatus(tr("Could not load the saved game: %1").arg(error));

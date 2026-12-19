@@ -6,6 +6,8 @@
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
+#include <QFile>
+#include <QJsonDocument>
 
 #include <cstdio>
 
@@ -28,7 +30,14 @@ int main(int argc, char *argv[])
     QCommandLineOption noDiscoveryOpt(QStringLiteral("no-discovery"), QStringLiteral("Do not answer LAN discovery probes."));
     QCommandLineOption logOpt(QStringLiteral("log-file"),
                               QStringLiteral("Append a JSON Lines log of the game to <file>."), QStringLiteral("file"));
-    parser.addOptions({portOpt, nameOpt, seedOpt, diceOpt, noDiscoveryOpt, logOpt});
+    QCommandLineOption loadOpt(QStringLiteral("load"),
+                               QStringLiteral("Open the table of the game saved in <file>. Its players join under the names "
+                                              "they had; the first client to connect is the host, who starts it."),
+                               QStringLiteral("file"));
+    QCommandLineOption saveOpt(QStringLiteral("save"),
+                               QStringLiteral("Save the game to <file> whenever a new turn begins (it may be the --load file)."),
+                               QStringLiteral("file"));
+    parser.addOptions({portOpt, nameOpt, seedOpt, diceOpt, noDiscoveryOpt, logOpt, loadOpt, saveOpt});
     parser.process(app);
 
     finans::server::GameServer server;
@@ -52,6 +61,21 @@ int main(int argc, char *argv[])
         rules.diceCount = qBound(1, parser.value(diceOpt).toInt(), 2);
         server.setRules(rules);
     }
+
+    if (parser.isSet(loadOpt)) {
+        QFile file(parser.value(loadOpt));
+        if (!file.open(QIODevice::ReadOnly)) {
+            std::fprintf(stderr, "Cannot open %s: %s\n", qPrintable(file.fileName()), qPrintable(file.errorString()));
+            return 1;
+        }
+        QString loadError;
+        if (!server.loadFile(QJsonDocument::fromJson(file.readAll()).object(), &loadError)) {
+            std::fprintf(stderr, "Cannot load %s: %s\n", qPrintable(file.fileName()), qPrintable(loadError));
+            return 1;
+        }
+    }
+    if (parser.isSet(saveOpt))
+        server.setAutosave(parser.value(saveOpt));
 
     QString error;
     if (!server.listen(QHostAddress::Any, static_cast<quint16>(parser.value(portOpt).toUInt()), &error)) {
