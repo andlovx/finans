@@ -704,6 +704,10 @@ void GameController::onEvent(const QJsonObject &ev)
                        toVariantList(ev.value(QStringLiteral("numbers")).toArray()),
                        toVariantList(ev.value(QStringLiteral("prizes")).toArray()),
                        toVariantList(ev.value(QStringLiteral("winners")).toArray()));
+    } else if (type == QLatin1StringView("gratuity")) {
+        emit gratuityPaid(player, toVariantList(ev.value(QStringLiteral("dice")).toArray()),
+                          ev.value(QStringLiteral("amount")).toDouble(), ev.value(QStringLiteral("bonus")).toDouble(),
+                          ev.value(QStringLiteral("lowestDieOnly")).toBool());
     }
     const QString line = describeEvent(ev);
     if (line.isEmpty())

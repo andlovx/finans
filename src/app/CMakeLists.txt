@@ -71,6 +71,7 @@ qt_add_qml_module(finans
         qml/panel/CompactPanel.qml
         qml/popups/CardPopup.qml
         qml/popups/BondDrawPopup.qml
+        qml/popups/GratuityPopup.qml
         qml/popups/ChoicePopup.qml
         qml/popups/AuctionPopup.qml
         qml/popups/PermitBidDialog.qml

@@ -524,6 +524,9 @@ Item {
     // A bond draw: {kind, dice, numbers, prizes, winners}; shown by whoever
     // listens, who calls stepDone("draw") when it has been seen.
     signal drawShown(var draw)
+    // A gratuity on entering the bank: {player, dice, amount, bonus,
+    // lowestDieOnly}; shown likewise, until stepDone("gratuity").
+    signal gratuityShown(var gratuity)
 
     function tell(step) {
         timeline = timeline.concat([step])
@@ -564,6 +567,11 @@ Item {
                 drawShown(step.draw)
                 return
             }
+            if (step.kind === "gratuity") {
+                telling = "gratuity"
+                gratuityShown(step.gratuity)
+                return
+            }
             const m = markerFor(step.playerId)
             if (!m)
                 continue
@@ -601,6 +609,10 @@ Item {
         }
         function onBondDrawn(kind, dice, numbers, prizes, winners) {
             view.tell({kind: "draw", draw: {kind: kind, dice: dice, numbers: numbers, prizes: prizes, winners: winners}})
+        }
+        function onGratuityPaid(playerId, dice, amount, bonus, lowestDieOnly) {
+            view.tell({kind: "gratuity", gratuity: {player: playerId, dice: dice, amount: amount,
+                                                    bonus: bonus, lowestDieOnly: lowestDieOnly}})
         }
         function onCardDrawn(playerId, deck, title, text) {
             const p = GameController.players[playerId]

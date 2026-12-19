@@ -466,4 +466,11 @@ TEXTS = {
     "One bond, picked by its number in the bank, until the turn ends.": "Én obligasjon, som du velger etter nummer i banken, til turen er slutt.",
     "Choose a bond…": "Velg obligasjon…",
     "Buy a bond?": "Kjøpe en obligasjon?",
+    # The gratuity popup
+    "Gratuity": "Gratiale",
+    "%1 enters the bank": "%1 går inn i banken",
+    "Bad times: only the lowest die counts.": "Dårlige tider: bare terningen som viser minst, teller.",
+    "1 pip × %1": "1 øye × %1",
+    "%1 pips × %2": "%1 øyne × %2",
+    "%1 receives": "%1 får",
 }

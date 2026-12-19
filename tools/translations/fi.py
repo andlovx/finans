@@ -471,4 +471,11 @@ TEXTS = {
     "One bond, picked by its number in the bank, until the turn ends.": "Yksi obligaatio, jonka valitset numeron mukaan pankissa, kunnes vuoro päättyy.",
     "Choose a bond…": "Valitse obligaatio…",
     "Buy a bond?": "Ostatko obligaation?",
+    # The gratuity popup
+    "Gratuity": "Palkkio",
+    "%1 enters the bank": "%1 tulee pankkiin",
+    "Bad times: only the lowest die counts.": "Huonot ajat: vain pienin noppa lasketaan.",
+    "1 pip × %1": "1 silmä × %1",
+    "%1 pips × %2": "%1 silmää × %2",
+    "%1 receives": "%1 saa",
 }

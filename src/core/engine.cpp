@@ -829,7 +829,8 @@ void GameEngine::payGratuity(Player &p)
     for (int d : dice)
         pips += d;
     // Rule o: "Dåliga tider" counts the lowest die only, "Goda tider" adds 5 000 kr.
-    if (head.value(QStringLiteral("lowestDieOnly")).toBool() && !dice.isEmpty())
+    const bool lowestOnly = head.value(QStringLiteral("lowestDieOnly")).toBool() && !dice.isEmpty();
+    if (lowestOnly)
         pips = *std::min_element(dice.cbegin(), dice.cend());
     const Money bonus = head.value(QStringLiteral("gratuityBonus")).toInteger();
     const Money amount = pips * m_rules.gratuityPerPip + bonus;
@@ -837,7 +838,8 @@ void GameEngine::payGratuity(Player &p)
               {{QStringLiteral("player"), p.id},
                {QStringLiteral("dice"), toJsonArray(dice)},
                {QStringLiteral("amount"), amount},
-               {QStringLiteral("bonus"), bonus}});
+               {QStringLiteral("bonus"), bonus},
+               {QStringLiteral("lowestDieOnly"), lowestOnly}});
     bankPays(p, amount, QStringLiteral("gratuity"));
 }
 

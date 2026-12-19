@@ -466,4 +466,11 @@ TEXTS = {
     "One bond, picked by its number in the bank, until the turn ends.": "Uma obrigação, escolhida pelo número no banco, até ao fim da vez.",
     "Choose a bond…": "Escolher obrigação…",
     "Buy a bond?": "Comprar uma obrigação?",
+    # The gratuity popup
+    "Gratuity": "Gratificação",
+    "%1 enters the bank": "%1 entra no banco",
+    "Bad times: only the lowest die counts.": "Maus tempos: só conta o dado mais baixo.",
+    "1 pip × %1": "1 ponto × %1",
+    "%1 pips × %2": "%1 pontos × %2",
+    "%1 receives": "%1 recebe",
 }

@@ -115,7 +115,7 @@ Page {
             anchors.rightMargin: screen.boardRoom
             bottomInset: screen.statusRoom
             diceRolling: sidePanel.compact ? compactPanel.dice.busy : sidePanel.dice.busy
-            dimmed: cardPopup.visible || drawPopup.visible || sidePanel.assetsShown || GameController.phase === "gameOver"
+            dimmed: cardPopup.visible || drawPopup.visible || gratuityPopup.visible || sidePanel.assetsShown || GameController.phase === "gameOver"
 
             // The small side panel, over the board's top right corner.
             CompactPanel {
@@ -527,15 +527,23 @@ Page {
         confirm: screen.humanHere
         onClosed: boardView.stepDone("draw")
     }
+    // The gratuity on entering the bank, likewise.
+    GratuityPopup {
+        id: gratuityPopup
+        confirm: screen.humanHere
+        onClosed: boardView.stepDone("gratuity")
+    }
     Connections {
         target: boardView
         function onCardShown(deck, title, text, who) { cardPopup.showCard(deck, title, text, who) }
         function onDrawShown(draw) { drawPopup.showDraw(draw) }
+        function onGratuityShown(gratuity) { gratuityPopup.showGratuity(gratuity) }
         // More to show: a card or draw already seen for a while makes way.
         function onWaitingChanged() {
             if (boardView.waiting > 0) {
                 cardPopup.hurry()
                 drawPopup.hurry()
+                gratuityPopup.hurry()
             }
         }
     }

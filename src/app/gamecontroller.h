@@ -272,6 +272,10 @@ signals:
     // numbers, their prizes and who holds each (-1: no one).
     void bondDrawn(const QString &kind, const QVariantList &dice, const QVariantList &numbers,
                    const QVariantList &prizes, const QVariantList &winners);
+    // The gratuity on entering the bank (rule o): the throw, what it pays,
+    // the "Goda tider" bonus in that, and whether "Dåliga tider" counts the
+    // lowest die only.
+    void gratuityPaid(int player, const QVariantList &dice, double amount, double bonus, bool lowestDieOnly);
     void notify(const QString &text);
 
 private:
