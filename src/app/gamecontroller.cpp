@@ -202,6 +202,8 @@ void GameController::startLocalGame(const QVariantList &seats, bool lan, int por
     leaveGame();
     m_lan = lan;
     m_server = std::make_unique<server::GameServer>();
+    if (m_seed)
+        m_server->setSeed(*m_seed);
     connect(m_server.get(), &server::GameServer::logMessage, this, [](const QString &m) { qInfo("server: %s", qPrintable(m)); });
     if (QString logError; !m_server->setLogFile(m_logFile, &logError))
         qWarning("Cannot open log file %s: %s", qPrintable(m_logFile), qPrintable(logError));
@@ -691,6 +693,7 @@ void GameController::onEvent(const QJsonObject &ev)
 {
     const QString type = ev.value(QStringLiteral("type")).toString();
     const int player = ev.value(QStringLiteral("player")).toInt(NoPlayer);
+    emit gameEvent(ev.toVariantMap());
     if (type == QLatin1StringView("moved")) {
         emit playerMoved(player, toVariantList(ev.value(QStringLiteral("path")).toArray()),
                          ev.value(QStringLiteral("reason")).toString());

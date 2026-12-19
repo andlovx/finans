@@ -387,6 +387,27 @@ Page {
             }
         }
 
+        // For videos (--showcase): what a player buys or builds on shows its
+        // card for a while.
+        Connections {
+            target: GameController
+            enabled: GameController.showcase
+            function onGameEvent(event) {
+                if (event.type === "stockBought")
+                    boardView.showDetails("share", event.stock)
+                else if (event.type === "propertyBought" || event.type === "built")
+                    boardView.showDetails("square", event.square)
+                else
+                    return
+                showcaseTimer.restart()
+            }
+        }
+        Timer {
+            id: showcaseTimer
+            interval: 4500
+            onTriggered: boardView.showDetails("", undefined) // closes them all
+        }
+
         SidePanel {
             id: sidePanel
             boardSettled: boardView.settled

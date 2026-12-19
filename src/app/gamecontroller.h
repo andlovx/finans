@@ -44,6 +44,8 @@ class GameController : public QObject
     // for step() before each action; nextStep says what that action is,
     // or is empty while none waits.
     Q_PROPERTY(bool stepping READ stepping NOTIFY steppingChanged)
+    // For videos (--showcase): a purchase or building opens its card.
+    Q_PROPERTY(bool showcase READ showcase CONSTANT)
     Q_PROPERTY(QString nextStep READ nextStep NOTIFY nextStepChanged)
     Q_PROPERTY(QVariantList lobbySeats READ lobbySeats NOTIFY lobbyChanged)
     Q_PROPERTY(QVariantList discoveredServers READ discoveredServers NOTIFY discoveredServersChanged)
@@ -169,6 +171,11 @@ public:
     // Lobby / connection
     // Games hosted by this app (local or LAN) append their server log here.
     void setLogFile(const QString &path) { m_logFile = path; }
+    // Games hosted by this app from now on use this seed (--seed), so a
+    // game of computer players can be played again exactly.
+    void setSeed(quint32 seed) { m_seed = seed; }
+    bool showcase() const { return m_showcase; }
+    void setShowcase(bool on) { m_showcase = on; }
     bool stepping() const { return m_stepping; }
     void setStepping(bool on);
     QString nextStep() const { return m_nextStep; }
@@ -265,6 +272,8 @@ signals:
     void languageChanged();
 
     // Fine-grained events for animation
+    // Every event of the game, as the engine sends it (type, player, ...).
+    void gameEvent(const QVariantMap &event);
     void playerMoved(int playerId, const QVariantList &path, const QString &reason);
     void diceRolled(int playerId, const QVariantList &dice);
     void cardDrawn(int playerId, const QString &deck, const QString &title, const QString &text);
@@ -342,6 +351,8 @@ private:
     std::unique_ptr<finans::server::GameServer> m_server;
     QString m_logFile;
     bool m_stepping = false;
+    std::optional<quint32> m_seed;
+    bool m_showcase = false;
     QString m_nextStep;
     std::vector<std::unique_ptr<net::GameClient>> m_clients; // [0] is primary
     QList<Pending> m_pendingLocal;

@@ -105,6 +105,7 @@ qt_add_qml_module(finans
         extrudedgeometry.h extrudedgeometry.cpp
         trackgeometry.h trackgeometry.cpp
         roomprobe.h roomprobe.cpp
+        recorder.h recorder.cpp
 )
 
 # Pictures of the buildings (MarkerStudio).

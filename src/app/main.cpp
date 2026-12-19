@@ -3,6 +3,7 @@
 
 #include "ai/levels.h"
 #include "gamecontroller.h"
+#include "recorder.h"
 
 #include <QCommandLineParser>
 #include <QDir>
@@ -54,7 +55,25 @@ int main(int argc, char *argv[])
     QCommandLineOption stepOpt(QStringLiteral("step"),
                                QStringLiteral("Let computer players in games hosted here wait for Next (N) before each action, "
                                               "to follow a game step by step (development aid)."));
-    parser.addOptions({demoOpt, shotOpt, delayOpt, logOpt, fullScreenOpt, renderOpt, stepOpt});
+    QCommandLineOption seedOpt(QStringLiteral("seed"),
+                               QStringLiteral("Seed of the games hosted here, and of the --demo players' levels, so a game "
+                                              "of computer players plays the same again (development aid)."),
+                               QStringLiteral("seed"));
+    QCommandLineOption namesOpt(QStringLiteral("demo-names"),
+                                QStringLiteral("The --demo players' names, comma separated (development aid)."),
+                                QStringLiteral("names"));
+    QCommandLineOption recordOpt(QStringLiteral("record"),
+                                 QStringLiteral("Record a video to <file> with ffmpeg, and the game's events to "
+                                                "<file>.events.jsonl, then quit (development aid)."),
+                                 QStringLiteral("file"));
+    QCommandLineOption recordSecondsOpt(QStringLiteral("record-seconds"), QStringLiteral("Length of the --record video."),
+                                        QStringLiteral("s"), QStringLiteral("60"));
+    QCommandLineOption recordSizeOpt(QStringLiteral("record-size"), QStringLiteral("Size of the --record video."),
+                                     QStringLiteral("WxH"), QStringLiteral("1920x1080"));
+    QCommandLineOption showcaseOpt(QStringLiteral("showcase"),
+                                   QStringLiteral("Open the card of what a player buys or builds on, for videos (development aid)."));
+    parser.addOptions({demoOpt, shotOpt, delayOpt, logOpt, fullScreenOpt, renderOpt, stepOpt, seedOpt, namesOpt,
+                       recordOpt, recordSecondsOpt, recordSizeOpt, showcaseOpt});
     parser.process(app);
 
     // Fusion looks the same on Linux, Windows and macOS.
@@ -99,6 +118,9 @@ int main(int argc, char *argv[])
     controller->attachEngine(&engine);
     controller->setLogFile(parser.value(logOpt));
     controller->setStepping(parser.isSet(stepOpt));
+    controller->setShowcase(parser.isSet(showcaseOpt));
+    if (parser.isSet(seedOpt))
+        controller->setSeed(parser.value(seedOpt).toUInt());
     // Screenshot runs take the language from the system (LC_ALL), not from last time.
     if (!parser.isSet(shotOpt))
         controller->rememberLanguage();
@@ -110,16 +132,36 @@ int main(int argc, char *argv[])
         const QStringList markers{QStringLiteral("car_blue"), QStringLiteral("train_red"), QStringLiteral("boat_teal"),
                                   QStringLiteral("plane_orange"), QStringLiteral("car_yellow"), QStringLiteral("train_clear")};
         const int n = qBound(2, parser.value(demoOpt).toInt(), 6);
-        // Each computer player gets a random level, from those available.
+        // Each computer player gets a random level, from those available;
+        // with --seed always the same ones.
         const QStringList levels = finans::ai::levelIds();
+        QRandomGenerator random = parser.isSet(seedOpt) ? QRandomGenerator(parser.value(seedOpt).toUInt())
+                                                        : QRandomGenerator(QRandomGenerator::global()->generate());
+        const QStringList names = parser.value(namesOpt).split(QLatin1Char(','), Qt::SkipEmptyParts);
         QVariantList seats;
         for (int i = 0; i < n; ++i) {
-            seats.append(QVariantMap{{QStringLiteral("name"), QStringLiteral("AI %1").arg(i + 1)},
+            seats.append(QVariantMap{{QStringLiteral("name"), i < names.size() ? names.at(i).trimmed() : QStringLiteral("AI %1").arg(i + 1)},
                                      {QStringLiteral("marker"), markers.at(i)},
                                      {QStringLiteral("ai"), true},
-                                     {QStringLiteral("level"), levels.at(QRandomGenerator::global()->bounded(static_cast<int>(levels.size())))}});
+                                     {QStringLiteral("level"), levels.at(random.bounded(static_cast<int>(levels.size())))}});
         }
         controller->startLocalGame(seats, false, 0);
+    }
+
+    if (parser.isSet(recordOpt)) {
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+        const QStringList wh = parser.value(recordSizeOpt).split(QLatin1Char('x'));
+        const QSize size(wh.value(0).toInt(), wh.value(1).toInt());
+        if (size.isEmpty()) {
+            qWarning("Give --record-size as WxH");
+            return EXIT_FAILURE;
+        }
+        window->resize(size);
+        auto *recorder = new Recorder(window, window->findChild<QQuickWindow *>(QStringLiteral("menuWindow")), controller, &app);
+        if (QString error; !recorder->start(parser.value(recordOpt), size, parser.value(recordSecondsOpt).toInt(), 30, &error)) {
+            qWarning("Cannot record: %s", qPrintable(error));
+            return EXIT_FAILURE;
+        }
     }
 
     if (parser.isSet(shotOpt)) {

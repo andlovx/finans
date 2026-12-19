@@ -45,6 +45,22 @@ software, and the 3D board then falls back to the flat board with pictures of th
 To see the 3D board, also set `QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl`; that needs
 OpenGL, for instance through an X display in `DISPLAY`.
 
+### Recording a video
+
+```sh
+finans --demo 3 --seed 347 --demo-names Anna,Bertil,Cecilia --showcase \
+    --record game.mp4 --record-seconds 150 --record-size 1920x1080
+```
+
+`--record` grabs the window 30 times a second and pipes the frames to `ffmpeg` (which must be
+on the path), then quits after `--record-seconds` (default 60). `--record-size` sets the
+window and video size (default 1920x1080). Next to the video, `game.mp4.events.jsonl` lists
+the game's events with the second each happened at, to find the moments worth cutting.
+
+`--seed` seeds the games the app hosts and the demo's choice of levels, so the same seed plays
+the same game again. `--demo-names` names the demo's players. `--showcase` opens the card of
+each plot, share or building as it is bought, for four and a half seconds.
+
 The pictures of the pieces and the buildings in `resources/markers` are rendered from their
 3D models (`src/app/qml/board/pieces`). After changing a piece, a building or a colour, render
 them again:
