@@ -39,6 +39,8 @@ public:
     void sendCommand(const Command &cmd);
     // To everyone when `to` is empty, else to those players only.
     void sendChat(const QString &text, const QList<PlayerId> &to = {});
+    // Host only: asks the server for a save file of the game, see saved().
+    void requestSave(const QString &name);
 
 signals:
     void welcomed(bool host);
@@ -50,6 +52,7 @@ signals:
     void stateReceived(const QJsonObject &state);
     void eventReceived(const QJsonObject &event);
     void chatReceived(const QJsonObject &message);
+    void saved(const QJsonObject &save);
 
 private:
     void onMessage(const QJsonObject &msg);

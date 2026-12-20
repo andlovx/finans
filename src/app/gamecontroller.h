@@ -48,7 +48,8 @@ class GameController : public QObject
     Q_PROPERTY(QVariantList lobbySeats READ lobbySeats NOTIFY lobbyChanged)
     // The lobby of a saved game: its players take their seats by name.
     Q_PROPERTY(bool lobbyResumed READ lobbyResumed NOTIFY lobbyChanged)
-    // The game hosted here can be saved (not once it is over).
+    // The game can be saved (not once it is over): hosted here, or by its
+    // host when it is played on another server.
     Q_PROPERTY(bool canSave READ canSave NOTIFY stateChanged)
     // The saved games, newest first: {file, name, saved, turn, lan,
     // players: [{name, marker, ai, level, local}]}.
@@ -191,9 +192,10 @@ public:
     Q_INVOKABLE void leaveGame();
     Q_INVOKABLE void refreshServers();
 
-    // Saved games, in the app's data folder ("saves"). Only the game hosted
-    // here (a local or LAN game) can be saved; saveGame() returns an error
-    // message, or nothing.
+    // Saved games, in the app's data folder ("saves"). The game hosted here
+    // (a local or LAN game) can be saved, and the host of a game on another
+    // server asks that server for it. saveGame() returns an error message,
+    // or nothing; saveFinished() tells when the save is stored, or not.
     Q_INVOKABLE QString saveGame(const QString &name);
     Q_INVOKABLE QString defaultSaveName() const;
     Q_INVOKABLE void refreshSavedGames();
@@ -304,6 +306,8 @@ signals:
     // lowest die only.
     void gratuityPaid(int player, const QVariantList &dice, double amount, double bonus, bool lowestDieOnly);
     void notify(const QString &text);
+    // `error` is empty when the game is saved.
+    void saveFinished(const QString &error);
 
 private:
     struct Pending {
@@ -361,6 +365,8 @@ private:
     void applyLanguage();
 
     QQmlEngine *m_engine = nullptr;
+    // Stores a save file under Saved games; returns an error message, or nothing.
+    QString storeSave(QJsonObject save);
     bool m_rememberLanguage = false;
     QTranslator m_translator;
     QString m_language;
@@ -390,6 +396,7 @@ private:
     bool m_inGame = false;
     QVariantList m_lobbySeats;
     bool m_lobbyResumed = false;
+    bool m_savePending = false; // waiting for the server's save file
     QVariantList m_savedGames;
     finans::GameState m_state;
     QVariantList m_players;

@@ -273,6 +273,8 @@ void GameServer::onMessage(int clientId, const QJsonObject &msg)
         handleCommand(c, msg);
     else if (type == Chat)
         handleChat(c, msg);
+    else if (type == Save)
+        handleSave(c, msg);
     else
         sendError(c, QStringLiteral("Unknown message type '%1'").arg(type));
 }
@@ -541,6 +543,21 @@ void GameServer::handleCommand(ClientInfo &c, const QJsonObject &msg)
     const GameEngine::Result r = m_engine->apply(*cmd);
     if (!r.ok)
         sendError(c, r.error);
+}
+
+// The host saves the game at their own computer: the reply is the save file.
+void GameServer::handleSave(ClientInfo &c, const QJsonObject &msg)
+{
+    if (!c.host) {
+        sendError(c, QStringLiteral("Only the host can save the game"));
+        return;
+    }
+    if (!gameStarted() || m_engine->state().phase == Phase::GameOver) {
+        sendError(c, QStringLiteral("There is no game to save"));
+        return;
+    }
+    c.connection->send(makeMessage(Saved, {{QStringLiteral("save"), saveFile(msg.value(QStringLiteral("name")).toString())}}));
+    emit logMessage(QStringLiteral("%1 saved the game").arg(c.name));
 }
 
 void GameServer::sendError(ClientInfo &c, const QString &message)

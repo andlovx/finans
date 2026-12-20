@@ -7,8 +7,6 @@
 
 #include <QJsonArray>
 
-#include <QJsonArray>
-
 namespace finans::net {
 
 GameClient::GameClient(QObject *parent)
@@ -96,6 +94,12 @@ void GameClient::sendChat(const QString &text, const QList<PlayerId> &to)
                                                                   {QStringLiteral("to"), recipients}}));
 }
 
+void GameClient::requestSave(const QString &name)
+{
+    if (m_connection)
+        m_connection->send(protocol::makeMessage(protocol::Save, {{QStringLiteral("name"), name}}));
+}
+
 void GameClient::onMessage(const QJsonObject &msg)
 {
     const QString type = msg.value(QStringLiteral("type")).toString();
@@ -118,6 +122,8 @@ void GameClient::onMessage(const QJsonObject &msg)
         emit eventReceived(msg.value(QStringLiteral("event")).toObject());
     } else if (type == protocol::Chat) {
         emit chatReceived(msg);
+    } else if (type == protocol::Saved) {
+        emit saved(msg.value(QStringLiteral("save")).toObject());
     } else if (type == protocol::Error) {
         emit errorOccurred(msg.value(QStringLiteral("message")).toString());
     }

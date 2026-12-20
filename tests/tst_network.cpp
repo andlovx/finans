@@ -210,6 +210,58 @@ private slots:
                  QStringLiteral("hard"));
     }
 
+    void hostSavesAtTheirComputer()
+    {
+        server::GameServer srv;
+        srv.setAiThinkDelay(100000, 0);
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+        net::GameClient host;
+        net::GameClient guest;
+        QSignalSpy welcome(&host, &net::GameClient::welcomed);
+        host.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("host"));
+        QVERIFY(welcome.wait());
+        QSignalSpy gWelcome(&guest, &net::GameClient::welcomed);
+        guest.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("guest"));
+        QVERIFY(gWelcome.wait());
+        QSignalSpy joined(&host, &net::GameClient::joined);
+        QSignalSpy gJoined(&guest, &net::GameClient::joined);
+        host.join(QStringLiteral("Anna"), QStringLiteral("car_blue"));
+        guest.join(QStringLiteral("Bertil"), QStringLiteral("train_red"));
+        QTRY_COMPARE(joined.count(), 1);
+        QTRY_COMPARE(gJoined.count(), 1);
+
+        // Nothing to save before the game starts.
+        QSignalSpy hostError(&host, &net::GameClient::errorOccurred);
+        QSignalSpy saved(&host, &net::GameClient::saved);
+        host.requestSave(QStringLiteral("Early"));
+        QVERIFY(hostError.wait());
+        QVERIFY(saved.isEmpty());
+
+        QSignalSpy state(&host, &net::GameClient::stateReceived);
+        host.startGame();
+        QVERIFY(state.wait());
+
+        // Only the host may save.
+        QSignalSpy guestError(&guest, &net::GameClient::errorOccurred);
+        QSignalSpy guestSaved(&guest, &net::GameClient::saved);
+        guest.requestSave(QString());
+        QVERIFY(guestError.wait());
+        QVERIFY(guestSaved.isEmpty());
+
+        host.requestSave(QStringLiteral("Friday"));
+        QVERIFY(saved.wait());
+        const QJsonObject file = saved.last().constFirst().toJsonObject();
+        QVERIFY(server::GameServer::isSaveFile(file));
+        QCOMPARE(file.value(QStringLiteral("name")).toString(), QStringLiteral("Friday"));
+        QCOMPARE(file.value(QStringLiteral("players")).toArray().size(), 2);
+
+        // It goes on where it was saved, on another server.
+        server::GameServer other;
+        QString error;
+        QVERIFY2(other.loadFile(file, &error), qPrintable(error));
+        QVERIFY(other.resuming());
+    }
+
     void serverSavesEveryTurn()
     {
         QTemporaryDir dir;

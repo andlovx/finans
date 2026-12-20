@@ -14,7 +14,8 @@ Ways to play:
 - **Computer players.** These use pluggable AI strategies that run on the server.
 - **Saved games.** Save the game from the game menu (Ctrl+S) and continue it another day
   from *Saved games* on the start window: at this computer, or hosted on the LAN, where
-  the other players join again under their own names. `finans-server --save <file>` saves
+  the other players join again under their own names. On `finans-server` the host saves
+  it at their computer the same way. `finans-server --save <file>` also saves
   its game every turn, and `--load <file>` continues it after a restart.
 
 ![The cover of the original Finans board game box](docs/images/cover.jpg)

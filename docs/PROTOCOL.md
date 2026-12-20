@@ -21,6 +21,8 @@ with JSON: `{name, port, players, maxPlayers, started, version}`.
 | S→C | `lobby` | `{seats:[{name, marker, ai, clientId, level}], started, resumed, serverName, maxPlayers}`. `level` only for computer players. `resumed`: the table of a saved game, its seats fixed; `clientId` is -1 for a seat not yet taken |
 | S→C | `seats` | `{players:[playerId…]}`. Sent at game start: the players this connection controls |
 | S→C | `error` | `{message}` |
+| C→S | `save` | `{name}`. Host only, while the game is on (not once it is over). Asks for the game, to be saved at the host's computer |
+| S→C | `saved` | `{save}`. Reply to `save`: the save file, as `finans-server --save` writes it, with `name` as its name (the players' names when empty) |
 | C→S | `chat` | `{text, to}`. `to` is a list of player ids; leave it out or empty to send to everyone. At most 500 characters; an empty text is dropped and an unknown player refused with an error |
 | S→C | `chat` | `{id, from, fromName, text, to}`. Sent to everyone, or only to the connections of the players in `to` and the sender's own. `from` is the sender's player id, -1 for a spectator. A connection gets each message once; a client with several local players drops the copies with an `id` it has seen. Chat is not written to the game log |
 

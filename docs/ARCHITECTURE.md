@@ -105,10 +105,12 @@ where the player takes a Börstips card.
 - The save file is the same for the app and `finans-server`: `GameServer::saveFile()`
   wraps the game with a summary for the list (the name, when, the turn and the players),
   and `GameServer::loadFile()` takes it back. `GameServer::setAutosave()`, used by
-  `finans-server --save`, writes it whenever a new turn begins.
+  `finans-server --save`, writes it whenever a new turn begins. The host of a game on
+  another server gets it with the `save` message, to save at their own computer.
 - `GameController` keeps the app's saves in `saves/` in its data folder, and marks the
   players who were at this computer. Played on at this computer, all the people play here; hosted on
   the LAN, those who were here sit here again and the others join over the network.
+  A game saved from another server is continued hosted on the LAN.
 
 ## Extending the rules
 

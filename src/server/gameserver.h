@@ -111,6 +111,7 @@ private:
     void handleStart(ClientInfo &c);
     void handleCommand(ClientInfo &c, const QJsonObject &msg);
     void handleChat(ClientInfo &c, const QJsonObject &msg);
+    void handleSave(ClientInfo &c, const QJsonObject &msg);
 
     QString validateSeat(const QString &name, const QString &marker) const;
     void sendError(ClientInfo &c, const QString &message);

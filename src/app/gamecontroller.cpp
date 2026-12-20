@@ -186,6 +186,11 @@ void GameController::connectClient(net::GameClient *client, bool isPrimary)
     connect(client, &net::GameClient::errorOccurred, this, [this](const QString &e) {
         qInfo("server error: %s", qPrintable(e));
         setStatus(e);
+        if (m_savePending) {
+            m_savePending = false;
+            emit saveFinished(e);
+            return;
+        }
         emit notify(e);
     });
     // Private messages only reach the connection of the player they are for.
@@ -195,9 +200,19 @@ void GameController::connectClient(net::GameClient *client, bool isPrimary)
     connect(client, &net::GameClient::welcomed, this, &GameController::connectionChanged);
     connect(client, &net::GameClient::disconnected, this, [this] {
         setStatus(tr("Disconnected from server"));
+        if (m_savePending) {
+            m_savePending = false;
+            emit saveFinished(tr("Disconnected from server"));
+        }
         emit connectionChanged();
     });
     connect(client, &net::GameClient::lobbyReceived, this, &GameController::onLobby);
+    connect(client, &net::GameClient::saved, this, [this](const QJsonObject &save) {
+        m_savePending = false;
+        emit saveFinished(storeSave(save));
+    });
+    // The host can change when the first one leaves.
+    connect(client, &net::GameClient::welcomed, this, &GameController::stateChanged);
     connect(client, &net::GameClient::stateReceived, this, &GameController::onState);
     connect(client, &net::GameClient::eventReceived, this, &GameController::onEvent);
 }
@@ -339,6 +354,7 @@ void GameController::leaveGame()
     m_players.clear();
     m_lobbySeats.clear();
     m_lobbyResumed = false;
+    m_savePending = false;
     m_log.clear();
     m_chat.clear();
     m_chatIds.clear();
@@ -360,7 +376,11 @@ QString GameController::savesFolder() const
 
 bool GameController::canSave() const
 {
-    return m_server && m_server->gameStarted() && m_state.phase != Phase::GameOver;
+    if (m_state.phase == Phase::GameOver)
+        return false;
+    if (m_server)
+        return m_server->gameStarted();
+    return m_inGame && isHost();
 }
 
 QString GameController::defaultSaveName() const
@@ -375,7 +395,21 @@ QString GameController::saveGame(const QString &name)
 {
     if (!canSave())
         return tr("There is no game to save.");
-    QJsonObject save = m_server->saveFile(name);
+    if (!m_server) {
+        // The host of a game on another server: the save file comes back.
+        m_savePending = true;
+        primary()->requestSave(name);
+        return {};
+    }
+    const QString error = storeSave(m_server->saveFile(name));
+    emit saveFinished(error);
+    return error;
+}
+
+QString GameController::storeSave(QJsonObject save)
+{
+    if (!server::GameServer::isSaveFile(save))
+        return tr("This is not a saved game of this version of Finans.");
     // Which players were at this computer, so that they sit here again.
     QSet<int> here;
     for (const auto &c : m_clients)
@@ -388,7 +422,8 @@ QString GameController::saveGame(const QString &name)
         players.replace(i, seat);
     }
     save.insert(QStringLiteral("players"), players);
-    save.insert(QStringLiteral("lan"), m_lan);
+    // A game on another server had its players elsewhere: continue it on the LAN.
+    save.insert(QStringLiteral("lan"), m_lan || !m_server);
     const QDateTime now = QDateTime::currentDateTime();
     if (!QDir().mkpath(savesFolder()))
         return tr("Could not create the folder %1.").arg(QDir::toNativeSeparators(savesFolder()));

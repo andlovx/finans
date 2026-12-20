@@ -20,6 +20,7 @@ A game on `finans-server` can outlive the server: `--save game.json` saves it wh
 new turn begins, and `--load game.json` opens its table again, where the players join under
 the names they had. Give both to keep one game going across restarts. The file is the
 app's save format, so a save can also move between the app's saved games and the server.
+Without the options, the host can still save the game from the app's game menu.
 
 With a Qt online installer setup, `CMAKE_PREFIX_PATH` is for example
 `~/Qt/6.7.2/gcc_64`, `C:/Qt/6.7.2/msvc2019_64` or `~/Qt/6.7.2/macos`. Use

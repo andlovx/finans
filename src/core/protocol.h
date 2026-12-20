@@ -23,6 +23,7 @@ inline const QString AddAi = QStringLiteral("addAi");        // {name, marker, l
 inline const QString Start = QStringLiteral("start");        // {}              (host only)
 inline const QString CommandMsg = QStringLiteral("command"); // {command, player, args}
 inline const QString Chat = QStringLiteral("chat");          // {text, to:[playerId...]}  (no or empty "to": everyone)
+inline const QString Save = QStringLiteral("save");          // {name}          (host only, while the game is on)
 inline constexpr int MaxChatLength = 500;
 
 // Server -> client
@@ -33,6 +34,7 @@ inline const QString Seats = QStringLiteral("seats");        // {players:[player
 inline const QString Event = QStringLiteral("event");        // {event:{type,...}}
 inline const QString State = QStringLiteral("state");        // {state:{...}}
 inline const QString Error = QStringLiteral("error");        // {message}
+inline const QString Saved = QStringLiteral("saved");        // {save}  (reply to save: a save file, as finans-server --save writes)
 // chat, server -> client: {id, from, fromName, text, to:[playerId...]}; "from" is -1 for a spectator
 
 inline QJsonObject makeMessage(const QString &type, QJsonObject payload = {})
