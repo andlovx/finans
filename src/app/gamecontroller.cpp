@@ -1756,6 +1756,122 @@ QString GameController::cardTitle(const QString &id) const
     return id;
 }
 
+QStringList GameController::squareRules(int number) const
+{
+    if (number < 1 || number > m_board.size())
+        return {};
+    const Rules rules;
+    const Square &s = m_board.square(number);
+    const auto money = [this](Money m) { return formatMoney(static_cast<double>(m)); };
+    QStringList out;
+    switch (s.type) {
+    case SquareType::Blank:
+        break;
+    case SquareType::Start:
+        out << tr("Every time you pass square 60 you stop here, whatever the dice show, and take a Börstips card (rule x). Being sent back here from square 11 gives no card.");
+        break;
+    case SquareType::Prison:
+        out << tr("Stopping here costs you your next %1 throws. While in prison you may receive money from the other players, but not from the bank (rule i).").arg(s.skipTurns);
+        break;
+    case SquareType::GoToPrison:
+        out << tr("You go to prison on square %1, but first you may do your business: buy, build, borrow (rule i).")
+                   .arg(m_board.firstOfType(SquareType::Prison));
+        break;
+    case SquareType::Finanstidningen:
+        out << tr("Take the top Finanstidningen card. Its headline applies to all players; some headlines stay face up until the next card is taken (rule d).");
+        if (s.thenMoveTo > 0)
+            out << tr("Then go on to square %1.").arg(s.thenMoveTo);
+        break;
+    case SquareType::Borstips:
+        out << tr("Take the top Börstips card. It applies only to you, and goes to the bottom of the pile once you have followed it (rule e).");
+        break;
+    case SquareType::ExtraThrow:
+        out << tr("Throw the dice again and move on from here.");
+        break;
+    case SquareType::MoveTo:
+        out << (s.direction == MoveDirection::Back
+                    ? tr("Go back to square %1 and do what it says.").arg(s.target)
+                    : tr("Go straight on to square %1 and do what it says.").arg(s.target));
+        break;
+    case SquareType::InheritedLot:
+        out << tr("The plot goes free to the first player to stop here. It may be built on whenever the owner is about to throw (rule j).");
+        if (const Deed *d = deedAt(number); d && d->inheritanceTax > 0)
+            out << tr("When the owner stops here they pay %1 in inheritance tax; anyone else pays rent.").arg(money(d->inheritanceTax));
+        break;
+    case SquareType::Property:
+        break;
+    case SquareType::Permit:
+        out << tr("Site permit %1 goes free to the first player to stop here (rule h).").arg(s.permit);
+        break;
+    case SquareType::DepositCheck:
+        out << tr("If you have at least %1 deposited in the bank, go straight on to square %2.").arg(money(s.threshold)).arg(s.target);
+        break;
+    case SquareType::StockDividendAll:
+        out << tr("The bank pays you the dividend on all your shares. While “Bad times” is face up the bank pays no dividends.");
+        break;
+    case SquareType::StockLevy:
+        out << tr("If you hold 30 % or 40 % shares, pay the bank %1 % of their face value.").arg(s.percent);
+        break;
+    case SquareType::BondAuction:
+        out << tr("The bank sells its lowest-numbered bond to the highest bidder. Every player bids once, unseen; a bid must be at least the bond's face value.");
+        break;
+    case SquareType::PayDividendToOthers:
+        if (s.stockPercent > 0)
+            out << tr("Pay each of the other players the dividend on their %1 % shares.").arg(s.stockPercent);
+        else
+            out << tr("Pay each of the other players %1 % of the face value of all their shares.").arg(s.percent);
+        break;
+    case SquareType::FreeStock:
+        if (const StockType *st = m_securities.freeStock())
+            out << tr("You get the free share, worth %1 with a dividend of %2, if no other player holds it. It goes back to the bank once the bank has paid a dividend on it, and does not count towards winning.")
+                       .arg(money(st->face), money(st->dividend));
+        break;
+    case SquareType::FreeBond:
+        if (const BondType *bt = m_securities.freeBond())
+            out << tr("You get the free bond, number %1, if no other player holds it.").arg(bt->number);
+        break;
+    case SquareType::SmallBondDraw: {
+        QStringList prizes;
+        for (Money m : rules.smallDrawPrizes)
+            prizes << money(m);
+        out << tr("You may buy one bond, and then the small bond draw is held: the prizes are %1 (rule t).").arg(QLocale().createSeparatedList(prizes));
+        out << tr("The sum of the dice wins the top prize, the higher die the second and the lower die the third. A bond that wins goes back to the bank.");
+        break;
+    }
+    case SquareType::BankDay:
+        out << tr("You get %1 % interest on your deposit and the dividend on your shares, and may buy one bond (rule p). While “Good times” is face up this applies to every player.")
+                   .arg(rules.interestPercent);
+        break;
+    }
+
+    // Plots and enterprises, by their deed.
+    if (s.type == SquareType::Property) {
+        const Deed *d = deedAt(number);
+        const QString kind = d ? d->kind : QString();
+        if (kind == QLatin1StringView("transport"))
+            out << tr("When you stop here, the owner decides whether you buy a ticket; with it you move further, as the deed says. A vehicle goes back to its square when it reaches square %1 (rule f).")
+                       .arg(rules.bankEntrySquare);
+        else if (kind == QLatin1StringView("amusement"))
+            out << tr("When someone stops here, every player who does not own it pays entrance. The money waits on the square until the owner stops here (rule g).");
+        else if (kind == QLatin1StringView("cabin"))
+            out << tr("The first player to stop here may buy it (rule k).");
+        if (kind != QLatin1StringView("cabin"))
+            out << tr("It is bought from the bank while you stand on square 30 or 44–60, before you throw (rule a).");
+        if (s.kind == PropertyKind::Residential || s.kind == PropertyKind::Commercial || s.kind == PropertyKind::Industrial)
+            out << tr("The owner may build when they pass or stop on it, in any order (rule a).");
+        if (s.kind == PropertyKind::Industrial)
+            out << tr("A player with the %1 share and an industrial plot may buy the Group deed; then the owners of squares 41–43 must sell them to the bank (rule v).").arg(money(100000));
+    }
+
+    // Rule a, b and o: the bank squares.
+    if (rules.isBuySquare(number)) {
+        out << tr("Before you throw here you may buy any unowned plot, traffic place, amusement place or share, and deposit or withdraw money (rules a and b).");
+        if (number == rules.bankEntrySquare)
+            out << tr("Passing into the bank here gives a gratuity: an extra throw, %1 per pip (rule o).").arg(money(rules.gratuityPerPip));
+    }
+    return out;
+}
+
 QVariantList GameController::deckCards(const QString &deck) const
 {
     const Deck &d = deck == QLatin1StringView("borstips") ? m_borstips : m_finanstidningen;

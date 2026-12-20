@@ -259,6 +259,10 @@ public:
     // The cards of a deck ("finanstidningen" or "borstips") in printed
     // order, to browse: {title, text}. Not the game's pile, nor its order.
     Q_INVOKABLE QVariantList deckCards(const QString &deck) const;
+    // What happens on a square, from the rule sheet, as paragraphs for the
+    // square's details: what landing there does, with its amounts, and
+    // what the bank squares allow. Not the game's state.
+    Q_INVOKABLE QStringList squareRules(int number) const;
     // All about one bond, for the bond card: number, face value, holder and
     // the small draw's prizes (rule t).
     Q_INVOKABLE QVariantMap bondInfo(const QString &bond) const;

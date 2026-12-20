@@ -1377,22 +1377,167 @@
         <translation>Ingen obligation</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2022"/>
+        <location filename="../gamecontroller.cpp" line="1771"/>
+        <source>Every time you pass square 60 you stop here, whatever the dice show, and take a Börstips card (rule x). Being sent back here from square 11 gives no card.</source>
+        <translation>Varje gång du passerar ruta 60 stannar du här, vad tärningarna än visar, och tar ett Börstips (regel x). Den som skickas tillbaka hit från ruta 11 får inget kort.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1774"/>
+        <source>Stopping here costs you your next %1 throws. While in prison you may receive money from the other players, but not from the bank (rule i).</source>
+        <translation>Den som stannar här står över sina %1 nästa kast. I fängelset får du ta emot pengar från de andra spelarna, men inte från banken (regel i).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1777"/>
+        <source>You go to prison on square %1, but first you may do your business: buy, build, borrow (rule i).</source>
+        <translation>Du går i fängelse på ruta %1, men först får du göra dina affärer: köpa, bygga, belåna (regel i).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1781"/>
+        <source>Take the top Finanstidningen card. Its headline applies to all players; some headlines stay face up until the next card is taken (rule d).</source>
+        <translation>Ta det översta kortet i Finanstidningen. Rubriken gäller alla spelare; vissa rubriker ligger kvar uppvända tills nästa kort tas (regel d).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1783"/>
+        <source>Then go on to square %1.</source>
+        <translation>Gå sedan vidare till ruta %1.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1786"/>
+        <source>Take the top Börstips card. It applies only to you, and goes to the bottom of the pile once you have followed it (rule e).</source>
+        <translation>Ta det översta Börstipset. Det gäller bara dig och läggs underst i högen när du har följt det (regel e).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1789"/>
+        <source>Throw the dice again and move on from here.</source>
+        <translation>Slå tärningarna igen och gå vidare härifrån.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1793"/>
+        <source>Go back to square %1 and do what it says.</source>
+        <translation>Gå tillbaka till ruta %1 och gör vad den säger.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1794"/>
+        <source>Go straight on to square %1 and do what it says.</source>
+        <translation>Gå direkt vidare till ruta %1 och gör vad den säger.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1797"/>
+        <source>The plot goes free to the first player to stop here. It may be built on whenever the owner is about to throw (rule j).</source>
+        <translation>Tomten tillfaller gratis den första spelare som stannar här. Den får bebyggas när ägaren står i tur att kasta (regel j).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1799"/>
+        <source>When the owner stops here they pay %1 in inheritance tax; anyone else pays rent.</source>
+        <translation>När ägaren stannar här betalar ägaren %1 i arvsskatt; alla andra betalar hyra.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1804"/>
+        <source>Site permit %1 goes free to the first player to stop here (rule h).</source>
+        <translation>Platsbevis %1 tillfaller gratis den första spelare som stannar här (regel h).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1807"/>
+        <source>If you have at least %1 deposited in the bank, go straight on to square %2.</source>
+        <translation>Har du minst %1 insatt i banken går du direkt vidare till ruta %2.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1813"/>
+        <source>If you hold 30 % or 40 % shares, pay the bank %1 % of their face value.</source>
+        <translation>Har du 30 %- eller 40 %-aktier betalar du banken %1 % av deras nominella värde.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1816"/>
+        <source>The bank sells its lowest-numbered bond to the highest bidder. Every player bids once, unseen; a bid must be at least the bond&apos;s face value.</source>
+        <translation>Banken säljer sin obligation med lägst nummer till högstbjudande. Varje spelare bjuder en gång, dolt; budet måste vara minst obligationens nominella värde.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1820"/>
+        <source>Pay each of the other players the dividend on their %1 % shares.</source>
+        <translation>Betala var och en av de andra spelarna utdelningen på deras %1 %-aktier.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1822"/>
+        <source>Pay each of the other players %1 % of the face value of all their shares.</source>
+        <translation>Betala var och en av de andra spelarna %1 % av det nominella värdet på alla deras aktier.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1826"/>
+        <source>You get the free share, worth %1 with a dividend of %2, if no other player holds it. It goes back to the bank once the bank has paid a dividend on it, and does not count towards winning.</source>
+        <translation>Du får gratisaktien, värd %1 med en utdelning på %2, om ingen annan spelare har den. Den går tillbaka till banken när banken har betalat utdelning på den, och räknas inte för att vinna.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1831"/>
+        <source>You get the free bond, number %1, if no other player holds it.</source>
+        <translation>Du får gratisobligationen, nummer %1, om ingen annan spelare har den.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1837"/>
+        <source>You may buy one bond, and then the small bond draw is held: the prizes are %1 (rule t).</source>
+        <translation>Du får köpa en obligation, och sedan hålls lilla obligationsdragningen: vinsterna är %1 (regel t).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1838"/>
+        <source>The sum of the dice wins the top prize, the higher die the second and the lower die the third. A bond that wins goes back to the bank.</source>
+        <translation>Tärningarnas summa vinner högsta vinsten, den högre tärningen den andra och den lägre tärningen den tredje. En obligation som vinner går tillbaka till banken.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1852"/>
+        <source>When you stop here, the owner decides whether you buy a ticket; with it you move further, as the deed says. A vehicle goes back to its square when it reaches square %1 (rule f).</source>
+        <translation>När du stannar här bestämmer ägaren om du ska köpa en biljett; med den går du längre, som köpebrevet säger. Ett fordon går tillbaka till sin ruta när det når ruta %1 (regel f).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1855"/>
+        <source>When someone stops here, every player who does not own it pays entrance. The money waits on the square until the owner stops here (rule g).</source>
+        <translation>När någon stannar här betalar varje spelare som inte äger den entré. Pengarna ligger kvar på rutan tills ägaren stannar här (regel g).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1857"/>
+        <source>The first player to stop here may buy it (rule k).</source>
+        <translation>Den första spelare som stannar här får köpa den (regel k).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1859"/>
+        <source>It is bought from the bank while you stand on square 30 or 44–60, before you throw (rule a).</source>
+        <translation>Den köps av banken medan du står på ruta 30 eller 44–60, innan du kastar (regel a).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1861"/>
+        <source>The owner may build when they pass or stop on it, in any order (rule a).</source>
+        <translation>Ägaren får bygga när den passerar eller stannar på den, i vilken ordning som helst (regel a).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1863"/>
+        <source>A player with the %1 share and an industrial plot may buy the Group deed; then the owners of squares 41–43 must sell them to the bank (rule v).</source>
+        <translation>En spelare med %1-aktien och en industritomt får köpa Koncernens köpebrev; då måste ägarna till ruta 41–43 sälja dem till banken (regel v).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1868"/>
+        <source>Before you throw here you may buy any unowned plot, traffic place, amusement place or share, and deposit or withdraw money (rules a and b).</source>
+        <translation>Innan du kastar här får du köpa vilken obeägd tomt, trafikplats, nöjesplats eller aktie som helst, och sätta in eller ta ut pengar (regel a och b).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1870"/>
+        <source>Passing into the bank here gives a gratuity: an extra throw, %1 per pip (rule o).</source>
+        <translation>Den som går in i banken här får gratifikation: ett extra kast, %1 per prick (regel o).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="2138"/>
         <source>Easy</source>
         <translation>Lätt</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2024"/>
+        <location filename="../gamecontroller.cpp" line="2140"/>
         <source>Normal</source>
         <translation>Normal</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2026"/>
+        <location filename="../gamecontroller.cpp" line="2142"/>
         <source>Hard</source>
         <translation>Svår</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2028"/>
+        <location filename="../gamecontroller.cpp" line="2144"/>
         <source>Expert</source>
         <translation>Expert</translation>
     </message>
@@ -1723,27 +1868,37 @@
         <translation>Varje spelare får köpa en obligation. Köpa en för %1?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1819"/>
+        <location filename="../gamecontroller.cpp" line="1810"/>
+        <source>The bank pays you the dividend on all your shares. While “Bad times” is face up the bank pays no dividends.</source>
+        <translation>Banken betalar dig utdelning på alla dina aktier. Medan ”Dåliga tider” ligger uppvänd betalar banken ingen utdelning.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1842"/>
+        <source>You get %1 % interest on your deposit and the dividend on your shares, and may buy one bond (rule p). While “Good times” is face up this applies to every player.</source>
+        <translation>Du får %1 % ränta på din insättning och utdelning på dina aktier, och får köpa en obligation (regel p). Medan ”Goda tider” ligger uppvänd gäller detta alla spelare.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1935"/>
         <source>Free bond no. %1</source>
         <translation>Gratisobligation nr %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1819"/>
+        <location filename="../gamecontroller.cpp" line="1935"/>
         <source>Bond no. %1</source>
         <translation>Obligation nr %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1828"/>
+        <location filename="../gamecontroller.cpp" line="1944"/>
         <source>Free share in %1</source>
         <translation>Gratisaktie i %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1829"/>
+        <location filename="../gamecontroller.cpp" line="1945"/>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1845"/>
+        <location filename="../gamecontroller.cpp" line="1961"/>
         <source>square %1</source>
         <translation>ruta %1</translation>
     </message>
@@ -3395,22 +3550,27 @@
         <translation>Banken köper inte tillbaka den</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="181"/>
+        <location filename="../qml/board/SquareFacts.qml" line="182"/>
+        <source>Rules</source>
+        <translation>Regler</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="195"/>
         <source>Now</source>
         <translation>Nu</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="193"/>
+        <location filename="../qml/board/SquareFacts.qml" line="207"/>
         <source>Owner: %1</source>
         <translation>Ägare: %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="200"/>
+        <location filename="../qml/board/SquareFacts.qml" line="214"/>
         <source>Mortgaged for %1</source>
         <translation>Belånad för %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="200"/>
+        <location filename="../qml/board/SquareFacts.qml" line="214"/>
         <source>Mortgaged</source>
         <translation>Belånad</translation>
     </message>

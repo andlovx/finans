@@ -175,6 +175,20 @@ ColumnLayout {
         font.italic: true
     }
 
+    // What happens on the square, from the rule sheet.
+    readonly property var rules: detailed && number > 0 ? GameController.squareRules(number) : []
+    Heading {
+        visible: facts.rules.length > 0 && facts.sq.deed === true
+        text: qsTr("Rules")
+    }
+    Repeater {
+        model: facts.rules
+        Line {
+            required property string modelData
+            text: modelData
+        }
+    }
+
     // How it stands now.
     Heading {
         visible: facts.detailed && facts.owner !== undefined

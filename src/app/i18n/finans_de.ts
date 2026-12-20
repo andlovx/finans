@@ -1592,47 +1592,202 @@
         <translation>Jeder Spieler darf eine Obligation kaufen. Eine für %1 kaufen?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1819"/>
+        <location filename="../gamecontroller.cpp" line="1771"/>
+        <source>Every time you pass square 60 you stop here, whatever the dice show, and take a Börstips card (rule x). Being sent back here from square 11 gives no card.</source>
+        <translation>Jedes Mal, wenn du Feld 60 passierst, hältst du hier, egal was die Würfel zeigen, und ziehst einen Börsentipp (Regel x). Wer von Feld 11 hierher zurückgeschickt wird, bekommt keine Karte.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1774"/>
+        <source>Stopping here costs you your next %1 throws. While in prison you may receive money from the other players, but not from the bank (rule i).</source>
+        <translation>Wer hier hält, setzt die nächsten %1 Würfe aus. Im Gefängnis darfst du Geld von den anderen Spielern bekommen, aber nicht von der Bank (Regel i).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1777"/>
+        <source>You go to prison on square %1, but first you may do your business: buy, build, borrow (rule i).</source>
+        <translation>Du gehst ins Gefängnis auf Feld %1, darfst aber vorher deine Geschäfte erledigen: kaufen, bauen, beleihen (Regel i).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1781"/>
+        <source>Take the top Finanstidningen card. Its headline applies to all players; some headlines stay face up until the next card is taken (rule d).</source>
+        <translation>Zieh die oberste Finanstidningen-Karte. Ihre Schlagzeile gilt für alle Spieler; manche Schlagzeilen bleiben offen liegen, bis die nächste Karte gezogen wird (Regel d).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1783"/>
+        <source>Then go on to square %1.</source>
+        <translation>Geh dann weiter zu Feld %1.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1786"/>
+        <source>Take the top Börstips card. It applies only to you, and goes to the bottom of the pile once you have followed it (rule e).</source>
+        <translation>Zieh den obersten Börsentipp. Er gilt nur für dich und kommt unter den Stapel, wenn du ihn befolgt hast (Regel e).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1789"/>
+        <source>Throw the dice again and move on from here.</source>
+        <translation>Würfle noch einmal und zieh von hier aus weiter.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1793"/>
+        <source>Go back to square %1 and do what it says.</source>
+        <translation>Geh zurück zu Feld %1 und tu, was dort steht.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1794"/>
+        <source>Go straight on to square %1 and do what it says.</source>
+        <translation>Geh direkt weiter zu Feld %1 und tu, was dort steht.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1797"/>
+        <source>The plot goes free to the first player to stop here. It may be built on whenever the owner is about to throw (rule j).</source>
+        <translation>Das Grundstück geht kostenlos an den ersten Spieler, der hier hält. Es darf bebaut werden, wann immer der Besitzer an der Reihe ist zu würfeln (Regel j).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1799"/>
+        <source>When the owner stops here they pay %1 in inheritance tax; anyone else pays rent.</source>
+        <translation>Hält der Besitzer hier, zahlt er %1 Erbschaftsteuer; alle anderen zahlen Miete.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1804"/>
+        <source>Site permit %1 goes free to the first player to stop here (rule h).</source>
+        <translation>Platzschein %1 geht kostenlos an den ersten Spieler, der hier hält (Regel h).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1807"/>
+        <source>If you have at least %1 deposited in the bank, go straight on to square %2.</source>
+        <translation>Hast du mindestens %1 bei der Bank eingezahlt, geh direkt weiter zu Feld %2.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1810"/>
+        <source>The bank pays you the dividend on all your shares. While “Bad times” is face up the bank pays no dividends.</source>
+        <translation>Die Bank zahlt dir die Dividende auf alle deine Aktien. Solange „Schlechte Zeiten“ offen liegt, zahlt die Bank keine Dividenden.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1842"/>
+        <source>You get %1 % interest on your deposit and the dividend on your shares, and may buy one bond (rule p). While “Good times” is face up this applies to every player.</source>
+        <translation>Du bekommst %1 % Zinsen auf deine Einlage und die Dividende auf deine Aktien und darfst eine Obligation kaufen (Regel p). Solange „Gute Zeiten“ offen liegt, gilt das für alle Spieler.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1813"/>
+        <source>If you hold 30 % or 40 % shares, pay the bank %1 % of their face value.</source>
+        <translation>Hast du 30-%- oder 40-%-Aktien, zahl der Bank %1 % ihres Nennwerts.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1816"/>
+        <source>The bank sells its lowest-numbered bond to the highest bidder. Every player bids once, unseen; a bid must be at least the bond&apos;s face value.</source>
+        <translation>Die Bank verkauft ihre Obligation mit der niedrigsten Nummer an den Meistbietenden. Jeder Spieler bietet einmal, verdeckt; ein Gebot muss mindestens den Nennwert der Obligation betragen.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1820"/>
+        <source>Pay each of the other players the dividend on their %1 % shares.</source>
+        <translation>Zahl jedem anderen Spieler die Dividende auf seine %1-%-Aktien.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1822"/>
+        <source>Pay each of the other players %1 % of the face value of all their shares.</source>
+        <translation>Zahl jedem anderen Spieler %1 % des Nennwerts all seiner Aktien.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1826"/>
+        <source>You get the free share, worth %1 with a dividend of %2, if no other player holds it. It goes back to the bank once the bank has paid a dividend on it, and does not count towards winning.</source>
+        <translation>Du bekommst die Gratisaktie, %1 wert mit einer Dividende von %2, wenn kein anderer Spieler sie hat. Sie geht an die Bank zurück, sobald die Bank eine Dividende auf sie gezahlt hat, und zählt nicht zum Sieg.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1831"/>
+        <source>You get the free bond, number %1, if no other player holds it.</source>
+        <translation>Du bekommst die Gratisobligation, Nummer %1, wenn kein anderer Spieler sie hat.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1837"/>
+        <source>You may buy one bond, and then the small bond draw is held: the prizes are %1 (rule t).</source>
+        <translation>Du darfst eine Obligation kaufen, dann findet die kleine Obligationsziehung statt: Die Gewinne sind %1 (Regel t).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1838"/>
+        <source>The sum of the dice wins the top prize, the higher die the second and the lower die the third. A bond that wins goes back to the bank.</source>
+        <translation>Die Augensumme gewinnt den Hauptgewinn, der höhere Würfel den zweiten und der niedrigere Würfel den dritten. Eine Obligation, die gewinnt, geht an die Bank zurück.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1852"/>
+        <source>When you stop here, the owner decides whether you buy a ticket; with it you move further, as the deed says. A vehicle goes back to its square when it reaches square %1 (rule f).</source>
+        <translation>Hältst du hier, entscheidet der Besitzer, ob du eine Fahrkarte kaufst; mit ihr kommst du weiter, wie die Urkunde sagt. Ein Fahrzeug kehrt auf sein Feld zurück, wenn es Feld %1 erreicht (Regel f).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1855"/>
+        <source>When someone stops here, every player who does not own it pays entrance. The money waits on the square until the owner stops here (rule g).</source>
+        <translation>Hält jemand hier, zahlt jeder Spieler, dem es nicht gehört, Eintritt. Das Geld bleibt auf dem Feld liegen, bis der Besitzer hier hält (Regel g).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1857"/>
+        <source>The first player to stop here may buy it (rule k).</source>
+        <translation>Der erste Spieler, der hier hält, darf es kaufen (Regel k).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1859"/>
+        <source>It is bought from the bank while you stand on square 30 or 44–60, before you throw (rule a).</source>
+        <translation>Es wird von der Bank gekauft, während du auf Feld 30 oder 44–60 stehst, bevor du würfelst (Regel a).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1861"/>
+        <source>The owner may build when they pass or stop on it, in any order (rule a).</source>
+        <translation>Der Besitzer darf bauen, wenn er darüberzieht oder darauf hält, in beliebiger Reihenfolge (Regel a).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1863"/>
+        <source>A player with the %1 share and an industrial plot may buy the Group deed; then the owners of squares 41–43 must sell them to the bank (rule v).</source>
+        <translation>Ein Spieler mit der %1-Aktie und einem Industriegrund darf die Urkunde des Konzerns kaufen; dann müssen die Besitzer der Felder 41–43 sie an die Bank verkaufen (Regel v).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1868"/>
+        <source>Before you throw here you may buy any unowned plot, traffic place, amusement place or share, and deposit or withdraw money (rules a and b).</source>
+        <translation>Bevor du hier würfelst, darfst du jedes freie Grundstück, jeden Verkehrsplatz, jede Vergnügungsstätte oder Aktie kaufen und Geld einzahlen oder abheben (Regeln a und b).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1870"/>
+        <source>Passing into the bank here gives a gratuity: an extra throw, %1 per pip (rule o).</source>
+        <translation>Wer hier die Bank betritt, bekommt eine Gratifikation: einen Extrawurf, %1 pro Auge (Regel o).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1935"/>
         <source>Free bond no. %1</source>
         <translation>Gratisobligation Nr. %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1819"/>
+        <location filename="../gamecontroller.cpp" line="1935"/>
         <source>Bond no. %1</source>
         <translation>Obligation Nr. %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1828"/>
+        <location filename="../gamecontroller.cpp" line="1944"/>
         <source>Free share in %1</source>
         <translation>Gratisaktie von %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1829"/>
+        <location filename="../gamecontroller.cpp" line="1945"/>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1845"/>
+        <location filename="../gamecontroller.cpp" line="1961"/>
         <source>square %1</source>
         <translation>Feld %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2022"/>
+        <location filename="../gamecontroller.cpp" line="2138"/>
         <source>Easy</source>
         <translation>Leicht</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2024"/>
+        <location filename="../gamecontroller.cpp" line="2140"/>
         <source>Normal</source>
         <translation>Normal</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2026"/>
+        <location filename="../gamecontroller.cpp" line="2142"/>
         <source>Hard</source>
         <translation>Schwer</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2028"/>
+        <location filename="../gamecontroller.cpp" line="2144"/>
         <source>Expert</source>
         <translation>Experte</translation>
     </message>
@@ -3188,22 +3343,27 @@
         <translation>Die Bank kauft es nicht zurück</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="181"/>
+        <location filename="../qml/board/SquareFacts.qml" line="182"/>
+        <source>Rules</source>
+        <translation>Regeln</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="195"/>
         <source>Now</source>
         <translation>Jetzt</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="193"/>
+        <location filename="../qml/board/SquareFacts.qml" line="207"/>
         <source>Owner: %1</source>
         <translation>Besitzer: %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="200"/>
+        <location filename="../qml/board/SquareFacts.qml" line="214"/>
         <source>Mortgaged for %1</source>
         <translation>Beliehen für %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="200"/>
+        <location filename="../qml/board/SquareFacts.qml" line="214"/>
         <source>Mortgaged</source>
         <translation>Beliehen</translation>
     </message>
