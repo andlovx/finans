@@ -323,6 +323,11 @@ Page {
                         key: "F1"
                         onTriggered: screen.ApplicationWindow.window.toggleRules()
                     }
+                    KeyMenuItem {
+                        text: qsTr("Help")
+                        key: "H"
+                        onTriggered: helpPopup.open()
+                    }
                     MenuSeparator {}
                     // Only the game hosted here, and not once it is over.
                     KeyMenuItem {
@@ -566,6 +571,9 @@ Page {
     }
 
     SaveGameDialog { id: saveDialog }
+    // What the views, settings and keys do.
+    HelpPopup { id: helpPopup }
+    Shortcut { sequence: "H"; onActivated: helpPopup.toggle() }
     Shortcut {
         sequence: "Ctrl+S"
         enabled: GameController.canSave

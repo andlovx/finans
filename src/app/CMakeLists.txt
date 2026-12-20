@@ -80,6 +80,7 @@ qt_add_qml_module(finans
         qml/popups/PermitBidDialog.qml
         qml/popups/BankPopup.qml
         qml/popups/PlayerAssetsPopup.qml
+        qml/popups/HelpPopup.qml
         qml/popups/RulesPopup.qml
         qml/popups/RulesText.qml
         qml/popups/RulesWindow.qml

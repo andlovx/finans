@@ -1718,72 +1718,77 @@
         <translation>Reglas</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="329"/>
+        <location filename="../qml/pages/GameScreen.qml" line="327"/>
+        <source>Help</source>
+        <translation>Ayuda</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/GameScreen.qml" line="334"/>
         <source>Save game…</source>
         <translation>Guardar partida…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="335"/>
+        <location filename="../qml/pages/GameScreen.qml" line="340"/>
         <source>Leave game…</source>
         <translation>Salir de la partida…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="339"/>
+        <location filename="../qml/pages/GameScreen.qml" line="344"/>
         <source>Quit</source>
         <translation>Salir</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="385"/>
+        <location filename="../qml/pages/GameScreen.qml" line="390"/>
         <source>Waiting…</source>
         <translation>Esperando…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="390"/>
+        <location filename="../qml/pages/GameScreen.qml" line="395"/>
         <source>Next (N)</source>
         <translation>Siguiente (N)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="453"/>
+        <location filename="../qml/pages/GameScreen.qml" line="458"/>
         <source>Overview</source>
         <translation>Vista general</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="454"/>
+        <location filename="../qml/pages/GameScreen.qml" line="459"/>
         <source>Follow</source>
         <translation>Seguir</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="455"/>
+        <location filename="../qml/pages/GameScreen.qml" line="460"/>
         <source>Director</source>
         <translation>Director</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="456"/>
+        <location filename="../qml/pages/GameScreen.qml" line="461"/>
         <source>Free</source>
         <translation>Libre</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="457"/>
+        <location filename="../qml/pages/GameScreen.qml" line="462"/>
         <source>Fill window</source>
         <translation>Llenar la ventana</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="458"/>
+        <location filename="../qml/pages/GameScreen.qml" line="463"/>
         <source>Driver&apos;s seat</source>
         <translation>Asiento del conductor</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="567"/>
+        <location filename="../qml/pages/GameScreen.qml" line="585"/>
         <source>Leave the game?</source>
         <translation>¿Salir de la partida?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="584"/>
+        <location filename="../qml/pages/GameScreen.qml" line="602"/>
         <source>%1 wins!</source>
         <translation>¡%1 gana!</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="591"/>
+        <location filename="../qml/pages/GameScreen.qml" line="609"/>
         <source>Back to menu</source>
         <translation>Al menú</translation>
     </message>
@@ -1833,6 +1838,285 @@
         <location filename="../qml/popups/GratuityPopup.qml" line="139"/>
         <source>OK</source>
         <translation>Aceptar</translation>
+    </message>
+</context>
+<context>
+    <name>HelpPopup</name>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="25"/>
+        <location filename="../qml/popups/HelpPopup.qml" line="61"/>
+        <source>Help</source>
+        <translation>Ayuda</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="26"/>
+        <source>Keys, views and settings</source>
+        <translation>Teclas, vistas y ajustes</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="33"/>
+        <source>Views</source>
+        <translation>Vistas</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="34"/>
+        <source>Overview</source>
+        <translation>Vista general</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="34"/>
+        <source>The whole board, fitted to the window.</source>
+        <translation>Todo el tablero, ajustado a la ventana.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="35"/>
+        <source>Follow</source>
+        <translation>Seguir</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="35"/>
+        <source>Zooms in on the piece whose turn it is and follows it.</source>
+        <translation>Acerca la vista a la ficha que tiene el turno y la sigue.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="36"/>
+        <source>Director</source>
+        <translation>Director</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="36"/>
+        <source>Automatic camera (the default): the whole board between turns, following a piece while it walks.</source>
+        <translation>Cámara automática (la predeterminada): todo el tablero entre turnos; sigue a una ficha mientras avanza.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="37"/>
+        <source>Free</source>
+        <translation>Libre</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="37"/>
+        <source>Drag to move the board, scroll to zoom, double-click a square to zoom in on it.</source>
+        <translation>Arrastra para mover el tablero, usa la rueda para acercar o alejar, haz doble clic en una casilla para acercarte a ella.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="38"/>
+        <source>Fill window</source>
+        <translation>Llenar la ventana</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="38"/>
+        <source>The whole board, stretched to fill the window.</source>
+        <translation>Todo el tablero, estirado para llenar la ventana.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="39"/>
+        <source>Driver&apos;s seat</source>
+        <translation>Asiento del conductor</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="39"/>
+        <source>On the 3D board: ride in the vehicle whose turn it is and look out of its front. Drag to look round.</source>
+        <translation>En el tablero 3D: viaja en el vehículo que tiene el turno y mira por su parte delantera. Arrastra para mirar alrededor.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="40"/>
+        <source>Zoom</source>
+        <translation>Zoom</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="40"/>
+        <source>Zooms in or out.</source>
+        <translation>Acerca o aleja la vista.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="42"/>
+        <source>Board</source>
+        <translation>Tablero</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="43"/>
+        <source>Tilt</source>
+        <translation>Inclinar</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="43"/>
+        <source>Leans the board back, as if you sat at the table.</source>
+        <translation>Inclina el tablero hacia atrás, como si estuvieras sentado a la mesa.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="44"/>
+        <source>Turn board</source>
+        <translation>Girar el tablero</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="44"/>
+        <source>Turns the board a quarter turn left or right, to see it from another side. On the 3D board, drag with the right mouse button (or Ctrl and the left) to turn and lean it freely.</source>
+        <translation>Gira el tablero un cuarto de vuelta a la izquierda o a la derecha, para verlo desde otro lado. En el tablero 3D, arrastra con el botón derecho del ratón (o Ctrl y el izquierdo) para girarlo e inclinarlo libremente.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="45"/>
+        <source>Turn back</source>
+        <translation>Volver a girar</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="45"/>
+        <source>Turns the board back to how it is printed, GO at the bottom right.</source>
+        <translation>Devuelve el tablero a como está impreso, con la SALIDA abajo a la derecha.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="46"/>
+        <source>3D board</source>
+        <translation>Tablero 3D</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="46"/>
+        <source>The board, pieces and buildings in 3D. Off, a flat board.</source>
+        <translation>El tablero, las fichas y los edificios en 3D. Desactivado: un tablero plano.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="47"/>
+        <source>Glossy pieces</source>
+        <translation>Fichas brillantes</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="47"/>
+        <source>Polished pieces that shine (3D board).</source>
+        <translation>Fichas pulidas que brillan (tablero 3D).</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="48"/>
+        <source>Driver&apos;s cab</source>
+        <translation>Cabina</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="48"/>
+        <source>In the driver&apos;s seat: the inside of your vehicle round the view.</source>
+        <translation>En el asiento del conductor: el interior de tu vehículo alrededor de la vista.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="49"/>
+        <source>Room round the board</source>
+        <translation>Sala alrededor del tablero</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="49"/>
+        <source>In the driver&apos;s seat: the table, the room and its furniture round the board. Off, the board lies in the dark.</source>
+        <translation>En el asiento del conductor: la mesa, la habitación y sus muebles alrededor del tablero. Desactivado: el tablero queda a oscuras.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="51"/>
+        <source>Window</source>
+        <translation>Ventana</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="52"/>
+        <source>Narrow side panel</source>
+        <translation>Panel lateral estrecho</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="52"/>
+        <source>A narrower side panel, leaving more room for the board.</source>
+        <translation>Un panel lateral más estrecho, que deja más sitio al tablero.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="53"/>
+        <source>Dock side panel</source>
+        <translation>Acoplar el panel lateral</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="53"/>
+        <source>The side panel beside the board instead of over it.</source>
+        <translation>El panel lateral junto al tablero en lugar de encima.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="54"/>
+        <source>Status bar</source>
+        <translation>Barra de estado</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="54"/>
+        <source>The line at the bottom with the latest event.</source>
+        <translation>La línea de abajo con el último suceso.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="55"/>
+        <source>Full screen</source>
+        <translation>Pantalla completa</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="55"/>
+        <source>Switches full screen on and off.</source>
+        <translation>Activa y desactiva la pantalla completa.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="57"/>
+        <source>Game</source>
+        <translation>Partida</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="58"/>
+        <source>Space</source>
+        <translation>Espacio</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="58"/>
+        <source>Roll</source>
+        <translation>Tirar</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="58"/>
+        <source>Rolls the dice when it is your turn.</source>
+        <translation>Tira los dados cuando es tu turno.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="59"/>
+        <source>Rules</source>
+        <translation>Reglas</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="59"/>
+        <source>The rules of the original game; Ctrl+F searches them.</source>
+        <translation>Las reglas del juego original; Ctrl+F busca en ellas.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="60"/>
+        <source>Save game…</source>
+        <translation>Guardar partida…</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="60"/>
+        <source>Saves the game, to continue it another day from Saved games.</source>
+        <translation>Guarda la partida, para continuarla otro día desde Partidas guardadas.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="61"/>
+        <source>This list.</source>
+        <translation>Esta lista.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="63"/>
+        <source>Mouse</source>
+        <translation>Ratón</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="64"/>
+        <source>Click a square</source>
+        <translation>Clic en una casilla</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="64"/>
+        <source>Shows its deed: the price, the rent and who owns it.</source>
+        <translation>Muestra su escritura: el precio, el alquiler y quién es el dueño.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="65"/>
+        <source>Click a player</source>
+        <translation>Clic en un jugador</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="65"/>
+        <source>Shows everything the player owns.</source>
+        <translation>Muestra todo lo que posee el jugador.</translation>
     </message>
 </context>
 <context>
