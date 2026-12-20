@@ -8,8 +8,8 @@ import Finans
 
 // A bond draw (rule t), in its turn on the board like a drawn card: the
 // bank's two dice roll, then the three winning numbers, their prizes and
-// who holds each. Closes by itself after a while, or, with a human at this
-// computer (`confirm`), when OK is pressed; or when clicked away.
+// who holds each. Closes by itself after a while, or, when it concerns a
+// person at this computer (`confirm`), when OK is pressed; or when clicked away.
 FinansDialog {
     id: popup
     property var draw: ({})
@@ -102,7 +102,7 @@ FinansDialog {
         }
     }
 
-    // With a human here: OK, once the dice have stopped.
+    // For a person here: OK, once the dice have stopped.
     FinansButton {
         Layout.alignment: Qt.AlignRight
         Layout.topMargin: 14

@@ -520,31 +520,41 @@ Page {
     }
 
     // A drawn card, in its turn on the board: after the walk to its square.
-    // With a human at this computer, cards and draws wait to be read;
-    // with only computer players they go by themselves.
-    readonly property bool humanHere: GameController.players.some(p => p.local && !p.ai)
+    // One for a person at this computer waits to be read; one for a
+    // computer player, or a person elsewhere, goes by itself.
+    function humanHere(id) {
+        const p = GameController.players[id]
+        return p !== undefined && p.local === true && !p.ai
+    }
     CardPopup {
         id: cardPopup
-        confirm: screen.humanHere
         onClosed: boardView.stepDone("card")
     }
-    // A bond draw, in its turn likewise.
+    // A bond draw, in its turn likewise: it waits when a person here drew
+    // it or won.
     BondDrawPopup {
         id: drawPopup
-        confirm: screen.humanHere
         onClosed: boardView.stepDone("draw")
     }
     // The gratuity on entering the bank, likewise.
     GratuityPopup {
         id: gratuityPopup
-        confirm: screen.humanHere
         onClosed: boardView.stepDone("gratuity")
     }
     Connections {
         target: boardView
-        function onCardShown(deck, title, text, who) { cardPopup.showCard(deck, title, text, who) }
-        function onDrawShown(draw) { drawPopup.showDraw(draw) }
-        function onGratuityShown(gratuity) { gratuityPopup.showGratuity(gratuity) }
+        function onCardShown(deck, title, text, who, playerId) {
+            cardPopup.confirm = screen.humanHere(playerId)
+            cardPopup.showCard(deck, title, text, who)
+        }
+        function onDrawShown(draw) {
+            drawPopup.confirm = screen.humanHere(draw.player) || (draw.winners || []).some(w => screen.humanHere(w))
+            drawPopup.showDraw(draw)
+        }
+        function onGratuityShown(gratuity) {
+            gratuityPopup.confirm = screen.humanHere(gratuity.player)
+            gratuityPopup.showGratuity(gratuity)
+        }
         // More to show: a card or draw already seen for a while makes way.
         function onWaitingChanged() {
             if (boardView.waiting > 0) {

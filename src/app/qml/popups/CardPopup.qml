@@ -6,7 +6,7 @@ import QtQuick.Controls
 import Finans
 
 // Shows a drawn Finanstidningen / Börstips card: for a few seconds, or,
-// with a human at this computer (`confirm`), until Continue is pressed.
+// for a person at this computer (`confirm`), until Continue is pressed.
 Popup {
     id: popup
     property string deck: "finanstidningen"
@@ -135,7 +135,7 @@ Popup {
             }
         }
 
-        // With a human here the card waits to be read.
+        // For a person here the card waits to be read.
         FinansButton {
             id: continueButton
             anchors.horizontalCenter: parent.horizontalCenter

@@ -9,7 +9,7 @@ import Finans
 // The gratuity on entering the bank (rule o), in its turn on the board
 // after the walk: the extra throw rolls, then what it pays, 1 000 kr a pip,
 // with "Goda tider" adding 5 000 kr and "Dåliga tider" counting the lowest
-// die only. Closes by itself after a while, or, with a human at this
+// die only. Closes by itself after a while, or, for a person at this
 // computer (`confirm`), when OK is pressed; or when clicked away.
 FinansDialog {
     id: popup
@@ -129,7 +129,7 @@ FinansDialog {
         }
     }
 
-    // With a human here: OK, once the dice have stopped.
+    // For a person here: OK, once the dice have stopped.
     FinansButton {
         Layout.alignment: Qt.AlignRight
         Layout.topMargin: 14

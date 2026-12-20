@@ -513,15 +513,16 @@ Item {
     // What happens on the board is told in order, one step at a time: the
     // dice, the walk, then a card drawn there, then a move the card makes.
     // Steps: {kind: "move", playerId, squares} and {kind: "card", deck,
-    // title, text, who}. A card is shown by whoever listens to cardShown,
+    // title, text, who, playerId}. A card is shown by whoever listens to cardShown,
     // who calls stepDone() when it has been read.
     property var timeline: []
     property string telling: "" // the kind of step being told, or empty
     readonly property int waiting: timeline.length
     // Nothing left to show: choices and the next throw may follow.
     readonly property bool settled: timeline.length === 0 && telling === "" && !diceRolling && !anyMoving
-    signal cardShown(string deck, string title, string text, string who)
-    // A bond draw: {kind, dice, numbers, prizes, winners}; shown by whoever
+    signal cardShown(string deck, string title, string text, string who, int playerId)
+    // A bond draw: {kind, dice, numbers, prizes, winners, player (whose
+    // turn it is)}; shown by whoever
     // listens, who calls stepDone("draw") when it has been seen.
     signal drawShown(var draw)
     // A gratuity on entering the bank: {player, dice, amount, bonus,
@@ -559,7 +560,7 @@ Item {
             timeline = timeline.slice(1)
             if (step.kind === "card") {
                 telling = "card"
-                cardShown(step.deck, step.title, step.text, step.who)
+                cardShown(step.deck, step.title, step.text, step.who, step.playerId)
                 return
             }
             if (step.kind === "draw") {
@@ -608,7 +609,8 @@ Item {
             view.tell({kind: "move", playerId: playerId, squares: reason === "dice" ? path : path.slice(-1)})
         }
         function onBondDrawn(kind, dice, numbers, prizes, winners) {
-            view.tell({kind: "draw", draw: {kind: kind, dice: dice, numbers: numbers, prizes: prizes, winners: winners}})
+            view.tell({kind: "draw", draw: {kind: kind, dice: dice, numbers: numbers, prizes: prizes, winners: winners,
+                                            player: GameController.currentPlayerId}})
         }
         function onGratuityPaid(playerId, dice, amount, bonus, lowestDieOnly) {
             view.tell({kind: "gratuity", gratuity: {player: playerId, dice: dice, amount: amount,
@@ -616,7 +618,7 @@ Item {
         }
         function onCardDrawn(playerId, deck, title, text) {
             const p = GameController.players[playerId]
-            view.tell({kind: "card", deck: deck, title: title, text: text, who: p ? p.name : ""})
+            view.tell({kind: "card", deck: deck, title: title, text: text, who: p ? p.name : "", playerId: playerId})
         }
         function onStateChanged() {
             if (view.telling === "" && view.timeline.length === 0)
