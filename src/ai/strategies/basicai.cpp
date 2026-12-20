@@ -47,32 +47,34 @@ std::optional<Command> BasicAi::decide(const GameState &state, const Board &boar
         auto pick = [&](const char *yes, const char *no, bool take) {
             return QString::fromLatin1(take && c.options.contains(QLatin1StringView(yes)) ? yes : no);
         };
-        // Too little cash for a ticket: borrow, when the engine's suggestion
-        // is loans alone (rule b); nothing is sold for a ticket.
-        bool borrow = false;
-        if (c.kind == QLatin1StringView("buyTicket") && me->cash < price && !c.plan.isEmpty()) {
+        // Too little cash for a ticket, a bond or bail: borrow, when the
+        // engine's suggestion is loans alone (rule b); nothing is sold for them.
+        const auto canBorrow = [&](Money cost) {
+            if (me->cash >= cost || c.plan.isEmpty())
+                return false;
             Money raised = 0;
-            borrow = true;
             for (const Offer &o : c.plan) {
+                if (o.kind != QLatin1StringView("mortgage"))
+                    return false;
                 raised += o.price;
-                borrow = borrow && o.kind == QLatin1StringView("mortgage");
             }
-            borrow = borrow && me->cash + raised >= price;
-        }
+            return me->cash + raised >= cost;
+        };
+        const auto affordable = [&](Money cost) { return me->cash - cost >= m_reserve || canBorrow(cost); };
         QString option;
         if (c.kind == QLatin1StringView("sellTicket"))
             option = QStringLiteral("sell");
         else if (c.kind == QLatin1StringView("buyTicket"))
-            option = pick("buy", "refuse", borrow || me->cash - price >= m_reserve);
+            option = pick("buy", "refuse", affordable(price));
         else if (c.kind == QLatin1StringView("sellPermit")) // a site permit, for a good price
             option = pick("sell", "refuse", price >= 3000);
         else if (c.kind == QLatin1StringView("buyBond"))
-            option = pick("buy", "skip", me->cash - price >= m_reserve);
+            option = pick("buy", "skip", affordable(price));
         else if (c.kind == QLatin1StringView("drawBond")) {
             // Before a draw: the number most likely to win, 7 the likeliest
             // sum of two dice, if the reserve allows.
             option = QStringLiteral("skip");
-            if (me->cash - price >= m_reserve) {
+            if (affordable(price)) {
                 int best = 99;
                 for (const QString &o : c.options) {
                     const int n = o.section(QLatin1Char('-'), 1).toInt();
@@ -83,7 +85,7 @@ std::optional<Command> BasicAi::decide(const GameState &state, const Board &boar
                 }
             }
         } else if (c.kind == QLatin1StringView("bail"))
-            option = pick("pay", "prison", me->cash - c.data.value(QStringLiteral("bail")).toInteger() >= m_reserve);
+            option = pick("pay", "prison", affordable(c.data.value(QStringLiteral("bail")).toInteger()));
         else if (c.kind == QLatin1StringView("harbourStep"))
             option = QStringLiteral("plus");
         else if (c.kind == QLatin1StringView("moveDirection"))
@@ -92,11 +94,23 @@ std::optional<Command> BasicAi::decide(const GameState &state, const Board &boar
             option = QStringLiteral("join"); // against the leader
         else if (c.kind == QLatin1StringView("cabinShortcut"))
             option = QStringLiteral("stay");
-        else
-            option = c.options.isEmpty() ? QString() : c.options.last(); // freeSteps: the most; ownPlot: any
+        else if (c.kind == QLatin1StringView("freeSteps")) {
+            // The most steps, but not onto a square that sends the piece
+            // back (from square 1, 10 steps lead to 11 and back to 1).
+            option = c.options.isEmpty() ? QString() : c.options.last();
+            for (qsizetype i = c.options.size() - 1; i >= 0; --i) {
+                const QList<int> path = board.forwardPath(me->position, c.options.at(i).toInt(), true);
+                const Square &to = board.square(path.isEmpty() ? me->position : path.last());
+                if (to.type != SquareType::MoveTo || to.direction != MoveDirection::Back) {
+                    option = c.options.at(i);
+                    break;
+                }
+            }
+        } else
+            option = c.options.isEmpty() ? QString() : c.options.last(); // ownPlot: any
         cmd.type = CommandType::Choose;
         cmd.args.insert(QStringLiteral("option"), option);
-        if (borrow && option == QLatin1StringView("buy"))
+        if (me->cash < c.cost(option))
             cmd.args.insert(QStringLiteral("raise"), true);
         return cmd;
     }

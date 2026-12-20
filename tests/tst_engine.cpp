@@ -833,6 +833,49 @@ private slots:
         QCOMPARE(c->args.value(QStringLiteral("option")).toString(), QStringLiteral("refuse"));
     }
 
+    void theComputerBorrowsForBail()
+    {
+        // "Anhållen": 6 000 kr bail. Anna has 2 000 kr and a house plot to
+        // borrow 4 000 kr on: she is asked, and pays with the loan.
+        auto e = makeEngine({{3, 3}, {2, 3}});
+        e->start();
+        e->putCardOnTopForTesting(DeckType::Borstips, QStringLiteral("anhallen"));
+        place(*e, 0, 10);
+        GameState &s = e->stateForTesting();
+        s.players[0].cash = 2000;
+        s.owners.insert(14, 0);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok); // Börstips on 16
+        QCOMPARE(e->state().choices.first().kind, QStringLiteral("bail"));
+        ai::BasicAi bot;
+        const auto c = bot.decide(e->state(), e->board(), 0);
+        QVERIFY(c);
+        QCOMPARE(c->args.value(QStringLiteral("option")).toString(), QStringLiteral("pay"));
+        QVERIFY(e->apply(*c).ok);
+        QCOMPARE(e->state().mortgages.value(14), Money(4000));
+        QCOMPARE(e->state().players[0].position, 16);
+        QCOMPARE(e->state().players[0].cash, Money(0));
+    }
+
+    void theComputerBorrowsForADrawBond()
+    {
+        // 55 -> 59 with 20 kr: no. 7 is offered against a loan, and wins.
+        auto e = makeEngine({{2, 2}, {4, 3}});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.players[0].position = 55;
+        s.players[0].cash = 20;
+        s.owners.insert(14, 0);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->state().choices.first().options.contains(QStringLiteral("bond-7")));
+        ai::BasicAi bot;
+        const auto c = bot.decide(e->state(), e->board(), 0);
+        QVERIFY(c);
+        QCOMPARE(c->args.value(QStringLiteral("option")).toString(), QStringLiteral("bond-7"));
+        QVERIFY(e->apply(*c).ok);
+        QCOMPARE(e->state().mortgages.value(14), Money(4000));
+        QCOMPARE(e->state().players[0].cash, Money(20 + 4000 - 50 + 10000));
+    }
+
     void aTicketMayBeBoughtAfterALoanOfOnesOwnChoice()
     {
         auto e = annaShortOfATicket();

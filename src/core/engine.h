@@ -207,6 +207,8 @@ private:
     // first, mortgages before sales; as many as there are when they fall short.
     QList<Offer> raisePlan(const Player &p, Money amount) const;
     void applyRaisePlan(Player &p, const QList<Offer> &plan, Money amount);
+    // Whether the player can pay `amount`, from cash or with loans and sales.
+    bool canRaise(const Player &p, Money amount) const;
     // Drops the debts settled (or ended by bankruptcy); true if any.
     bool settleDebts();
     Result settleDebt(const Command &cmd);

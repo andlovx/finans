@@ -1552,7 +1552,7 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
         if (useImmunity(p))
             return;
         const Money bail = e.value(QStringLiteral("bail")).toInteger();
-        if (purse(p).cash >= bail) {
+        if (canRaise(p, bail)) {
             Choice c;
             c.kind = QStringLiteral("bail");
             c.player = p.id;
@@ -1849,6 +1849,20 @@ QList<Offer> GameEngine::raisePlan(const Player &p, Money amount) const
     return plan;
 }
 
+bool GameEngine::canRaise(const Player &p, Money amount) const
+{
+    // Rule b: in cash, or with loans and sales to the bank.
+    const Player &payer = purse(p);
+    if (payer.cash >= amount)
+        return true;
+    if (cartelMemberOnly(p))
+        return false;
+    Money cash = payer.cash;
+    for (const Offer &o : raisePlan(payer, amount))
+        cash += o.price;
+    return cash >= amount;
+}
+
 void GameEngine::applyRaisePlan(Player &p, const QList<Offer> &plan, Money amount)
 {
     for (const Offer &o : plan) {
@@ -1999,7 +2013,7 @@ void GameEngine::bondDraw(Player &p, const QList<Money> &prizes, const QString &
     Money price = 0;
     if (mayBuy && !cartelMemberOnly(p)) {
         for (const BondType &bt : m_securities.bonds) {
-            if (bt.free || securityHeld(bt.id) || p.cash < bt.face)
+            if (bt.free || securityHeld(bt.id) || !canRaise(p, bt.face))
                 continue;
             c.options.append(bt.id);
             price = qMax(price, bt.face);
