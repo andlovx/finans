@@ -1142,9 +1142,15 @@ QString GameController::describeEvent(const QJsonObject &ev) const
     }
     if (type == QLatin1StringView("bondWon"))
         return tr("%1 wins %2 with bond no. %3.").arg(who, money("prize")).arg(ev.value(QStringLiteral("number")).toInt());
-    if (type == QLatin1StringView("auctionStarted"))
-        return tr("The bank auctions %1. Everyone bids, at least %2.")
-            .arg(bondName(ev.value(QStringLiteral("bond")).toString()), money("minimum"));
+    if (type == QLatin1StringView("auctionStarted")) {
+        QStringList numbers;
+        for (const QJsonValue &v : ev.value(QStringLiteral("bonds")).toArray()) {
+            if (const BondType *b = m_securities.bond(v.toString()))
+                numbers << QString::number(b->number);
+        }
+        return tr("The bank auctions a bond; the winner picks one of numbers %1. Everyone bids, at least %2.")
+            .arg(numbers.join(QStringLiteral(", ")), money("minimum"));
+    }
     if (type == QLatin1StringView("bidPlaced"))
         return ev.value(QStringLiteral("pass")).toBool() ? tr("%1 passes.").arg(who) : tr("%1 has bid.").arg(who);
     if (type == QLatin1StringView("auctionWon"))
@@ -1626,6 +1632,7 @@ QVariantMap GameController::choiceTexts(const Choice &c) const
     QString title;
     QString text;
     QVariantList options;
+    bool grid = false; // short options in a grid, also when there are few
     auto option = [&options](const QString &id, const QString &label) {
         options.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("label"), label}});
     };
@@ -1703,22 +1710,31 @@ QVariantMap GameController::choiceTexts(const Choice &c) const
         text = tr("%1 bids %2 for your site permit %3.").arg(buyer, price, permit);
         option(QStringLiteral("sell"), tr("Sell for %1").arg(price));
         option(QStringLiteral("refuse"), tr("Keep it"));
-    } else if (c.kind == QLatin1StringView("drawBond")) {
-        const bool great = d.value(QStringLiteral("draw")).toString() == QLatin1StringView("great");
-        title = great ? tr("The great bond draw") : tr("The small bond draw");
-        text = tr("Before the bank throws the dice you may buy one bond, for %1. The sum of the dice wins the "
-                  "top prize, the higher die the second and the lower die the third. Which number?").arg(price);
-        // Many options in a grid: the numbers alone.
+    } else if (c.kind == QLatin1StringView("drawBond") || c.kind == QLatin1StringView("buyBond")
+               || c.kind == QLatin1StringView("pickBond")) {
+        if (c.kind == QLatin1StringView("drawBond")) {
+            const bool great = d.value(QStringLiteral("draw")).toString() == QLatin1StringView("great");
+            title = great ? tr("The great bond draw") : tr("The small bond draw");
+            text = tr("Before the bank throws the dice you may buy one bond, for %1. The sum of the dice wins the "
+                      "top prize, the higher die the second and the lower die the third. Which number?").arg(price);
+        } else if (c.kind == QLatin1StringView("buyBond")) {
+            title = tr("Good times on square 60");
+            text = tr("Every player may buy a bond, for %1. In the draws the sum of the dice wins the top prize, "
+                      "the higher die the second and the lower die the third. Which number?").arg(price);
+        } else {
+            title = tr("You won the bond auction");
+            text = tr("You paid %1. In the draws the sum of the dice wins the top prize, the higher die the second "
+                      "and the lower die the third. Which bond do you take?")
+                       .arg(finans::formatMoney(d.value(QStringLiteral("amount")).toInteger()));
+        }
+        // Bonds in a grid, however few: the numbers alone.
+        grid = true;
         for (const QString &o : c.options) {
             if (const BondType *b = m_securities.bond(o))
                 option(o, QString::number(b->number));
         }
-        option(QStringLiteral("skip"), tr("No bond"));
-    } else if (c.kind == QLatin1StringView("buyBond")) {
-        title = tr("Good times on square 60");
-        text = tr("Every player may buy a bond. Buy one for %1?").arg(price);
-        option(QStringLiteral("buy"), tr("Buy for %1").arg(price));
-        option(QStringLiteral("skip"), tr("No thanks"));
+        if (c.options.contains(QStringLiteral("skip")))
+            option(QStringLiteral("skip"), c.kind == QLatin1StringView("drawBond") ? tr("No bond") : tr("No thanks"));
     }
     // Options that cost more than the chooser has (a cartel member's money
     // is the director's), and what loans and sales would cover them.
@@ -1743,6 +1759,7 @@ QVariantMap GameController::choiceTexts(const Choice &c) const
         {QStringLiteral("title"), title},
         {QStringLiteral("text"), text},
         {QStringLiteral("options"), options},
+        {QStringLiteral("grid"), grid},
         {QStringLiteral("cash"), static_cast<double>(payer->cash)},
         {QStringLiteral("cost"), static_cast<double>(cost)},
         // "You have 2 000 kr; 1 000 kr more is needed."
@@ -1965,10 +1982,14 @@ int GameController::localBidder() const
     return -1;
 }
 
-int GameController::auctionBondNumber() const
+QString GameController::auctionBondNumbers() const
 {
-    const BondType *b = m_securities.bond(m_state.auctionBond);
-    return b ? b->number : 0;
+    QStringList numbers;
+    for (const QString &id : m_state.auctionBonds) {
+        if (const BondType *b = m_securities.bond(id))
+            numbers << QString::number(b->number);
+    }
+    return numbers.join(QStringLiteral(", "));
 }
 
 QString GameController::bondName(const QString &id) const

@@ -39,11 +39,13 @@ std::optional<Command> CarelessAi::decide(const GameState &state, const Board &b
         // Any option but those that cost money (buying a ticket or a bond,
         // paying bail), which the engine refuses without the cash.
         if (!state.choices.isEmpty()) {
-            QStringList options = state.choices.first().options;
-            options.removeAll(QStringLiteral("buy"));
-            options.removeAll(QStringLiteral("pay"));
-            if (!options.isEmpty())
+            const Choice &c = state.choices.first();
+            QStringList options = c.options;
+            options.removeIf([&c](const QString &o) { return c.cost(o) > 0; });
+            if (!options.isEmpty()) {
                 cmd->args.insert(QStringLiteral("option"), options.at(static_cast<int>(m_rng.bounded(options.size()))));
+                cmd->args.remove(QStringLiteral("raise"));
+            }
         }
         break;
     default:

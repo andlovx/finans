@@ -102,4 +102,22 @@ Securities Securities::loadDefault(QString *error)
     return sec;
 }
 
+double expectedBondPrize(int number, const QList<Money> &prizes)
+{
+    // As GameEngine::runBondDraw: with equal dice the lowest prize goes to
+    // the number below (two 1s: number 12).
+    double total = 0;
+    for (int a = 1; a <= 6; ++a) {
+        for (int b = 1; b <= 6; ++b) {
+            const int low = a != b ? qMin(a, b) : a == 1 ? 12 : a - 1;
+            const int numbers[] = {a + b, qMax(a, b), low};
+            for (int i = 0; i < 3 && i < prizes.size(); ++i) {
+                if (numbers[i] == number)
+                    total += static_cast<double>(prizes.at(i));
+            }
+        }
+    }
+    return total / 36;
+}
+
 } // namespace finans

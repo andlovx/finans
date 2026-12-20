@@ -801,15 +801,24 @@ void GameEngine::resolveChoice(const Choice &c, const QString &option)
             prizes.append(v.toInteger());
         runBondDraw(prizes, d.value(QStringLiteral("draw")).toString());
     } else if (c.kind == QLatin1StringView("buyBond")) {
-        if (option != kBuy)
-            return;
-        const BondType *bond = bankBond();
-        if (!bond || purse(*p).cash < bond->face)
+        // "Goda tider" on square 60: the bond picked by its number.
+        const BondType *bond = m_securities.bond(option);
+        if (!bond || bond->free || securityHeld(bond->id) || purse(*p).cash < bond->face)
             return;
         purse(*p).cash -= bond->face;
         p->bonds.append(bond->id);
+        // The players after this one pick among the bonds that are left.
+        for (Choice &later : m_state.choices) {
+            if (later.kind == QLatin1StringView("buyBond"))
+                later.options.removeOne(bond->id);
+        }
         emitEvent(QStringLiteral("bondBought"),
                   {{QStringLiteral("player"), p->id}, {QStringLiteral("bond"), bond->id}, {QStringLiteral("price"), bond->face}});
+    } else if (c.kind == QLatin1StringView("pickBond")) {
+        // The bond auction's winner, who has paid, picks the bond.
+        const BondType *bond = m_securities.bond(option);
+        if (bond && !bond->free && !securityHeld(bond->id))
+            finishBondAuction(p, bond->id, d.value(QStringLiteral("amount")).toInteger());
     }
 }
 
@@ -1310,11 +1319,17 @@ void GameEngine::bankDay(Player &p)
         for (Player *o : who) {
             if (o == &p && isCurrent)
                 continue;
+            // Picked by number among the bank's bonds, as at the bank window.
+            const QStringList bonds = bankBonds();
+            Money price = 0;
+            for (const QString &id : bonds)
+                price = qMax(price, m_securities.bond(id)->face);
             Choice c;
             c.kind = QStringLiteral("buyBond");
             c.player = o->id;
-            c.options = {kBuy, QStringLiteral("skip")};
-            c.data = {{QStringLiteral("price"), bankBond() ? bankBond()->face : 0}};
+            c.options = bonds;
+            c.options.append(QStringLiteral("skip"));
+            c.data = {{QStringLiteral("price"), price}, {QStringLiteral("numbers"), bondNumbers(bonds)}};
             pushChoice(c);
         }
     } else if (left > 0 && m_state.choices.isEmpty()) {
@@ -1323,14 +1338,28 @@ void GameEngine::bankDay(Player &p)
     }
 }
 
-const BondType *GameEngine::bankBond() const
+QStringList GameEngine::bankBonds() const
 {
-    const BondType *bond = nullptr;
+    QList<const BondType *> bonds;
     for (const BondType &bt : m_securities.bonds) {
-        if (!bt.free && !securityHeld(bt.id) && (!bond || bt.number < bond->number))
-            bond = &bt;
+        if (!bt.free && !securityHeld(bt.id))
+            bonds.append(&bt);
     }
-    return bond;
+    std::sort(bonds.begin(), bonds.end(), [](const BondType *a, const BondType *b) { return a->number < b->number; });
+    QStringList ids;
+    for (const BondType *bt : std::as_const(bonds))
+        ids.append(bt->id);
+    return ids;
+}
+
+QJsonObject GameEngine::bondNumbers(const QStringList &ids) const
+{
+    QJsonObject numbers;
+    for (const QString &id : ids) {
+        if (const BondType *bt = m_securities.bond(id))
+            numbers.insert(id, bt->number);
+    }
+    return numbers;
 }
 
 // --- Cards -----------------------------------------------------------------
@@ -2023,11 +2052,13 @@ void GameEngine::bondDraw(Player &p, const QList<Money> &prizes, const QString &
         runBondDraw(prizes, kind);
         return;
     }
+    const QJsonObject numbers = bondNumbers(c.options);
     c.options.append(QStringLiteral("skip"));
     QJsonArray prizeList;
     for (const Money m : prizes)
         prizeList.append(m);
-    c.data = {{QStringLiteral("draw"), kind}, {QStringLiteral("prizes"), prizeList}, {QStringLiteral("price"), price}};
+    c.data = {{QStringLiteral("draw"), kind}, {QStringLiteral("prizes"), prizeList}, {QStringLiteral("price"), price},
+              {QStringLiteral("numbers"), numbers}};
     pushChoice(c);
 }
 
@@ -2087,15 +2118,18 @@ void GameEngine::runBondDraw(const QList<Money> &prizes, const QString &kind)
 void GameEngine::startAuction(Player &p)
 {
     // Square 46: the bank sells one bond to the highest bidder. Bids are
-    // sealed; the lowest-numbered bond the bank has is for sale.
-    const BondType *bond = bankBond();
-    if (!bond) {
+    // sealed; the winner picks the bond by number among those the bank has.
+    const QStringList bonds = bankBonds();
+    if (bonds.isEmpty()) {
         m_state.auctionsLeft = 0;
         emitEvent(QStringLiteral("auctionNoBonds"), {{QStringLiteral("player"), p.id}});
         return;
     }
-    m_state.auctionBond = bond->id;
-    m_state.auctionMinimum = qMax<Money>(bond->face, 1);
+    Money face = 0;
+    for (const QString &id : bonds)
+        face = qMax(face, m_securities.bond(id)->face);
+    m_state.auctionBonds = bonds;
+    m_state.auctionMinimum = qMax<Money>(face, 1);
     m_state.auctionBidders.clear();
     m_bids.clear();
     const int n = static_cast<int>(m_state.players.size());
@@ -2106,7 +2140,8 @@ void GameEngine::startAuction(Player &p)
     }
     setPhase(Phase::AwaitBids);
     emitEvent(QStringLiteral("auctionStarted"),
-              {{QStringLiteral("player"), p.id}, {QStringLiteral("bond"), bond->id}, {QStringLiteral("minimum"), m_state.auctionMinimum}});
+              {{QStringLiteral("player"), p.id}, {QStringLiteral("bonds"), QJsonArray::fromStringList(bonds)},
+               {QStringLiteral("minimum"), m_state.auctionMinimum}});
 }
 
 bool GameEngine::startCardAuction(Player &seller, const QString &card)
@@ -2187,16 +2222,35 @@ void GameEngine::finishAuction()
                    {QStringLiteral("card"), card}, {QStringLiteral("amount"), best}});
         return;
     }
-    const QString bond = m_state.auctionBond;
-    m_state.auctionBond.clear();
+    const QStringList bonds = m_state.auctionBonds;
+    m_state.auctionBonds.clear();
     setPhase(Phase::AwaitEndTurn);
     if (!winner) {
-        emitEvent(QStringLiteral("auctionUnsold"), {{QStringLiteral("bond"), bond}});
-    } else {
-        winner->cash -= best;
+        emitEvent(QStringLiteral("auctionUnsold"), {{QStringLiteral("bonds"), QJsonArray::fromStringList(bonds)}});
+        finishBondAuction(nullptr, {}, 0);
+        return;
+    }
+    // The winner pays, then picks the bond by its number; with one bond
+    // left there is nothing to pick.
+    winner->cash -= best;
+    if (bonds.size() == 1) {
+        finishBondAuction(winner, bonds.constFirst(), best);
+        return;
+    }
+    Choice c;
+    c.kind = QStringLiteral("pickBond");
+    c.player = winner->id;
+    c.options = bonds;
+    c.data = {{QStringLiteral("amount"), best}, {QStringLiteral("numbers"), bondNumbers(bonds)}};
+    pushChoice(c);
+}
+
+void GameEngine::finishBondAuction(Player *winner, const QString &bond, Money amount)
+{
+    if (winner) {
         winner->bonds.append(bond);
         emitEvent(QStringLiteral("auctionWon"),
-                  {{QStringLiteral("player"), winner->id}, {QStringLiteral("bond"), bond}, {QStringLiteral("amount"), best}});
+                  {{QStringLiteral("player"), winner->id}, {QStringLiteral("bond"), bond}, {QStringLiteral("amount"), amount}});
     }
     // Square 60 in "Goda tider": the next of the bonds that are left.
     if (m_state.auctionsLeft > 0 && winner) {

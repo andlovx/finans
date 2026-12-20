@@ -18,8 +18,9 @@ FinansDialog {
     readonly property var c: GameController.choice
     readonly property var p: c.player !== undefined ? (GameController.players[c.player] || ({})) : ({})
     readonly property var options: c.options || []
-    // In a grid, declining ("skip") gets a button of its own below it.
-    readonly property bool grid: options.length > 4
+    // In a grid (many options, or bond numbers however few), declining
+    // ("skip") gets a button of its own below it.
+    readonly property bool grid: c.grid === true || options.length > 4
     readonly property var gridOptions: grid ? options.filter(o => o.id !== "skip") : options
     readonly property var skipOption: grid ? options.find(o => o.id === "skip") : undefined
 
@@ -82,7 +83,7 @@ FinansDialog {
             }
         }
     }
-    // Many short options (1–10 steps) in a grid, few long ones in a column.
+    // Short options (1–10 steps, bond numbers) in a grid, few long ones in a column.
     GridLayout {
         Layout.fillWidth: true
         columns: popup.grid ? 5 : 1

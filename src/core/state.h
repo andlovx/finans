@@ -72,10 +72,13 @@ struct Offer {
 // - moveDirection (Börstips and Finanstidningen cards): forward, back, stay
 // - ownPlot (Börstips): the squares
 // - bail (Börstips "Anhållen"): pay, prison
-// - buyBond (square 60 in "Goda tider", the other players): buy, skip
+// - buyBond (square 60 in "Goda tider", the other players): the bank's bonds, skip
+// - drawBond (squares 59 and the great draw, before the dice): the bonds, skip
+// - pickBond (the bond auction's winner, who has paid): the bank's bonds
 // - joinCartel (the players asked to form a cartel): join, stayOut
 // - sellPermit (the owner of a site permit another player bids for): sell, refuse
-// data holds what the client needs to describe the choice (square, price, ...).
+// data holds what the client needs to describe the choice (square, price, ...);
+// for the bond kinds `numbers` maps each bond id to its number.
 struct Choice {
     QString kind;
     PlayerId player = NoPlayer;
@@ -88,6 +91,10 @@ struct Choice {
 
     // What an option costs the chooser: a ticket, a bond, bail; 0 if nothing.
     Money cost(const QString &option) const;
+    // For a choice among bonds (drawBond, buyBond, pickBond): the option
+    // whose number wins the most on average in a draw with these prizes
+    // (data.numbers gives each bond's number); empty if there is none.
+    QString bestBond(const QList<Money> &prizes) const;
 
     QJsonObject toJson() const;
     static Choice fromJson(const QJsonObject &o);
@@ -159,8 +166,9 @@ struct GameState {
     bool canWithdraw = false;
     bool bondPurchase = false; // the current player may buy one bond this turn (rule a)
     QMap<int, Money> mortgages; // square -> loan, redeemed for the same amount
-    // Bond auction (square 46): the bond for sale and who has still to bid.
-    QString auctionBond;
+    // Bond auction (square 46): the bank's bonds, of which the winner picks
+    // one by number, and who has still to bid.
+    QStringList auctionBonds;
     QList<PlayerId> auctionBidders;
     Money auctionMinimum = 0;
     int auctionsLeft = 0; // more bonds to auction after this one (square 60, rule p)

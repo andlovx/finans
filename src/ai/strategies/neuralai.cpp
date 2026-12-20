@@ -3,6 +3,8 @@
 
 #include "ai/strategies/neuralai.h"
 
+#include <QJsonArray>
+
 #include <algorithm>
 
 namespace finans::ai {
@@ -66,6 +68,47 @@ bool isMoveOn(CommandType t)
 int squareOf(const Command &c)
 {
     return c.args.value(QStringLiteral("square")).toInt();
+}
+
+// The network sees how many bonds a player has, not their numbers: which
+// bond is decided here, the one that wins the most on average in the draw
+// about to be held, or else in the small draw (rule t). Commands for the
+// other bonds are dropped.
+void keepBestBond(QList<Command> &legal, const GameEngine &engine)
+{
+    const GameState &s = engine.state();
+    const QList<Money> &small = engine.rules().smallDrawPrizes;
+    if (s.phase == Phase::AwaitChoice && !s.choices.isEmpty()) {
+        const Choice &c = s.choices.first();
+        const QJsonObject numbers = c.data.value(QStringLiteral("numbers")).toObject();
+        if (numbers.isEmpty())
+            return;
+        QList<Money> prizes;
+        for (const QJsonValue &v : c.data.value(QStringLiteral("prizes")).toArray())
+            prizes.append(v.toInteger());
+        const QString best = c.bestBond(prizes.isEmpty() ? small : prizes);
+        legal.removeIf([&](const Command &cmd) {
+            const QString option = cmd.args.value(QStringLiteral("option")).toString();
+            return cmd.type == CommandType::Choose && numbers.contains(option) && option != best;
+        });
+        return;
+    }
+    QString best;
+    double bestValue = -1;
+    for (const Command &cmd : std::as_const(legal)) {
+        if (cmd.type != CommandType::BuyBond)
+            continue;
+        const QString id = cmd.args.value(QStringLiteral("bond")).toString();
+        if (const BondType *bt = engine.securities().bond(id)) {
+            if (const double v = expectedBondPrize(bt->number, small); v > bestValue) {
+                bestValue = v;
+                best = id;
+            }
+        }
+    }
+    legal.removeIf([&](const Command &cmd) {
+        return cmd.type == CommandType::BuyBond && cmd.args.value(QStringLiteral("bond")).toString() != best;
+    });
 }
 
 } // namespace
@@ -132,6 +175,7 @@ std::optional<Command> NeuralAi::decide(const GameEngine &engine, PlayerId self)
 
     QList<Command> legal = engine.legalCommands(self);
     legal.removeIf([this](const Command &c) { return !allowed(c); });
+    keepBestBond(legal, engine);
     if (legal.isEmpty())
         return std::nullopt;
     const auto chosen = [this](const Command &c) {

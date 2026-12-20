@@ -3,6 +3,8 @@
 
 #include "core/state.h"
 
+#include "core/securities.h"
+
 #include <QJsonArray>
 
 namespace finans {
@@ -124,13 +126,30 @@ QJsonObject Choice::toJson() const
 Money Choice::cost(const QString &option) const
 {
     const auto amount = [this](const char *key) { return data.value(QLatin1StringView(key)).toInteger(); };
-    if ((kind == QLatin1StringView("buyTicket") || kind == QLatin1StringView("buyBond")) && option == QLatin1StringView("buy"))
+    if (kind == QLatin1StringView("buyTicket") && option == QLatin1StringView("buy"))
         return amount("price");
-    if (kind == QLatin1StringView("drawBond") && option != QLatin1StringView("skip"))
+    if ((kind == QLatin1StringView("drawBond") || kind == QLatin1StringView("buyBond")) && option != QLatin1StringView("skip"))
         return amount("price");
     if (kind == QLatin1StringView("bail") && option == QLatin1StringView("pay"))
         return amount("bail");
     return 0;
+}
+
+QString Choice::bestBond(const QList<Money> &prizes) const
+{
+    const QJsonObject numbers = data.value(QStringLiteral("numbers")).toObject();
+    QString best;
+    double bestValue = -1;
+    for (const QString &o : options) {
+        if (!numbers.contains(o))
+            continue;
+        const double v = expectedBondPrize(numbers.value(o).toInt(), prizes);
+        if (v > bestValue) {
+            bestValue = v;
+            best = o;
+        }
+    }
+    return best;
 }
 
 Choice Choice::fromJson(const QJsonObject &o)
@@ -373,7 +392,7 @@ QJsonObject GameState::toJson() const
         {QStringLiteral("canWithdraw"), canWithdraw},
         {QStringLiteral("bondPurchase"), bondPurchase},
         {QStringLiteral("mortgages"), mort},
-        {QStringLiteral("auctionBond"), auctionBond},
+        {QStringLiteral("auctionBonds"), QJsonArray::fromStringList(auctionBonds)},
         {QStringLiteral("auctionBidders"), bidders},
         {QStringLiteral("auctionMinimum"), auctionMinimum},
         {QStringLiteral("auctionCard"), auctionCard},
@@ -425,7 +444,8 @@ GameState GameState::fromJson(const QJsonObject &o)
     const QJsonObject mort = o.value(QStringLiteral("mortgages")).toObject();
     for (auto it = mort.begin(); it != mort.end(); ++it)
         s.mortgages.insert(it.key().toInt(), it.value().toInteger());
-    s.auctionBond = o.value(QStringLiteral("auctionBond")).toString();
+    for (const QJsonValue &v : o.value(QStringLiteral("auctionBonds")).toArray())
+        s.auctionBonds.append(v.toString());
     for (const QJsonValue &v : o.value(QStringLiteral("auctionBidders")).toArray())
         s.auctionBidders.append(v.toInt());
     s.auctionMinimum = o.value(QStringLiteral("auctionMinimum")).toInteger();

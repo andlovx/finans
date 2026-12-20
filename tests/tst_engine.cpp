@@ -680,7 +680,9 @@ private slots:
         e->stateForTesting().players[0].position = 40;
         QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
         QVERIFY(e->state().phase == Phase::AwaitBids);
-        QCOMPARE(e->state().auctionBond, QStringLiteral("bond-2"));
+        // Bond 1 is the free bond: the bank auctions one of 2–12.
+        QCOMPARE(e->state().auctionBonds.size(), 11);
+        QCOMPARE(e->state().auctionBonds.first(), QStringLiteral("bond-2"));
         QCOMPARE(e->state().auctionBidders, (QList<PlayerId>{0, 1}));
         QVERIFY(!e->apply(cmd(CommandType::EndTurn, 0)).ok);
         Command bid = cmd(CommandType::PlaceBid, 1);
@@ -692,8 +694,16 @@ private slots:
         Command mine = cmd(CommandType::PlaceBid, 0);
         mine.args.insert(QStringLiteral("amount"), 1000);
         QVERIFY(e->apply(mine).ok);
+        // The winner has paid and picks the bond by its number.
+        QVERIFY(e->state().phase == Phase::AwaitChoice);
+        QCOMPARE(e->state().choices.first().kind, QStringLiteral("pickBond"));
+        QCOMPARE(e->state().choices.first().player, PlayerId(1));
+        QCOMPARE(e->state().choices.first().options.size(), 11);
+        QCOMPARE(e->state().players[1].cash, Money(13750 - 1500));
+        QVERIFY(!e->apply(choose(1, QStringLiteral("bond-1"))).ok); // the free bond is not for sale
+        QVERIFY(e->apply(choose(1, QStringLiteral("bond-7"))).ok);
         QVERIFY(e->state().phase == Phase::AwaitEndTurn);
-        QCOMPARE(e->state().players[1].bonds, QStringList{QStringLiteral("bond-2")});
+        QCOMPARE(e->state().players[1].bonds, QStringList{QStringLiteral("bond-7")});
         QCOMPARE(e->state().players[1].cash, Money(13750 - 1500));
         QCOMPARE(e->state().players[0].cash, Money(13750 + 2000));
     }
@@ -858,19 +868,20 @@ private slots:
 
     void theComputerBorrowsForADrawBond()
     {
-        // 55 -> 59 with 20 kr: no. 7 is offered against a loan, and wins.
-        auto e = makeEngine({{2, 2}, {4, 3}});
+        // 55 -> 59 with 20 kr: no. 6, worth the most on average, is
+        // offered against a loan, and wins.
+        auto e = makeEngine({{2, 2}, {4, 2}});
         e->start();
         GameState &s = e->stateForTesting();
         s.players[0].position = 55;
         s.players[0].cash = 20;
         s.owners.insert(14, 0);
         QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
-        QVERIFY(e->state().choices.first().options.contains(QStringLiteral("bond-7")));
+        QVERIFY(e->state().choices.first().options.contains(QStringLiteral("bond-6")));
         ai::BasicAi bot;
         const auto c = bot.decide(e->state(), e->board(), 0);
         QVERIFY(c);
-        QCOMPARE(c->args.value(QStringLiteral("option")).toString(), QStringLiteral("bond-7"));
+        QCOMPARE(c->args.value(QStringLiteral("option")).toString(), QStringLiteral("bond-6"));
         QVERIFY(e->apply(*c).ok);
         QCOMPARE(e->state().mortgages.value(14), Money(4000));
         QCOMPARE(e->state().players[0].cash, Money(20 + 4000 - 50 + 10000));
@@ -979,6 +990,86 @@ private slots:
         QVERIFY(e->apply(choose(1, QStringLiteral("skip"))).ok);
         QCOMPARE(e->state().players[0].cash, Money(13750));
         QCOMPARE(e->state().players[0].bonds, QStringList{QStringLiteral("bond-2")});
+    }
+
+    void bondNumbersAreWorthWhatTheDrawsPay()
+    {
+        // Small draw: the sum 10 000, the higher die 5 000, the lower 3 000.
+        const QList<Money> prizes{10000, 5000, 3000};
+        QCOMPARE(expectedBondPrize(7, prizes), 10000.0 * 6 / 36);
+        // No. 6: sum 5/36, higher die 11/36, never the lower die.
+        QCOMPARE(expectedBondPrize(6, prizes), (10000.0 * 5 + 5000.0 * 11) / 36);
+        // No. 12: the sum of two 6s, and the lower prize for two 1s.
+        QCOMPARE(expectedBondPrize(12, prizes), (10000.0 + 3000.0) / 36);
+        QVERIFY(expectedBondPrize(6, prizes) > expectedBondPrize(5, prizes));
+        QVERIFY(expectedBondPrize(5, prizes) > expectedBondPrize(4, prizes));
+        QVERIFY(expectedBondPrize(4, prizes) > expectedBondPrize(7, prizes));
+    }
+
+    void goodTimesBondsArePickedByNumber()
+    {
+        // 53 -> 60 in "Goda tider" (1 + 1 + 5): the others each pick a bond.
+        auto e = makeEngine({{1, 1}});
+        e->addPlayer(QStringLiteral("Cecilia"), QStringLiteral("boat_green"), false);
+        e->start();
+        e->stateForTesting().headline = QStringLiteral("goda-tider");
+        place(*e, 0, 53);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 60);
+        QCOMPARE(e->state().choices.size(), 2);
+        const Choice &first = e->state().choices.first();
+        QCOMPARE(first.kind, QStringLiteral("buyBond"));
+        QCOMPARE(first.player, PlayerId(1));
+        QCOMPARE(first.options.size(), 12); // bonds 2–12 and skip
+        QCOMPARE(first.data.value(QStringLiteral("numbers")).toObject().value(QStringLiteral("bond-6")).toInt(), 6);
+        QCOMPARE(first.bestBond({10000, 5000, 3000}), QStringLiteral("bond-6"));
+        const Money cash = e->state().players[1].cash;
+        QVERIFY(e->apply(choose(1, QStringLiteral("bond-6"))).ok);
+        QCOMPARE(e->state().players[1].bonds, QStringList{QStringLiteral("bond-6")});
+        QCOMPARE(e->state().players[1].cash, cash - 50);
+        // Cecilia picks among the bonds that are left.
+        QVERIFY(!e->state().choices.first().options.contains(QStringLiteral("bond-6")));
+        QVERIFY(!e->apply(choose(2, QStringLiteral("bond-6"))).ok);
+        QVERIFY(e->apply(choose(2, QStringLiteral("bond-5"))).ok);
+        QCOMPARE(e->state().players[2].bonds, QStringList{QStringLiteral("bond-5")});
+    }
+
+    void auctionedBondsArePickedOneByOne()
+    {
+        // 53 -> 60 in "Goda tider" with two bonds left for three players:
+        // both are auctioned, and each winner picks from what is left.
+        auto e = makeEngine({{1, 1}});
+        e->addPlayer(QStringLiteral("Cecilia"), QStringLiteral("boat_green"), false);
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.headline = QStringLiteral("goda-tider");
+        for (int n = 2; n <= 10; ++n)
+            s.players[0].bonds.append(QStringLiteral("bond-%1").arg(n));
+        place(*e, 0, 53);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->state().phase == Phase::AwaitBids);
+        QCOMPARE(e->state().auctionBonds, (QStringList{QStringLiteral("bond-11"), QStringLiteral("bond-12")}));
+        const auto bid = [&](PlayerId p, Money amount) {
+            Command c = cmd(CommandType::PlaceBid, p);
+            c.args.insert(QStringLiteral("amount"), amount);
+            return e->apply(c).ok;
+        };
+        QVERIFY(bid(0, 0) && bid(1, 300) && bid(2, 200));
+        QVERIFY(e->state().phase == Phase::AwaitChoice);
+        QCOMPARE(e->state().choices.first().kind, QStringLiteral("pickBond"));
+        // The computer takes the number worth most: 11 (sum only) beats 12.
+        ai::BasicAi bot;
+        const auto c = bot.decide(e->state(), e->board(), 1);
+        QVERIFY(c);
+        QCOMPARE(c->args.value(QStringLiteral("option")).toString(), QStringLiteral("bond-11"));
+        QVERIFY(e->apply(choose(1, QStringLiteral("bond-12"))).ok);
+        QCOMPARE(e->state().players[1].bonds, QStringList{QStringLiteral("bond-12")});
+        // The last bond: no choice for its winner.
+        QVERIFY(e->state().phase == Phase::AwaitBids);
+        QCOMPARE(e->state().auctionBonds, QStringList{QStringLiteral("bond-11")});
+        QVERIFY(bid(0, 0) && bid(1, 0) && bid(2, 100));
+        QVERIFY(e->state().phase == Phase::AwaitEndTurn);
+        QCOMPARE(e->state().players[2].bonds, QStringList{QStringLiteral("bond-11")});
     }
 
     void goodTimesAddFiveAndRaiseTheGratuity()

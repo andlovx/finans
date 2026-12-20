@@ -49,4 +49,9 @@ struct Securities {
     static Securities loadDefault(QString *error = nullptr);
 };
 
+// What a bond of this number wins on average in one draw (rule t), with
+// these prizes for the sum of the dice, the higher die and the lower die.
+// Numbers 2–6 can win all three prizes: no. 6 is worth the most.
+double expectedBondPrize(int number, const QList<Money> &prizes);
+
 } // namespace finans

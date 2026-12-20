@@ -141,7 +141,9 @@ private:
     void landOnInheritedLot(Player &p, const Square &sq);
     void chargeRent(Player &p, int square, PlayerId owner);
     void bankDay(Player &p);
-    const BondType *bankBond() const; // the lowest-numbered bond the bank has
+    QStringList bankBonds() const; // the bonds the bank has, by number (not the free bond)
+    QJsonObject bondNumbers(const QStringList &ids) const; // id -> number, for a choice's data
+    void finishBondAuction(Player *winner, const QString &bond, Money amount);
     void sendToPrison(Player &p, int depth);
     bool useImmunity(Player &p);
     void drawCard(Player &p, DeckType deck, int depth);

@@ -6,9 +6,9 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Finans
 
-// Square 46: the bank sells a bond to the highest bidder. Every player bids
-// once, without seeing the other bids. Shown in turn for each player at this
-// computer who still has to bid.
+// Square 46: the bank sells a bond to the highest bidder, who then picks it
+// by number. Every player bids once, without seeing the other bids. Shown in
+// turn for each player at this computer who still has to bid.
 FinansDialog {
     id: popup
     readonly property int bidder: GameController.localBidder
@@ -39,8 +39,8 @@ FinansDialog {
                 .arg((GameController.players[GameController.auctionSeller] || ({})).name || "")
                 .arg(GameController.auctionCard)
                 .arg(GameController.formatMoney(popup.p.cash || 0))
-              : qsTr("The bank sells bond no. %1 to the highest bidder. Bids are secret; the lowest bid is %2. You have %3.")
-                .arg(GameController.auctionBondNumber)
+              : qsTr("The bank sells a bond to the highest bidder, who picks it by number among those the bank has: %1. Bids are secret; the lowest bid is %2. You have %3.")
+                .arg(GameController.auctionBondNumbers)
                 .arg(GameController.formatMoney(popup.minimum))
                 .arg(GameController.formatMoney(popup.p.cash || 0))
         font.pixelSize: 14

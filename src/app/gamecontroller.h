@@ -84,7 +84,7 @@ class GameController : public QObject
     Q_PROPERTY(bool canWithdraw READ canWithdraw NOTIFY stateChanged)
     // Bond auction: the first player at this computer who still has to bid, or -1.
     Q_PROPERTY(int localBidder READ localBidder NOTIFY stateChanged)
-    Q_PROPERTY(int auctionBondNumber READ auctionBondNumber NOTIFY stateChanged)
+    Q_PROPERTY(QString auctionBondNumbers READ auctionBondNumbers NOTIFY stateChanged)
     Q_PROPERTY(double auctionMinimum READ auctionMinimum NOTIFY stateChanged)
     // A card a player auctions ("Fängelsefri"): its title and the seller; empty if none.
     Q_PROPERTY(QString auctionCard READ auctionCard NOTIFY stateChanged)
@@ -161,7 +161,7 @@ public:
     bool canDeposit() const { return localTurn() && m_state.canDeposit; }
     bool canWithdraw() const { return localTurn() && m_state.canWithdraw; }
     int localBidder() const;
-    int auctionBondNumber() const;
+    QString auctionBondNumbers() const; // "4, 7, 11": the winner picks one
     double auctionMinimum() const { return static_cast<double>(m_state.auctionMinimum); }
     QVariantMap choice() const;
     QVariantMap headline() const;

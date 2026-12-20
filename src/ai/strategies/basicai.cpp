@@ -3,6 +3,11 @@
 
 #include "ai/strategies/basicai.h"
 
+#include "core/rules.h"
+#include "core/securities.h"
+
+#include <QJsonArray>
+
 namespace finans::ai {
 
 namespace {
@@ -68,22 +73,19 @@ std::optional<Command> BasicAi::decide(const GameState &state, const Board &boar
             option = pick("buy", "refuse", affordable(price));
         else if (c.kind == QLatin1StringView("sellPermit")) // a site permit, for a good price
             option = pick("sell", "refuse", price >= 3000);
-        else if (c.kind == QLatin1StringView("buyBond"))
-            option = pick("buy", "skip", affordable(price));
-        else if (c.kind == QLatin1StringView("drawBond")) {
-            // Before a draw: the number most likely to win, 7 the likeliest
-            // sum of two dice, if the reserve allows.
-            option = QStringLiteral("skip");
-            if (affordable(price)) {
-                int best = 99;
-                for (const QString &o : c.options) {
-                    const int n = o.section(QLatin1Char('-'), 1).toInt();
-                    if (n > 0 && qAbs(n - 7) < best) {
-                        best = qAbs(n - 7);
-                        option = o;
-                    }
-                }
-            }
+        else if (c.kind == QLatin1StringView("buyBond") || c.kind == QLatin1StringView("pickBond")
+                 || c.kind == QLatin1StringView("drawBond")) {
+            // A bond by number: the one that wins the most on average, in
+            // the draw about to be held or else in the small draw (rule t).
+            // Bought if the reserve allows; the auction's winner has paid.
+            QList<Money> prizes;
+            for (const QJsonValue &v : c.data.value(QStringLiteral("prizes")).toArray())
+                prizes.append(v.toInteger());
+            if (prizes.isEmpty())
+                prizes = Rules().smallDrawPrizes;
+            const QString best = c.bestBond(prizes);
+            const bool take = c.kind == QLatin1StringView("pickBond") || affordable(price);
+            option = take && !best.isEmpty() ? best : QStringLiteral("skip");
         } else if (c.kind == QLatin1StringView("bail"))
             option = pick("pay", "prison", affordable(c.data.value(QStringLiteral("bail")).toInteger()));
         else if (c.kind == QLatin1StringView("harbourStep"))
@@ -132,13 +134,24 @@ std::optional<Command> BasicAi::decide(const GameState &state, const Board &boar
             cmd.args.insert(QStringLiteral("square"), o->square);
             return cmd;
         }
-        // A bond is cheap and may win in the draws.
+        // A bond is cheap and may win in the draws: the number that wins
+        // the most on average in the small draw.
+        static const Securities securities = Securities::loadDefault();
+        const Offer *bond = nullptr;
+        double bondValue = -1;
         for (const Offer &o : state.purchases) {
-            if (o.kind == QLatin1StringView("bond") && me->cash - o.price >= 0) {
-                cmd.type = CommandType::BuyBond;
-                cmd.args.insert(QStringLiteral("bond"), o.stock);
-                return cmd;
+            const BondType *bt = securities.bond(o.stock);
+            if (o.kind != QLatin1StringView("bond") || me->cash - o.price < 0 || !bt)
+                continue;
+            if (const double v = expectedBondPrize(bt->number, Rules().smallDrawPrizes); v > bondValue) {
+                bondValue = v;
+                bond = &o;
             }
+        }
+        if (bond) {
+            cmd.type = CommandType::BuyBond;
+            cmd.args.insert(QStringLiteral("bond"), bond->stock);
+            return cmd;
         }
         // Then buy from the bank, most expensive first.
         if (const Offer *o = bestAffordable(state.purchases, me->cash, m_reserve)) {
