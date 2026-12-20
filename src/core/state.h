@@ -159,7 +159,7 @@ struct GameState {
     QList<Offer> builds;    // where the current player may build now
     QList<Offer> loans;     // mortgages to take and (before throwing) to redeem
     QList<Offer> sales;     // what the bank buys back from the current player
-    // Rule b: loans and sales open to the other players at any time,
+    // Rule b: loans (only to pay) and sales open to the other players,
     // by player: mortgage, sellPlot and sellStock offers.
     QMap<PlayerId, QList<Offer>> bankDeals;
     bool canDeposit = false;

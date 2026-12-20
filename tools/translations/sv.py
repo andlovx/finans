@@ -317,7 +317,6 @@ TEXTS = {
     "Borrow": "Låna",
     "Redeem": "Lös in",
     "Repay": "Betala",
-    "House and shop plots, and houses, can be mortgaged at any time; see the deeds. A mortgage is repaid before you throw.": "Hus- och affärstomter, och hus, kan belånas när som helst; se lagfarterna. Ett lån betalas tillbaka före kastet.",
     "Any loan is repaid from the price": "Eventuellt lån dras från priset",
     "The bank buys back at the prices on the deeds and shares. Residential plots are not bought back.": "Banken köper tillbaka till priserna på lagfarterna och aktierna. Hustomter köps inte tillbaka.",
     "You own nothing the bank buys back.": "Du äger inget som banken köper tillbaka.",
@@ -618,4 +617,6 @@ TEXTS = {
     "Every player may buy a bond, for %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which number?": "Varje spelare får köpa en obligation för %1. I dragningarna vinner tärningarnas summa högsta vinsten, den tärning som visar mest den näst högsta och den som visar minst den lägsta. Vilket nummer?",
     "You won the bond auction": "Du vann obligationsauktionen",
     "You paid %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which bond do you take?": "Du har betalat %1. I dragningarna vinner tärningarnas summa högsta vinsten, den tärning som visar mest den näst högsta och den som visar minst den lägsta. Vilken obligation tar du?",
+    # Loans only to pay (house rule)
+    "House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.": "Hus- och affärstomter, och hus, kan belånas (se lagfarterna), men bara när kontanterna inte räcker till en betalning, eller till en biljett, obligation eller borgen du väljer. Inte för att köpa eller bygga. Ett lån betalas tillbaka före kastet.",
 }

@@ -316,7 +316,6 @@ TEXTS = {
     "Borrow": "Leihen",
     "Redeem": "Auslösen",
     "Repay": "Zurückzahlen",
-    "House and shop plots, and houses, can be mortgaged at any time; see the deeds. A mortgage is repaid before you throw.": "Haus- und Ladengrundstücke sowie Häuser können jederzeit beliehen werden; siehe Besitzurkunden. Ein Kredit wird vor dem Würfeln zurückgezahlt.",
     "Any loan is repaid from the price": "Ein Kredit wird vom Preis abgezogen",
     "The bank buys back at the prices on the deeds and shares. Residential plots are not bought back.": "Die Bank kauft zu den Preisen auf den Besitzurkunden und Aktien zurück. Hausgrundstücke werden nicht zurückgekauft.",
     "You own nothing the bank buys back.": "Du besitzt nichts, was die Bank zurückkauft.",
@@ -617,4 +616,6 @@ TEXTS = {
     "Every player may buy a bond, for %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which number?": "Jeder Spieler darf eine Obligation für %1 kaufen. Bei den Ziehungen gewinnt die Augensumme den Hauptgewinn, der höhere Würfel den zweiten und der niedrigere Würfel den dritten. Welche Nummer?",
     "You won the bond auction": "Du hast die Obligationsversteigerung gewonnen",
     "You paid %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which bond do you take?": "Du hast %1 bezahlt. Bei den Ziehungen gewinnt die Augensumme den Hauptgewinn, der höhere Würfel den zweiten und der niedrigere Würfel den dritten. Welche Obligation nimmst du?",
+    # Loans only to pay (house rule)
+    "House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.": "Haus- und Ladengrundstücke sowie Häuser können beliehen werden (siehe Besitzurkunden), aber nur, wenn dein Bargeld für eine Zahlung nicht reicht oder für eine Fahrkarte, Obligation oder Kaution, die du wählst. Nicht zum Kaufen oder Bauen. Ein Kredit wird vor dem Würfeln zurückgezahlt.",
 }

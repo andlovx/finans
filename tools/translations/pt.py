@@ -316,7 +316,6 @@ TEXTS = {
     "Borrow": "Pedir emprestado",
     "Redeem": "Resgatar",
     "Repay": "Pagar",
-    "House and shop plots, and houses, can be mortgaged at any time; see the deeds. A mortgage is repaid before you throw.": "Os terrenos de habitação e de comércio, e as casas, podem ser hipotecados a qualquer momento; vê as escrituras. Uma hipoteca paga-se antes de lançar.",
     "Any loan is repaid from the price": "Qualquer empréstimo é descontado do preço",
     "The bank buys back at the prices on the deeds and shares. Residential plots are not bought back.": "O banco recompra pelos preços das escrituras e das ações. Os terrenos de habitação não são recomprados.",
     "You own nothing the bank buys back.": "Não tens nada que o banco recompre.",
@@ -617,4 +616,6 @@ TEXTS = {
     "Every player may buy a bond, for %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which number?": "Todos os jogadores podem comprar uma obrigação por %1. Nos sorteios a soma dos dados ganha o primeiro prémio, o dado maior o segundo e o dado menor o terceiro. Que número?",
     "You won the bond auction": "Ganhaste o leilão de obrigações",
     "You paid %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which bond do you take?": "Pagaste %1. Nos sorteios a soma dos dados ganha o primeiro prémio, o dado maior o segundo e o dado menor o terceiro. Que obrigação escolhes?",
+    # Loans only to pay (house rule)
+    "House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.": "Os terrenos de habitação e de comércio, e as casas, podem ser hipotecados (vê as escrituras), mas só quando o teu dinheiro não chega para um pagamento, ou para um bilhete, uma obrigação ou uma fiança que escolhas. Não para comprar nem construir. Uma hipoteca paga-se antes de lançar.",
 }

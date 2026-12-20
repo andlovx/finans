@@ -316,7 +316,6 @@ TEXTS = {
     "Borrow": "Lån",
     "Redeem": "Indfri",
     "Repay": "Betal",
-    "House and shop plots, and houses, can be mortgaged at any time; see the deeds. A mortgage is repaid before you throw.": "Hus- og butiksgrunde, og huse, kan belånes når som helst; se skøderne. Et lån betales tilbage før slaget.",
     "Any loan is repaid from the price": "Eventuelt lån trækkes fra prisen",
     "The bank buys back at the prices on the deeds and shares. Residential plots are not bought back.": "Banken køber tilbage til priserne på skøderne og aktierne. Husgrunde købes ikke tilbage.",
     "You own nothing the bank buys back.": "Du ejer intet, som banken køber tilbage.",
@@ -617,4 +616,6 @@ TEXTS = {
     "Every player may buy a bond, for %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which number?": "Hver spiller må købe en obligation for %1. I trækningerne vinder terningernes sum den højeste gevinst, den terning, der viser mest, den næsthøjeste og den, der viser mindst, den laveste. Hvilket nummer?",
     "You won the bond auction": "Du vandt obligationsauktionen",
     "You paid %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which bond do you take?": "Du har betalt %1. I trækningerne vinder terningernes sum den højeste gevinst, den terning, der viser mest, den næsthøjeste og den, der viser mindst, den laveste. Hvilken obligation tager du?",
+    # Loans only to pay (house rule)
+    "House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.": "Hus- og butiksgrunde, og huse, kan belånes (se skøderne), men kun når kontanterne ikke rækker til en betaling, eller til en billet, obligation eller kaution, du vælger. Ikke for at købe eller bygge. Et lån betales tilbage før slaget.",
 }

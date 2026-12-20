@@ -39,7 +39,7 @@ Game data in `resources/data` that has not yet been checked against the photos i
 | a) Buying plots, traffic and amusement places, shares | Only on bank squares 44–60 or square 30, before throwing; choose among **all** unowned ones | ✔ (”Buy from the bank”) at the start of the turn, before throwing; not after landing there, except on square 45 (rule i). Site permits A and B lift the place, not the time: they too buy only before throwing, so a permit received on landing is first used the next turn. Not during ”Köpstopp” (plots, places and shares; bonds still sell), except for holders of a site permit |
 | a) Building | When passing or stopping on your own plot; costs on the deeds; any plot, no full series needed | ✔ One building per plot, 8 houses, 6 shops and 3 factories in the bank. Allowed until you end your turn (the sheet allows it until the next player throws). Not during ”Byggstopp”, except with site permit A |
 | a) Buying bonds | One bond on square 59, 60 or with ”Stora obligationsdragningen” | ✔ On square 60 in the bank window, until the turn ends. On 59 and with the great draw the player picks a bond by number before the draw (see t) |
-| b, c, n) Bank loans and buy-back | Mortgage house and shop plots and houses at any time (deed shows value); no rent while mortgaged; redeem on your turn; bank buys back plots, traffic and amusement places and shares | ✔ Mortgage and sell at any time, also during other players\' turns, auctions and choices; redeem before throwing; sales at the deed prices (any loan is repaid from the price). A mortgaged plot can be built on, and the house then mortgaged too |
+| b, c, n) Bank loans and buy-back | Mortgage house and shop plots and houses at any time (deed shows value); no rent while mortgaged; redeem on your turn; bank buys back plots, traffic and amusement places and shares | ✔ with a house rule (see ”House rules” below): sell at any time, also during other players\' turns, auctions and choices, but mortgage only to pay; redeem before throwing; sales at the deed prices (any loan is repaid from the price). A mortgaged plot can be built on, and the house then mortgaged too |
 | m) Deposits | After the first lap; 10 % interest on full withdrawal or on square 60; one lap between deposit and withdrawal | ✔ In the bank (44–60) or at square 30. Interest is 10 % of the whole deposit, rounded down |
 | d) Finanstidningen | Applies to all; some headlines stay face up until the next one (”Goda tider”, ”Dåliga tider”) | ✔ All 12 headlines. The face-up one is shown in the side panel and ends when the next card is taken. ”Hausse”: the bank sells every share at double and buys back at double except the 20 % and 50 % shares (decided by the owner of the game). ”Penningvärdet minskar” and ”Inflation” are rounded down to whole kronor. ”Fastighetsskatt”: prisoners pay but stay in prison. ”Alla ett steg”: prisoners do not move |
 | e) Börstips | Applies to the drawer only | ✔ All 20 tips. ”Fängelsefri” is kept and used automatically, or sold to the highest bidder: every other player bids once, in secret, and the money goes to the seller. ”Anhållen”: bail or prison, the player chooses, and may borrow or sell to the bank for the bail (rule b); the bail comes back with a double on the next throw. ”Gratisobligationen”: the drawer wins 10 000 kr if the free bond is theirs, otherwise pays its owner 5 000 kr; it goes back to the bank either way. ”Tag en Finanstidning”: the face-up headline stays |
@@ -70,6 +70,22 @@ choice (`Phase::AwaitChoice`), which may belong to a player other than the one w
 
 A lap is counted when a forward move reaches or passes square 1; moving back onto square 1 (square
 11) does not count.
+
+## House rules
+
+Where the rule sheet leaves a hole, the game plays by a house rule instead of the printed text.
+
+- **Loans only to pay** (rule b, decided 2026-12-20). The sheet allows loans at any time. But
+  every house and shop plot can be mortgaged for exactly its price, and a house for exactly what
+  it cost to build. A player on a bank square could then buy a plot, mortgage it, buy the next
+  with the money, and so on, taking every free plot for almost nothing. So a player may mortgage
+  only while their cash is too little for:
+  - a payment they must make, to another player or to the bank (rent, taxes, fines, ...), or
+  - a ticket, a bond or bail they choose to pay for.
+
+  Loans stop as soon as the cash covers the payment. No loans to buy plots, places or shares, to
+  build, or to bid. Selling to the bank stays allowed at any time, since a sale gives the plot
+  up. Redeeming a mortgage is unchanged: before throwing, on your own turn.
 
 ## The cartel
 

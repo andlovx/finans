@@ -316,7 +316,6 @@ TEXTS = {
     "Borrow": "Pedir prestado",
     "Redeem": "Levantar hipoteca",
     "Repay": "Devolver",
-    "House and shop plots, and houses, can be mortgaged at any time; see the deeds. A mortgage is repaid before you throw.": "Los solares de vivienda y de comercio, y las casas, se pueden hipotecar en cualquier momento; mira las escrituras. Una hipoteca se devuelve antes de tirar.",
     "Any loan is repaid from the price": "Cualquier préstamo se descuenta del precio",
     "The bank buys back at the prices on the deeds and shares. Residential plots are not bought back.": "El banco recompra a los precios de las escrituras y las acciones. Los solares de vivienda no se recompran.",
     "You own nothing the bank buys back.": "No tienes nada que el banco recompre.",
@@ -617,4 +616,6 @@ TEXTS = {
     "Every player may buy a bond, for %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which number?": "Todos los jugadores pueden comprar una obligación por %1. En los sorteos la suma de los dados gana el primer premio, el dado mayor el segundo y el dado menor el tercero. ¿Qué número?",
     "You won the bond auction": "Has ganado la subasta de obligaciones",
     "You paid %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which bond do you take?": "Has pagado %1. En los sorteos la suma de los dados gana el primer premio, el dado mayor el segundo y el dado menor el tercero. ¿Qué obligación te quedas?",
+    # Loans only to pay (house rule)
+    "House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.": "Los solares de vivienda y de comercio, y las casas, se pueden hipotecar (mira las escrituras), pero solo cuando tu efectivo no alcanza para un pago, o para un billete, una obligación o una fianza que elijas. No para comprar ni para construir. Una hipoteca se devuelve antes de tirar.",
 }

@@ -416,7 +416,7 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
     // Rule h: a bid for another player's site permit, by any player.
     if (cmd.type == CommandType::BidForPermit)
         return bidForPermit(cmd);
-    // Rule b: loans and sales to the bank at any time, by any player.
+    // Rule b: sales to the bank at any time, by any player; loans to pay (mayBorrow).
     if ((cmd.type == CommandType::Mortgage || cmd.type == CommandType::SellToBank))
         return bankDeal(cmd);
     if (m_state.phase == Phase::AwaitBids)
@@ -679,8 +679,8 @@ GameEngine::Result GameEngine::choose(const Command &cmd)
     Player &member = *m_state.findPlayer(c.player);
     Player &chooser = purse(member);
     if (const Money cost = c.cost(option); chooser.cash < cost) {
-        // Rule b: loans and sales at any time; with args.raise the ones the
-        // engine suggests are taken first.
+        // Rule b and the house rule: loans and sales to pay for it; with
+        // args.raise the ones the engine suggests are taken first.
         if (!cmd.args.value(QStringLiteral("raise")).toBool() || cartelMemberOnly(member))
             return Result::fail(QStringLiteral("Not enough cash"));
         const QList<Offer> plan = raisePlan(chooser, cost);
@@ -2752,7 +2752,7 @@ GameEngine::Result GameEngine::bidForPermit(const Command &cmd)
     return {};
 }
 
-// Rule b: a loan or a sale to the bank, at any time, by any player.
+// Rule b: a sale to the bank at any time, or a loan to pay (mayBorrow), by any player.
 GameEngine::Result GameEngine::bankDeal(const Command &cmd)
 {
     Player *found = m_state.findPlayer(cmd.player);
@@ -2786,8 +2786,8 @@ GameEngine::Result GameEngine::bankDeal(const Command &cmd)
 
 bool GameEngine::canDealWithBank(const Player &p) const
 {
-    // Rule b: loans and buy-backs at any time during the game, in or out of
-    // turn; in a cartel only by the director.
+    // Rule b: loans and buy-backs during the game (loans only to pay, see
+    // mayBorrow), in or out of turn; in a cartel only by the director.
     return !p.bankrupt && !cartelMemberOnly(p) && m_state.phase != Phase::Lobby && m_state.phase != Phase::GameOver;
 }
 
@@ -2872,13 +2872,36 @@ QList<Offer> GameEngine::computePurchases(const Player &p) const
     return offers;
 }
 
+bool GameEngine::mayBorrow(const Player &p) const
+{
+    // House rule (rule b says "at any time"): a loan only while a payment is
+    // more than the cash, or a ticket, bond or bail the player chooses. A plot
+    // bought could otherwise be mortgaged for its whole price at once, and
+    // the money spent on the next, until every plot was taken.
+    if (!canDealWithBank(p))
+        return false;
+    const Player &payer = purse(p);
+    if (m_state.debtOf(p.id) || m_state.debtOf(payer.id))
+        return true;
+    if (m_state.phase != Phase::AwaitChoice || m_state.choices.isEmpty())
+        return false;
+    const Choice &c = m_state.choices.first();
+    if (!samePurse(c.player, p.id))
+        return false;
+    Money cost = 0;
+    for (const QString &option : c.options)
+        cost = qMax(cost, c.cost(option));
+    return payer.cash < cost;
+}
+
 QList<Offer> GameEngine::computeLoans(const Player &p) const
 {
-    // Rules b and c: mortgage at any time during the game; redeem when it is
-    // your turn to throw.
+    // Rules b and c: mortgage when a payment needs it (mayBorrow); redeem
+    // when it is your turn to throw.
     QList<Offer> offers;
     if (!canDealWithBank(p))
         return offers;
+    const bool borrow = mayBorrow(p);
     const bool redeem = p.id == m_state.currentPlayerId() && m_state.phase == Phase::AwaitRoll;
     for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
         if (!samePurse(it.value(), p.id))
@@ -2888,7 +2911,7 @@ QList<Offer> GameEngine::computeLoans(const Player &p) const
         if (m_state.mortgages.contains(it.key())) {
             // A house built on a mortgaged plot can be mortgaged too.
             const Money more = mortgageValue(it.key()) - m_state.mortgages.value(it.key());
-            if (more > 0) {
+            if (more > 0 && borrow) {
                 Offer m = o;
                 m.kind = QStringLiteral("mortgage");
                 m.price = more;
@@ -2901,7 +2924,7 @@ QList<Offer> GameEngine::computeLoans(const Player &p) const
         } else {
             o.kind = QStringLiteral("mortgage");
             o.price = mortgageValue(it.key());
-            if (o.price <= 0)
+            if (o.price <= 0 || !borrow)
                 continue;
         }
         offers.append(o);

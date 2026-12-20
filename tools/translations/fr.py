@@ -320,7 +320,6 @@ TEXTS = {
     "Borrow": "Emprunter",
     "Redeem": "Lever l'hypothèque",
     "Repay": "Rembourser",
-    "House and shop plots, and houses, can be mortgaged at any time; see the deeds. A mortgage is repaid before you throw.": "Les terrains d'habitation et de commerce, ainsi que les maisons, peuvent être hypothéqués à tout moment\u00a0; voir les titres de propriété. Une hypothèque se rembourse avant de lancer les dés.",
     "Any loan is repaid from the price": "Tout prêt est déduit du prix",
     "The bank buys back at the prices on the deeds and shares. Residential plots are not bought back.": "La banque rachète aux prix inscrits sur les titres de propriété et les actions. Les terrains d'habitation ne sont pas rachetés.",
     "You own nothing the bank buys back.": "Tu ne possèdes rien que la banque rachète.",
@@ -621,4 +620,6 @@ TEXTS = {
     "Every player may buy a bond, for %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which number?": "Chaque joueur peut acheter une obligation pour %1. Lors des tirages, le total des dés gagne le gros lot, le dé le plus fort le deuxième prix et le dé le plus faible le troisième. Quel numéro\u00a0?",
     "You won the bond auction": "Tu as remporté l'enchère d'obligation",
     "You paid %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which bond do you take?": "Tu as payé %1. Lors des tirages, le total des dés gagne le gros lot, le dé le plus fort le deuxième prix et le dé le plus faible le troisième. Quelle obligation prends-tu\u00a0?",
+    # Loans only to pay (house rule)
+    "House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.": "Les terrains d'habitation et de commerce, ainsi que les maisons, peuvent être hypothéqués (voir les titres de propriété), mais seulement quand ton argent ne suffit pas pour un paiement, ou pour un billet, une obligation ou une caution que tu choisis. Pas pour acheter ni pour construire. Une hypothèque se rembourse avant de lancer les dés.",
 }

@@ -321,7 +321,6 @@ TEXTS = {
     "Borrow": "Lainaa",
     "Redeem": "Lunasta",
     "Repay": "Maksa",
-    "House and shop plots, and houses, can be mortgaged at any time; see the deeds. A mortgage is repaid before you throw.": "Talo- ja liiketontit sekä talot voi pantata milloin tahansa; katso omistuskirjat. Laina maksetaan takaisin ennen heittoa.",
     "Any loan is repaid from the price": "Mahdollinen laina vähennetään hinnasta",
     "The bank buys back at the prices on the deeds and shares. Residential plots are not bought back.": "Pankki ostaa takaisin omistuskirjoihin ja osakkeisiin merkityillä hinnoilla. Talotontteja ei osteta takaisin.",
     "You own nothing the bank buys back.": "Sinulla ei ole mitään, mitä pankki ostaa takaisin.",
@@ -622,4 +621,6 @@ TEXTS = {
     "Every player may buy a bond, for %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which number?": "Jokainen pelaaja voi ostaa obligaation hintaan %1. Arvonnoissa noppien summa voittaa päävoiton, suurempi noppa toisen ja pienempi noppa kolmannen. Mikä numero?",
     "You won the bond auction": "Voitit obligaatiohuutokaupan",
     "You paid %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which bond do you take?": "Maksoit %1. Arvonnoissa noppien summa voittaa päävoiton, suurempi noppa toisen ja pienempi noppa kolmannen. Minkä obligaation otat?",
+    # Loans only to pay (house rule)
+    "House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.": "Talo- ja liiketontit sekä talot voi pantata (katso omistuskirjat), mutta vain kun käteinen ei riitä maksuun tai valitsemaasi lippuun, obligaatioon tai takuuseen. Ei ostamiseen eikä rakentamiseen. Laina maksetaan takaisin ennen heittoa.",
 }

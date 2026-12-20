@@ -549,10 +549,10 @@ private slots:
         s.buildings.insert(8, 1);
         e->refreshOffers();
         QCOMPARE(e->mortgageValue(8), Money(4000));
-        Command m = cmd(CommandType::Mortgage, 0);
-        m.args.insert(QStringLiteral("square"), 8);
-        QVERIFY(e->apply(m).ok);
-        QCOMPARE(e->state().players[0].cash, Money(13750 + 4000));
+        // Mortgaged earlier, to pay something (house rule: loans only to pay).
+        s.mortgages.insert(8, 4000);
+        s.players[0].cash += 4000;
+        e->refreshOffers();
         QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
         Command red = cmd(CommandType::Redeem, 0);
         red.args.insert(QStringLiteral("square"), 8);
@@ -786,6 +786,45 @@ private slots:
         e->stateForTesting().owners.insert(14, 0);
         e->apply(cmd(CommandType::RollDice, 0));
         return e;
+    }
+
+    void aPlotJustBoughtCannotPayForTheNext()
+    {
+        // House rule: no loans to buy. On the bank square, a plot bought
+        // cannot be mortgaged for its price to buy the next.
+        auto e = makeEngine({});
+        e->start();
+        GameState &s = e->stateForTesting();
+        place(*e, 0, 50);
+        s.players[0].cash = 5000;
+        e->refreshOffers();
+        QVERIFY(e->apply(buy(0, 27)).ok);
+        QCOMPARE(e->state().players[0].cash, Money(0));
+        QVERIFY(!hasOffer(e->state().loans, QStringLiteral("mortgage"), 27));
+        Command m = cmd(CommandType::Mortgage, 0);
+        m.args.insert(QStringLiteral("square"), 27);
+        QVERIFY(!e->apply(m).ok);
+        QVERIFY(!e->apply(buy(0, 28)).ok);
+    }
+
+    void loansForAChoiceStopWhenTheCashCoversIt()
+    {
+        // 2 000 kr for a 3 000 kr ticket: one loan, then no more.
+        auto e = annaShortOfATicket();
+        GameState &s = e->stateForTesting();
+        s.owners.insert(15, 0);
+        e->refreshOffers();
+        QVERIFY(hasOffer(e->state().loans, QStringLiteral("mortgage"), 15));
+        Command m = cmd(CommandType::Mortgage, 0);
+        m.args.insert(QStringLiteral("square"), 14);
+        QVERIFY(e->apply(m).ok);
+        QCOMPARE(e->state().players[0].cash, Money(6000));
+        QVERIFY(!hasOffer(e->state().loans, QStringLiteral("mortgage"), 15));
+        m.args.insert(QStringLiteral("square"), 15);
+        QVERIFY(!e->apply(m).ok);
+        // Refusing the ticket does not bring loans back.
+        QVERIFY(e->apply(choose(0, QStringLiteral("refuse"))).ok);
+        QVERIFY(!e->apply(m).ok);
     }
 
     void aTicketMayBeBoughtWithTheSuggestedLoan()
@@ -1421,22 +1460,21 @@ private slots:
         QVERIFY(e->apply(buy(0, 14)).ok);
     }
 
-    void loansAndSalesAtAnyTime()
+    void salesAtAnyTimeLoansOnlyToPay()
     {
-        // Rule b: also out of turn; redeeming only when about to throw.
+        // Rule b: sales also out of turn. House rule: a loan only while a
+        // payment is more than the cash, so none here.
         auto e = makeEngine({});
         e->start();
         GameState &s = e->stateForTesting();
         s.owners.insert(8, 1);
         s.players[1].stocks = {QStringLiteral("jarnverket-10000")};
         e->refreshOffers();
+        QVERIFY(!hasOffer(e->state().bankDeals.value(1), QStringLiteral("mortgage"), 8));
         Command m = cmd(CommandType::Mortgage, 1);
         m.args.insert(QStringLiteral("square"), 8);
-        QVERIFY(e->apply(m).ok);
-        QCOMPARE(e->state().players[1].cash, Money(13750) + e->mortgageValue(8));
-        Command red = cmd(CommandType::Redeem, 1);
-        red.args.insert(QStringLiteral("square"), 8);
-        QVERIFY(!e->apply(red).ok);
+        QVERIFY(!e->apply(m).ok);
+        QCOMPARE(e->state().players[1].cash, Money(13750));
         Command sell = cmd(CommandType::SellToBank, 1);
         sell.args.insert(QStringLiteral("stock"), QStringLiteral("jarnverket-10000"));
         QVERIFY(e->apply(sell).ok);
@@ -1452,17 +1490,25 @@ private slots:
         s.owners.insert(8, 0);
         e->refreshOffers();
         const Money plain = e->mortgageValue(8);
-        Command m = cmd(CommandType::Mortgage, 0);
-        m.args.insert(QStringLiteral("square"), 8);
-        QVERIFY(e->apply(m).ok);
+        s.mortgages.insert(8, plain);
         place(*e, 0, 5);
         QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
         QVERIFY(hasOffer(e->state().builds, QStringLiteral("build"), 8));
         Command b = cmd(CommandType::Build, 0);
         b.args.insert(QStringLiteral("square"), 8);
         QVERIFY(e->apply(b).ok);
-        // The house can be mortgaged too.
+        // The house can be mortgaged too, when a payment needs it.
+        QVERIFY(!hasOffer(e->state().loans, QStringLiteral("mortgage"), 8));
+        e->setSettlesOwnDebts(0, true);
+        s.players[0].cash = -500;
+        Debt d;
+        d.player = 0;
+        d.reason = QStringLiteral("tax");
+        s.debts.append(d);
+        e->refreshOffers();
         QVERIFY(hasOffer(e->state().loans, QStringLiteral("mortgage"), 8));
+        Command m = cmd(CommandType::Mortgage, 0);
+        m.args.insert(QStringLiteral("square"), 8);
         QVERIFY(e->apply(m).ok);
         QCOMPARE(e->state().mortgages.value(8), e->mortgageValue(8));
         QVERIFY(e->mortgageValue(8) > plain);

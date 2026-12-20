@@ -165,6 +165,7 @@ private:
     bool canDoBusiness(const Player &p) const;
     bool inTurn(const Player &p) const;
     bool canDealWithBank(const Player &p) const;
+    bool mayBorrow(const Player &p) const;
     Result bankDeal(const Command &cmd);
     Result bidForPermit(const Command &cmd);
     // The cartel (optional addition).
