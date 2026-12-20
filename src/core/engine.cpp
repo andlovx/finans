@@ -98,6 +98,24 @@ QList<Command> GameEngine::legalCommands(PlayerId who) const
     };
     const auto amount = [](Money m) { return QJsonObject{{QStringLiteral("amount"), m}}; };
 
+    // In debt: loans and sales, or the engine's suggestion; the others wait.
+    if (!m_state.debts.isEmpty()) {
+        if (!m_state.debtOf(who) || m_state.phase == Phase::GameOver)
+            return out;
+        add(CommandType::SettleDebt);
+        for (const Offer &o : computeLoans(*p)) {
+            if (o.kind == QLatin1StringView("mortgage"))
+                add(CommandType::Mortgage, {{QStringLiteral("square"), o.square}});
+        }
+        for (const Offer &o : computeSales(*p)) {
+            if (o.kind == QLatin1StringView("sellStock"))
+                add(CommandType::SellToBank, {{QStringLiteral("stock"), o.stock}});
+            else
+                add(CommandType::SellToBank, {{QStringLiteral("square"), o.square}});
+        }
+        return out;
+    }
+
     switch (m_state.phase) {
     case Phase::Lobby:
     case Phase::GameOver:
@@ -372,6 +390,11 @@ GameEngine::Result GameEngine::apply(const Command &cmd)
     Result r = applyCommand(cmd);
     if (!r.ok)
         emit commandRejected(json, r.error);
+    else if (!m_state.debts.isEmpty() && settleDebts()) {
+        afterCommand();
+        refreshOffers();
+        emit stateChanged();
+    }
     return r;
 }
 
@@ -381,6 +404,11 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
         return Result::fail(QStringLiteral("Game has not started"));
     if (m_state.phase == Phase::GameOver)
         return Result::fail(QStringLiteral("Game is over"));
+    // A debt is settled before anything else: with loans and sales.
+    if (cmd.type == CommandType::SettleDebt)
+        return settleDebt(cmd);
+    if (!m_state.debts.isEmpty() && cmd.type != CommandType::Mortgage && cmd.type != CommandType::SellToBank)
+        return Result::fail(QStringLiteral("Waiting for a debt to be settled"));
     if (cmd.type == CommandType::PlaceBid)
         return placeBid(cmd);
     if (cmd.type == CommandType::Choose)
@@ -582,6 +610,8 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
     }
     case CommandType::BidForPermit:
         break; // handled above (bidForPermit)
+    case CommandType::SettleDebt:
+        break; // handled above (settleDebt)
     case CommandType::AuctionCard: {
         // Börstips "Fängelsefri": "keep it or sell it to the highest bidder".
         const QString card = cmd.args.value(QStringLiteral("card")).toString();
@@ -1645,7 +1675,7 @@ void GameEngine::changeCash(Player &p, Money delta, const QString &reason)
     Player &w = purse(p);
     Money paid = 0;
     if (delta < 0) {
-        paid = collect(w, -delta);
+        paid = collect(w, -delta, reason, NoPlayer);
         w.cash -= paid;
     } else {
         w.cash += delta;
@@ -1683,7 +1713,7 @@ Money GameEngine::transfer(Player &from, Player *to, Money amount, const QString
     if (payee == &payer)
         return amount;
     // Rule u: a creditor gets what the debtor has, no more.
-    const Money paid = collect(payer, amount);
+    const Money paid = collect(payer, amount, reason, to ? to->id : NoPlayer);
     payer.cash -= paid;
     if (payee)
         payee->cash += paid;
@@ -1699,14 +1729,38 @@ Money GameEngine::transfer(Player &from, Player *to, Money amount, const QString
     return paid;
 }
 
-Money GameEngine::collect(Player &p, Money amount)
+Money GameEngine::collect(Player &p, Money amount, const QString &reason, PlayerId to)
 {
-    if (p.cash < amount)
-        raiseCash(p, amount);
+    if (p.cash >= amount)
+        return amount;
+    useReserves(p, amount);
+    if (p.cash >= amount)
+        return amount;
+    const QList<Offer> plan = raisePlan(p, amount);
+    Money raised = 0;
+    for (const Offer &o : plan)
+        raised += o.price;
+    // A player who settles their own debts pays in full and owes the rest,
+    // when loans and sales can cover it.
+    if (m_ownDebts.contains(p.id) && p.cash + raised >= amount) {
+        if (!m_state.debtOf(p.id)) {
+            Debt d;
+            d.player = p.id;
+            d.reason = reason;
+            d.to = to;
+            m_state.debts.append(d);
+            emitEvent(QStringLiteral("inDebt"), {{QStringLiteral("player"), p.id},
+                                                 {QStringLiteral("short"), amount - p.cash},
+                                                 {QStringLiteral("reason"), reason},
+                                                 {QStringLiteral("to"), to}});
+        }
+        return amount;
+    }
+    applyRaisePlan(p, plan, amount);
     return qBound(Money(0), p.cash, amount);
 }
 
-void GameEngine::raiseCash(Player &p, Money amount)
+void GameEngine::useReserves(Player &p, Money amount)
 {
     // A cartel's debts may also be paid from the director's salary.
     if (m_state.cartel.director == p.id && m_state.cartel.salary > 0) {
@@ -1720,12 +1774,19 @@ void GameEngine::raiseCash(Player &p, Money amount)
         p.deposit -= use;
         p.cash += use;
     }
-    // Then mortgages (rule c), which can be redeemed later, smallest first.
-    while (p.cash < amount) {
+}
+
+QList<Offer> GameEngine::raisePlan(const Player &p, Money amount) const
+{
+    QList<Offer> plan;
+    Money cash = p.cash;
+    QMap<int, Money> mortgages = m_state.mortgages;
+    // Mortgages first (rule c), which can be redeemed later, smallest first.
+    while (cash < amount) {
         int square = 0;
         Money best = 0;
         for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
-            if (!samePurse(it.value(), p.id) || m_state.mortgages.contains(it.key()))
+            if (!samePurse(it.value(), p.id) || mortgages.contains(it.key()))
                 continue;
             const Money v = mortgageValue(it.key());
             if (v > 0 && (best == 0 || v < best)) {
@@ -1735,25 +1796,32 @@ void GameEngine::raiseCash(Player &p, Money amount)
         }
         if (best == 0)
             break;
-        m_state.mortgages.insert(square, best);
-        p.cash += best;
-        emitEvent(QStringLiteral("mortgaged"),
-                  {{QStringLiteral("player"), p.id}, {QStringLiteral("square"), square}, {QStringLiteral("amount"), best}});
+        mortgages.insert(square, best);
+        cash += best;
+        Offer o;
+        o.kind = QStringLiteral("mortgage");
+        o.square = square;
+        o.price = best;
+        plan.append(o);
     }
     // Then the bank buys back what it buys back (rule b), smallest sale first.
-    while (p.cash < amount) {
+    QList<int> sold;
+    QStringList stocks = p.stocks;
+    while (cash < amount) {
         int square = 0;
         QString stock;
         Money best = 0;
         for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
-            const Money v = samePurse(it.value(), p.id) ? saleValue(it.key()) - m_state.mortgages.value(it.key(), 0) : 0;
+            if (!samePurse(it.value(), p.id) || sold.contains(it.key()))
+                continue;
+            const Money v = saleValue(it.key()) - mortgages.value(it.key(), 0);
             if (v > 0 && (best == 0 || v < best)) {
                 best = v;
                 square = it.key();
                 stock.clear();
             }
         }
-        for (const QString &id : std::as_const(p.stocks)) {
+        for (const QString &id : std::as_const(stocks)) {
             const StockType *st = m_securities.stock(id);
             const Money v = st ? stockBuyBack(*st) : 0;
             if (v > 0 && (best == 0 || v < best)) {
@@ -1764,8 +1832,89 @@ void GameEngine::raiseCash(Player &p, Money amount)
         }
         if (best == 0)
             break;
-        sellToBank(p, square, stock, best);
+        Offer o;
+        o.kind = square ? QStringLiteral("sellPlot") : QStringLiteral("sellStock");
+        o.square = square;
+        o.stock = stock;
+        o.price = best;
+        plan.append(o);
+        if (square)
+            sold.append(square);
+        else
+            stocks.removeOne(stock);
+        cash += best;
     }
+    return plan;
+}
+
+void GameEngine::applyRaisePlan(Player &p, const QList<Offer> &plan, Money amount)
+{
+    for (const Offer &o : plan) {
+        if (p.cash >= amount || p.bankrupt)
+            break;
+        if (o.kind == QLatin1StringView("mortgage")) {
+            m_state.mortgages.insert(o.square, o.price);
+            p.cash += o.price;
+            emitEvent(QStringLiteral("mortgaged"),
+                      {{QStringLiteral("player"), p.id}, {QStringLiteral("square"), o.square}, {QStringLiteral("amount"), o.price}});
+        } else {
+            sellToBank(p, o.square, o.stock, o.price);
+        }
+    }
+}
+
+void GameEngine::setSettlesOwnDebts(PlayerId id, bool on)
+{
+    if (on) {
+        m_ownDebts.insert(id);
+        return;
+    }
+    m_ownDebts.remove(id);
+    // A debt nobody will settle now: settled as the engine suggests.
+    Player *p = m_state.findPlayer(id);
+    if (!p || !m_state.debtOf(id))
+        return;
+    applyRaisePlan(*p, raisePlan(*p, 0), 0);
+    settleDebts();
+    afterCommand();
+    refreshOffers();
+    emit stateChanged();
+}
+
+bool GameEngine::settleDebts()
+{
+    bool changed = false;
+    for (qsizetype i = m_state.debts.size() - 1; i >= 0; --i) {
+        Player *p = m_state.findPlayer(m_state.debts.at(i).player);
+        if (p && !p->bankrupt && p->cash < 0) {
+            // Prices can fall meanwhile: a debt loans and sales no longer cover.
+            Money raised = 0;
+            for (const Offer &o : raisePlan(*p, 0))
+                raised += o.price;
+            if (p->cash + raised >= 0)
+                continue;
+            applyRaisePlan(*p, raisePlan(*p, 0), 0);
+            declareBankrupt(*p);
+        }
+        if (p && !p->bankrupt)
+            emitEvent(QStringLiteral("debtSettled"), {{QStringLiteral("player"), p->id}});
+        m_state.debts.removeAt(i);
+        changed = true;
+    }
+    return changed;
+}
+
+GameEngine::Result GameEngine::settleDebt(const Command &cmd)
+{
+    Player *p = m_state.findPlayer(cmd.player);
+    if (!p || !m_state.debtOf(cmd.player))
+        return Result::fail(QStringLiteral("You have no debt"));
+    applyRaisePlan(*p, raisePlan(*p, 0), 0);
+    settleDebts();
+    afterCommand();
+    refreshOffers();
+    emit stateChanged();
+    return {};
 }
 
 void GameEngine::sellToBank(Player &p, int square, const QString &stock, Money amount, bool compulsory)
@@ -2193,7 +2342,7 @@ void GameEngine::noteCartelPlot(const Player &p, int square)
 
 void GameEngine::afterCommand()
 {
-    if (m_state.phase == Phase::GameOver || !m_state.choices.isEmpty()
+    if (m_state.phase == Phase::GameOver || !m_state.choices.isEmpty() || !m_state.debts.isEmpty()
         || (m_state.phase != Phase::AwaitRoll && m_state.phase != Phase::AwaitEndTurn))
         return;
     if (m_state.cartel.dissolvePending)
@@ -2800,6 +2949,10 @@ void GameEngine::refreshOffers()
     }
     m_state.canDeposit = p && canDeposit(*p);
     m_state.canWithdraw = p && canWithdraw(*p);
+    for (Debt &d : m_state.debts) {
+        const Player *debtor = m_state.findPlayer(d.player);
+        d.plan = debtor ? raisePlan(*debtor, 0) : QList<Offer>();
+    }
 }
 
 Money GameEngine::stockDividend(const Player &p, int stockPercentFilter, int overridePercent) const

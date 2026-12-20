@@ -262,6 +262,75 @@ private slots:
         QVERIFY(other.resuming());
     }
 
+    void aSavedDebtWaitsForItsPlayer()
+    {
+        // Anna, at the table with a computer player, is 7 000 kr short and
+        // the game is saved.
+        QJsonObject save;
+        {
+            server::GameServer srv;
+            srv.setAiThinkDelay(100000, 0);
+            QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+            net::GameClient a;
+            QSignalSpy welcome(&a, &net::GameClient::welcomed);
+            a.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("a"));
+            QVERIFY(welcome.wait());
+            QSignalSpy joined(&a, &net::GameClient::joined);
+            a.join(QStringLiteral("Anna"), QStringLiteral("car_blue"));
+            a.addAi(QStringLiteral("Bertil"), QStringLiteral("train_red"));
+            QTRY_COMPARE(joined.count(), 1);
+            QSignalSpy state(&a, &net::GameClient::stateReceived);
+            a.startGame();
+            QVERIFY(state.wait());
+            auto *e = const_cast<GameEngine *>(srv.engine());
+            GameState &s = e->stateForTesting();
+            s.owners.insert(14, 0);
+            s.owners.insert(15, 0);
+            s.players[0].cash = -7000;
+            Debt d;
+            d.player = 0;
+            d.reason = QStringLiteral("rent");
+            d.to = 1;
+            s.debts.append(d);
+            e->refreshOffers();
+            save = srv.saveFile();
+        }
+        const auto resume = [&save](bool annaComes) {
+            auto srv = std::make_unique<server::GameServer>();
+            srv->setAiThinkDelay(100000, 0);
+            QString error;
+            if (!srv->loadFile(save, &error) || !srv->listen(QHostAddress::LocalHost, 0))
+                return srv;
+            net::GameClient host;
+            QSignalSpy welcome(&host, &net::GameClient::welcomed);
+            host.connectToServer(QStringLiteral("127.0.0.1"), srv->port(), QStringLiteral("host"));
+            welcome.wait();
+            if (annaComes) {
+                QSignalSpy joined(&host, &net::GameClient::joined);
+                host.join(QStringLiteral("Anna"), QString());
+                joined.wait();
+            }
+            QSignalSpy state(&host, &net::GameClient::stateReceived);
+            host.startGame();
+            state.wait();
+            return srv;
+        };
+        // Back at the table, Anna settles it herself: the game waits.
+        {
+            auto srv = resume(true);
+            QVERIFY(srv->gameStarted());
+            QCOMPARE(srv->engine()->state().debts.size(), 1);
+            QCOMPARE(srv->engine()->state().debts.first().plan.size(), 2);
+        }
+        // Without her the computer plays Anna, and takes the loans at once.
+        {
+            auto srv = resume(false);
+            QVERIFY(srv->gameStarted());
+            QVERIFY(srv->engine()->state().debts.isEmpty());
+            QCOMPARE(srv->engine()->state().players[0].cash, Money(1000));
+        }
+    }
+
     void serverSavesEveryTurn()
     {
         QTemporaryDir dir;

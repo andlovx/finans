@@ -509,4 +509,27 @@ TEXTS = {
     "%1 of %2": "%1 av %2",
     "Previous match (Shift+Enter)": "Forrige treff (Shift+Enter)",
     "Next match (Enter)": "Neste treff (Enter)",
+
+    # The bank's receipt
+    "Done this visit": "Gjort ved dette besøket",
+    "Bought %1": "Kjøpte %1",
+    "Bought a share: %1": "Kjøpte en aksje: %1",
+    "Loan on %1": "Lån på %1",
+    "Repaid the loan on %1": "Innfridde lånet på %1",
+    "Sold %1": "Solgte %1",
+    "Deposited in the bank": "Satte inn i banken",
+    "Withdrew, with %1 interest": "Tok ut, med %1 i rente",
+    "Withdrew from the bank": "Tok ut fra banken",
+
+    # Not enough cash
+    "%1 short: take loans or sell until your cash is above zero again.": "%1 mangler: ta opp lån eller selg til kontantene er over null igjen.",
+    "Not enough cash": "Ikke nok kontanter",
+    "The bank suggests:": "Banken foreslår:",
+    "Cash afterwards: %1": "Kontanter etterpå: %1",
+    "Choose myself…": "Velg selv…",
+    "Accept": "Godta",
+    "%1 is %2 short and has to take loans or sell to the bank.": "%1 mangler %2 og må ta opp lån eller selge til banken.",
+    "%1 has raised the money.": "%1 har skaffet pengene.",
+    "Sell %1": "Selg %1",
+    "%1 is %2 short (%3 to %4).": "%1 mangler %2 (%3 til %4).",
 }

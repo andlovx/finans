@@ -69,6 +69,10 @@ class GameController : public QObject
     Q_PROPERTY(QVariantList purchases READ purchases NOTIFY stateChanged)
     Q_PROPERTY(QVariantList builds READ builds NOTIFY stateChanged)
     Q_PROPERTY(QVariantList loans READ loans NOTIFY stateChanged)
+    // A player at this computer who could not pay (GameState::debts), or
+    // empty: {player, name, owed, text, plan: [{kind, text, price}],
+    // planTotal}. The game waits until loans or sales bring the cash back.
+    Q_PROPERTY(QVariantMap debt READ debt NOTIFY stateChanged)
     Q_PROPERTY(QVariantList sales READ sales NOTIFY stateChanged)
     // Who the bank window is for: the current player at this computer, or out
     // of turn the player at this computer (loans and sales at any time, rule
@@ -148,6 +152,8 @@ public:
     QVariantList loans() const;
     QVariantList sales() const;
     int bankPlayer() const;
+    QVariantMap debt() const;
+    finans::PlayerId localDebtor() const;
     QList<finans::Offer> bankOffers(bool loans) const;
     QVariantList turnOrder() const;
     QString auctionCard() const { return m_state.auctionCard.isEmpty() ? QString() : cardTitle(m_state.auctionCard); }
@@ -219,6 +225,8 @@ public:
     Q_INVOKABLE void deposit(double amount);
     Q_INVOKABLE void withdraw(double amount);
     Q_INVOKABLE void mortgage(int square);
+    // Takes the loans and sales suggested for the debt.
+    Q_INVOKABLE void settleDebt();
     Q_INVOKABLE void redeem(int square);
     Q_INVOKABLE void sellPlot(int square);
     Q_INVOKABLE void sellStock(const QString &stock);
@@ -287,6 +295,10 @@ signals:
     // One new line of the game's events worth the status bar (also added
     // to log); routine ones, such as rolls and moves, are left out.
     void logAppended(const QString &line);
+    // A deal with the bank (a purchase, loan, repayment, sale, deposit or
+    // withdrawal): what it was, for the bank's receipt, and how much the
+    // player's cash changed by.
+    void bankDeal(int playerId, const QString &what, double change);
     void steppingChanged();
     void nextStepChanged();
     void chatChanged();
@@ -356,6 +368,7 @@ private:
     void onEvent(const QJsonObject &event);
     void appendLog(const QString &line, bool forStatus = true);
     QString describeEvent(const QJsonObject &event) const;
+    void reportBankDeal(const QJsonObject &event);
     // A command in words, for the step button: "AI 2: buy Kyrkogatan".
     QString describeCommand(const QJsonObject &command) const;
     // The title, text and labelled options of a choice.

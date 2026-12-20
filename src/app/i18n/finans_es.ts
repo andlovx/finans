@@ -47,133 +47,143 @@
 <context>
     <name>BankPopup</name>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="55"/>
+        <location filename="../qml/popups/BankPopup.qml" line="76"/>
         <source>Bank</source>
         <translation>Banco</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="56"/>
+        <location filename="../qml/popups/BankPopup.qml" line="77"/>
         <source>Cash: %1 · Deposited: %2</source>
         <translation>Efectivo: %1 · Depositado: %2</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="67"/>
-        <location filename="../qml/popups/BankPopup.qml" line="113"/>
-        <location filename="../qml/popups/BankPopup.qml" line="128"/>
-        <location filename="../qml/popups/BankPopup.qml" line="142"/>
+        <location filename="../qml/popups/BankPopup.qml" line="106"/>
+        <source>%1 short: take loans or sell until your cash is above zero again.</source>
+        <translation>Faltan %1: pide préstamos o vende hasta que tu efectivo vuelva a ser positivo.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/BankPopup.qml" line="120"/>
+        <location filename="../qml/popups/BankPopup.qml" line="166"/>
+        <location filename="../qml/popups/BankPopup.qml" line="181"/>
+        <location filename="../qml/popups/BankPopup.qml" line="195"/>
         <source>Buy</source>
         <translation>Comprar</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="67"/>
+        <location filename="../qml/popups/BankPopup.qml" line="120"/>
         <source>Deposits</source>
         <translation>Depósitos</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="67"/>
+        <location filename="../qml/popups/BankPopup.qml" line="120"/>
         <source>Loans</source>
         <translation>Préstamos</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="67"/>
-        <location filename="../qml/popups/BankPopup.qml" line="250"/>
+        <location filename="../qml/popups/BankPopup.qml" line="120"/>
+        <location filename="../qml/popups/BankPopup.qml" line="303"/>
         <source>Sell</source>
         <translation>Vender</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="103"/>
+        <location filename="../qml/popups/BankPopup.qml" line="156"/>
         <source>Plots and places</source>
         <translation>Solares y locales</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="119"/>
+        <location filename="../qml/popups/BankPopup.qml" line="172"/>
         <source>Shares</source>
         <translation>Acciones</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="134"/>
+        <location filename="../qml/popups/BankPopup.qml" line="187"/>
         <source>Bonds (one)</source>
         <translation>Obligaciones (una)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="150"/>
+        <location filename="../qml/popups/BankPopup.qml" line="203"/>
         <source>Plots, places and shares are bought on the bank squares 44–60 and on square 30, before throwing. Bonds are bought on squares 59 and 60.</source>
         <translation>Los solares, locales y acciones se compran en las casillas del banco 44–60 y en la casilla 30, antes de tirar. Las obligaciones se compran en las casillas 59 y 60.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="157"/>
+        <location filename="../qml/popups/BankPopup.qml" line="210"/>
         <source>Money can be deposited after the first lap, in the bank (squares 44–60) or the branch (square 30). A full lap must pass between a deposit and a withdrawal. Interest of 10 % is paid when everything is withdrawn, and on square 60.</source>
         <translation>Se puede depositar dinero tras la primera vuelta, en el banco (casillas 44–60) o en la sucursal (casilla 30). Entre un depósito y una retirada debe pasar una vuelta entera. Se paga un interés del 10 % al retirarlo todo y en la casilla 60.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="167"/>
+        <location filename="../qml/popups/BankPopup.qml" line="220"/>
         <source>Amount</source>
         <translation>Importe</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="172"/>
+        <location filename="../qml/popups/BankPopup.qml" line="225"/>
         <source>Deposit</source>
         <translation>Depositar</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="178"/>
+        <location filename="../qml/popups/BankPopup.qml" line="231"/>
         <source>Withdraw</source>
         <translation>Retirar</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="187"/>
+        <location filename="../qml/popups/BankPopup.qml" line="240"/>
         <source>Withdraw everything, with %1 interest</source>
         <translation>Retirarlo todo, con %1 de interés</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="193"/>
+        <location filename="../qml/popups/BankPopup.qml" line="246"/>
         <source>You cannot deposit or withdraw here and now.</source>
         <translation>Aquí y ahora no puedes depositar ni retirar.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="199"/>
+        <location filename="../qml/popups/BankPopup.qml" line="252"/>
         <source>Mortgage</source>
         <translation>Hipotecar</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="208"/>
+        <location filename="../qml/popups/BankPopup.qml" line="261"/>
         <source>No rent while mortgaged</source>
         <translation>Sin alquiler mientras esté hipotecado</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="210"/>
+        <location filename="../qml/popups/BankPopup.qml" line="263"/>
         <source>Borrow</source>
         <translation>Pedir prestado</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="216"/>
+        <location filename="../qml/popups/BankPopup.qml" line="269"/>
         <source>Redeem</source>
         <translation>Levantar hipoteca</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="227"/>
+        <location filename="../qml/popups/BankPopup.qml" line="280"/>
         <source>Repay</source>
         <translation>Devolver</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="234"/>
+        <location filename="../qml/popups/BankPopup.qml" line="287"/>
         <source>House and shop plots, and houses, can be mortgaged at any time; see the deeds. A mortgage is repaid before you throw.</source>
         <translation>Los solares de vivienda y de comercio, y las casas, se pueden hipotecar en cualquier momento; mira las escrituras. Una hipoteca se devuelve antes de tirar.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="247"/>
+        <location filename="../qml/popups/BankPopup.qml" line="300"/>
         <source>Any loan is repaid from the price</source>
         <translation>Cualquier préstamo se descuenta del precio</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="259"/>
+        <location filename="../qml/popups/BankPopup.qml" line="312"/>
         <source>The bank buys back at the prices on the deeds and shares. Residential plots are not bought back.</source>
         <translation>El banco recompra a los precios de las escrituras y las acciones. Los solares de vivienda no se recompran.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BankPopup.qml" line="260"/>
+        <location filename="../qml/popups/BankPopup.qml" line="313"/>
         <source>You own nothing the bank buys back.</source>
         <translation>No tienes nada que el banco recompre.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/BankPopup.qml" line="330"/>
+        <source>Done this visit</source>
+        <translation>Hecho en esta visita</translation>
     </message>
 </context>
 <context>
@@ -353,6 +363,34 @@
     </message>
 </context>
 <context>
+    <name>DebtPopup</name>
+    <message>
+        <location filename="../qml/popups/DebtPopup.qml" line="29"/>
+        <source>Not enough cash</source>
+        <translation>No hay suficiente efectivo</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/DebtPopup.qml" line="46"/>
+        <source>The bank suggests:</source>
+        <translation>El banco propone:</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/DebtPopup.qml" line="76"/>
+        <source>Cash afterwards: %1</source>
+        <translation>Efectivo después: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/DebtPopup.qml" line="86"/>
+        <source>Choose myself…</source>
+        <translation>Elegir yo…</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/DebtPopup.qml" line="92"/>
+        <source>Accept</source>
+        <translation>Aceptar</translation>
+    </message>
+</context>
+<context>
     <name>DriverSquareInfo</name>
     <message>
         <location filename="../qml/board/DriverSquareInfo.qml" line="79"/>
@@ -505,1000 +543,1063 @@
         <translation>%1 (El Grupo)</translation>
     </message>
     <message>
+        <location filename="../gamecontroller.cpp" line="916"/>
         <location filename="../gamecontroller.cpp" line="920"/>
+        <source>Bought %1</source>
+        <translation>Compraste %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="918"/>
+        <source>Bought a share: %1</source>
+        <translation>Compraste una acción: %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="922"/>
+        <location filename="../gamecontroller.cpp" line="1475"/>
+        <source>Loan on %1</source>
+        <translation>Préstamo sobre %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="924"/>
+        <source>Repaid the loan on %1</source>
+        <translation>Devolviste el préstamo sobre %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="926"/>
+        <source>Sold %1</source>
+        <translation>Vendiste %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="928"/>
+        <source>Deposited in the bank</source>
+        <translation>Depositado en el banco</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="930"/>
+        <source>Withdrew, with %1 interest</source>
+        <translation>Retirado, con %1 de intereses</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="931"/>
+        <source>Withdrew from the bank</source>
+        <translation>Retirado del banco</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="948"/>
         <source>the bank</source>
         <translation>el banco</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="922"/>
+        <location filename="../gamecontroller.cpp" line="950"/>
         <source>Player %1</source>
         <translation>Jugador %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="928"/>
+        <location filename="../gamecontroller.cpp" line="956"/>
         <source>rent</source>
         <translation>alquiler</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="930"/>
+        <location filename="../gamecontroller.cpp" line="958"/>
         <source>dividend</source>
         <translation>dividendo</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="932"/>
+        <location filename="../gamecontroller.cpp" line="960"/>
         <source>cash call</source>
         <translation>pago al contado</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="934"/>
+        <location filename="../gamecontroller.cpp" line="962"/>
         <source>card</source>
         <translation>carta</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="936"/>
+        <location filename="../gamecontroller.cpp" line="964"/>
         <source>gratuity</source>
         <translation>gratificación</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="938"/>
+        <location filename="../gamecontroller.cpp" line="966"/>
         <source>interest</source>
         <translation>interés</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="940"/>
+        <location filename="../gamecontroller.cpp" line="968"/>
         <source>bond prize</source>
         <translation>premio de obligación</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="942"/>
+        <location filename="../gamecontroller.cpp" line="970"/>
         <source>ticket</source>
         <translation>billete</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="944"/>
+        <location filename="../gamecontroller.cpp" line="972"/>
         <source>entrance</source>
         <translation>entrada</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="946"/>
+        <location filename="../gamecontroller.cpp" line="974"/>
         <source>inheritance tax</source>
         <translation>impuesto de sucesiones</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="948"/>
+        <location filename="../gamecontroller.cpp" line="976"/>
         <source>property tax</source>
         <translation>impuesto sobre bienes inmuebles</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="950"/>
+        <location filename="../gamecontroller.cpp" line="978"/>
         <source>repairs</source>
         <translation>reparaciones</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="952"/>
+        <location filename="../gamecontroller.cpp" line="980"/>
         <source>share losses</source>
         <translation>pérdidas en acciones</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="954"/>
+        <location filename="../gamecontroller.cpp" line="982"/>
         <source>free bond</source>
         <translation>obligación gratuita</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="956"/>
+        <location filename="../gamecontroller.cpp" line="984"/>
         <source>bill</source>
         <translation>letra de cambio</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="958"/>
+        <location filename="../gamecontroller.cpp" line="986"/>
         <source>bail</source>
         <translation>fianza</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="976"/>
+        <location filename="../gamecontroller.cpp" line="1004"/>
         <source>roll the dice</source>
         <translation>tirar los dados</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="978"/>
-        <location filename="../gamecontroller.cpp" line="998"/>
+        <location filename="../gamecontroller.cpp" line="1006"/>
+        <location filename="../gamecontroller.cpp" line="1026"/>
         <source>buy %1</source>
         <translation>comprar %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="980"/>
+        <location filename="../gamecontroller.cpp" line="1008"/>
         <source>not buy %1</source>
         <translation>no comprar %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="982"/>
+        <location filename="../gamecontroller.cpp" line="1010"/>
         <source>end the turn</source>
         <translation>terminar el turno</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="984"/>
+        <location filename="../gamecontroller.cpp" line="1012"/>
         <source>buy a share: %1</source>
         <translation>comprar una acción: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="986"/>
+        <location filename="../gamecontroller.cpp" line="1014"/>
         <source>build on %1</source>
         <translation>construir en %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="988"/>
+        <location filename="../gamecontroller.cpp" line="1016"/>
         <source>deposit %1</source>
         <translation>depositar %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="990"/>
+        <location filename="../gamecontroller.cpp" line="1018"/>
         <source>withdraw %1</source>
         <translation>retirar %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="992"/>
+        <location filename="../gamecontroller.cpp" line="1020"/>
         <source>mortgage %1</source>
         <translation>hipotecar %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="994"/>
+        <location filename="../gamecontroller.cpp" line="1022"/>
         <source>redeem %1</source>
         <translation>levantar la hipoteca de %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="996"/>
+        <location filename="../gamecontroller.cpp" line="1024"/>
         <source>sell %1 to the bank</source>
         <translation>vender %1 al banco</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1000"/>
+        <location filename="../gamecontroller.cpp" line="1028"/>
         <source>bid %1</source>
         <translation>pujar %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1000"/>
+        <location filename="../gamecontroller.cpp" line="1028"/>
         <source>pass</source>
         <translation>pasar</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1002"/>
+        <location filename="../gamecontroller.cpp" line="1030"/>
         <source>offer %1 for site permit %2</source>
         <translation>ofrecer %1 por la licencia %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1004"/>
+        <location filename="../gamecontroller.cpp" line="1032"/>
         <source>auction the card %1</source>
         <translation>subastar la carta %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1019"/>
+        <location filename="../gamecontroller.cpp" line="1047"/>
         <source>choose &quot;%1&quot;</source>
         <translation>elegir «%1»</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1019"/>
+        <location filename="../gamecontroller.cpp" line="1047"/>
         <source>%1: &quot;%2&quot;</source>
         <translation>%1: «%2»</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1022"/>
+        <location filename="../gamecontroller.cpp" line="1050"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1036"/>
+        <location filename="../gamecontroller.cpp" line="1064"/>
         <source>The game has started.</source>
         <translation>La partida ha empezado.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1037"/>
+        <location filename="../gamecontroller.cpp" line="1065"/>
         <source>The game has started. Order of play, drawn by lot: %1.</source>
         <translation>La partida ha empezado. Orden de juego, por sorteo: %1.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1040"/>
+        <location filename="../gamecontroller.cpp" line="1068"/>
         <source>%1&apos;s turn.</source>
         <translation>Turno de %1.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1045"/>
+        <location filename="../gamecontroller.cpp" line="1073"/>
         <source>%1 rolled %2.</source>
         <translation>%1 sacó %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1048"/>
+        <location filename="../gamecontroller.cpp" line="1076"/>
         <source>%1 moved to %2.</source>
         <translation>%1 se movió a %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1050"/>
+        <location filename="../gamecontroller.cpp" line="1078"/>
         <source>%1 completed lap %2.</source>
         <translation>%1 completó la vuelta %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1052"/>
+        <location filename="../gamecontroller.cpp" line="1080"/>
         <source>%1 may buy %2 for %3.</source>
         <translation>%1 puede comprar %2 por %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1054"/>
+        <location filename="../gamecontroller.cpp" line="1082"/>
         <source>%1 bought %2 for %3.</source>
         <translation>%1 compró %2 por %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1056"/>
+        <location filename="../gamecontroller.cpp" line="1084"/>
         <source>%1 bought a share: %2.</source>
         <translation>%1 compró una acción: %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1062"/>
+        <location filename="../gamecontroller.cpp" line="1090"/>
         <source>%1 built a shop on %2 for %3.</source>
         <translation>%1 construyó una tienda en %2 por %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1064"/>
+        <location filename="../gamecontroller.cpp" line="1092"/>
         <source>%1 built a factory on %2 for %3.</source>
         <translation>%1 construyó una fábrica en %2 por %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1065"/>
+        <location filename="../gamecontroller.cpp" line="1093"/>
         <source>%1 built a house on %2 for %3.</source>
         <translation>%1 construyó una casa en %2 por %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1071"/>
+        <location filename="../gamecontroller.cpp" line="1099"/>
         <source>%1 owns shares in %2 and gets %3 % off the rent.</source>
         <translation>%1 tiene acciones de %2 y obtiene un %3 % de descuento en el alquiler.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1075"/>
-        <location filename="../gamecontroller.cpp" line="1076"/>
+        <location filename="../gamecontroller.cpp" line="1103"/>
+        <location filename="../gamecontroller.cpp" line="1104"/>
         <source>%1 sold %2 to the bank for %3.</source>
         <translation>%1 vendió %2 al banco por %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1079"/>
+        <location filename="../gamecontroller.cpp" line="1107"/>
         <source>%1 deposited %2 in the bank.</source>
         <translation>%1 depositó %2 en el banco.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1082"/>
+        <location filename="../gamecontroller.cpp" line="1110"/>
         <source>%1 withdrew %2 from the bank, with %3 interest.</source>
         <translation>%1 retiró %2 del banco, con %3 de interés.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1083"/>
+        <location filename="../gamecontroller.cpp" line="1111"/>
         <source>%1 withdrew %2 from the bank.</source>
         <translation>%1 retiró %2 del banco.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1089"/>
+        <location filename="../gamecontroller.cpp" line="1117"/>
         <source>%1 enters the bank and throws %2 for the gratuity.</source>
         <translation>%1 entra en el banco y saca %2 para la gratificación.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1092"/>
+        <location filename="../gamecontroller.cpp" line="1120"/>
         <source>%1 mortgaged %2 for %3.</source>
         <translation>%1 hipotecó %2 por %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1094"/>
+        <location filename="../gamecontroller.cpp" line="1122"/>
+        <source>%1 is %2 short and has to take loans or sell to the bank.</source>
+        <translation>A %1 le faltan %2 y debe pedir préstamos o vender al banco.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1124"/>
+        <source>%1 has raised the money.</source>
+        <translation>%1 ha conseguido el dinero.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1126"/>
         <source>%1 redeemed %2 for %3.</source>
         <translation>%1 levantó la hipoteca de %2 por %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1096"/>
+        <location filename="../gamecontroller.cpp" line="1128"/>
         <source>%1 is mortgaged: no rent.</source>
         <translation>%1 está hipotecado: sin alquiler.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1098"/>
+        <location filename="../gamecontroller.cpp" line="1130"/>
         <source>%1 bought %2.</source>
         <translation>%1 compró %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1104"/>
+        <location filename="../gamecontroller.cpp" line="1136"/>
         <source>The great bond draw: numbers %1 win.</source>
         <translation>El gran sorteo de obligaciones: ganan los números %1.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1105"/>
+        <location filename="../gamecontroller.cpp" line="1137"/>
         <source>The small bond draw: numbers %1 win.</source>
         <translation>El pequeño sorteo de obligaciones: ganan los números %1.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1108"/>
+        <location filename="../gamecontroller.cpp" line="1140"/>
         <source>%1 wins %2 with bond no. %3.</source>
         <translation>%1 gana %2 con la obligación n.º %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1110"/>
+        <location filename="../gamecontroller.cpp" line="1142"/>
         <source>The bank auctions %1. Everyone bids, at least %2.</source>
         <translation>El banco subasta %1. Todos pujan, como mínimo %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1113"/>
+        <location filename="../gamecontroller.cpp" line="1145"/>
         <source>%1 passes.</source>
         <translation>%1 pasa.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1113"/>
+        <location filename="../gamecontroller.cpp" line="1145"/>
         <source>%1 has bid.</source>
         <translation>%1 ha pujado.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1115"/>
+        <location filename="../gamecontroller.cpp" line="1147"/>
         <source>%1 buys %2 for %3.</source>
         <translation>%1 compra %2 por %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1117"/>
+        <location filename="../gamecontroller.cpp" line="1149"/>
         <source>%1 buys site permit %2 from %3 for %4.</source>
         <translation>%1 compra la licencia %2 a %3 por %4.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1120"/>
+        <location filename="../gamecontroller.cpp" line="1152"/>
         <source>%1 keeps site permit %2.</source>
         <translation>%1 se queda con la licencia %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1122"/>
+        <location filename="../gamecontroller.cpp" line="1154"/>
         <source>%1 sells the card %2 to the highest bidder.</source>
         <translation>%1 vende la carta %2 al mejor postor.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1124"/>
+        <location filename="../gamecontroller.cpp" line="1156"/>
         <source>%1 buys %2 from %3 for %4.</source>
         <translation>%1 compra %2 a %3 por %4.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1127"/>
+        <location filename="../gamecontroller.cpp" line="1159"/>
         <source>Nobody bid. %1 keeps the card.</source>
         <translation>Nadie pujó. %1 se queda con la carta.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1129"/>
+        <location filename="../gamecontroller.cpp" line="1161"/>
         <source>Nobody bid. The bond stays in the bank.</source>
         <translation>Nadie pujó. La obligación se queda en el banco.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1131"/>
+        <location filename="../gamecontroller.cpp" line="1163"/>
         <source>The bank has no bonds left to auction.</source>
         <translation>Al banco no le quedan obligaciones que subastar.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1133"/>
+        <location filename="../gamecontroller.cpp" line="1165"/>
         <source>%1 returns the free share to the bank.</source>
         <translation>%1 devuelve la acción gratuita al banco.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1135"/>
+        <location filename="../gamecontroller.cpp" line="1167"/>
         <source>%1 declined to buy %2.</source>
         <translation>%1 decidió no comprar %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1137"/>
+        <location filename="../gamecontroller.cpp" line="1169"/>
         <source>%1 cannot afford %2.</source>
         <translation>%1 no puede permitirse %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1140"/>
+        <location filename="../gamecontroller.cpp" line="1172"/>
         <source>%1 paid %2 entrance; it waits on the square.</source>
         <translation>%1 pagó %2 de entrada; el dinero queda en la casilla.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1143"/>
+        <location filename="../gamecontroller.cpp" line="1175"/>
         <source>%1 paid %2 to %3 (%4).</source>
         <translation>%1 pagó %2 a %3 (%4).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1149"/>
+        <location filename="../gamecontroller.cpp" line="1181"/>
         <source>%1 received %2 (%3).</source>
         <translation>%1 recibió %2 (%3).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1150"/>
+        <location filename="../gamecontroller.cpp" line="1182"/>
         <source>%1 paid %2 (%3).</source>
         <translation>%1 pagó %2 (%3).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1154"/>
+        <location filename="../gamecontroller.cpp" line="1186"/>
         <source>Börstips</source>
         <translation>Consejos bursátiles</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1154"/>
+        <location filename="../gamecontroller.cpp" line="1186"/>
         <source>Finanstidningen</source>
         <translation>Finanstidningen</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1155"/>
+        <location filename="../gamecontroller.cpp" line="1187"/>
         <source>%1 drew %2: %3</source>
         <translation>%1 sacó %2: %3</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1159"/>
+        <location filename="../gamecontroller.cpp" line="1191"/>
         <source>%1 takes no Finanstidningen this time.</source>
         <translation>%1 no toma Finanstidningen esta vez.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1160"/>
+        <location filename="../gamecontroller.cpp" line="1192"/>
         <source>%1 must complete a lap before taking cards.</source>
         <translation>%1 debe completar una vuelta antes de tomar cartas.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1163"/>
+        <location filename="../gamecontroller.cpp" line="1195"/>
         <source>%1 is in prison and misses %2 throws.</source>
         <translation>%1 está en la cárcel y pierde %2 tiradas.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1165"/>
+        <location filename="../gamecontroller.cpp" line="1197"/>
         <source>%1 misses a throw.</source>
         <translation>%1 pierde una tirada.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1167"/>
+        <location filename="../gamecontroller.cpp" line="1199"/>
         <source>%1 throws again.</source>
         <translation>%1 tira otra vez.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1169"/>
+        <location filename="../gamecontroller.cpp" line="1201"/>
         <source>%1 received site permit %2.</source>
         <translation>%1 recibió la licencia %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1171"/>
+        <location filename="../gamecontroller.cpp" line="1203"/>
         <source>%1 received a share.</source>
         <translation>%1 recibió una acción.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1173"/>
+        <location filename="../gamecontroller.cpp" line="1205"/>
         <source>%1 received a bond.</source>
         <translation>%1 recibió una obligación.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1176"/>
+        <location filename="../gamecontroller.cpp" line="1208"/>
         <source>(This card&apos;s effect is not implemented yet.)</source>
         <translation>(El efecto de esta carta aún no está implementado.)</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1177"/>
+        <location filename="../gamecontroller.cpp" line="1209"/>
         <source>(Square %1: rule not implemented yet.)</source>
         <translation>(Casilla %1: regla aún no implementada.)</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1180"/>
+        <location filename="../gamecontroller.cpp" line="1212"/>
         <source>%1 has a ticket from %2.</source>
         <translation>%1 tiene billete de %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1182"/>
+        <location filename="../gamecontroller.cpp" line="1214"/>
         <source>%1 is not sold a ticket at %2.</source>
         <translation>A %1 no le venden billete en %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1184"/>
+        <location filename="../gamecontroller.cpp" line="1216"/>
         <source>%1 has reached the bank; the vehicle goes back.</source>
         <translation>%1 ha llegado al banco; el vehículo vuelve.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1186"/>
+        <location filename="../gamecontroller.cpp" line="1218"/>
         <source>Bad times: no tickets are sold.</source>
         <translation>Tiempos malos: no se venden billetes.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1188"/>
+        <location filename="../gamecontroller.cpp" line="1220"/>
         <source>No vehicle is free at %1.</source>
         <translation>No hay ningún vehículo libre en %1.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1192"/>
+        <location filename="../gamecontroller.cpp" line="1224"/>
         <source>%1 decides whether %2 gets a ticket.</source>
         <translation>%1 decide si %2 recibe billete.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1198"/>
+        <location filename="../gamecontroller.cpp" line="1230"/>
         <source>Entrance at %1: nobody owns it, so everyone pays %2.</source>
         <translation>Entrada en %1: no tiene dueño, así que todos pagan %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1199"/>
+        <location filename="../gamecontroller.cpp" line="1231"/>
         <source>Entrance at %1: everyone but the owner pays %2.</source>
         <translation>Entrada en %1: todos menos el dueño pagan %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1202"/>
+        <location filename="../gamecontroller.cpp" line="1234"/>
         <source>%1 collects %2 of entrance money at %3.</source>
         <translation>%1 cobra %2 de entradas en %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1204"/>
+        <location filename="../gamecontroller.cpp" line="1236"/>
         <source>%1 inherits the plot.</source>
         <translation>%1 hereda el solar.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1206"/>
+        <location filename="../gamecontroller.cpp" line="1238"/>
         <source>%1 hands the inherited plot to %2.</source>
         <translation>%1 entrega el solar heredado a %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1208"/>
+        <location filename="../gamecontroller.cpp" line="1240"/>
         <source>%1 may do business before going to prison.</source>
         <translation>%1 puede hacer negocios antes de ir a la cárcel.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1210"/>
+        <location filename="../gamecontroller.cpp" line="1242"/>
         <source>%1 shows the card and stays out of prison.</source>
         <translation>%1 enseña la carta y se libra de la cárcel.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1212"/>
+        <location filename="../gamecontroller.cpp" line="1244"/>
         <source>%1 is in prison and gets nothing from the bank.</source>
         <translation>%1 está en la cárcel y no recibe nada del banco.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1214"/>
+        <location filename="../gamecontroller.cpp" line="1246"/>
         <source>“%1” no longer applies.</source>
         <translation>«%1» ya no está en vigor.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1216"/>
+        <location filename="../gamecontroller.cpp" line="1248"/>
         <source>Bad times: %1 gets no dividend.</source>
         <translation>Tiempos malos: %1 no recibe dividendo.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1218"/>
+        <location filename="../gamecontroller.cpp" line="1250"/>
         <source>Good times: square 60 applies to every player.</source>
         <translation>Tiempos buenos: la casilla 60 vale para todos los jugadores.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1220"/>
+        <location filename="../gamecontroller.cpp" line="1252"/>
         <source>%1 moves %2 steps without throwing.</source>
         <translation>%1 avanza %2 casillas sin tirar.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1222"/>
+        <location filename="../gamecontroller.cpp" line="1254"/>
         <source>%1 pays %2 to the bank.</source>
         <translation>%1 paga %2 al banco.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1226"/>
+        <location filename="../gamecontroller.cpp" line="1258"/>
         <source>%1 owes %2 in property tax.</source>
         <translation>%1 debe %2 de impuesto sobre bienes inmuebles.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1229"/>
+        <location filename="../gamecontroller.cpp" line="1261"/>
         <source>The top Börstips card goes to the bottom unread.</source>
         <translation>El consejo bursátil de arriba va debajo sin leerse.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1230"/>
+        <location filename="../gamecontroller.cpp" line="1262"/>
         <source>The top Finanstidningen card goes to the bottom unread.</source>
         <translation>La carta de Finanstidningen de arriba va debajo sin leerse.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1232"/>
+        <location filename="../gamecontroller.cpp" line="1264"/>
         <source>%1&apos;s 30 % and 40 % shares go back to the bank without compensation.</source>
         <translation>Las acciones del 30 % y del 40 % de %1 vuelven al banco sin compensación.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1234"/>
+        <location filename="../gamecontroller.cpp" line="1266"/>
         <source>%1 loses all their shops.</source>
         <translation>%1 pierde todas sus tiendas.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1236"/>
+        <location filename="../gamecontroller.cpp" line="1268"/>
         <source>%1 keeps the card.</source>
         <translation>%1 se queda con la carta.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1238"/>
+        <location filename="../gamecontroller.cpp" line="1270"/>
         <source>The free bond goes back to the bank.</source>
         <translation>La obligación gratuita vuelve al banco.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1240"/>
+        <location filename="../gamecontroller.cpp" line="1272"/>
         <source>%1 is granted a bill of %2.</source>
         <translation>A %1 se le concede una letra de cambio de %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1242"/>
+        <location filename="../gamecontroller.cpp" line="1274"/>
         <source>%1 buys Koncernen for %2. Squares 41–43 are sold to the bank first.</source>
         <translation>%1 compra El Grupo por %2. Antes se venden al banco las casillas 41–43.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1244"/>
+        <location filename="../gamecontroller.cpp" line="1276"/>
         <source>Koncernen is dissolved.</source>
         <translation>El Grupo queda disuelto.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1246"/>
+        <location filename="../gamecontroller.cpp" line="1278"/>
         <source>%1 uses site permit %2; it goes back to the bank.</source>
         <translation>%1 usa la licencia %2; vuelve al banco.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1248"/>
+        <location filename="../gamecontroller.cpp" line="1280"/>
         <source>The other players may form a cartel against %1.</source>
         <translation>Los demás jugadores pueden formar un cártel contra %1.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1250"/>
+        <location filename="../gamecontroller.cpp" line="1282"/>
         <source>Too few joined: no cartel.</source>
         <translation>Se unieron muy pocos: no hay cártel.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1255"/>
+        <location filename="../gamecontroller.cpp" line="1287"/>
         <source>%1 form a cartel against %2. %3 is its director.</source>
         <translation>%1 forman un cártel contra %2. %3 es su director.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1260"/>
+        <location filename="../gamecontroller.cpp" line="1292"/>
         <source>The cartel is dissolved: each member gets %1, and %2 collects the salary of %3.</source>
         <translation>El cártel se disuelve: cada miembro recibe %1, y %2 cobra el sueldo de %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1263"/>
+        <location filename="../gamecontroller.cpp" line="1295"/>
         <source>The cartel cannot pay: all its members leave the game.</source>
         <translation>El cártel no puede pagar: todos sus miembros abandonan la partida.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1265"/>
+        <location filename="../gamecontroller.cpp" line="1297"/>
         <source>%1 is bankrupt!</source>
         <translation>¡%1 está en bancarrota!</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1269"/>
+        <location filename="../gamecontroller.cpp" line="1301"/>
         <source>Game over! %1 owns all the shares and wins.</source>
         <translation>¡Fin de la partida! %1 tiene todas las acciones y gana.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1270"/>
+        <location filename="../gamecontroller.cpp" line="1302"/>
         <source>Game over! %1 wins.</source>
         <translation>¡Fin de la partida! %1 gana.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1336"/>
+        <location filename="../gamecontroller.cpp" line="1368"/>
         <source>%1 % · dividend %2</source>
         <translation>%1 % · dividendo %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1341"/>
+        <location filename="../gamecontroller.cpp" line="1373"/>
         <source>Squares 41–43; their owners must sell them to the bank</source>
         <translation>Casillas 41–43; sus dueños deben venderlas al banco</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1347"/>
-        <location filename="../gamecontroller.cpp" line="1464"/>
+        <location filename="../gamecontroller.cpp" line="1379"/>
+        <location filename="../gamecontroller.cpp" line="1561"/>
         <source>Rent %1</source>
         <translation>Alquiler %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1351"/>
-        <location filename="../gamecontroller.cpp" line="1467"/>
+        <location filename="../gamecontroller.cpp" line="1383"/>
+        <location filename="../gamecontroller.cpp" line="1564"/>
         <source>Ticket %1</source>
         <translation>Billete %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1353"/>
-        <location filename="../gamecontroller.cpp" line="1469"/>
+        <location filename="../gamecontroller.cpp" line="1385"/>
+        <location filename="../gamecontroller.cpp" line="1566"/>
         <source>Entrance %1</source>
         <translation>Entrada %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1356"/>
+        <location filename="../gamecontroller.cpp" line="1388"/>
         <source>Uses site permit %1</source>
         <translation>Usa la licencia %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1390"/>
+        <location filename="../gamecontroller.cpp" line="1422"/>
         <source>with a shop</source>
         <translation>con tienda</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1390"/>
+        <location filename="../gamecontroller.cpp" line="1422"/>
         <source>with a factory</source>
         <translation>con fábrica</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1390"/>
+        <location filename="../gamecontroller.cpp" line="1422"/>
         <source>with a house</source>
         <translation>con casa</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1392"/>
+        <location filename="../gamecontroller.cpp" line="1424"/>
         <source>A shop on %1</source>
         <translation>Una tienda en %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1392"/>
+        <location filename="../gamecontroller.cpp" line="1424"/>
         <source>A factory on %1</source>
         <translation>Una fábrica en %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1392"/>
+        <location filename="../gamecontroller.cpp" line="1424"/>
         <source>A house on %1</source>
         <translation>Una casa en %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1394"/>
+        <location filename="../gamecontroller.cpp" line="1426"/>
         <source>Rent with a shop: %1</source>
         <translation>Alquiler con tienda: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1394"/>
+        <location filename="../gamecontroller.cpp" line="1426"/>
         <source>Rent with a factory: %1</source>
         <translation>Alquiler con fábrica: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1395"/>
+        <location filename="../gamecontroller.cpp" line="1427"/>
         <source>Rent with a house: %1</source>
         <translation>Alquiler con casa: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1517"/>
+        <location filename="../gamecontroller.cpp" line="1477"/>
+        <location filename="../gamecontroller.cpp" line="1479"/>
+        <source>Sell %1</source>
+        <translation>Vender %1</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1491"/>
+        <source>%1 is %2 short (%3 to %4).</source>
+        <translation>A %1 le faltan %2 (%3 a %4).</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1614"/>
         <source>Sell a ticket?</source>
         <translation>¿Vender un billete?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1518"/>
+        <location filename="../gamecontroller.cpp" line="1615"/>
         <source>%1 has stopped on %2. As the owner you decide whether %1 gets a ticket, for %3 to you.</source>
         <translation>%1 se ha detenido en %2. Como dueño, decides si %1 recibe billete, por %3 para ti.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1520"/>
+        <location filename="../gamecontroller.cpp" line="1617"/>
         <source>Sell the ticket</source>
         <translation>Vender el billete</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1521"/>
+        <location filename="../gamecontroller.cpp" line="1618"/>
         <source>Don&apos;t sell</source>
         <translation>No vender</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1524"/>
+        <location filename="../gamecontroller.cpp" line="1621"/>
         <source>Change vehicle?</source>
         <translation>¿Cambiar de vehículo?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1524"/>
+        <location filename="../gamecontroller.cpp" line="1621"/>
         <source>Buy a ticket?</source>
         <translation>¿Comprar un billete?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1527"/>
+        <location filename="../gamecontroller.cpp" line="1624"/>
         <source>You pay the difference.</source>
         <translation>Pagas la diferencia.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1528"/>
-        <location filename="../gamecontroller.cpp" line="1604"/>
+        <location filename="../gamecontroller.cpp" line="1625"/>
+        <location filename="../gamecontroller.cpp" line="1701"/>
         <source>Buy for %1</source>
         <translation>Comprar por %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1528"/>
+        <location filename="../gamecontroller.cpp" line="1625"/>
         <source>Take it, free</source>
         <translation>Tomarlo gratis</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1529"/>
-        <location filename="../gamecontroller.cpp" line="1605"/>
+        <location filename="../gamecontroller.cpp" line="1626"/>
+        <location filename="../gamecontroller.cpp" line="1702"/>
         <source>No thanks</source>
         <translation>No, gracias</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1533"/>
+        <location filename="../gamecontroller.cpp" line="1630"/>
         <source>By boat</source>
         <translation>En barco</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1534"/>
+        <location filename="../gamecontroller.cpp" line="1631"/>
         <source>You threw %1. The boat goes one step further or one step shorter.</source>
         <translation>Has sacado %1. El barco avanza una casilla más o una menos.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1537"/>
+        <location filename="../gamecontroller.cpp" line="1634"/>
         <source>One step further, to %1</source>
         <translation>Una casilla más, a %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1538"/>
+        <location filename="../gamecontroller.cpp" line="1635"/>
         <source>One step shorter, to %1</source>
         <translation>Una casilla menos, a %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1540"/>
+        <location filename="../gamecontroller.cpp" line="1637"/>
         <source>Good times</source>
         <translation>Tiempos buenos</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1541"/>
+        <location filename="../gamecontroller.cpp" line="1638"/>
         <source>You travel by car or train: move 1–10 steps without throwing.</source>
         <translation>Viajas en coche o tren: avanza de 1 a 10 casillas sin tirar.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1545"/>
+        <location filename="../gamecontroller.cpp" line="1642"/>
         <source>The Sports cabin</source>
         <translation>La Cabaña</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1546"/>
+        <location filename="../gamecontroller.cpp" line="1643"/>
         <source>Continue to square %1? You get no gratuity.</source>
         <translation>¿Seguir a la casilla %1? No recibes gratificación.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1547"/>
+        <location filename="../gamecontroller.cpp" line="1644"/>
         <source>Continue to %1</source>
         <translation>Seguir a %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1548"/>
-        <location filename="../gamecontroller.cpp" line="1561"/>
+        <location filename="../gamecontroller.cpp" line="1645"/>
+        <location filename="../gamecontroller.cpp" line="1658"/>
         <source>Stay</source>
         <translation>Quedarse</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1557"/>
+        <location filename="../gamecontroller.cpp" line="1654"/>
         <source>Move %1 steps</source>
         <translation>Mover %1 casillas</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1558"/>
+        <location filename="../gamecontroller.cpp" line="1655"/>
         <source>Forward or back, as you please.</source>
         <translation>Adelante o atrás, como prefieras.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1559"/>
+        <location filename="../gamecontroller.cpp" line="1656"/>
         <source>Forward to %1</source>
         <translation>Adelante a %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1560"/>
+        <location filename="../gamecontroller.cpp" line="1657"/>
         <source>Back to %1</source>
         <translation>Atrás a %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1563"/>
+        <location filename="../gamecontroller.cpp" line="1660"/>
         <source>To one of your plots</source>
         <translation>A uno de tus solares</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1564"/>
+        <location filename="../gamecontroller.cpp" line="1661"/>
         <source>Which plot do you go to?</source>
         <translation>¿A qué solar vas?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1569"/>
+        <location filename="../gamecontroller.cpp" line="1666"/>
         <source>Arrested</source>
         <translation>Detenido</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1570"/>
+        <location filename="../gamecontroller.cpp" line="1667"/>
         <source>Put up %1 bail and you need not go to prison. A double on your next throw brings the money back.</source>
         <translation>Deposita %1 de fianza y no tendrás que ir a la cárcel. Si sacas dobles en la próxima tirada, recuperas el dinero.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1571"/>
+        <location filename="../gamecontroller.cpp" line="1668"/>
         <source>Pay %1 bail</source>
         <translation>Pagar %1 de fianza</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1572"/>
+        <location filename="../gamecontroller.cpp" line="1669"/>
         <source>Go to prison</source>
         <translation>Ir a la cárcel</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1575"/>
+        <location filename="../gamecontroller.cpp" line="1672"/>
         <source>Form a cartel against %1?</source>
         <translation>¿Formar un cártel contra %1?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1576"/>
+        <location filename="../gamecontroller.cpp" line="1673"/>
         <source>%1 owns the 100 000 kr share or the industrial plots 41–43. Members hand their cash, shares and bonds to a director chosen by lot, who does all their business, and pay %2 towards the director&apos;s salary. When the director has gone two laps, the cartel sells its securities and what it bought to the bank and shares the cash equally. If it cannot pay its debts, all members leave the game.</source>
         <translation>%1 tiene la acción de 100.000 kr o los solares industriales 41–43. Los miembros entregan su efectivo, acciones y obligaciones a un director elegido por sorteo, que lleva todos sus negocios, y pagan %2 para el sueldo del director. Cuando el director ha dado dos vueltas, el cártel vende al banco sus valores y lo que compró y reparte el dinero a partes iguales. Si no puede pagar sus deudas, todos los miembros abandonan la partida.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1581"/>
+        <location filename="../gamecontroller.cpp" line="1678"/>
         <source>Join the cartel</source>
         <translation>Unirse al cártel</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1582"/>
+        <location filename="../gamecontroller.cpp" line="1679"/>
         <source>Stay out</source>
         <translation>Quedarse fuera</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1586"/>
+        <location filename="../gamecontroller.cpp" line="1683"/>
         <source>Sell site permit %1?</source>
         <translation>¿Vender la licencia %1?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1587"/>
+        <location filename="../gamecontroller.cpp" line="1684"/>
         <source>%1 bids %2 for your site permit %3.</source>
         <translation>%1 ofrece %2 por tu licencia %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1588"/>
+        <location filename="../gamecontroller.cpp" line="1685"/>
         <source>Sell for %1</source>
         <translation>Vender por %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1589"/>
+        <location filename="../gamecontroller.cpp" line="1686"/>
         <source>Keep it</source>
         <translation>Quedártela</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1592"/>
+        <location filename="../gamecontroller.cpp" line="1689"/>
         <source>The great bond draw</source>
         <translation>El gran sorteo de obligaciones</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1592"/>
+        <location filename="../gamecontroller.cpp" line="1689"/>
         <source>The small bond draw</source>
         <translation>El pequeño sorteo de obligaciones</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1593"/>
+        <location filename="../gamecontroller.cpp" line="1690"/>
         <source>Before the bank throws the dice you may buy one bond, for %1. The sum of the dice wins the top prize, the higher die the second and the lower die the third. Which number?</source>
         <translation>Antes de que el banco tire los dados puedes comprar una obligación por %1. La suma de los dados gana el primer premio, el dado mayor el segundo y el dado menor el tercero. ¿Qué número?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1600"/>
+        <location filename="../gamecontroller.cpp" line="1697"/>
         <source>No bond</source>
         <translation>Ninguna obligación</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1602"/>
+        <location filename="../gamecontroller.cpp" line="1699"/>
         <source>Good times on square 60</source>
         <translation>Tiempos buenos en la casilla 60</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1603"/>
+        <location filename="../gamecontroller.cpp" line="1700"/>
         <source>Every player may buy a bond. Buy one for %1?</source>
         <translation>Todos los jugadores pueden comprar una obligación. ¿Comprar una por %1?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1707"/>
+        <location filename="../gamecontroller.cpp" line="1804"/>
         <source>Free bond no. %1</source>
         <translation>Obligación gratuita n.º %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1707"/>
+        <location filename="../gamecontroller.cpp" line="1804"/>
         <source>Bond no. %1</source>
         <translation>Obligación n.º %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1716"/>
+        <location filename="../gamecontroller.cpp" line="1813"/>
         <source>Free share in %1</source>
         <translation>Acción gratuita de %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1717"/>
+        <location filename="../gamecontroller.cpp" line="1814"/>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1733"/>
+        <location filename="../gamecontroller.cpp" line="1830"/>
         <source>square %1</source>
         <translation>casilla %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1910"/>
+        <location filename="../gamecontroller.cpp" line="2007"/>
         <source>Easy</source>
         <translation>Fácil</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1912"/>
+        <location filename="../gamecontroller.cpp" line="2009"/>
         <source>Normal</source>
         <translation>Normal</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1914"/>
+        <location filename="../gamecontroller.cpp" line="2011"/>
         <source>Hard</source>
         <translation>Difícil</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1916"/>
+        <location filename="../gamecontroller.cpp" line="2013"/>
         <source>Expert</source>
         <translation>Experto</translation>
     </message>
@@ -2227,27 +2328,27 @@
         <translation type="vanished">Buscar en las reglas (Ctrl+F)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/RulesText.qml" line="99"/>
+        <location filename="../qml/popups/RulesText.qml" line="98"/>
         <source>Search the rules</source>
         <translation>Buscar en las reglas</translation>
     </message>
     <message>
-        <location filename="../qml/popups/RulesText.qml" line="107"/>
+        <location filename="../qml/popups/RulesText.qml" line="106"/>
         <source>No match</source>
         <translation>Sin resultados</translation>
     </message>
     <message>
-        <location filename="../qml/popups/RulesText.qml" line="108"/>
+        <location filename="../qml/popups/RulesText.qml" line="107"/>
         <source>%1 of %2</source>
         <translation>%1 de %2</translation>
     </message>
     <message>
-        <location filename="../qml/popups/RulesText.qml" line="120"/>
+        <location filename="../qml/popups/RulesText.qml" line="119"/>
         <source>Previous match (Shift+Enter)</source>
         <translation>Resultado anterior (Mayús+Intro)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/RulesText.qml" line="130"/>
+        <location filename="../qml/popups/RulesText.qml" line="129"/>
         <source>Next match (Enter)</source>
         <translation>Resultado siguiente (Intro)</translation>
     </message>
@@ -2411,149 +2512,149 @@
 <context>
     <name>SidePanel</name>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="86"/>
+        <location filename="../qml/panel/SidePanel.qml" line="92"/>
         <source>Game over</source>
         <translation>Fin de la partida</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="87"/>
+        <location filename="../qml/panel/SidePanel.qml" line="93"/>
         <source>%1&apos;s turn</source>
         <translation>Turno de %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="93"/>
+        <location filename="../qml/panel/SidePanel.qml" line="99"/>
         <source>Computer (%1) is thinking...</source>
         <translation>El ordenador (%1) piensa...</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="94"/>
+        <location filename="../qml/panel/SidePanel.qml" line="100"/>
         <source>Computer is thinking...</source>
         <translation>El ordenador piensa...</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="95"/>
+        <location filename="../qml/panel/SidePanel.qml" line="101"/>
         <source>Your move</source>
         <translation>Te toca</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="95"/>
+        <location filename="../qml/panel/SidePanel.qml" line="101"/>
         <source>Waiting for another player</source>
         <translation>Esperando a otro jugador</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="109"/>
+        <location filename="../qml/panel/SidePanel.qml" line="115"/>
         <source>Make the side panel narrow (P)</source>
         <translation>Estrechar el panel lateral (P)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="110"/>
+        <location filename="../qml/panel/SidePanel.qml" line="116"/>
         <source>Make the side panel narrow</source>
         <translation>Estrechar el panel lateral</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="122"/>
+        <location filename="../qml/panel/SidePanel.qml" line="128"/>
         <source>Roll</source>
         <translation>Tirar</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="177"/>
-        <location filename="../qml/panel/SidePanel.qml" line="188"/>
+        <location filename="../qml/panel/SidePanel.qml" line="183"/>
+        <location filename="../qml/panel/SidePanel.qml" line="194"/>
         <source>Bank: loans and sales…</source>
         <translation>Banco: préstamos y ventas…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="188"/>
+        <location filename="../qml/panel/SidePanel.qml" line="194"/>
         <source>Bank: buy and deposit…</source>
         <translation>Banco: comprar y depositar…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="207"/>
-        <location filename="../qml/panel/SidePanel.qml" line="248"/>
+        <location filename="../qml/panel/SidePanel.qml" line="213"/>
+        <location filename="../qml/panel/SidePanel.qml" line="254"/>
         <source>Build</source>
         <translation>Construir</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="231"/>
+        <location filename="../qml/panel/SidePanel.qml" line="237"/>
         <source>Uses site permit %1</source>
         <translation>Usa la licencia %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="232"/>
+        <location filename="../qml/panel/SidePanel.qml" line="238"/>
         <source>Rent then %1</source>
         <translation>El alquiler será entonces %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="270"/>
+        <location filename="../qml/panel/SidePanel.qml" line="276"/>
         <source>Buy %1 for %2?</source>
         <translation>¿Comprar %1 por %2?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="276"/>
+        <location filename="../qml/panel/SidePanel.qml" line="282"/>
         <source>Buy</source>
         <translation>Comprar</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="277"/>
+        <location filename="../qml/panel/SidePanel.qml" line="283"/>
         <source>No thanks</source>
         <translation>No, gracias</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="298"/>
+        <location filename="../qml/panel/SidePanel.qml" line="304"/>
         <source>Buy a bond for %1?</source>
         <translation>¿Comprar una obligación por %1?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="306"/>
+        <location filename="../qml/panel/SidePanel.qml" line="312"/>
         <source>One bond, picked by its number in the bank, until the turn ends.</source>
         <translation>Una obligación, elegida por su número en el banco, hasta que acabe el turno.</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="310"/>
+        <location filename="../qml/panel/SidePanel.qml" line="316"/>
         <source>Choose a bond…</source>
         <translation>Elegir obligación…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="316"/>
+        <location filename="../qml/panel/SidePanel.qml" line="322"/>
         <source>End turn</source>
         <translation>Terminar turno</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="322"/>
+        <location filename="../qml/panel/SidePanel.qml" line="328"/>
         <source>Players</source>
         <translation>Jugadores</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="331"/>
+        <location filename="../qml/panel/SidePanel.qml" line="337"/>
         <source>cartel director</source>
         <translation>director del cártel</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="332"/>
+        <location filename="../qml/panel/SidePanel.qml" line="338"/>
         <source>in the cartel</source>
         <translation>en el cártel</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="333"/>
+        <location filename="../qml/panel/SidePanel.qml" line="339"/>
         <source>in prison (%1)</source>
         <translation>en la cárcel (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="334"/>
+        <location filename="../qml/panel/SidePanel.qml" line="340"/>
         <source>to prison after this turn</source>
         <translation>a la cárcel tras este turno</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="335"/>
+        <location filename="../qml/panel/SidePanel.qml" line="341"/>
         <source>ticket: %1</source>
         <translation>billete: %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="354"/>
+        <location filename="../qml/panel/SidePanel.qml" line="360"/>
         <source>Show assets</source>
         <translation>Ver patrimonio</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="386"/>
+        <location filename="../qml/panel/SidePanel.qml" line="392"/>
         <source>Plots %1 · Shares %2 · Bonds %3</source>
         <translation>Solares %1 · Acciones %2 · Obligaciones %3</translation>
     </message>

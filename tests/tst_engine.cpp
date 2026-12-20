@@ -343,6 +343,97 @@ private slots:
         QCOMPARE(e->state().winner, 0);
     }
 
+    // Bertil, who settles his own debts, has 2 000 kr and lands on Anna's
+    // built Rådhusgatan: 5 000 kr. Strandvägen (14) is lent on for 4 000 kr.
+    std::unique_ptr<GameEngine> bertilInDebt()
+    {
+        auto e = makeEngine({{2, 2}, {3, 4}});
+        e->start();
+        e->setSettlesOwnDebts(1, true);
+        GameState &s = e->stateForTesting();
+        s.owners.insert(8, 0);
+        s.buildings.insert(8, 1);
+        s.owners.insert(14, 1);
+        s.players[1].cash = 2000;
+        e->apply(cmd(CommandType::RollDice, 0));
+        e->apply(cmd(CommandType::EndTurn, 0));
+        e->apply(cmd(CommandType::RollDice, 1));
+        return e;
+    }
+
+    void aPlayerInDebtIsOfferedLoansAndSales()
+    {
+        auto e = bertilInDebt();
+        const GameState &s = e->state();
+        // Anna has her rent; Bertil owes 3 000 kr, and the game waits.
+        QCOMPARE(s.players[0].cash, Money(13750 + 5000));
+        QCOMPARE(s.players[1].cash, Money(-3000));
+        QVERIFY(!s.players[1].bankrupt);
+        QCOMPARE(s.debts.size(), 1);
+        const Debt &d = s.debts.first();
+        QCOMPARE(d.player, 1);
+        QCOMPARE(d.to, 0);
+        QCOMPARE(d.reason, QStringLiteral("rent"));
+        QCOMPARE(d.plan.size(), 1);
+        QCOMPARE(d.plan.first().kind, QStringLiteral("mortgage"));
+        QCOMPARE(d.plan.first().square, 14);
+        QCOMPARE(d.plan.first().price, Money(4000));
+        QVERIFY(!e->apply(cmd(CommandType::EndTurn, 1)).ok);
+        QVERIFY(!e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->legalCommands(0).isEmpty());
+        QVERIFY(e->legalCommands(1).first().type == CommandType::SettleDebt);
+        // He takes the suggestion.
+        QVERIFY(!e->apply(cmd(CommandType::SettleDebt, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::SettleDebt, 1)).ok);
+        QCOMPARE(s.players[1].cash, Money(1000));
+        QCOMPARE(s.mortgages.value(14), Money(4000));
+        QVERIFY(s.debts.isEmpty());
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 1)).ok);
+    }
+
+    void aPlayerInDebtMaySettleItThemselves()
+    {
+        // Bertil takes the loan on Strandvägen himself: the debt is settled
+        // as soon as his cash is back.
+        auto e = bertilInDebt();
+        const GameState &s = e->state();
+        Command loan = cmd(CommandType::Mortgage, 1);
+        loan.args.insert(QStringLiteral("square"), 14);
+        QVERIFY(e->apply(loan).ok);
+        QVERIFY(s.debts.isEmpty());
+        QCOMPARE(s.players[1].cash, Money(1000));
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 1)).ok);
+    }
+
+    void aDebtTheComputerTakesOverIsSettled()
+    {
+        // Bertil leaves the table: the computer takes the suggestion.
+        auto e = bertilInDebt();
+        e->setSettlesOwnDebts(1, false);
+        QVERIFY(e->state().debts.isEmpty());
+        QCOMPARE(e->state().players[1].cash, Money(1000));
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 1)).ok);
+    }
+
+    void aDebtLoansAndSalesCannotCoverIsBankruptcy()
+    {
+        // As in bankruptcyGivesTheCreditorTheCash: no waiting with 300 kr.
+        auto e = makeEngine({{2, 2}, {3, 4}});
+        e->start();
+        e->setSettlesOwnDebts(1, true);
+        GameState &s = e->stateForTesting();
+        s.owners.insert(8, 0);
+        s.buildings.insert(8, 1);
+        s.owners.insert(14, 1);
+        s.players[1].cash = 300;
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
+        QVERIFY(e->state().players[1].bankrupt);
+        QVERIFY(e->state().debts.isEmpty());
+        QCOMPARE(e->state().players[0].cash, Money(13750 + 4300));
+    }
+
     void moveToSquareChains()
     {
         // 1 -> 5 "Fortsätt till ruta 18" -> Måleri.

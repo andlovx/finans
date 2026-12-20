@@ -514,4 +514,27 @@ TEXTS = {
     "%1 of %2": "%1/%2",
     "Previous match (Shift+Enter)": "Edellinen osuma (Vaihto+Enter)",
     "Next match (Enter)": "Seuraava osuma (Enter)",
+
+    # The bank's receipt
+    "Done this visit": "Tehty tällä käynnillä",
+    "Bought %1": "Ostettu: %1",
+    "Bought a share: %1": "Ostettu osake: %1",
+    "Loan on %1": "Laina: %1",
+    "Repaid the loan on %1": "Laina maksettu: %1",
+    "Sold %1": "Myyty: %1",
+    "Deposited in the bank": "Talletettu pankkiin",
+    "Withdrew, with %1 interest": "Nostettu, korkoa %1",
+    "Withdrew from the bank": "Nostettu pankista",
+
+    # Not enough cash
+    "%1 short: take loans or sell until your cash is above zero again.": "%1 puuttuu: ota lainaa tai myy, kunnes käteistä on taas yli nollan.",
+    "Not enough cash": "Käteistä ei ole tarpeeksi",
+    "The bank suggests:": "Pankki ehdottaa:",
+    "Cash afterwards: %1": "Käteistä jälkeenpäin: %1",
+    "Choose myself…": "Valitsen itse…",
+    "Accept": "Hyväksy",
+    "%1 is %2 short and has to take loans or sell to the bank.": "Pelaajalta %1 puuttuu %2, ja hänen on otettava lainaa tai myytävä pankille.",
+    "%1 has raised the money.": "%1 on hankkinut rahat.",
+    "Sell %1": "Myy %1",
+    "%1 is %2 short (%3 to %4).": "Pelaajalta %1 puuttuu %2 (%3, saaja %4).",
 }

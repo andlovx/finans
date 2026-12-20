@@ -892,6 +892,7 @@ void GameController::onEvent(const QJsonObject &ev)
                           ev.value(QStringLiteral("amount")).toDouble(), ev.value(QStringLiteral("bonus")).toDouble(),
                           ev.value(QStringLiteral("lowestDieOnly")).toBool());
     }
+    reportBankDeal(ev);
     const QString line = describeEvent(ev);
     if (line.isEmpty())
         return;
@@ -902,6 +903,33 @@ void GameController::onEvent(const QJsonObject &ev)
         QStringLiteral("buyOffered"), QStringLiteral("bidPlaced"), QStringLiteral("choiceOffered"),
     };
     appendLog(line, !routine.contains(type));
+}
+
+void GameController::reportBankDeal(const QJsonObject &ev)
+{
+    const QString type = ev.value(QStringLiteral("type")).toString();
+    const int player = ev.value(QStringLiteral("player")).toInt(NoPlayer);
+    const auto value = [&ev](const char *key) { return ev.value(QLatin1StringView(key)).toDouble(); };
+    const int sq = ev.value(QStringLiteral("square")).toInt();
+    const QString stock = ev.value(QStringLiteral("stock")).toString();
+    if (type == QLatin1StringView("propertyBought"))
+        emit bankDeal(player, tr("Bought %1").arg(squareName(sq)), -value("price"));
+    else if (type == QLatin1StringView("stockBought"))
+        emit bankDeal(player, tr("Bought a share: %1").arg(stockName(stock)), -value("price"));
+    else if (type == QLatin1StringView("bondBought"))
+        emit bankDeal(player, tr("Bought %1").arg(bondName(ev.value(QStringLiteral("bond")).toString())), -value("price"));
+    else if (type == QLatin1StringView("mortgaged"))
+        emit bankDeal(player, tr("Loan on %1").arg(squareName(sq)), value("amount"));
+    else if (type == QLatin1StringView("redeemed"))
+        emit bankDeal(player, tr("Repaid the loan on %1").arg(squareName(sq)), -value("amount"));
+    else if (type == QLatin1StringView("soldToBank"))
+        emit bankDeal(player, tr("Sold %1").arg(stock.isEmpty() ? squareName(sq) : stockName(stock)), value("amount"));
+    else if (type == QLatin1StringView("deposited"))
+        emit bankDeal(player, tr("Deposited in the bank"), -value("amount"));
+    else if (type == QLatin1StringView("withdrew"))
+        emit bankDeal(player, value("interest") > 0 ? tr("Withdrew, with %1 interest").arg(formatMoney(value("interest")))
+                                                    : tr("Withdrew from the bank"),
+                      value("amount") + value("interest"));
 }
 
 void GameController::appendLog(const QString &line, bool forStatus)
@@ -1090,6 +1118,10 @@ QString GameController::describeEvent(const QJsonObject &ev) const
     }
     if (type == QLatin1StringView("mortgaged"))
         return tr("%1 mortgaged %2 for %3.").arg(who, squareName(sq), money("amount"));
+    if (type == QLatin1StringView("inDebt"))
+        return tr("%1 is %2 short and has to take loans or sell to the bank.").arg(who, money("short"));
+    if (type == QLatin1StringView("debtSettled"))
+        return tr("%1 has raised the money.").arg(who);
     if (type == QLatin1StringView("redeemed"))
         return tr("%1 redeemed %2 for %3.").arg(who, squareName(sq), money("amount"));
     if (type == QLatin1StringView("noRentMortgaged"))
@@ -1401,6 +1433,9 @@ int GameController::bankPlayer() const
 {
     if (!m_inGame)
         return NoPlayer;
+    // A player here who has to raise money, in turn or not.
+    if (const PlayerId debtor = localDebtor(); debtor != NoPlayer)
+        return debtor;
     if (localTurn())
         return m_state.currentPlayerId();
     const PlayerId id = chatSender();
@@ -1416,6 +1451,57 @@ QVariantList GameController::turnOrder() const
     return l;
 }
 
+PlayerId GameController::localDebtor() const
+{
+    for (const Debt &d : m_state.debts) {
+        if (clientFor(d.player))
+            return d.player;
+    }
+    return NoPlayer;
+}
+
+QVariantMap GameController::debt() const
+{
+    const PlayerId id = localDebtor();
+    const Debt *d = m_state.debtOf(id);
+    const Player *p = m_state.findPlayer(id);
+    if (!d || !p)
+        return {};
+    QVariantList plan;
+    Money total = 0;
+    for (const Offer &o : d->plan) {
+        QString text;
+        if (o.kind == QLatin1StringView("mortgage"))
+            text = tr("Loan on %1").arg(squareName(o.square));
+        else if (o.kind == QLatin1StringView("sellStock"))
+            text = tr("Sell %1").arg(stockName(o.stock));
+        else
+            text = tr("Sell %1").arg(squareName(o.square));
+        plan.append(QVariantMap{{QStringLiteral("kind"), o.kind},
+                                {QStringLiteral("text"), text},
+                                {QStringLiteral("price"), static_cast<double>(o.price)}});
+        total += o.price;
+    }
+    const Money owed = -p->cash;
+    return {
+        {QStringLiteral("player"), id},
+        {QStringLiteral("name"), p->name},
+        {QStringLiteral("owed"), static_cast<double>(owed)},
+        // "Bertil is 3 000 kr short (rent to Anna)."
+        {QStringLiteral("text"), tr("%1 is %2 short (%3 to %4).")
+                                     .arg(p->name, formatMoney(owed), reasonText(d->reason), playerName(d->to))},
+        {QStringLiteral("plan"), plan},
+        {QStringLiteral("planTotal"), static_cast<double>(total)},
+    };
+}
+
+void GameController::settleDebt()
+{
+    const PlayerId id = localDebtor();
+    if (id != NoPlayer)
+        sendAs(id, CommandType::SettleDebt);
+}
+
 // The bank window's offers: the current player's, or out of turn the loans
 // and sales open to the player at this computer.
 QList<Offer> GameController::bankOffers(bool loans) const
@@ -1423,8 +1509,19 @@ QList<Offer> GameController::bankOffers(bool loans) const
     const PlayerId id = bankPlayer();
     if (id == NoPlayer)
         return {};
-    if (localTurn() && id == m_state.currentPlayerId())
-        return loans ? m_state.loans : m_state.sales;
+    if (id == m_state.currentPlayerId()) {
+        if (m_state.debts.isEmpty())
+            return localTurn() ? (loans ? m_state.loans : m_state.sales) : QList<Offer>();
+        // In debt: loans and sales, no repaying.
+        if (!loans)
+            return m_state.sales;
+        QList<Offer> l;
+        for (const Offer &o : m_state.loans) {
+            if (o.kind == QLatin1StringView("mortgage"))
+                l.append(o);
+        }
+        return l;
+    }
     QList<Offer> l;
     for (const Offer &o : m_state.bankDeals.value(id)) {
         if ((o.kind == QLatin1StringView("mortgage")) == loans)

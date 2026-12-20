@@ -86,6 +86,21 @@ struct Choice {
     static Choice fromJson(const QJsonObject &o);
 };
 
+// A payment a player could not make from cash (GameEngine::setSettlesOwnDebts):
+// it was made in full, and the player's cash is below zero until they take
+// loans or sell to the bank. `plan` is the engine's suggestion: the loans
+// and sales it would make, in order (mortgage, sellPlot and sellStock
+// offers). The reason and creditor are those of the payment that started it.
+struct Debt {
+    PlayerId player = NoPlayer;
+    QString reason;
+    PlayerId to = NoPlayer; // NoPlayer: the bank
+    QList<Offer> plan;
+
+    QJsonObject toJson() const;
+    static Debt fromJson(const QJsonObject &o);
+};
+
 // The cartel, an optional addition to the rules: players join against a
 // leader; the director keeps the members' cash, shares and bonds and does all
 // their business until the director has gone two laps.
@@ -150,6 +165,9 @@ struct GameState {
     // Decisions waiting, the first one is asked now; the phase to go back to.
     QList<Choice> choices;
     Phase resumePhase = Phase::AwaitEndTurn;
+    // Players in debt: the game waits until they have settled it.
+    QList<Debt> debts;
+    const Debt *debtOf(PlayerId id) const;
     // The Finanstidningen headline lying face up (rule d), or empty.
     QString headline;
     QMap<int, Money> pools; // rule g: entrance money waiting on an amusement place

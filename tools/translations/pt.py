@@ -509,4 +509,27 @@ TEXTS = {
     "%1 of %2": "%1 de %2",
     "Previous match (Shift+Enter)": "Resultado anterior (Shift+Enter)",
     "Next match (Enter)": "Resultado seguinte (Enter)",
+
+    # The bank's receipt
+    "Done this visit": "Feito nesta visita",
+    "Bought %1": "Comprou %1",
+    "Bought a share: %1": "Comprou uma ação: %1",
+    "Loan on %1": "Empréstimo sobre %1",
+    "Repaid the loan on %1": "Pagou o empréstimo sobre %1",
+    "Sold %1": "Vendeu %1",
+    "Deposited in the bank": "Depositado no banco",
+    "Withdrew, with %1 interest": "Levantado, com %1 de juros",
+    "Withdrew from the bank": "Levantado do banco",
+
+    # Not enough cash
+    "%1 short: take loans or sell until your cash is above zero again.": "Faltam %1: peça empréstimos ou venda até o seu dinheiro voltar a ser positivo.",
+    "Not enough cash": "Dinheiro insuficiente",
+    "The bank suggests:": "O banco sugere:",
+    "Cash afterwards: %1": "Dinheiro depois: %1",
+    "Choose myself…": "Escolher eu…",
+    "Accept": "Aceitar",
+    "%1 is %2 short and has to take loans or sell to the bank.": "Faltam %2 a %1, que tem de pedir empréstimos ou vender ao banco.",
+    "%1 has raised the money.": "%1 arranjou o dinheiro.",
+    "Sell %1": "Vender %1",
+    "%1 is %2 short (%3 to %4).": "Faltam %2 a %1 (%3 a %4).",
 }

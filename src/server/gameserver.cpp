@@ -233,6 +233,7 @@ void GameServer::onDisconnected(int clientId)
                 m_seats[i].clientId = -1;
                 m_seats[i].level = ai::DefaultLevel;
                 m_ai->control(i, ai::createAi(ai::DefaultLevel, m_seed + static_cast<quint32>(i)));
+                m_engine->setSettlesOwnDebts(i, false);
                 emit logMessage(QStringLiteral("Player %1 is now computer controlled").arg(i));
             }
         }
@@ -489,6 +490,10 @@ void GameServer::handleStart(ClientInfo &c)
     });
     connect(m_engine.get(), &GameEngine::stateChanged, this, &GameServer::broadcastState);
     connect(m_engine.get(), &GameEngine::stateChanged, this, &GameServer::autosave);
+    // People settle their own debts; the computer pays at once. A saved
+    // game's debt of a seat the computer now plays is settled here.
+    for (int i = 0; i < m_seats.size(); ++i)
+        m_engine->setSettlesOwnDebts(i, !m_seats.at(i).ai);
 
     // Tell each client which players it controls.
     for (ClientInfo &client : m_clients) {

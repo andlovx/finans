@@ -124,6 +124,39 @@ Choice Choice::fromJson(const QJsonObject &o)
     return c;
 }
 
+QJsonObject Debt::toJson() const
+{
+    QJsonArray steps;
+    for (const Offer &o : plan)
+        steps.append(o.toJson());
+    return {
+        {QStringLiteral("player"), player},
+        {QStringLiteral("reason"), reason},
+        {QStringLiteral("to"), to},
+        {QStringLiteral("plan"), steps},
+    };
+}
+
+Debt Debt::fromJson(const QJsonObject &o)
+{
+    Debt d;
+    d.player = o.value(QStringLiteral("player")).toInt(NoPlayer);
+    d.reason = o.value(QStringLiteral("reason")).toString();
+    d.to = o.value(QStringLiteral("to")).toInt(NoPlayer);
+    for (const QJsonValue &v : o.value(QStringLiteral("plan")).toArray())
+        d.plan.append(Offer::fromJson(v.toObject()));
+    return d;
+}
+
+const Debt *GameState::debtOf(PlayerId id) const
+{
+    for (const Debt &d : debts) {
+        if (d.player == id)
+            return &d;
+    }
+    return nullptr;
+}
+
 namespace {
 QJsonArray intArray(const QList<int> &l)
 {
@@ -291,6 +324,9 @@ QJsonObject GameState::toJson() const
     QJsonArray choiceList;
     for (const Choice &c : choices)
         choiceList.append(c.toJson());
+    QJsonArray debtList;
+    for (const Debt &d : debts)
+        debtList.append(d.toJson());
     QJsonObject poolMap;
     for (auto it = pools.cbegin(); it != pools.cend(); ++it)
         poolMap.insert(QString::number(it.key()), it.value());
@@ -325,6 +361,7 @@ QJsonObject GameState::toJson() const
         {QStringLiteral("auctionsLeft"), auctionsLeft},
         {QStringLiteral("choices"), choiceList},
         {QStringLiteral("resumePhase"), toString(resumePhase)},
+        {QStringLiteral("debts"), debtList},
         {QStringLiteral("headline"), headline},
         {QStringLiteral("pools"), poolMap},
         {QStringLiteral("groupOwner"), groupOwner},
@@ -378,6 +415,8 @@ GameState GameState::fromJson(const QJsonObject &o)
     for (const QJsonValue &v : o.value(QStringLiteral("choices")).toArray())
         s.choices.append(Choice::fromJson(v.toObject()));
     s.resumePhase = phaseFromString(o.value(QStringLiteral("resumePhase")).toString(QStringLiteral("awaitEndTurn")));
+    for (const QJsonValue &v : o.value(QStringLiteral("debts")).toArray())
+        s.debts.append(Debt::fromJson(v.toObject()));
     s.headline = o.value(QStringLiteral("headline")).toString();
     const QJsonObject poolMap = o.value(QStringLiteral("pools")).toObject();
     for (auto it = poolMap.begin(); it != poolMap.end(); ++it)

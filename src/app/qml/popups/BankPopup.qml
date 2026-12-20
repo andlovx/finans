@@ -16,6 +16,8 @@ import Finans
 // - Loans: mortgage at any time, also out of turn; redeem before throwing
 //   (rules b, c, n).
 // - Sell: what the bank buys back, at the deed prices, at any time (rule b).
+// Each deal shows in a receipt at the bottom, newest first, with what it
+// did to the cash, which shows the change beside it for a moment too.
 FinansDialog {
     id: popup
 
@@ -24,6 +26,8 @@ FinansDialog {
     readonly property var bonds: GameController.purchases.filter(o => o.kind === "bond")
     readonly property var me: GameController.players[GameController.bankPlayer] || ({})
     readonly property bool canBuy: GameController.purchases.length > 0
+    // Short of cash after a payment (DebtPopup): loans and sales only.
+    readonly property bool inDebt: GameController.debt.player !== undefined
 
     // A plot, share or bond clicked: show its card (BoardView.showDetails()).
     signal detailsRequested(string kind, var key)
@@ -31,9 +35,24 @@ FinansDialog {
 
     // Open on the most useful tab.
     function show() {
-        tabs.current = canBuy ? 0 : canBank ? 1 : GameController.loans.length > 0 ? 2 : 3
+        tabs.current = inDebt ? (GameController.loans.length > 0 ? 2 : 3)
+                     : canBuy ? 0 : canBank ? 1 : GameController.loans.length > 0 ? 2 : 3
         amountField.text = ""
+        receipt.clear()
         open()
+    }
+
+    ListModel { id: receipt } // this visit's deals: {what, change}
+
+    Connections {
+        target: GameController
+        enabled: popup.visible
+        function onBankDeal(playerId, what, change) {
+            if (playerId !== GameController.bankPlayer)
+                return
+            receipt.insert(0, {what: what, change: change})
+            cashChange.show(change)
+        }
     }
 
     Connections {
@@ -41,6 +60,8 @@ FinansDialog {
         enabled: popup.visible
         function onStateChanged() {
             // Out of turn it stays open: loans and sales at any time (rule b).
+            if (popup.inDebt)
+                return
             if (GameController.bankPlayer < 0 || popup.me.cartel === "member"
                     || (GameController.localTurn && GameController.phase !== "awaitRoll" && GameController.phase !== "awaitEndTurn"))
                 popup.close()
@@ -56,6 +77,38 @@ FinansDialog {
     subtitle: qsTr("Cash: %1 · Deposited: %2").arg(GameController.formatMoney(popup.me.cash || 0))
                                              .arg(GameController.formatMoney(popup.me.deposit || 0))
     closable: true
+    // The last change to the cash, fading away.
+    badge: Text {
+        id: cashChange
+        function show(change) {
+            text = (change > 0 ? "+" : "−") + GameController.formatMoney(Math.abs(change))
+            color = change > 0 ? popup.gainColour : Theme.surfaceNegative
+            fade.restart()
+        }
+        opacity: 0
+        font.pixelSize: 13
+        font.bold: true
+        SequentialAnimation {
+            id: fade
+            NumberAnimation { target: cashChange; property: "opacity"; to: 1; duration: 120 }
+            PauseAnimation { duration: 2500 }
+            NumberAnimation { target: cashChange; property: "opacity"; to: 0; duration: 600 }
+        }
+    }
+    readonly property color gainColour: "#8fd6a8"
+
+    // What is still to raise.
+    Text {
+        Layout.fillWidth: true
+        Layout.bottomMargin: 6
+        visible: popup.inDebt
+        wrapMode: Text.WordWrap
+        text: qsTr("%1 short: take loans or sell until your cash is above zero again.")
+                  .arg(GameController.formatMoney(GameController.debt.owed || 0))
+        font.pixelSize: 14
+        font.bold: true
+        color: Theme.surfaceNegative
+    }
 
     // Tabs
     RowLayout {
@@ -258,6 +311,49 @@ FinansDialog {
                 text: GameController.sales.length > 0
                       ? qsTr("The bank buys back at the prices on the deeds and shares. Residential plots are not bought back.")
                       : qsTr("You own nothing the bank buys back.")
+            }
+        }
+    }
+
+    // The receipt: this visit's deals, newest first.
+    ColumnLayout {
+        Layout.fillWidth: true
+        Layout.topMargin: 6
+        visible: receipt.count > 0
+        spacing: 2
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.bottomMargin: 4
+            height: 1
+            color: Theme.surfaceBorder
+        }
+        Heading { Layout.topMargin: 0; text: qsTr("Done this visit") }
+        Repeater {
+            model: receipt
+            RowLayout {
+                id: line
+                required property string what
+                required property double change
+                required property int index
+                // The newest three; the rest are in the game's events.
+                visible: index < 3
+                Layout.fillWidth: true
+                spacing: 8
+                Text {
+                    Layout.fillWidth: true
+                    text: "✓ " + line.what
+                    elide: Text.ElideRight
+                    font.pixelSize: 13
+                    font.bold: line.index === 0
+                    color: line.index === 0 ? Theme.surfaceText : Theme.surfaceTextDim
+                }
+                Text {
+                    text: (line.change > 0 ? "+" : "−") + GameController.formatMoney(Math.abs(line.change))
+                    font.pixelSize: 13
+                    font.bold: true
+                    color: line.change > 0 ? popup.gainColour : Theme.surfaceNegative
+                    opacity: line.index === 0 ? 1 : 0.7
+                }
             }
         }
     }

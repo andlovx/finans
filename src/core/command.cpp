@@ -9,7 +9,7 @@
 namespace finans {
 
 namespace {
-constexpr std::array<std::pair<CommandType, const char *>, 16> kCommands{{
+constexpr std::array<std::pair<CommandType, const char *>, 17> kCommands{{
     {CommandType::RollDice, "rollDice"},
     {CommandType::BuyProperty, "buyProperty"},
     {CommandType::DeclineProperty, "declineProperty"},
@@ -26,6 +26,7 @@ constexpr std::array<std::pair<CommandType, const char *>, 16> kCommands{{
     {CommandType::Choose, "choose"},
     {CommandType::BidForPermit, "bidForPermit"},
     {CommandType::AuctionCard, "auctionCard"},
+    {CommandType::SettleDebt, "settleDebt"},
 }};
 } // namespace
 

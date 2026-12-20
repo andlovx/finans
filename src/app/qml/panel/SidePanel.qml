@@ -51,6 +51,12 @@ Rectangle {
     PlayerAssetsPopup { id: assetsPopup; onDetailsRequested: (kind, key) => panel.detailsRequested(kind, key) }
     readonly property bool assetsShown: assetsPopup.visible
     BankPopup { id: bankPopup; onDetailsRequested: (kind, key) => panel.detailsRequested(kind, key) }
+    // Not enough cash: the suggested loans and sales, or the bank.
+    DebtPopup {
+        ready: panel.boardSettled
+        bankOpen: bankPopup.visible
+        onBankRequested: bankPopup.show()
+    }
     AuctionPopup { ready: panel.boardSettled }
     ChoicePopup { ready: panel.boardSettled }
 

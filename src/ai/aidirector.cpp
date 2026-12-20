@@ -36,6 +36,9 @@ PlayerId AiDirector::nextActor() const
     const GameState &s = m_engine->state();
     if (s.phase == Phase::Lobby || s.phase == Phase::GameOver)
         return NoPlayer;
+    // A person settling a debt: everyone waits.
+    if (!s.debts.isEmpty())
+        return NoPlayer;
     // In the bond auction every player bids, not only the current one.
     if (s.phase == Phase::AwaitBids) {
         for (PlayerId id : s.auctionBidders) {

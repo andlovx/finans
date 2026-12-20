@@ -510,4 +510,27 @@ TEXTS = {
     "%1 of %2": "%1 av %2",
     "Previous match (Shift+Enter)": "Föregående träff (Skift+Enter)",
     "Next match (Enter)": "Nästa träff (Enter)",
+
+    # The bank's receipt
+    "Done this visit": "Gjort vid detta besök",
+    "Bought %1": "Köpte %1",
+    "Bought a share: %1": "Köpte en aktie: %1",
+    "Loan on %1": "Lån på %1",
+    "Repaid the loan on %1": "Löste lånet på %1",
+    "Sold %1": "Sålde %1",
+    "Deposited in the bank": "Satte in i banken",
+    "Withdrew, with %1 interest": "Tog ut, med %1 i ränta",
+    "Withdrew from the bank": "Tog ut från banken",
+
+    # Not enough cash
+    "%1 short: take loans or sell until your cash is above zero again.": "%1 saknas: belåna eller sälj tills kontanterna är över noll igen.",
+    "Not enough cash": "Inte tillräckligt med kontanter",
+    "The bank suggests:": "Banken föreslår:",
+    "Cash afterwards: %1": "Kontanter efteråt: %1",
+    "Choose myself…": "Välj själv…",
+    "Accept": "Godkänn",
+    "%1 is %2 short and has to take loans or sell to the bank.": "%1 saknar %2 och måste belåna eller sälja till banken.",
+    "%1 has raised the money.": "%1 har skaffat pengarna.",
+    "Sell %1": "Sälj %1",
+    "%1 is %2 short (%3 to %4).": "%1 saknar %2 (%3 till %4).",
 }

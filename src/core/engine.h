@@ -14,6 +14,7 @@
 #include <QHash>
 #include <QObject>
 #include <QRandomGenerator>
+#include <QSet>
 
 #include <functional>
 #include <memory>
@@ -55,6 +56,12 @@ public:
     PlayerId addPlayer(const QString &name, const QString &marker, bool ai);
     Result start();
     Result apply(const Command &cmd);
+    // A player who settles their own debts (a person, not the computer):
+    // when they cannot pay, the game waits while they take loans or sell
+    // to the bank, or take the engine's suggestion (CommandType::SettleDebt).
+    // Others pay at once, the engine taking loans and selling for them.
+    // Turned off for a player in debt, the debt is settled as suggested.
+    void setSettlesOwnDebts(PlayerId id, bool on);
 
     // For computer players that look ahead.
     // A copy of the game to try commands on, with dice of its own from
@@ -191,8 +198,18 @@ private:
     // Returns what was paid.
     Money transfer(Player &from, Player *to, Money amount, const QString &reason);
     // How much of `amount` the player can pay, after selling to the bank if needed.
-    Money collect(Player &p, Money amount);
-    void raiseCash(Player &p, Money amount);
+    // What `p` (a purse) pays of `amount`: the cash, raised first from the
+    // deposit, loans and sales. For a player who settles their own debts,
+    // the whole amount, in debt (GameState::debts) when cash is short.
+    Money collect(Player &p, Money amount, const QString &reason, PlayerId to);
+    void useReserves(Player &p, Money amount);
+    // The loans and sales that bring `p`'s cash up to `amount`, smallest
+    // first, mortgages before sales; as many as there are when they fall short.
+    QList<Offer> raisePlan(const Player &p, Money amount) const;
+    void applyRaisePlan(Player &p, const QList<Offer> &plan, Money amount);
+    // Drops the debts settled (or ended by bankruptcy); true if any.
+    bool settleDebts();
+    Result settleDebt(const Command &cmd);
     void declareBankrupt(Player &p);
     void checkShareVictory(Player &p);
     void endGame(PlayerId winner, const QString &reason);
@@ -213,6 +230,7 @@ private:
     // Whether the last move came round past square 60 to square 1 (rule x).
     bool m_cameRound = false;
     bool m_noFinanstidningen = false; // "Alla ett steg": no Finanstidningen while moving
+    QSet<PlayerId> m_ownDebts; // see setSettlesOwnDebts()
 };
 
 } // namespace finans
