@@ -498,7 +498,7 @@
 <context>
     <name>FinansDialog</name>
     <message>
-        <location filename="../qml/controls/FinansDialog.qml" line="131"/>
+        <location filename="../qml/controls/FinansDialog.qml" line="139"/>
         <source>Close</source>
         <translation>Stäng</translation>
     </message>
@@ -2408,9 +2408,42 @@
     </message>
 </context>
 <context>
+    <name>RulesText</name>
+    <message>
+        <source>Search the rules (Ctrl+F)</source>
+        <translation type="vanished">Sök i reglerna (Ctrl+F)</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/RulesText.qml" line="99"/>
+        <source>Search the rules</source>
+        <translation>Sök i reglerna</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/RulesText.qml" line="107"/>
+        <source>No match</source>
+        <translation>Ingen träff</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/RulesText.qml" line="108"/>
+        <source>%1 of %2</source>
+        <translation>%1 av %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/RulesText.qml" line="120"/>
+        <source>Previous match (Shift+Enter)</source>
+        <translation>Föregående träff (Skift+Enter)</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/RulesText.qml" line="130"/>
+        <source>Next match (Enter)</source>
+        <translation>Nästa träff (Enter)</translation>
+    </message>
+</context>
+<context>
     <name>RulesWindow</name>
     <message>
-        <location filename="../qml/popups/RulesWindow.qml" line="26"/>
+        <location filename="../qml/popups/RulesWindow.qml" line="27"/>
+        <location filename="../qml/popups/RulesWindow.qml" line="44"/>
         <source>Rules</source>
         <translation>Regler</translation>
     </message>
@@ -2499,6 +2532,19 @@
         <location filename="../qml/pages/SavedGamesPage.qml" line="163"/>
         <source>Port for hosting:</source>
         <translation>Port som värd:</translation>
+    </message>
+</context>
+<context>
+    <name>SearchButton</name>
+    <message>
+        <location filename="../qml/controls/SearchButton.qml" line="17"/>
+        <source>Search</source>
+        <translation>Sök</translation>
+    </message>
+    <message>
+        <location filename="../qml/controls/SearchButton.qml" line="20"/>
+        <source>Search (Ctrl+F)</source>
+        <translation>Sök (Ctrl+F)</translation>
     </message>
 </context>
 <context>

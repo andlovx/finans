@@ -225,7 +225,8 @@ panels of the start pages (main menu, new game, join, lobby).
 - **Base:** a popup is a `controls/FinansDialog.qml`. It puts the content in a column
   inside the frame, with `Theme.dialogPadding` (24 px) all round. It also draws the
   header: an optional picture (a player's marker), the title, a subtitle, an optional
-  badge, a close button (`closable`) and a rule in the `accent` colour. Its children go
+  badge, buttons of the dialog's own (`actions`, such as the rules' `SearchButton`), a
+  close button (`closable`) and a rule in the `accent` colour. Its children go
   below the header. It is centred and modal unless told otherwise (`centred`, `modal`,
   `draggable`). The start pages' panels use the same padding.
 - **Text:** `Theme.surfaceText` (light) and `Theme.surfaceTextDim`; problems in

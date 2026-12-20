@@ -500,4 +500,13 @@ TEXTS = {
     "Host": "Vær vært",
     "Delete “%1”?": "Slet »%1«?",
     "Port for hosting:": "Port som vært:",
+
+    # Searching the rules
+    "Search the rules": "Søg i reglerne",
+    "Search": "Søg",
+    "Search (Ctrl+F)": "Søg (Ctrl+F)",
+    "No match": "Intet resultat",
+    "%1 of %2": "%1 af %2",
+    "Previous match (Shift+Enter)": "Forrige resultat (Skift+Enter)",
+    "Next match (Enter)": "Næste resultat (Enter)",
 }

@@ -504,4 +504,13 @@ TEXTS = {
     "Host": "Héberger",
     "Delete “%1”?": "Supprimer «\u00a0%1\u00a0»\u00a0?",
     "Port for hosting:": "Port pour héberger\u00a0:",
+
+    # Searching the rules
+    "Search the rules": "Rechercher dans les règles",
+    "Search": "Rechercher",
+    "Search (Ctrl+F)": "Rechercher (Ctrl+F)",
+    "No match": "Aucun résultat",
+    "%1 of %2": "%1 sur %2",
+    "Previous match (Shift+Enter)": "Résultat précédent (Maj+Entrée)",
+    "Next match (Enter)": "Résultat suivant (Entrée)",
 }

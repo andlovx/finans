@@ -3,6 +3,7 @@
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import Finans
 
 // The rule sheet in a window of its own, opened from the menu window (the
@@ -28,11 +29,43 @@ FinansWindow {
     height: Math.min(860, Screen.desktopAvailableHeight - 80)
     color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 1)
 
-    RulesText {
+    // A header as a dialog's (FinansDialog), with the search button.
+    ColumnLayout {
         anchors.fill: parent
         anchors.margins: Theme.dialogPadding
-        shown: rulesWindow.visible
-        focus: true
-        Keys.onEscapePressed: rulesWindow.close()
+        anchors.topMargin: Theme.dialogPadding - 4
+        spacing: 0
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
+            Text {
+                Layout.fillWidth: true
+                text: qsTr("Rules")
+                font.pixelSize: 19
+                font.bold: true
+                color: Theme.surfaceText
+            }
+            SearchButton {
+                Layout.topMargin: -6
+                active: rulesText.searching
+                onClicked: rulesText.toggleSearch()
+            }
+        }
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.topMargin: 12
+            Layout.bottomMargin: 14
+            height: 2
+            color: Theme.surfaceBorder
+        }
+        RulesText {
+            id: rulesText
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            shown: rulesWindow.visible
+            focus: true
+            Keys.onEscapePressed: rulesWindow.close()
+        }
     }
 }

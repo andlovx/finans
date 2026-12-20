@@ -500,4 +500,13 @@ TEXTS = {
     "Host": "Alojar",
     "Delete “%1”?": "Apagar «%1»?",
     "Port for hosting:": "Porta para alojar:",
+
+    # Searching the rules
+    "Search the rules": "Pesquisar nas regras",
+    "Search": "Pesquisar",
+    "Search (Ctrl+F)": "Pesquisar (Ctrl+F)",
+    "No match": "Nenhum resultado",
+    "%1 of %2": "%1 de %2",
+    "Previous match (Shift+Enter)": "Resultado anterior (Shift+Enter)",
+    "Next match (Enter)": "Resultado seguinte (Enter)",
 }

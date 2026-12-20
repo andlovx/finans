@@ -35,6 +35,7 @@ Popup {
     property bool draggable: false // move the dialog by its header
     property bool centred: true
     property alias badge: badgeHolder.data // shown after the subtitle
+    property alias actions: actionHolder.data // buttons before the close button
     default property alias content: body.data
 
     signal dragged()
@@ -118,6 +119,13 @@ Popup {
                         Row { id: badgeHolder }
                         Item { Layout.fillWidth: badgeHolder.children.length > 0 }
                     }
+                }
+                Row {
+                    id: actionHolder
+                    Layout.alignment: Qt.AlignTop
+                    Layout.topMargin: -6
+                    visible: children.length > 0
+                    spacing: 4
                 }
                 ToolButton {
                     visible: dialog.closable

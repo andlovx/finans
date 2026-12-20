@@ -505,4 +505,13 @@ TEXTS = {
     "Host": "Isännöi",
     "Delete “%1”?": "Poistetaanko ”%1”?",
     "Port for hosting:": "Portti isännöintiin:",
+
+    # Searching the rules
+    "Search the rules": "Hae säännöistä",
+    "Search": "Hae",
+    "Search (Ctrl+F)": "Hae (Ctrl+F)",
+    "No match": "Ei osumia",
+    "%1 of %2": "%1/%2",
+    "Previous match (Shift+Enter)": "Edellinen osuma (Vaihto+Enter)",
+    "Next match (Enter)": "Seuraava osuma (Enter)",
 }

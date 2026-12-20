@@ -26,8 +26,13 @@ FinansDialog {
     title: qsTr("Rules")
     closable: true
     opaque: true // a lot of text to read
+    actions: SearchButton {
+        active: rulesText.searching
+        onClicked: rulesText.toggleSearch()
+    }
 
     RulesText {
+        id: rulesText
         Layout.fillWidth: true
         Layout.fillHeight: true
         shown: popup.visible

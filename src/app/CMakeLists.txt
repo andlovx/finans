@@ -102,12 +102,14 @@ qt_add_qml_module(finans
         qml/controls/ConfirmDialog.qml
         qml/controls/DialogBackground.qml
         qml/controls/FinansDialog.qml
+        qml/controls/SearchButton.qml
     SOURCES
         gamecontroller.h gamecontroller.cpp
         boardlayout.h boardlayout.cpp
         extrudedgeometry.h extrudedgeometry.cpp
         trackgeometry.h trackgeometry.cpp
         roomprobe.h roomprobe.cpp
+        textsearch.h textsearch.cpp
 )
 
 # Pictures of the buildings (MarkerStudio).

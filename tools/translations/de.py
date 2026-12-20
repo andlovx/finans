@@ -500,4 +500,13 @@ TEXTS = {
     "Host": "Anbieten",
     "Delete “%1”?": "„%1“ löschen?",
     "Port for hosting:": "Port zum Anbieten:",
+
+    # Searching the rules
+    "Search the rules": "Regeln durchsuchen",
+    "Search": "Suchen",
+    "Search (Ctrl+F)": "Suchen (Strg+F)",
+    "No match": "Kein Treffer",
+    "%1 of %2": "%1 von %2",
+    "Previous match (Shift+Enter)": "Vorheriger Treffer (Umschalt+Eingabe)",
+    "Next match (Enter)": "Nächster Treffer (Eingabe)",
 }

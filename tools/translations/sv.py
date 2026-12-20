@@ -501,4 +501,13 @@ TEXTS = {
     "Host": "Var värd",
     "Delete “%1”?": "Ta bort ”%1”?",
     "Port for hosting:": "Port som värd:",
+
+    # Searching the rules
+    "Search the rules": "Sök i reglerna",
+    "Search": "Sök",
+    "Search (Ctrl+F)": "Sök (Ctrl+F)",
+    "No match": "Ingen träff",
+    "%1 of %2": "%1 av %2",
+    "Previous match (Shift+Enter)": "Föregående träff (Skift+Enter)",
+    "Next match (Enter)": "Nästa träff (Enter)",
 }
