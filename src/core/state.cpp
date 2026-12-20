@@ -106,12 +106,31 @@ Offer Offer::fromJson(const QJsonObject &o)
 
 QJsonObject Choice::toJson() const
 {
-    return {
+    QJsonObject o{
         {QStringLiteral("kind"), kind},
         {QStringLiteral("player"), player},
         {QStringLiteral("options"), toArray(options)},
         {QStringLiteral("data"), data},
     };
+    if (!plan.isEmpty()) {
+        QJsonArray steps;
+        for (const Offer &step : plan)
+            steps.append(step.toJson());
+        o.insert(QStringLiteral("plan"), steps);
+    }
+    return o;
+}
+
+Money Choice::cost(const QString &option) const
+{
+    const auto amount = [this](const char *key) { return data.value(QLatin1StringView(key)).toInteger(); };
+    if ((kind == QLatin1StringView("buyTicket") || kind == QLatin1StringView("buyBond")) && option == QLatin1StringView("buy"))
+        return amount("price");
+    if (kind == QLatin1StringView("drawBond") && option != QLatin1StringView("skip"))
+        return amount("price");
+    if (kind == QLatin1StringView("bail") && option == QLatin1StringView("pay"))
+        return amount("bail");
+    return 0;
 }
 
 Choice Choice::fromJson(const QJsonObject &o)
@@ -121,6 +140,8 @@ Choice Choice::fromJson(const QJsonObject &o)
     c.player = o.value(QStringLiteral("player")).toInt(NoPlayer);
     c.options = toStringList(o.value(QStringLiteral("options")));
     c.data = o.value(QStringLiteral("data")).toObject();
+    for (const QJsonValue &v : o.value(QStringLiteral("plan")).toArray())
+        c.plan.append(Offer::fromJson(v.toObject()));
     return c;
 }
 

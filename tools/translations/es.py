@@ -609,4 +609,9 @@ TEXTS = {
     "A player with the %1 share and an industrial plot may buy the Group deed; then the owners of squares 41–43 must sell them to the bank (rule v).": "Un jugador con la acción de %1 y un solar industrial puede comprar el título de El Grupo; entonces los dueños de las casillas 41–43 deben venderlas al banco (regla v).",
     "Before you throw here you may buy any unowned plot, traffic place, amusement place or share, and deposit or withdraw money (rules a and b).": "Antes de tirar aquí puedes comprar cualquier solar, lugar de transporte, local de ocio o acción sin dueño, y depositar o retirar dinero (reglas a y b).",
     "Passing into the bank here gives a gratuity: an extra throw, %1 per pip (rule o).": "Al entrar en el banco por aquí recibes una gratificación: una tirada extra, %1 por punto (regla o).",
+
+    # Too little cash for a choice
+    "You have %1; %2 more is needed.": "Tienes %1; faltan %2.",
+    "Choosing it first takes these loans and sales:": "Si lo eliges, primero se hacen estos préstamos y ventas:",
+    "Loans and sales to the bank cannot cover it.": "Los préstamos y ventas al banco no alcanzan.",
 }

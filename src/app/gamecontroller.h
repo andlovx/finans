@@ -238,7 +238,9 @@ public:
     Q_INVOKABLE void bidForPermit(const QString &permit, int seller, double price);
     Q_INVOKABLE void auctionCard(const QString &card);
     // Answers the pending choice, for the player it belongs to.
-    Q_INVOKABLE void choose(const QString &option);
+    // With raise, an option the player cannot pay for from cash first takes
+    // the loans and sales the choice suggests (its plan).
+    Q_INVOKABLE void choose(const QString &option, bool raise = false);
     Q_INVOKABLE void declineProperty();
     Q_INVOKABLE void endTurn();
     // To everyone when `to` is empty, else to those players only.
@@ -382,6 +384,7 @@ private:
     QVariantMap choiceTexts(const finans::Choice &c) const;
     QString playerName(int id) const;
     QString reasonText(const QString &reason) const;
+    QVariantList planList(const QList<finans::Offer> &plan, finans::Money *total) const;
     void applyLanguage();
 
     QQmlEngine *m_engine = nullptr;

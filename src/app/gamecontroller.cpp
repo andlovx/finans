@@ -576,10 +576,14 @@ void GameController::placeBid(int playerId, double amount)
 {
     sendAs(playerId, CommandType::PlaceBid, {{QStringLiteral("amount"), static_cast<qint64>(amount)}});
 }
-void GameController::choose(const QString &option)
+void GameController::choose(const QString &option, bool raise)
 {
-    if (!m_state.choices.isEmpty())
-        sendAs(m_state.choices.first().player, CommandType::Choose, {{QStringLiteral("option"), option}});
+    if (m_state.choices.isEmpty())
+        return;
+    QJsonObject args{{QStringLiteral("option"), option}};
+    if (raise)
+        args.insert(QStringLiteral("raise"), true);
+    sendAs(m_state.choices.first().player, CommandType::Choose, args);
 }
 void GameController::declineProperty() { sendFor(CommandType::DeclineProperty); }
 void GameController::endTurn() { sendFor(CommandType::EndTurn); }
@@ -1436,6 +1440,13 @@ int GameController::bankPlayer() const
     // A player here who has to raise money, in turn or not.
     if (const PlayerId debtor = localDebtor(); debtor != NoPlayer)
         return debtor;
+    // A player here asked a choice that costs money: their own loans.
+    if (m_state.phase == Phase::AwaitChoice && !m_state.choices.isEmpty()) {
+        const PlayerId chooser = m_state.choices.first().player;
+        const Player *p = m_state.findPlayer(chooser);
+        if (p && !p->ai && clientFor(chooser))
+            return chooser;
+    }
     if (localTurn())
         return m_state.currentPlayerId();
     const PlayerId id = chatSender();
@@ -1467,21 +1478,8 @@ QVariantMap GameController::debt() const
     const Player *p = m_state.findPlayer(id);
     if (!d || !p)
         return {};
-    QVariantList plan;
     Money total = 0;
-    for (const Offer &o : d->plan) {
-        QString text;
-        if (o.kind == QLatin1StringView("mortgage"))
-            text = tr("Loan on %1").arg(squareName(o.square));
-        else if (o.kind == QLatin1StringView("sellStock"))
-            text = tr("Sell %1").arg(stockName(o.stock));
-        else
-            text = tr("Sell %1").arg(squareName(o.square));
-        plan.append(QVariantMap{{QStringLiteral("kind"), o.kind},
-                                {QStringLiteral("text"), text},
-                                {QStringLiteral("price"), static_cast<double>(o.price)}});
-        total += o.price;
-    }
+    const QVariantList plan = planList(d->plan, &total);
     const Money owed = -p->cash;
     return {
         {QStringLiteral("player"), id},
@@ -1493,6 +1491,27 @@ QVariantMap GameController::debt() const
         {QStringLiteral("plan"), plan},
         {QStringLiteral("planTotal"), static_cast<double>(total)},
     };
+}
+
+// The loans and sales the engine suggests, for the screen: {kind, text, price}.
+QVariantList GameController::planList(const QList<Offer> &plan, Money *total) const
+{
+    QVariantList l;
+    for (const Offer &o : plan) {
+        QString text;
+        if (o.kind == QLatin1StringView("mortgage"))
+            text = tr("Loan on %1").arg(squareName(o.square));
+        else if (o.kind == QLatin1StringView("sellStock"))
+            text = tr("Sell %1").arg(stockName(o.stock));
+        else
+            text = tr("Sell %1").arg(squareName(o.square));
+        l.append(QVariantMap{{QStringLiteral("kind"), o.kind},
+                             {QStringLiteral("text"), text},
+                             {QStringLiteral("price"), static_cast<double>(o.price)}});
+        if (total)
+            *total += o.price;
+    }
+    return l;
 }
 
 void GameController::settleDebt()
@@ -1701,12 +1720,37 @@ QVariantMap GameController::choiceTexts(const Choice &c) const
         option(QStringLiteral("buy"), tr("Buy for %1").arg(price));
         option(QStringLiteral("skip"), tr("No thanks"));
     }
+    // Options that cost more than the chooser has (a cartel member's money
+    // is the director's), and what loans and sales would cover them.
+    const Player *payer = p;
+    if (m_state.cartel.has(p->id) && m_state.cartel.director != p->id) {
+        if (const Player *d = m_state.findPlayer(m_state.cartel.director))
+            payer = d;
+    }
+    Money cost = 0;
+    for (QVariant &v : options) {
+        QVariantMap o = v.toMap();
+        const Money optionCost = c.cost(o.value(QStringLiteral("id")).toString());
+        o.insert(QStringLiteral("short"), payer->cash < optionCost);
+        v = o;
+        cost = qMax(cost, optionCost);
+    }
+    Money planTotal = 0;
+    const QVariantList plan = planList(c.plan, &planTotal);
     return {
         {QStringLiteral("kind"), c.kind},
         {QStringLiteral("player"), c.player},
         {QStringLiteral("title"), title},
         {QStringLiteral("text"), text},
         {QStringLiteral("options"), options},
+        {QStringLiteral("cash"), static_cast<double>(payer->cash)},
+        {QStringLiteral("cost"), static_cast<double>(cost)},
+        // "You have 2 000 kr; 1 000 kr more is needed."
+        {QStringLiteral("shortText"), payer->cash < cost
+                                          ? tr("You have %1; %2 more is needed.").arg(formatMoney(payer->cash), formatMoney(cost - payer->cash))
+                                          : QString()},
+        {QStringLiteral("plan"), plan},
+        {QStringLiteral("covered"), payer->cash < cost && payer->cash + planTotal >= cost},
     };
 }
 

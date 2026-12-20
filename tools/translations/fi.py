@@ -614,4 +614,9 @@ TEXTS = {
     "A player with the %1 share and an industrial plot may buy the Group deed; then the owners of squares 41–43 must sell them to the bank (rule v).": "Pelaaja, jolla on %1:n osake ja tehdastontti, saa ostaa Konsernin kauppakirjan; silloin ruutujen 41–43 omistajien on myytävä ne pankille (sääntö v).",
     "Before you throw here you may buy any unowned plot, traffic place, amusement place or share, and deposit or withdraw money (rules a and b).": "Ennen kuin heität tässä, saat ostaa minkä tahansa vapaan tontin, liikennepaikan, huvipaikan tai osakkeen sekä tallettaa tai nostaa rahaa (säännöt a ja b).",
     "Passing into the bank here gives a gratuity: an extra throw, %1 per pip (rule o).": "Kun tulet pankkiin tästä, saat palkkion: ylimääräisen heiton, %1 silmältä (sääntö o).",
+
+    # Too little cash for a choice
+    "You have %1; %2 more is needed.": "Sinulla on %1; tarvitaan vielä %2.",
+    "Choosing it first takes these loans and sales:": "Jos valitset sen, ensin otetaan nämä lainat ja myynnit:",
+    "Loans and sales to the bank cannot cover it.": "Lainat ja myynnit pankille eivät riitä.",
 }

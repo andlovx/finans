@@ -20,7 +20,9 @@ namespace finans {
 // that may be sold to the highest bidder (the Börstips "Fängelsefri").
 // PlaceBid: args.amount, 0 to pass; sent by any bidder, not only the current player.
 // Choose: args.option, one of the options of the first pending choice; sent by
-// the player that choice belongs to.
+// the player that choice belongs to. With args.raise true an option the player
+// cannot pay for from cash first takes the loans and sales in the choice's
+// plan (rule b).
 // SettleDebt: no args; a player in debt takes the loans and sales the engine
 // suggests (GameState::debts).
 enum class CommandType {

@@ -142,12 +142,7 @@ QList<Command> GameEngine::legalCommands(PlayerId who) const
         const Choice &c = m_state.choices.first();
         const Money cash = purse(*p).cash;
         for (const QString &option : c.options) {
-            if (((c.kind == QLatin1StringView("buyTicket") || c.kind == QLatin1StringView("buyBond")) && option == kBuy
-                 && cash < c.data.value(QStringLiteral("price")).toInteger())
-                || (c.kind == QLatin1StringView("bail") && option == QLatin1StringView("pay")
-                    && cash < c.data.value(QStringLiteral("bail")).toInteger())
-                || (c.kind == QLatin1StringView("drawBond") && option != QLatin1StringView("skip")
-                    && cash < c.data.value(QStringLiteral("price")).toInteger()))
+            if (cash < c.cost(option))
                 continue;
             add(CommandType::Choose, {{QStringLiteral("option"), option}});
         }
@@ -676,19 +671,21 @@ GameEngine::Result GameEngine::choose(const Command &cmd)
     const QString option = cmd.args.value(QStringLiteral("option")).toString();
     if (!c.options.contains(option))
         return Result::fail(QStringLiteral("Invalid option"));
-    const Player *chooser = &purse(*m_state.findPlayer(c.player));
-    if (c.kind == QLatin1StringView("buyTicket") && option == kBuy
-        && chooser->cash < c.data.value(QStringLiteral("price")).toInteger())
-        return Result::fail(QStringLiteral("Not enough cash"));
-    if (c.kind == QLatin1StringView("buyBond") && option == kBuy
-        && chooser->cash < c.data.value(QStringLiteral("price")).toInteger())
-        return Result::fail(QStringLiteral("Not enough cash"));
-    if (c.kind == QLatin1StringView("bail") && option == QLatin1StringView("pay")
-        && chooser->cash < c.data.value(QStringLiteral("bail")).toInteger())
-        return Result::fail(QStringLiteral("Not enough cash"));
-    if (c.kind == QLatin1StringView("drawBond") && option != QLatin1StringView("skip")
-        && chooser->cash < c.data.value(QStringLiteral("price")).toInteger())
-        return Result::fail(QStringLiteral("Not enough cash"));
+    Player &member = *m_state.findPlayer(c.player);
+    Player &chooser = purse(member);
+    if (const Money cost = c.cost(option); chooser.cash < cost) {
+        // Rule b: loans and sales at any time; with args.raise the ones the
+        // engine suggests are taken first.
+        if (!cmd.args.value(QStringLiteral("raise")).toBool() || cartelMemberOnly(member))
+            return Result::fail(QStringLiteral("Not enough cash"));
+        const QList<Offer> plan = raisePlan(chooser, cost);
+        Money raised = 0;
+        for (const Offer &o : plan)
+            raised += o.price;
+        if (chooser.cash + raised < cost)
+            return Result::fail(QStringLiteral("Not enough cash"));
+        applyRaisePlan(chooser, plan, cost);
+    }
 
     m_state.choices.removeFirst();
     emitEvent(QStringLiteral("choiceMade"),
@@ -2952,6 +2949,18 @@ void GameEngine::refreshOffers()
     for (Debt &d : m_state.debts) {
         const Player *debtor = m_state.findPlayer(d.player);
         d.plan = debtor ? raisePlan(*debtor, 0) : QList<Offer>();
+    }
+    // A choice that costs more than the chooser has: what would cover it.
+    for (Choice &c : m_state.choices) {
+        c.plan.clear();
+        const Player *member = m_state.findPlayer(c.player);
+        if (!member || member->bankrupt || cartelMemberOnly(*member))
+            continue;
+        Money cost = 0;
+        for (const QString &option : std::as_const(c.options))
+            cost = qMax(cost, c.cost(option));
+        if (purse(*member).cash < cost)
+            c.plan = raisePlan(purse(*member), cost);
     }
 }
 

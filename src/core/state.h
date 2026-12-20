@@ -81,6 +81,13 @@ struct Choice {
     PlayerId player = NoPlayer;
     QStringList options;
     QJsonObject data;
+    // When the chooser has too little cash for an option that costs money:
+    // the loans and sales that would cover it, as the engine suggests them
+    // (mortgage, sellPlot and sellStock offers, in order).
+    QList<Offer> plan;
+
+    // What an option costs the chooser: a ticket, a bond, bail; 0 if nothing.
+    Money cost(const QString &option) const;
 
     QJsonObject toJson() const;
     static Choice fromJson(const QJsonObject &o);

@@ -609,4 +609,9 @@ TEXTS = {
     "A player with the %1 share and an industrial plot may buy the Group deed; then the owners of squares 41–43 must sell them to the bank (rule v).": "En spiller med %1-aksjen og en industritomt kan kjøpe Konsernets skjøte; da må eierne av rute 41–43 selge dem til banken (regel v).",
     "Before you throw here you may buy any unowned plot, traffic place, amusement place or share, and deposit or withdraw money (rules a and b).": "Før du kaster her, kan du kjøpe hvilken som helst ledig tomt, trafikksted, fornøyelsessted eller aksje, og sette inn eller ta ut penger (regel a og b).",
     "Passing into the bank here gives a gratuity: an extra throw, %1 per pip (rule o).": "Den som går inn i banken her, får gratiale: et ekstra kast, %1 per øye (regel o).",
+
+    # Too little cash for a choice
+    "You have %1; %2 more is needed.": "Du har %1; det trengs %2 til.",
+    "Choosing it first takes these loans and sales:": "Velger du det, tas først disse lånene og salgene:",
+    "Loans and sales to the bank cannot cover it.": "Lån og salg til banken strekker ikke til.",
 }

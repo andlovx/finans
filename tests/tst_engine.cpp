@@ -766,6 +766,51 @@ private slots:
         QCOMPARE(e->state().players[0].cash, Money(13750 - 3000 + 2000)); // gratuity 1 + 1
     }
 
+    // Anna has 2 000 kr and Strandvägen (14), lent on for 4 000 kr, and
+    // stops on the Airport (13): the ticket is 3 000 kr.
+    std::unique_ptr<GameEngine> annaShortOfATicket()
+    {
+        auto e = makeEngine({{6, 6}, {1, 1}});
+        e->start();
+        e->stateForTesting().players[0].cash = 2000;
+        e->stateForTesting().owners.insert(14, 0);
+        e->apply(cmd(CommandType::RollDice, 0));
+        return e;
+    }
+
+    void aTicketMayBeBoughtWithTheSuggestedLoan()
+    {
+        // Rule b: loans at any time. The choice says what would cover it.
+        auto e = annaShortOfATicket();
+        const GameState &s = e->state();
+        QCOMPARE(s.choices.first().kind, QStringLiteral("buyTicket"));
+        QCOMPARE(s.choices.first().cost(QStringLiteral("buy")), Money(3000));
+        QCOMPARE(s.choices.first().plan.size(), 1);
+        QCOMPARE(s.choices.first().plan.first().square, 14);
+        // The computer is not offered it; buying from cash alone fails.
+        for (const Command &c : e->legalCommands(0))
+            QVERIFY(c.args.value(QStringLiteral("option")).toString() != QStringLiteral("buy"));
+        QVERIFY(!e->apply(choose(0, QStringLiteral("buy"))).ok);
+        Command raise = choose(0, QStringLiteral("buy"));
+        raise.args.insert(QStringLiteral("raise"), true);
+        QVERIFY(e->apply(raise).ok);
+        QCOMPARE(s.mortgages.value(14), Money(4000));
+        QCOMPARE(s.players[0].position, 44);
+        QCOMPARE(s.players[0].cash, Money(2000 + 4000 - 3000 + 2000)); // gratuity 1 + 1
+    }
+
+    void aTicketMayBeBoughtAfterALoanOfOnesOwnChoice()
+    {
+        auto e = annaShortOfATicket();
+        const GameState &s = e->state();
+        Command loan = cmd(CommandType::Mortgage, 0);
+        loan.args.insert(QStringLiteral("square"), 14);
+        QVERIFY(e->apply(loan).ok);
+        QVERIFY(s.choices.first().plan.isEmpty());
+        QVERIFY(e->apply(choose(0, QStringLiteral("buy"))).ok);
+        QCOMPARE(s.players[0].position, 44);
+    }
+
     void entranceMoneyWaitsForTheOwner()
     {
         // Rule g: Tivoli (22) is the bank's: everyone pays 200 kr into its pool.

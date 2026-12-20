@@ -58,7 +58,11 @@ Rectangle {
         onBankRequested: bankPopup.show()
     }
     AuctionPopup { ready: panel.boardSettled }
-    ChoicePopup { ready: panel.boardSettled }
+    ChoicePopup {
+        ready: panel.boardSettled
+        bankOpen: bankPopup.visible
+        onBankRequested: bankPopup.show()
+    }
 
     Connections {
         target: GameController
