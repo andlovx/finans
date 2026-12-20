@@ -256,6 +256,9 @@ public:
     // they count for (rule s), and each certificate with its face value,
     // dividend, buy-back price and holder. Takes a company or a share id.
     Q_INVOKABLE QVariantMap shareInfo(const QString &companyOrStock) const;
+    // The cards of a deck ("finanstidningen" or "borstips") in printed
+    // order, to browse: {title, text}. Not the game's pile, nor its order.
+    Q_INVOKABLE QVariantList deckCards(const QString &deck) const;
     // All about one bond, for the bond card: number, face value, holder and
     // the small draw's prizes (rule t).
     Q_INVOKABLE QVariantMap bondInfo(const QString &bond) const;

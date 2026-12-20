@@ -24,6 +24,7 @@ Item {
 
     // A tap on a square, and a double tap.
     signal squareActivated(int number)
+    signal deckActivated(string key)
     signal squareFocusRequested(int number)
 
     // The board point under view point (px, py). On the tilted board as if
@@ -99,6 +100,7 @@ Item {
 
             BoardSurface {
                 onSquareActivated: (n) => flat.squareActivated(n)
+                onDeckActivated: (key) => flat.deckActivated(key)
                 onSquareFocusRequested: (n) => flat.squareFocusRequested(n)
             }
 

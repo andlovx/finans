@@ -43,8 +43,8 @@ packaging, development aids and the repository layout.
 | 3D board | `B` | The board, pieces and buildings in 3D, seen by one camera (default). Turned off, or without 3D graphics, a flat board with pictures of the pieces |
 | Glossy pieces | `G` | Polished pieces with crisp highlights, reflecting a room around them (3D board) |
 
-`Space` rolls the dice when it is your turn. Click a square to see its details, or a player in
-the side panel to see everything they own.
+`Space` rolls the dice when it is your turn. Click a square to see its details, a player in
+the side panel to see everything they own, or a card pile to browse all its cards.
 `F11` switches full screen on and off; to start in full screen, run `finans --fullscreen`.
 `H` (or *Help* in the game menu) lists the keys, views and settings and what they do.
 `F1` shows the rules of the original game, in the language you play in (also in the main menu and the game menu).

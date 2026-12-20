@@ -87,6 +87,7 @@ qt_add_qml_module(finans
         qml/popups/SquareInfoPopup.qml
         qml/popups/ShareInfoPopup.qml
         qml/popups/BondInfoPopup.qml
+        qml/popups/DeckInfoPopup.qml
         qml/controls/FinansButton.qml
         qml/controls/FieldBackground.qml
         qml/controls/FinansTextField.qml

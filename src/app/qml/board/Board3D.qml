@@ -83,6 +83,7 @@ View3D {
 
     // A tap on a square, and a double tap.
     signal squareActivated(int number)
+    signal deckActivated(string key)
     signal squareFocusRequested(int number)
 
     // The board point (board units) under view point (x, y): where the ray
@@ -128,8 +129,15 @@ View3D {
     TapHandler {
         onTapped: (eventPoint) => {
             const n = scene.squareAt(eventPoint.position.x, eventPoint.position.y)
-            if (n > 0)
+            if (n > 0) {
                 scene.squareActivated(n)
+                return
+            }
+            // Or a card pile.
+            const p = scene.boardPointAt(eventPoint.position.x, eventPoint.position.y)
+            const deck = p ? boardView.deckAtPoint(p.x, p.y) : ""
+            if (deck !== "")
+                scene.deckActivated(deck)
         }
         onDoubleTapped: (eventPoint) => {
             const n = scene.squareAt(eventPoint.position.x, eventPoint.position.y)

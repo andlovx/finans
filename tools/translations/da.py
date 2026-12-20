@@ -566,4 +566,14 @@ TEXTS = {
     "Shows its deed: the price, the rent and who owns it.": "Viser skødet: prisen, lejen og hvem der ejer det.",
     "Click a player": "Klik på en spiller",
     "Shows everything the player owns.": "Viser alt, hvad spilleren ejer.",
+
+    # Browsing the cards
+    "Börstips": "Børstips",
+    "Finanstidningen": "Finanstidningen",
+    "Card %1 of %2": "Kort %1 af %2",
+    "Previous card": "Forrige kort",
+    "← → to browse": "← → for at bladre",
+    "Next card": "Næste kort",
+    "Click a card pile": "Klik på en kortbunke",
+    "Shows all the cards of Finanstidningen or Börstips, to browse.": "Viser alle kortene i Finanstidningen eller Børstips, til at bladre i.",
 }

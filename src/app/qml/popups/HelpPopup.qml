@@ -63,6 +63,7 @@ FinansDialog {
         { title: qsTr("Mouse"), rows: [
             { key: "", name: qsTr("Click a square"), text: qsTr("Shows its deed: the price, the rent and who owns it.") },
             { key: "", name: qsTr("Click a player"), text: qsTr("Shows everything the player owns.") },
+            { key: "", name: qsTr("Click a card pile"), text: qsTr("Shows all the cards of Finanstidningen or Börstips, to browse.") },
         ]},
     ]
 

@@ -189,17 +189,17 @@
 <context>
     <name>BoardCentre</name>
     <message>
-        <location filename="../qml/board/BoardCentre.qml" line="68"/>
+        <location filename="../qml/board/BoardCentre.qml" line="71"/>
         <source>FINANSTIDNINGEN</source>
         <translation>FINANSTIDNINGEN</translation>
     </message>
     <message>
-        <location filename="../qml/board/BoardCentre.qml" line="69"/>
+        <location filename="../qml/board/BoardCentre.qml" line="72"/>
         <source>BÖRSTIPS</source>
         <translation>PÖRSSIVINKIT</translation>
     </message>
     <message>
-        <location filename="../qml/board/BoardCentre.qml" line="112"/>
+        <location filename="../qml/board/BoardCentre.qml" line="121"/>
         <source>A player must complete one lap before taking a card for the first time</source>
         <translation>Pelaajan on kierrettävä yksi kierros ennen kuin hän ottaa ensimmäisen kortin</translation>
     </message>
@@ -388,6 +388,39 @@
         <location filename="../qml/popups/DebtPopup.qml" line="92"/>
         <source>Accept</source>
         <translation>Hyväksy</translation>
+    </message>
+</context>
+<context>
+    <name>DeckInfoPopup</name>
+    <message>
+        <location filename="../qml/popups/DeckInfoPopup.qml" line="49"/>
+        <source>Börstips</source>
+        <translation>Pörssivinkit</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/DeckInfoPopup.qml" line="49"/>
+        <source>Finanstidningen</source>
+        <translation>Finanstidningen</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/DeckInfoPopup.qml" line="50"/>
+        <source>Card %1 of %2</source>
+        <translation>Kortti %1/%2</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/DeckInfoPopup.qml" line="105"/>
+        <source>Previous card</source>
+        <translation>Edellinen kortti</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/DeckInfoPopup.qml" line="110"/>
+        <source>← → to browse</source>
+        <translation>← → selataksesi</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/DeckInfoPopup.qml" line="121"/>
+        <source>Next card</source>
+        <translation>Seuraava kortti</translation>
     </message>
 </context>
 <context>
@@ -1559,47 +1592,47 @@
         <translation>Jokainen pelaaja voi ostaa obligaation. Ostetaanko yksi hintaan %1?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1804"/>
+        <location filename="../gamecontroller.cpp" line="1819"/>
         <source>Free bond no. %1</source>
         <translation>Ilmainen obligaatio nro %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1804"/>
+        <location filename="../gamecontroller.cpp" line="1819"/>
         <source>Bond no. %1</source>
         <translation>Obligaatio nro %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1813"/>
+        <location filename="../gamecontroller.cpp" line="1828"/>
         <source>Free share in %1</source>
         <translation>Ilmainen osake: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1814"/>
+        <location filename="../gamecontroller.cpp" line="1829"/>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1830"/>
+        <location filename="../gamecontroller.cpp" line="1845"/>
         <source>square %1</source>
         <translation>ruutu %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2007"/>
+        <location filename="../gamecontroller.cpp" line="2022"/>
         <source>Easy</source>
         <translation>Helppo</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2009"/>
+        <location filename="../gamecontroller.cpp" line="2024"/>
         <source>Normal</source>
         <translation>Normaali</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2011"/>
+        <location filename="../gamecontroller.cpp" line="2026"/>
         <source>Hard</source>
         <translation>Vaikea</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2013"/>
+        <location filename="../gamecontroller.cpp" line="2028"/>
         <source>Expert</source>
         <translation>Asiantuntija</translation>
     </message>
@@ -2117,6 +2150,16 @@
         <location filename="../qml/popups/HelpPopup.qml" line="65"/>
         <source>Shows everything the player owns.</source>
         <translation>Näyttää kaiken, mitä pelaaja omistaa.</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="66"/>
+        <source>Click a card pile</source>
+        <translation>Napsauta korttipakkaa</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="66"/>
+        <source>Shows all the cards of Finanstidningen or Börstips, to browse.</source>
+        <translation>Näyttää kaikki Finanstidningenin tai Pörssivinkkien kortit selattaviksi.</translation>
     </message>
 </context>
 <context>

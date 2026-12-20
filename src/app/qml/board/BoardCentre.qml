@@ -8,8 +8,11 @@ import Finans
 // the inner track's black panel framed in blue, the evening sky with the
 // city's skyline, FINANS round the bank, the card piles and the banking hall.
 Item {
+    id: centre
     width: 1000
     height: 1000
+    // A card pile clicked: "finanstidningen" or "borstips".
+    signal deckActivated(string key)
 
     Rectangle {
         x: 0; y: 144; width: 410; height: 686
@@ -71,6 +74,12 @@ Item {
         Rectangle {
             id: pile
             required property var modelData
+            // Click to browse the deck's cards (DeckInfoPopup).
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: centre.deckActivated(pile.modelData.key)
+            }
             readonly property var r: GameController.boardExtras.decks[modelData.key]
             x: r[0]; y: r[1]; width: r[2]; height: r[3]
             color: modelData.color

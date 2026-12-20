@@ -21,6 +21,7 @@ Item {
 
     signal squareActivated(int number)
     signal squareFocusRequested(int number)
+    signal deckActivated(string key)
 
     // Board base with the blue rim of the original
     Rectangle {
@@ -33,7 +34,7 @@ Item {
 
     // The middle of the board: the inner track's panel, the skyline,
     // FINANS round the bank, the card piles and the banking hall.
-    BoardCentre { anchors.fill: parent }
+    BoardCentre { anchors.fill: parent; onDeckActivated: (key) => surface.deckActivated(key) }
 
     // The black leads that carry the track on from one run to the next,
     // across the blue between them, as on the original.

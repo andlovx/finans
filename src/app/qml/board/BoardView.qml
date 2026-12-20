@@ -448,6 +448,18 @@ Item {
         return 0
     }
 
+    // The card pile at board point (bx, by): "finanstidningen", "borstips"
+    // or empty.
+    function deckAtPoint(bx, by) {
+        const decks = GameController.boardExtras.decks || {}
+        for (const key in decks) {
+            const r = decks[key]
+            if (bx >= r[0] && bx <= r[0] + r[2] && by >= r[1] && by <= r[1] + r[3])
+                return key
+        }
+        return ""
+    }
+
     // The board point under view point (px, py), as the board shown has it
     // (on the 3D board where the ray from its camera meets the table), or
     // null.
@@ -685,6 +697,7 @@ Item {
         sourceComponent: Board2D {
             boardView: view
             onSquareActivated: (n) => view.showDetails("square", n)
+            onDeckActivated: (key) => view.showDetails("deck", key)
             onSquareFocusRequested: (n) => view.focusSquare(n)
         }
     }
@@ -695,6 +708,7 @@ Item {
         sourceComponent: Board3D {
             boardView: view
             onSquareActivated: (n) => view.showDetails("square", n)
+            onDeckActivated: (key) => view.showDetails("deck", key)
             onSquareFocusRequested: (n) => view.focusSquare(n)
         }
     }
@@ -917,17 +931,20 @@ Item {
 
     // Details of a square (clicked on the board), a share or a bond (clicked
     // in a player's assets or the bank), at the board's corner; one at a time.
-    // kind: "square" (key: its number), "share" (a company or share id) or
-    // "bond" (a bond id).
+    // kind: "square" (key: its number), "share" (a company or share id),
+    // "bond" (a bond id) or "deck" ("finanstidningen" or "borstips").
     function showDetails(kind, key) {
         if (kind !== "square") squareInfo.close()
         if (kind !== "share") shareInfo.close()
         if (kind !== "bond") bondInfo.close()
+        if (kind !== "deck") deckInfo.close()
         if (kind === "square") squareInfo.showSquare(key)
         else if (kind === "share") shareInfo.showShare(key)
         else if (kind === "bond") bondInfo.showBond(key)
+        else if (kind === "deck") deckInfo.showDeck(key)
     }
     SquareInfoPopup { id: squareInfo; parent: view }
+    DeckInfoPopup { id: deckInfo; parent: view }
     ShareInfoPopup { id: shareInfo; parent: view }
     BondInfoPopup { id: bondInfo; parent: view }
 }

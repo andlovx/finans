@@ -1756,6 +1756,21 @@ QString GameController::cardTitle(const QString &id) const
     return id;
 }
 
+QVariantList GameController::deckCards(const QString &deck) const
+{
+    const Deck &d = deck == QLatin1StringView("borstips") ? m_borstips : m_finanstidningen;
+    QVariantList out;
+    for (const Card &c : d.cards()) {
+        if (c.placeholder)
+            continue;
+        out.append(QVariantMap{
+            {QStringLiteral("title"), c.title.in(m_language)},
+            {QStringLiteral("text"), c.text.in(m_language)},
+        });
+    }
+    return out;
+}
+
 QString GameController::drawnCardText(const QJsonObject &ev, const QString &field) const
 {
     // The card in the client's own data, in the language chosen; a card it

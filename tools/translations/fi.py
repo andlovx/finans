@@ -571,4 +571,14 @@ TEXTS = {
     "Shows its deed: the price, the rent and who owns it.": "Näyttää sen omistuskirjan: hinnan, vuokran ja omistajan.",
     "Click a player": "Napsauta pelaajaa",
     "Shows everything the player owns.": "Näyttää kaiken, mitä pelaaja omistaa.",
+
+    # Browsing the cards
+    "Börstips": "Pörssivinkit",
+    "Finanstidningen": "Finanstidningen",
+    "Card %1 of %2": "Kortti %1/%2",
+    "Previous card": "Edellinen kortti",
+    "← → to browse": "← → selataksesi",
+    "Next card": "Seuraava kortti",
+    "Click a card pile": "Napsauta korttipakkaa",
+    "Shows all the cards of Finanstidningen or Börstips, to browse.": "Näyttää kaikki Finanstidningenin tai Pörssivinkkien kortit selattaviksi.",
 }
