@@ -73,6 +73,8 @@ class GameController : public QObject
     // empty: {player, name, owed, text, plan: [{kind, text, price}],
     // planTotal}. The game waits until loans or sales bring the cash back.
     Q_PROPERTY(QVariantMap debt READ debt NOTIFY stateChanged)
+    // Someone, here or elsewhere, is settling a debt: the game waits.
+    Q_PROPERTY(bool debtsOpen READ debtsOpen NOTIFY stateChanged)
     Q_PROPERTY(QVariantList sales READ sales NOTIFY stateChanged)
     // Who the bank window is for: the current player at this computer, or out
     // of turn the player at this computer (loans and sales at any time, rule
@@ -153,6 +155,7 @@ public:
     QVariantList sales() const;
     int bankPlayer() const;
     QVariantMap debt() const;
+    bool debtsOpen() const { return !m_state.debts.isEmpty(); }
     finans::PlayerId localDebtor() const;
     QList<finans::Offer> bankOffers(bool loans) const;
     QVariantList turnOrder() const;

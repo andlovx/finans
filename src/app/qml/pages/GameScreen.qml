@@ -521,7 +521,7 @@ Page {
     Shortcut { sequence: "-"; onActivated: boardView.zoomBy(0.8, boardView.width / 2, boardView.height / 2) }
     Shortcut {
         sequence: "Space"
-        onActivated: if (GameController.localTurn && GameController.phase === "awaitRoll" && boardView.settled) GameController.rollDice()
+        onActivated: if (GameController.localTurn && GameController.phase === "awaitRoll" && boardView.settled && !GameController.debtsOpen) GameController.rollDice()
     }
 
     // A drawn card, in its turn on the board: after the walk to its square.

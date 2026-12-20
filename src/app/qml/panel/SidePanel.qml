@@ -34,8 +34,10 @@ Rectangle {
     // 59 and 60, business on 45, building on a plot passed or stopped on,
     // buying with a site permit), the turn ends by itself a moment after
     // the board has settled. Mortgaging and selling go on at any time, so
-    // they do not hold it up; an open bank or assets popup does.
+    // they do not hold it up; an open bank or assets popup does, and so does
+    // a debt being settled (the engine refuses everything else meanwhile).
     readonly property bool turnEndsItself: myTurn && phase === "awaitEndTurn" && boardSettled
+                                           && !GameController.debtsOpen
                                            && GameController.purchases.length === 0
                                            && GameController.builds.length === 0
                                            && !bankPopup.visible && !assetsPopup.visible
@@ -131,6 +133,7 @@ Rectangle {
             FinansButton {
                 text: qsTr("Roll")
                 enabled: panel.myTurn && panel.phase === "awaitRoll" && !diceView.rolling && panel.boardSettled
+                         && !GameController.debtsOpen
                 onClicked: GameController.rollDice()
             }
         }
@@ -325,6 +328,7 @@ Rectangle {
             Layout.fillWidth: true
             text: qsTr("End turn")
             visible: panel.myTurn && panel.phase === "awaitEndTurn" && !panel.turnEndsItself
+            enabled: !GameController.debtsOpen
             onClicked: GameController.endTurn()
         }
 

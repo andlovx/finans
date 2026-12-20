@@ -68,7 +68,7 @@ Rectangle {
         SmallButton {
             text: qsTr("Roll")
             visible: compact.myTurn && compact.phase === "awaitRoll"
-            enabled: !diceView.rolling && compact.boardSettled
+            enabled: !diceView.rolling && compact.boardSettled && !GameController.debtsOpen
             onClicked: GameController.rollDice()
         }
         SmallButton {
@@ -136,6 +136,7 @@ Rectangle {
         SmallButton {
             text: qsTr("End turn")
             visible: compact.myTurn && compact.phase === "awaitEndTurn" && !compact.turnEndsItself
+            enabled: !GameController.debtsOpen
             onClicked: GameController.endTurn()
         }
 
