@@ -141,10 +141,15 @@ QList<Command> GameEngine::legalCommands(PlayerId who) const
             return out;
         const Choice &c = m_state.choices.first();
         const Money cash = purse(*p).cash;
+        Money raised = 0;
+        for (const Offer &o : c.plan)
+            raised += o.price;
         for (const QString &option : c.options) {
-            if (cash < c.cost(option))
-                continue;
-            add(CommandType::Choose, {{QStringLiteral("option"), option}});
+            const Money cost = c.cost(option);
+            if (cash >= cost)
+                add(CommandType::Choose, {{QStringLiteral("option"), option}});
+            else if (!c.plan.isEmpty() && cash + raised >= cost) // rule b: with the suggested loans and sales
+                add(CommandType::Choose, {{QStringLiteral("option"), option}, {QStringLiteral("raise"), true}});
         }
         return out;
     }

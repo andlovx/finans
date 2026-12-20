@@ -47,11 +47,23 @@ std::optional<Command> BasicAi::decide(const GameState &state, const Board &boar
         auto pick = [&](const char *yes, const char *no, bool take) {
             return QString::fromLatin1(take && c.options.contains(QLatin1StringView(yes)) ? yes : no);
         };
+        // Too little cash for a ticket: borrow, when the engine's suggestion
+        // is loans alone (rule b); nothing is sold for a ticket.
+        bool borrow = false;
+        if (c.kind == QLatin1StringView("buyTicket") && me->cash < price && !c.plan.isEmpty()) {
+            Money raised = 0;
+            borrow = true;
+            for (const Offer &o : c.plan) {
+                raised += o.price;
+                borrow = borrow && o.kind == QLatin1StringView("mortgage");
+            }
+            borrow = borrow && me->cash + raised >= price;
+        }
         QString option;
         if (c.kind == QLatin1StringView("sellTicket"))
             option = QStringLiteral("sell");
         else if (c.kind == QLatin1StringView("buyTicket"))
-            option = pick("buy", "refuse", me->cash - price >= m_reserve);
+            option = pick("buy", "refuse", borrow || me->cash - price >= m_reserve);
         else if (c.kind == QLatin1StringView("sellPermit")) // a site permit, for a good price
             option = pick("sell", "refuse", price >= 3000);
         else if (c.kind == QLatin1StringView("buyBond"))
@@ -84,6 +96,8 @@ std::optional<Command> BasicAi::decide(const GameState &state, const Board &boar
             option = c.options.isEmpty() ? QString() : c.options.last(); // freeSteps: the most; ownPlot: any
         cmd.type = CommandType::Choose;
         cmd.args.insert(QStringLiteral("option"), option);
+        if (borrow && option == QLatin1StringView("buy"))
+            cmd.args.insert(QStringLiteral("raise"), true);
         return cmd;
     }
     if (state.currentPlayerId() != self)

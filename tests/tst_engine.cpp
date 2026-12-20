@@ -787,9 +787,15 @@ private slots:
         QCOMPARE(s.choices.first().cost(QStringLiteral("buy")), Money(3000));
         QCOMPARE(s.choices.first().plan.size(), 1);
         QCOMPARE(s.choices.first().plan.first().square, 14);
-        // The computer is not offered it; buying from cash alone fails.
-        for (const Command &c : e->legalCommands(0))
-            QVERIFY(c.args.value(QStringLiteral("option")).toString() != QStringLiteral("buy"));
+        // Buying is offered only with the loan; from cash alone it fails.
+        bool offered = false;
+        for (const Command &c : e->legalCommands(0)) {
+            if (c.args.value(QStringLiteral("option")).toString() == QStringLiteral("buy")) {
+                QVERIFY(c.args.value(QStringLiteral("raise")).toBool());
+                offered = true;
+            }
+        }
+        QVERIFY(offered);
         QVERIFY(!e->apply(choose(0, QStringLiteral("buy"))).ok);
         Command raise = choose(0, QStringLiteral("buy"));
         raise.args.insert(QStringLiteral("raise"), true);
@@ -797,6 +803,34 @@ private slots:
         QCOMPARE(s.mortgages.value(14), Money(4000));
         QCOMPARE(s.players[0].position, 44);
         QCOMPARE(s.players[0].cash, Money(2000 + 4000 - 3000 + 2000)); // gratuity 1 + 1
+    }
+
+    void theComputerBorrowsForATicket()
+    {
+        // The rule-based player takes the loan on Strandvägen and flies.
+        auto e = annaShortOfATicket();
+        ai::BasicAi bot;
+        const auto c = bot.decide(e->state(), e->board(), 0);
+        QVERIFY(c && c->type == CommandType::Choose);
+        QCOMPARE(c->args.value(QStringLiteral("option")).toString(), QStringLiteral("buy"));
+        QVERIFY(e->apply(*c).ok);
+        QCOMPARE(e->state().mortgages.value(14), Money(4000));
+        QCOMPARE(e->state().players[0].position, 44);
+    }
+
+    void theComputerSellsNothingForATicket()
+    {
+        // With nothing to borrow on, only to sell (a share), it says no.
+        auto e = makeEngine({{6, 6}});
+        e->start();
+        e->stateForTesting().players[0].cash = 2000;
+        e->stateForTesting().players[0].stocks.append(QStringLiteral("affarscentrum-50000-1"));
+        e->apply(cmd(CommandType::RollDice, 0));
+        QCOMPARE(e->state().choices.first().plan.first().kind, QStringLiteral("sellStock"));
+        ai::BasicAi bot;
+        const auto c = bot.decide(e->state(), e->board(), 0);
+        QVERIFY(c);
+        QCOMPARE(c->args.value(QStringLiteral("option")).toString(), QStringLiteral("refuse"));
     }
 
     void aTicketMayBeBoughtAfterALoanOfOnesOwnChoice()
