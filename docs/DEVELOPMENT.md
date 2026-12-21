@@ -198,18 +198,20 @@ Both networks were trained again on 2026-12-15, after site permits were limited 
 before the throw and the Börstips on square 1 to players coming round; retrain them whenever
 the rules change. Expert's network was trained again on 2026-12-16 against Hard, to make
 the step from Hard to Expert clearer. The networks were kept when the players began to
-borrow for tickets, bonds and bail (2026-12-20): the arena showed no loss. Arena results from
-that day, on seeds 700001 and up (2 dice, win rate with 95 % margin):
+borrow for tickets, bonds and bail (2026-12-20), and when loans were limited to paying (a house
+rule, 2026-12-21, see RULES.md): the arena showed no loss. Hard and Expert now also pick bonds
+by their chance in the draws. Arena results from 2026-12-21, on seeds 700001 and up (2 dice,
+win rate with 95 % margin):
 
 | Players | Games | Results |
 | --- | --- | --- |
-| hard, normal | 2 000 | Hard 68.2 % ± 2.0, Normal 29.9 % |
-| hard, normal, normal | 2 000 | Hard 51.9 % ± 2.2, Normal 22.4 % and 23.0 % |
-| hard, hard, normal, normal | 2 000 | Hard 32.5 % and 32.4 %, Normal 15.8 % and 16.4 % |
-| expert, normal | 1 000 | Expert 81.9 % ± 2.4, Normal 16.6 % |
-| expert, normal, normal | 1 000 | Expert 70.4 % ± 2.8, Normal 14.6 % and 13.3 % |
-| expert, hard | 1 500 | Expert 68.7 % ± 2.3, Hard 29.5 % |
-| expert, hard, normal | 1 000 | Expert 59.2 % ± 3.0, Hard 28.5 %, Normal 9.1 % |
+| hard, normal | 2 000 | Hard 69.3 % ± 2.0, Normal 28.7 % |
+| hard, normal, normal | 2 000 | Hard 54.8 % ± 2.2, Normal 21.3 % and 21.4 % |
+| hard, hard, normal, normal | 2 000 | Hard 31.8 % and 34.1 %, Normal 16.4 % and 15.2 % |
+| expert, normal | 1 000 | Expert 82.7 % ± 2.3, Normal 15.9 % |
+| expert, normal, normal | 1 000 | Expert 70.2 % ± 2.8, Normal 14.0 % and 13.4 % |
+| expert, hard | 1 500 | Expert 73.3 % ± 2.2, Hard 24.9 % |
+| expert, hard, normal | 1 000 | Expert 62.2 % ± 3.0, Hard 26.0 %, Normal 9.1 % |
 
 For comparison, Easy wins 41 % heads-up against Normal.
 
