@@ -622,4 +622,6 @@ TEXTS = {
     "Dividend on all shares": "Utbytte på alle aksjer",
     # The drawn card as a dialog
     "%1 draws a card": "%1 trekker et kort",
+    # A saved game that may have been changed
+    "This save was not made while you were at the table: it may have been changed.": "Dette lagrede spillet ble ikke lagret mens du satt ved bordet: det kan ha blitt endret.",
 }

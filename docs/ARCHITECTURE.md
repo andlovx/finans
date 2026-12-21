@@ -111,6 +111,19 @@ where the player takes a Börstips card.
   players who were at this computer. Played on at this computer, all the people play here; hosted on
   the LAN, those who were here sit here again and the others join over the network.
   A game saved from another server is continued hosted on the LAN.
+- Seat keys keep a seat for its player. A person who joins gets a random key for their
+  seat (`joined`); the server and the save keep only its SHA-256. Taking the seat of a
+  saved game needs the key, and so does taking back, while the game is on, the seat of
+  a player who left and whom the computer plays meanwhile. A server on this computer
+  only (`GameServer::setSeatKeysRequired(false)`, a game not hosted on the LAN) does
+  without them; a save from before keys is taken by name.
+- A save's fingerprint (`GameServer::fingerprint()`, the SHA-256 of its `game`) is sent
+  to everyone at the table whenever a save is made, and the lobby of a saved game shows
+  it. The app keeps its keys and the fingerprints it got by game id
+  (`GameServer::gameId()`, kept in the save) in `games.json` in its data folder
+  (`GameRecords`). In the lobby of a game it was at, a save it never got the fingerprint
+  of is reported as possibly changed. This shows a save edited by hand; it cannot stop
+  a host who runs a changed program.
 
 ## Extending the rules
 

@@ -47,6 +47,7 @@ void GameClient::disconnectFromServer()
     }
     m_connection = nullptr;
     m_clientId = -1;
+    m_gameId.clear();
     m_host = false;
     m_players.clear();
 }
@@ -56,11 +57,13 @@ bool GameClient::isConnected() const
     return m_connection && m_connection->socket()->state() == QAbstractSocket::ConnectedState;
 }
 
-void GameClient::join(const QString &name, const QString &marker)
+void GameClient::join(const QString &name, const QString &marker, const QString &key)
 {
+    QJsonObject msg{{QStringLiteral("name"), name}, {QStringLiteral("marker"), marker}};
+    if (!key.isEmpty())
+        msg.insert(QStringLiteral("key"), key);
     if (m_connection)
-        m_connection->send(protocol::makeMessage(protocol::Join,
-            {{QStringLiteral("name"), name}, {QStringLiteral("marker"), marker}}));
+        m_connection->send(protocol::makeMessage(protocol::Join, msg));
 }
 
 void GameClient::addAi(const QString &name, const QString &marker, const QString &level)
@@ -106,9 +109,11 @@ void GameClient::onMessage(const QJsonObject &msg)
     if (type == protocol::Welcome) {
         m_clientId = msg.value(QStringLiteral("clientId")).toInt();
         m_host = msg.value(QStringLiteral("host")).toBool();
+        m_gameId = msg.value(QStringLiteral("game")).toString();
         emit welcomed(m_host);
     } else if (type == protocol::Joined) {
-        emit joined(msg.value(QStringLiteral("seat")).toInt());
+        emit joined(msg.value(QStringLiteral("seat")).toInt(), msg.value(QStringLiteral("name")).toString(),
+                    msg.value(QStringLiteral("key")).toString());
     } else if (type == protocol::Lobby) {
         emit lobbyReceived(msg);
     } else if (type == protocol::Seats) {
@@ -124,6 +129,8 @@ void GameClient::onMessage(const QJsonObject &msg)
         emit chatReceived(msg);
     } else if (type == protocol::Saved) {
         emit saved(msg.value(QStringLiteral("save")).toObject());
+    } else if (type == protocol::Fingerprint) {
+        emit fingerprintReceived(msg.value(QStringLiteral("game")).toString(), msg.value(QStringLiteral("fingerprint")).toString());
     } else if (type == protocol::Error) {
         emit errorOccurred(msg.value(QStringLiteral("message")).toString());
     }

@@ -5,6 +5,7 @@
 
 #include "core/protocol.h"
 
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -16,11 +17,29 @@ namespace finans::server {
 
 using namespace finans::protocol;
 
+namespace {
+
+// 128 random bits from the system's generator, in hex.
+QString randomHex()
+{
+    quint32 words[4];
+    QRandomGenerator::system()->fillRange(words);
+    return QString::fromLatin1(QByteArray(reinterpret_cast<const char *>(words), sizeof words).toHex());
+}
+
+QString hashKey(const QString &key)
+{
+    return QString::fromLatin1(QCryptographicHash::hash(key.toUtf8(), QCryptographicHash::Sha256).toHex());
+}
+
+} // namespace
+
 GameServer::GameServer(QObject *parent)
     : QObject(parent)
     , m_rules(Rules::loadDefault())
     , m_seed(QRandomGenerator::global()->generate())
     , m_name(QSysInfo::machineHostName())
+    , m_gameId(randomHex())
 {
     connect(&m_tcp, &QTcpServer::newConnection, this, &GameServer::onNewConnection);
     connect(this, &GameServer::logMessage, this, [this](const QString &m) {
@@ -90,9 +109,13 @@ QJsonObject GameServer::saveGame() const
         QJsonObject seat{{QStringLiteral("name"), s.name}, {QStringLiteral("marker"), s.marker}, {QStringLiteral("ai"), s.ai}};
         if (s.ai)
             seat.insert(QStringLiteral("level"), ai::toString(s.level));
+        if (!s.keyHash.isEmpty())
+            seat.insert(QStringLiteral("keyHash"), s.keyHash);
+        if (s.abandoned)
+            seat.insert(QStringLiteral("abandoned"), true);
         seats.append(seat);
     }
-    return {{QStringLiteral("engine"), m_engine->saveJson()}, {QStringLiteral("seats"), seats}};
+    return {{QStringLiteral("id"), m_gameId}, {QStringLiteral("engine"), m_engine->saveJson()}, {QStringLiteral("seats"), seats}};
 }
 
 bool GameServer::loadGame(const QJsonObject &save, QString *error)
@@ -111,8 +134,13 @@ bool GameServer::loadGame(const QJsonObject &save, QString *error)
         const QJsonObject s = saved.at(p.id).toObject();
         const bool ai = s.value(QStringLiteral("ai")).toBool(p.ai);
         const auto level = ai::levelFromString(s.value(QStringLiteral("level")).toString());
-        m_seats.append({p.name, p.marker, ai, -1, level.value_or(ai::DefaultLevel)});
+        m_seats.append({p.name, p.marker, ai, -1, level.value_or(ai::DefaultLevel), s.value(QStringLiteral("keyHash")).toString(),
+                        ai && s.value(QStringLiteral("abandoned")).toBool()});
     }
+    // A save from before game ids keeps the new one.
+    if (const QString id = save.value(QStringLiteral("id")).toString(); !id.isEmpty())
+        m_gameId = id;
+    m_resumeFingerprint = fingerprint(save);
     m_rules = engine->rules();
     m_resume = std::move(engine);
     emit logMessage(QStringLiteral("Saved game loaded with %1 players").arg(m_seats.size()));
@@ -129,11 +157,18 @@ bool GameServer::isSaveFile(const QJsonObject &doc)
         && doc.value(QStringLiteral("version")).toInt() == SaveFileVersion;
 }
 
+QString GameServer::fingerprint(const QJsonObject &game)
+{
+    return QString::fromLatin1(QCryptographicHash::hash(QJsonDocument(game).toJson(QJsonDocument::Compact),
+                                                        QCryptographicHash::Sha256).toHex());
+}
+
 QJsonObject GameServer::saveFile(const QString &name) const
 {
     const QJsonObject game = saveGame();
     if (game.isEmpty())
         return {};
+    broadcast(makeMessage(Fingerprint, {{QStringLiteral("game"), m_gameId}, {QStringLiteral("fingerprint"), fingerprint(game)}}));
     QStringList names;
     for (const Seat &s : m_seats)
         names.append(s.name);
@@ -230,6 +265,7 @@ void GameServer::onDisconnected(int clientId)
         for (int i = 0; i < m_seats.size(); ++i) {
             if (m_seats[i].clientId == clientId && !m_seats[i].ai) {
                 m_seats[i].ai = true;
+                m_seats[i].abandoned = true;
                 m_seats[i].clientId = -1;
                 m_seats[i].level = ai::DefaultLevel;
                 m_ai->control(i, ai::createAi(ai::DefaultLevel, m_seed + static_cast<quint32>(i)));
@@ -243,7 +279,8 @@ void GameServer::onDisconnected(int clientId)
         next.host = true;
         next.connection->send(makeMessage(Welcome, {{QStringLiteral("clientId"), next.id},
                                                     {QStringLiteral("host"), true},
-                                                    {QStringLiteral("serverName"), m_name}}));
+                                                    {QStringLiteral("serverName"), m_name},
+                                                    {QStringLiteral("game"), m_gameId}}));
     }
     broadcastLobby();
 }
@@ -343,7 +380,8 @@ void GameServer::handleHello(ClientInfo &c, const QJsonObject &msg)
     c.name = msg.value(QStringLiteral("name")).toString();
     c.connection->send(makeMessage(Welcome, {{QStringLiteral("clientId"), c.id},
                                              {QStringLiteral("host"), c.host},
-                                             {QStringLiteral("serverName"), m_name}}));
+                                             {QStringLiteral("serverName"), m_name},
+                                             {QStringLiteral("game"), m_gameId}}));
     c.connection->send(lobbyMessage());
     if (gameStarted())
         c.connection->send(makeMessage(State, {{QStringLiteral("state"), m_engine->state().toJson()}}));
@@ -371,10 +409,13 @@ void GameServer::handleJoin(ClientInfo &c, const QJsonObject &msg, bool ai)
         return;
     }
     const QString name = msg.value(QStringLiteral("name")).toString().trimmed();
+    const QString key = msg.value(QStringLiteral("key")).toString();
     if (resuming()) {
-        takeSavedSeat(c, name, ai);
+        takeSavedSeat(c, name, key, ai);
         return;
     }
+    if (gameStarted() && !ai && takeSeatBack(c, name, key))
+        return;
     const QString marker = msg.value(QStringLiteral("marker")).toString();
     const QString err = validateSeat(name, marker);
     if (!err.isEmpty()) {
@@ -390,14 +431,68 @@ void GameServer::handleJoin(ClientInfo &c, const QJsonObject &msg, bool ai)
         }
         level = *chosen;
     }
-    m_seats.append({name, marker, ai, ai ? -1 : c.id, level});
+    m_seats.append({name, marker, ai, -1, level, {}, false});
     if (!ai) // computer seats are announced through the lobby only
-        c.connection->send(makeMessage(Joined, {{QStringLiteral("seat"), static_cast<int>(m_seats.size() - 1)}}));
+        seat(c, static_cast<int>(m_seats.size() - 1), {});
     emit logMessage(QStringLiteral("%1 joined as %2%3").arg(name, marker, ai ? QStringLiteral(" (AI, %1)").arg(ai::toString(level)) : QString()));
     broadcastLobby();
 }
 
-void GameServer::takeSavedSeat(ClientInfo &c, const QString &name, bool ai)
+// The client gets the seat, with its key: a new one for a seat that had
+// none, else the one it showed.
+void GameServer::seat(ClientInfo &c, int index, const QString &key)
+{
+    Seat &s = m_seats[index];
+    QString k = key;
+    if (s.keyHash.isEmpty() || !keyFits(s, k)) {
+        k = randomHex();
+        s.keyHash = hashKey(k);
+    }
+    s.clientId = c.id;
+    c.connection->send(makeMessage(Joined, {{QStringLiteral("seat"), index}, {QStringLiteral("name"), s.name}, {QStringLiteral("key"), k}}));
+}
+
+bool GameServer::keyFits(const Seat &s, const QString &key) const
+{
+    return s.keyHash.isEmpty() || hashKey(key) == s.keyHash;
+}
+
+void GameServer::sendSeats(ClientInfo &c)
+{
+    QJsonArray mine;
+    for (int i = 0; i < m_seats.size(); ++i) {
+        if (m_seats[i].clientId == c.id)
+            mine.append(i);
+    }
+    c.connection->send(makeMessage(Seats, {{QStringLiteral("players"), mine}}));
+}
+
+// A person who left takes their seat back from the computer, with its key.
+bool GameServer::takeSeatBack(ClientInfo &c, const QString &name, const QString &key)
+{
+    for (int i = 0; i < m_seats.size(); ++i) {
+        Seat &s = m_seats[i];
+        if (!s.abandoned || s.name.compare(name, Qt::CaseInsensitive) != 0)
+            continue;
+        if (s.keyHash.isEmpty() || !keyFits(s, key)) {
+            sendError(c, QStringLiteral("Only %1's own computer can take their seat back").arg(s.name));
+            return true;
+        }
+        s.ai = false;
+        s.abandoned = false;
+        m_ai->release(i);
+        m_engine->setSettlesOwnDebts(i, true);
+        seat(c, i, key);
+        sendSeats(c);
+        emit logMessage(QStringLiteral("%1 took their seat back").arg(s.name));
+        broadcastLobby();
+        m_ai->poke();
+        return true;
+    }
+    return false;
+}
+
+void GameServer::takeSavedSeat(ClientInfo &c, const QString &name, const QString &key, bool ai)
 {
     if (ai) {
         sendError(c, QStringLiteral("A saved game has all its players"));
@@ -405,17 +500,23 @@ void GameServer::takeSavedSeat(ClientInfo &c, const QString &name, bool ai)
     }
     for (int i = 0; i < m_seats.size(); ++i) {
         Seat &s = m_seats[i];
-        if (!s.ai && s.clientId < 0 && s.name.compare(name, Qt::CaseInsensitive) == 0) {
-            s.clientId = c.id;
-            c.connection->send(makeMessage(Joined, {{QStringLiteral("seat"), i}}));
-            emit logMessage(QStringLiteral("%1 took their seat again").arg(s.name));
-            broadcastLobby();
+        const bool open = (!s.ai || (s.abandoned && !s.keyHash.isEmpty())) && s.clientId < 0;
+        if (!open || s.name.compare(name, Qt::CaseInsensitive) != 0)
+            continue;
+        if (m_keysRequired && !keyFits(s, key)) {
+            sendError(c, QStringLiteral("Only %1's own computer can take their seat").arg(s.name));
             return;
         }
+        s.ai = false;
+        s.abandoned = false;
+        seat(c, i, key);
+        emit logMessage(QStringLiteral("%1 took their seat again").arg(s.name));
+        broadcastLobby();
+        return;
     }
     QStringList free;
     for (const Seat &s : std::as_const(m_seats)) {
-        if (!s.ai && s.clientId < 0)
+        if ((!s.ai || (s.abandoned && !s.keyHash.isEmpty())) && s.clientId < 0)
             free.append(s.name);
     }
     sendError(c, free.isEmpty() ? QStringLiteral("Every seat of this saved game is taken")
@@ -438,11 +539,13 @@ void GameServer::handleStart(ClientInfo &c)
         for (Seat &s : m_seats) {
             if (!s.ai && s.clientId < 0) {
                 s.ai = true;
+                s.abandoned = true; // its player can still take it back
                 s.level = ai::DefaultLevel;
                 emit logMessage(QStringLiteral("%1 is now computer controlled").arg(s.name));
             }
         }
         m_engine = std::move(m_resume);
+        m_resumeFingerprint.clear();
     } else {
         QString error;
         m_engine = GameEngine::createDefault(m_rules, m_seed, &error);
@@ -496,14 +599,8 @@ void GameServer::handleStart(ClientInfo &c)
         m_engine->setSettlesOwnDebts(i, !m_seats.at(i).ai);
 
     // Tell each client which players it controls.
-    for (ClientInfo &client : m_clients) {
-        QJsonArray mine;
-        for (int i = 0; i < m_seats.size(); ++i) {
-            if (m_seats[i].clientId == client.id)
-                mine.append(i);
-        }
-        client.connection->send(makeMessage(Seats, {{QStringLiteral("players"), mine}}));
-    }
+    for (ClientInfo &client : m_clients)
+        sendSeats(client);
 
     broadcastState(); // lets clients know the players before the first events
     const GameEngine::Result r = resumed ? GameEngine::Result{} : m_engine->start();
@@ -570,7 +667,7 @@ void GameServer::sendError(ClientInfo &c, const QString &message)
     c.connection->send(makeMessage(Error, {{QStringLiteral("message"), message}}));
 }
 
-void GameServer::broadcast(const QJsonObject &msg)
+void GameServer::broadcast(const QJsonObject &msg) const
 {
     for (const ClientInfo &c : std::as_const(m_clients)) {
         if (c.welcomed)
@@ -585,14 +682,19 @@ QJsonObject GameServer::lobbyMessage() const
         QJsonObject seat{{QStringLiteral("name"), s.name},
                          {QStringLiteral("marker"), s.marker},
                          {QStringLiteral("ai"), s.ai},
-                         {QStringLiteral("clientId"), s.clientId}};
+                         {QStringLiteral("clientId"), s.clientId},
+                         {QStringLiteral("keyed"), !s.keyHash.isEmpty()}};
         if (s.ai)
             seat.insert(QStringLiteral("level"), ai::toString(s.level));
+        if (s.abandoned)
+            seat.insert(QStringLiteral("abandoned"), true);
         seats.append(seat);
     }
     return makeMessage(Lobby, {{QStringLiteral("seats"), seats},
                                {QStringLiteral("started"), gameStarted()},
                                {QStringLiteral("resumed"), resuming()},
+                               {QStringLiteral("game"), m_gameId},
+                               {QStringLiteral("fingerprint"), m_resumeFingerprint},
                                {QStringLiteral("serverName"), m_name},
                                {QStringLiteral("maxPlayers"), m_rules.maxPlayers}});
 }

@@ -29,10 +29,14 @@ public:
     bool isWelcomed() const { return m_clientId >= 0; }
     bool isHost() const { return m_host; }
     int clientId() const { return m_clientId; }
+    // The table's game, from the welcome: see GameServer::gameId().
+    QString gameId() const { return m_gameId; }
     QList<PlayerId> players() const { return m_players; }
     bool controls(PlayerId id) const { return m_players.contains(id); }
 
-    void join(const QString &name, const QString &marker);
+    // `key`: the seat's key, to take back a seat of a saved game or one
+    // the computer took over (see joined()).
+    void join(const QString &name, const QString &marker, const QString &key = {});
     // `level` empty: the server's default level.
     void addAi(const QString &name, const QString &marker, const QString &level = {});
     void startGame();
@@ -44,7 +48,8 @@ public:
 
 signals:
     void welcomed(bool host);
-    void joined(int seat);
+    // `key`: the seat's key, for this computer to keep.
+    void joined(int seat, const QString &name, const QString &key);
     void disconnected();
     void errorOccurred(const QString &message);
     void lobbyReceived(const QJsonObject &lobby);
@@ -53,6 +58,8 @@ signals:
     void eventReceived(const QJsonObject &event);
     void chatReceived(const QJsonObject &message);
     void saved(const QJsonObject &save);
+    // A save of this game was made: what it is (GameServer::fingerprint()).
+    void fingerprintReceived(const QString &game, const QString &fingerprint);
 
 private:
     void onMessage(const QJsonObject &msg);
@@ -60,6 +67,7 @@ private:
     QPointer<Connection> m_connection;
     QString m_name;
     int m_clientId = -1;
+    QString m_gameId;
     bool m_host = false;
     QList<PlayerId> m_players;
 };

@@ -108,6 +108,7 @@ qt_add_qml_module(finans
         qml/controls/SearchButton.qml
     SOURCES
         gamecontroller.h gamecontroller.cpp
+        gamerecords.h gamerecords.cpp
         boardlayout.h boardlayout.cpp
         extrudedgeometry.h extrudedgeometry.cpp
         trackgeometry.h trackgeometry.cpp

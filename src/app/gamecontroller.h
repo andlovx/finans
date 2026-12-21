@@ -4,6 +4,7 @@
 #pragma once
 
 #include "boardlayout.h"
+#include "gamerecords.h"
 #include "core/board.h"
 #include "core/cards.h"
 #include "core/deeds.h"
@@ -48,6 +49,9 @@ class GameController : public QObject
     Q_PROPERTY(QVariantList lobbySeats READ lobbySeats NOTIFY lobbyChanged)
     // The lobby of a saved game: its players take their seats by name.
     Q_PROPERTY(bool lobbyResumed READ lobbyResumed NOTIFY lobbyChanged)
+    // A saved game in the lobby that this computer was at the table of, but
+    // whose save it did not see made: it may have been changed.
+    Q_PROPERTY(bool saveAltered READ saveAltered NOTIFY lobbyChanged)
     // The game can be saved (not once it is over): hosted here, or by its
     // host when it is played on another server.
     Q_PROPERTY(bool canSave READ canSave NOTIFY stateChanged)
@@ -136,6 +140,7 @@ public:
     bool inGame() const { return m_inGame; }
     QVariantList lobbySeats() const { return m_lobbySeats; }
     bool lobbyResumed() const { return m_lobbyResumed; }
+    bool saveAltered() const { return m_saveAltered; }
     bool canSave() const;
     QVariantList savedGames() const { return m_savedGames; }
     QVariantList discoveredServers() const { return m_discovered; }
@@ -343,6 +348,7 @@ private:
 
     bool openServer(bool lan, int port);
     QString savesFolder() const;
+    GameRecords records() const;
     net::GameClient *primary() const;
     net::GameClient *clientFor(finans::PlayerId id) const;
     net::GameClient *chatClient() const;
@@ -422,6 +428,7 @@ private:
     bool m_inGame = false;
     QVariantList m_lobbySeats;
     bool m_lobbyResumed = false;
+    bool m_saveAltered = false;
     bool m_savePending = false; // waiting for the server's save file
     QVariantList m_savedGames;
     finans::GameState m_state;

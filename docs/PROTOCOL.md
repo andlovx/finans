@@ -1,4 +1,4 @@
-# Network protocol (version 1)
+# Network protocol (version 2)
 
 TCP, default port **45454**. Each message is a 4-byte big-endian length followed by a
 compact UTF-8 JSON object with a `"type"` field. Frames are limited to 4 MiB.
@@ -13,16 +13,17 @@ with JSON: `{name, port, players, maxPlayers, started, version}`.
 | Direction | type | payload |
 |-----------|------|---------|
 | C→S | `hello` | `{version, name}`. Must come first |
-| S→C | `welcome` | `{clientId, host, serverName}`. The first client becomes host |
-| C→S | `join` | `{name, marker}`. Takes a seat for a human player. At the table of a saved game it takes back the empty seat of the player with that name (any case); `marker` is not used |
-| S→C | `joined` | `{seat}`. Reply to `join` only |
+| S→C | `welcome` | `{clientId, host, serverName, game}`. The first client becomes host. `game`: the game's id, the same after a save of it is loaded; a client keeps its seat keys and the fingerprints of saves under it |
+| C→S | `join` | `{name, marker, key?}`. Takes a seat for a human player. At the table of a saved game it takes back the empty seat of the player with that name (any case); `marker` is not used. While the game is on, it takes back the seat of a player who left, which the computer plays meanwhile. Either needs the seat's `key` (see `joined`), except for a seat from a save made before keys, and at the table of a saved game on a server that only its own computer reaches |
+| S→C | `joined` | `{seat, name, key}`. Reply to `join` only. `key`: the seat's key, for the client to keep; the server and the save keep only its SHA-256 |
 | C→S | `addAi` | `{name, marker, level}`. Host only; not at the table of a saved game. `level` is `easy`, `normal` (the default), `hard` or `expert` (the last two when the server has their networks); an unknown level is refused |
 | C→S | `start` | `{}`. Host only. A saved game goes on where it was saved; a seat still empty is played by the computer |
-| S→C | `lobby` | `{seats:[{name, marker, ai, clientId, level}], started, resumed, serverName, maxPlayers}`. `level` only for computer players. `resumed`: the table of a saved game, its seats fixed; `clientId` is -1 for a seat not yet taken |
-| S→C | `seats` | `{players:[playerId…]}`. Sent at game start: the players this connection controls |
+| S→C | `lobby` | `{seats:[{name, marker, ai, clientId, level, keyed, abandoned}], started, resumed, game, fingerprint, serverName, maxPlayers}`. `level` only for computer players. `resumed`: the table of a saved game, its seats fixed; `clientId` is -1 for a seat not yet taken. `keyed`: the seat has a key. `abandoned`: a person's seat the computer plays, which its player can take back. `fingerprint`: of the saved game, at its table (else empty) |
+| S→C | `seats` | `{players:[playerId…]}`. Sent at game start, and when a seat is taken back: the players this connection controls |
 | S→C | `error` | `{message}` |
 | C→S | `save` | `{name}`. Host only, while the game is on (not once it is over). Asks for the game, to be saved at the host's computer |
 | S→C | `saved` | `{save}`. Reply to `save`: the save file, as `finans-server --save` writes it, with `name` as its name (the players' names when empty) |
+| S→C | `fingerprint` | `{game, fingerprint}`. To everyone, whenever a save is made (also `finans-server --save`'s): the hex SHA-256 of the save's `game` object as compact JSON. A client that was at the table of a saved game but never got its fingerprint warns that the save may have been changed |
 | C→S | `chat` | `{text, to}`. `to` is a list of player ids; leave it out or empty to send to everyone. At most 500 characters; an empty text is dropped and an unknown player refused with an error |
 | S→C | `chat` | `{id, from, fromName, text, to}`. Sent to everyone, or only to the connections of the players in `to` and the sender's own. `from` is the sender's player id, -1 for a spectator. A connection gets each message once; a client with several local players drops the copies with an `id` it has seen. Chat is not written to the game log |
 

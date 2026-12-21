@@ -17,6 +17,10 @@ Ways to play:
   the other players join again under their own names. On `finans-server` the host saves
   it at their computer the same way. `finans-server --save <file>` also saves
   its game every turn, and `--load <file>` continues it after a restart.
+- **Seats kept for their players.** In a game on the LAN, only a player's own computer can
+  take their seat in a saved game, or take it back from the computer after leaving.
+  When a saved game is loaded, the lobby warns a player if the save was not one made
+  while they were at the table, since it may have been changed.
 
 ![The cover of the original Finans board game box](docs/images/cover.jpg)
 

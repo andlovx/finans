@@ -627,4 +627,6 @@ TEXTS = {
     "Dividend on all shares": "Osinko kaikista osakkeista",
     # The drawn card as a dialog
     "%1 draws a card": "%1 nostaa kortin",
+    # A saved game that may have been changed
+    "This save was not made while you were at the table: it may have been changed.": "Tätä tallennusta ei tehty, kun istuit pöydän ääressä: sitä on ehkä muutettu.",
 }

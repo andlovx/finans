@@ -195,8 +195,17 @@ void GameController::connectClient(net::GameClient *client, bool isPrimary)
     });
     // Private messages only reach the connection of the player they are for.
     connect(client, &net::GameClient::chatReceived, this, &GameController::onChat);
+    // The seat keys of this computer's players, and what the saves made were.
+    connect(client, &net::GameClient::joined, this, [this, client](int, const QString &name, const QString &key) {
+        records().keepKey(client->gameId(), name, key);
+    });
+    connect(client, &net::GameClient::fingerprintReceived, this, [this](const QString &game, const QString &fingerprint) {
+        records().keepFingerprint(game, fingerprint);
+    });
     if (!isPrimary)
         return;
+    // A seat taken back from the computer: the player is ours again.
+    connect(client, &net::GameClient::seatsReceived, this, &GameController::stateChanged);
     connect(client, &net::GameClient::welcomed, this, &GameController::connectionChanged);
     connect(client, &net::GameClient::disconnected, this, [this] {
         setStatus(tr("Disconnected from server"));
@@ -237,6 +246,8 @@ bool GameController::openServer(bool lan, int port)
 {
     m_lan = lan;
     m_server = std::make_unique<server::GameServer>();
+    // Only this computer reaches a server that is not on the LAN.
+    m_server->setSeatKeysRequired(lan);
     connect(m_server.get(), &server::GameServer::logMessage, this, [](const QString &m) { qInfo("server: %s", qPrintable(m)); });
     if (QString logError; !m_server->setLogFile(m_logFile, &logError))
         qWarning("Cannot open log file %s: %s", qPrintable(m_logFile), qPrintable(logError));
@@ -289,7 +300,7 @@ void GameController::connectNextLocal()
         if (needSpectator)
             connectNextLocal();
         else
-            c->join(next.name, next.marker);
+            c->join(next.name, next.marker, records().key(c->gameId(), next.name));
     }, Qt::SingleShotConnection);
     connect(c, &net::GameClient::joined, this, [this] { connectNextLocal(); }, Qt::SingleShotConnection);
     c->connectToServer(QStringLiteral("127.0.0.1"), m_serverPort, next.name);
@@ -303,7 +314,7 @@ void GameController::joinGame(const QString &host, int port, const QString &name
     m_clients.push_back(std::move(client));
     connectClient(c, true);
     connect(c, &net::GameClient::welcomed, this, [this, c, name, marker] {
-        c->join(name, marker);
+        c->join(name, marker, records().key(c->gameId(), name));
         setStatus(tr("Connected. Waiting for the host to start the game."));
     }, Qt::SingleShotConnection);
     setStatus(tr("Connecting to %1:%2...").arg(host).arg(port));
@@ -354,6 +365,7 @@ void GameController::leaveGame()
     m_players.clear();
     m_lobbySeats.clear();
     m_lobbyResumed = false;
+    m_saveAltered = false;
     m_savePending = false;
     m_log.clear();
     m_chat.clear();
@@ -372,6 +384,11 @@ void GameController::leaveGame()
 QString GameController::savesFolder() const
 {
     return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/saves");
+}
+
+GameRecords GameController::records() const
+{
+    return GameRecords(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/games.json"));
 }
 
 bool GameController::canSave() const
@@ -654,9 +671,25 @@ bool GameController::localTurn() const
 
 void GameController::onLobby(const QJsonObject &lobby)
 {
-    m_lobbySeats = lobby.value(QStringLiteral("seats")).toArray().toVariantList();
+    const QString game = lobby.value(QStringLiteral("game")).toString();
+    const GameRecords known = records();
+    m_lobbySeats.clear();
+    for (const QJsonValue &v : lobby.value(QStringLiteral("seats")).toArray()) {
+        QVariantMap seat = v.toObject().toVariantMap();
+        // Whether this computer can take the seat: with its key, or on a
+        // server only this computer reaches.
+        seat.insert(QStringLiteral("keyHere"), !seat.value(QStringLiteral("keyed")).toBool() || (m_server && !m_lan)
+                                                   || !known.key(game, seat.value(QStringLiteral("name")).toString()).isEmpty());
+        m_lobbySeats.append(seat);
+    }
     m_lobbyResumed = lobby.value(QStringLiteral("resumed")).toBool();
+    const QString fingerprint = lobby.value(QStringLiteral("fingerprint")).toString();
+    const bool altered = m_lobbyResumed && !fingerprint.isEmpty() && known.knows(game) && !known.sawSave(game, fingerprint);
+    const bool warn = altered && !m_saveAltered;
+    m_saveAltered = altered;
     emit lobbyChanged();
+    if (warn)
+        emit notify(tr("This save was not made while you were at the table: it may have been changed."));
     // The players' levels come from the seats.
     if (m_state.phase != Phase::Lobby)
         emit stateChanged();

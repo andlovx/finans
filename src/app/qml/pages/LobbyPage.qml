@@ -37,6 +37,15 @@ Item {
                       ? qsTr("A saved game. The other players join under the names they had. A seat still empty when the game starts is played by the computer.")
                       : qsTr("A saved game. Join under the name you had in it.")
             }
+            // A save this computer did not see made, of a game it was at.
+            Text {
+                visible: GameController.saveAltered
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                font.bold: true
+                color: Theme.surfaceNegative
+                text: qsTr("This save was not made while you were at the table: it may have been changed.")
+            }
             Text { text: GameController.status; color: Qt.lighter(Theme.accent, 1.3); wrapMode: Text.WordWrap; Layout.fillWidth: true }
 
             ListView {
@@ -61,7 +70,8 @@ Item {
                     }
                     Item { Layout.fillWidth: true }
                     FinansButton {
-                        visible: parent.empty && GameController.isHost
+                        // Only a seat whose key is here (see GameRecords).
+                        visible: parent.empty && GameController.isHost && modelData.keyHere
                         text: qsTr("Play here")
                         onClicked: GameController.takeSeat(modelData.name)
                     }

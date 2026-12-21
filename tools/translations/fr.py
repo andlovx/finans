@@ -626,4 +626,6 @@ TEXTS = {
     "Dividend on all shares": "Dividende de toutes les actions",
     # The drawn card as a dialog
     "%1 draws a card": "%1 tire une carte",
+    # A saved game that may have been changed
+    "This save was not made while you were at the table: it may have been changed.": "Cette sauvegarde n’a pas été faite pendant que vous étiez à la table\u00a0: elle a peut-être été modifiée.",
 }

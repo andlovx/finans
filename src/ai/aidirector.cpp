@@ -29,6 +29,9 @@ void AiDirector::control(PlayerId id, std::shared_ptr<AiStrategy> strategy)
 void AiDirector::release(PlayerId id)
 {
     m_strategies.remove(id);
+    // A command decided for them and waiting for step() is no longer theirs.
+    if (m_held && m_held->player == id)
+        m_held.reset();
 }
 
 PlayerId AiDirector::nextActor() const

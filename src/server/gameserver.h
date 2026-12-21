@@ -66,7 +66,8 @@ public:
     // The save file, the same for the app and finans-server: {format,
     // version, name, saved (ISO date), turn, players: the seats, game: the
     // saveGame()}. Empty while no game is going on. An empty name is the
-    // players' names.
+    // players' names. Making one tells everyone at the table its
+    // fingerprint().
     static constexpr int SaveFileVersion = 1;
     static bool isSaveFile(const QJsonObject &doc);
     QJsonObject saveFile(const QString &name = {}) const;
@@ -75,6 +76,20 @@ public:
     // Saves the game to path whenever a new turn begins, from the start (or
     // the resumption) to the end of the game. An empty path turns it off.
     void setAutosave(const QString &path) { m_autosave = path; }
+
+    // Seat keys. A person who joins gets a key for their seat, which only
+    // their computer keeps; the server and the save keep a hash of it. A
+    // seat of a saved game, or one the computer took over when its player
+    // left, is taken back only with its key. A server on this computer only
+    // (a game on one machine) can do without them.
+    void setSeatKeysRequired(bool on) { m_keysRequired = on; }
+    // This table's game, the same after a save is loaded: where a player's
+    // computer keeps its keys and the fingerprints of the saves it saw made.
+    QString gameId() const { return m_gameId; }
+    // What a save's game is, so that a change to it shows: the hex SHA-256
+    // of the "game" part of a save file. Sent to everyone at the table when
+    // a save is made, and in the lobby of a saved game.
+    static QString fingerprint(const QJsonObject &game);
 
     bool gameStarted() const { return m_engine != nullptr; }
     const GameEngine *engine() const { return m_engine.get(); }
@@ -99,6 +114,8 @@ private:
         bool ai = false;
         int clientId = -1;
         ai::Level level = ai::DefaultLevel; // computer players only
+        QString keyHash;                    // people only; empty in a save from before keys
+        bool abandoned = false;             // a person's seat the computer plays since they left
     };
 
     void onNewConnection();
@@ -107,7 +124,11 @@ private:
 
     void handleHello(ClientInfo &c, const QJsonObject &msg);
     void handleJoin(ClientInfo &c, const QJsonObject &msg, bool ai);
-    void takeSavedSeat(ClientInfo &c, const QString &name, bool ai);
+    void takeSavedSeat(ClientInfo &c, const QString &name, const QString &key, bool ai);
+    bool takeSeatBack(ClientInfo &c, const QString &name, const QString &key);
+    void seat(ClientInfo &c, int index, const QString &key);
+    bool keyFits(const Seat &s, const QString &key) const;
+    void sendSeats(ClientInfo &c);
     void handleStart(ClientInfo &c);
     void handleCommand(ClientInfo &c, const QJsonObject &msg);
     void handleChat(ClientInfo &c, const QJsonObject &msg);
@@ -115,7 +136,7 @@ private:
 
     QString validateSeat(const QString &name, const QString &marker) const;
     void sendError(ClientInfo &c, const QString &message);
-    void broadcast(const QJsonObject &msg);
+    void broadcast(const QJsonObject &msg) const;
     void broadcastLobby();
     void broadcastState();
     QJsonObject lobbyMessage() const;
@@ -135,6 +156,9 @@ private:
     int m_aiStepMs = 250;
     std::unique_ptr<GameEngine> m_engine;
     std::unique_ptr<GameEngine> m_resume; // a saved game, until it is started
+    QString m_gameId;
+    bool m_keysRequired = true;
+    QString m_resumeFingerprint; // of the saved game loaded, until it is started
     QString m_autosave;
     int m_autosavedTurn = -1;
     std::unique_ptr<ai::AiDirector> m_ai;

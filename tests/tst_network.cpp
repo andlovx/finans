@@ -137,6 +137,7 @@ private slots:
     {
         // Anna and Bertil play with a hard computer player, then save.
         QJsonObject save;
+        QString annaKey, bertilKey;
         {
             server::GameServer srv;
             srv.setAiThinkDelay(0, 0);
@@ -150,6 +151,8 @@ private slots:
             a.join(QStringLiteral("Bertil"), QStringLiteral("train_red"));
             a.addAi(QStringLiteral("Datorn"), QStringLiteral("boat_teal"), QStringLiteral("hard"));
             QTRY_COMPARE(joined.count(), 2);
+            annaKey = joined.at(0).at(2).toString();
+            bertilKey = joined.at(1).at(2).toString();
             QVERIFY(srv.saveGame().isEmpty()); // nothing to save before the game
             QSignalSpy state(&a, &net::GameClient::stateReceived);
             a.startGame();
@@ -157,6 +160,10 @@ private slots:
             save = srv.saveGame();
         }
         QVERIFY(!save.isEmpty());
+        // The keys are the players' own: the save has their hashes only.
+        QVERIFY(!annaKey.isEmpty() && annaKey != bertilKey);
+        const QByteArray text = QJsonDocument(save).toJson();
+        QVERIFY(!text.contains(annaKey.toLatin1()) && !text.contains(bertilKey.toLatin1()));
 
         server::GameServer srv;
         srv.setAiThinkDelay(100000, 0); // the computer waits: the state stays as saved
@@ -184,15 +191,22 @@ private slots:
         host.addAi(QStringLiteral("More"), QStringLiteral("plane_white"));
         QVERIFY(hostError.wait());
 
-        QSignalSpy hostJoined(&host, &net::GameClient::joined);
+        // Each seat with its own key only.
         host.join(QStringLiteral("anna"), QString());
+        QVERIFY(hostError.wait());
+        QVERIFY(hostError.last().constFirst().toString().contains(QStringLiteral("own computer")));
+        host.join(QStringLiteral("anna"), QString(), bertilKey);
+        QVERIFY(hostError.wait());
+        QSignalSpy hostJoined(&host, &net::GameClient::joined);
+        host.join(QStringLiteral("anna"), QString(), annaKey);
         QVERIFY(hostJoined.wait());
-        QCOMPARE(hostJoined.last().constFirst().toInt(), 0);
+        QCOMPARE(hostJoined.last().at(0).toInt(), 0);
+        QCOMPARE(hostJoined.last().at(2).toString(), annaKey);
         QSignalSpy bWelcome(&bertil, &net::GameClient::welcomed);
         bertil.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("b"));
         QVERIFY(bWelcome.wait());
         QSignalSpy bJoined(&bertil, &net::GameClient::joined);
-        bertil.join(QStringLiteral("Bertil"), QString());
+        bertil.join(QStringLiteral("Bertil"), QString(), bertilKey);
         QVERIFY(bJoined.wait());
         QCOMPARE(bJoined.last().constFirst().toInt(), 1);
 
@@ -264,11 +278,176 @@ private slots:
         QVERIFY(other.resuming());
     }
 
+    void aPlayerWhoLeftTakesTheirSeatBack()
+    {
+        server::GameServer srv;
+        srv.setAiThinkDelay(100000, 0); // the computer waits while Bertil is away
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+        net::GameClient a;
+        auto b = std::make_unique<net::GameClient>();
+        QSignalSpy aWelcome(&a, &net::GameClient::welcomed);
+        a.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("a"));
+        QVERIFY(aWelcome.wait());
+        QSignalSpy aJoined(&a, &net::GameClient::joined);
+        a.join(QStringLiteral("Anna"), QStringLiteral("car_blue"));
+        QVERIFY(aJoined.wait());
+        QSignalSpy bWelcome(b.get(), &net::GameClient::welcomed);
+        b->connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("b"));
+        QVERIFY(bWelcome.wait());
+        QSignalSpy bJoined(b.get(), &net::GameClient::joined);
+        b->join(QStringLiteral("Bertil"), QStringLiteral("train_red"));
+        QVERIFY(bJoined.wait());
+        const QString bertilKey = bJoined.last().at(2).toString();
+        QSignalSpy state(&a, &net::GameClient::stateReceived);
+        a.startGame();
+        QVERIFY(state.wait());
+
+        // Bertil leaves: the computer plays for him.
+        QSignalSpy lobby(&a, &net::GameClient::lobbyReceived);
+        b.reset();
+        QTRY_VERIFY(!lobby.isEmpty() && lobby.last().constFirst().toJsonObject().value(QStringLiteral("seats")).toArray()
+                                            .at(1).toObject().value(QStringLiteral("abandoned")).toBool());
+
+        net::GameClient c;
+        QSignalSpy cWelcome(&c, &net::GameClient::welcomed);
+        c.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("c"));
+        QVERIFY(cWelcome.wait());
+        QSignalSpy cError(&c, &net::GameClient::errorOccurred);
+        QSignalSpy cJoined(&c, &net::GameClient::joined);
+        QSignalSpy cSeats(&c, &net::GameClient::seatsReceived);
+        // Not without his key, and not a seat whose player is still there.
+        c.join(QStringLiteral("Bertil"), QString());
+        QVERIFY(cError.wait());
+        c.join(QStringLiteral("Anna"), QString(), bertilKey);
+        QVERIFY(cError.wait());
+        QVERIFY(cJoined.isEmpty());
+        // With it he is back.
+        c.join(QStringLiteral("bertil"), QString(), bertilKey);
+        QVERIFY(cJoined.wait());
+        QCOMPARE(cJoined.last().at(0).toInt(), 1);
+        QVERIFY(cSeats.count() || cSeats.wait());
+        QCOMPARE(c.players(), QList<PlayerId>{1});
+        QTRY_VERIFY(!lobby.last().constFirst().toJsonObject().value(QStringLiteral("seats")).toArray().at(1).toObject().value(QStringLiteral("ai")).toBool());
+        QCOMPARE(srv.saveGame().value(QStringLiteral("seats")).toArray().at(1).toObject().value(QStringLiteral("ai")).toBool(), false);
+    }
+
+    void savesTellTheirFingerprint()
+    {
+        QJsonObject file;
+        QString game;
+        {
+            server::GameServer srv;
+            srv.setAiThinkDelay(100000, 0);
+            QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+            net::GameClient host;
+            net::GameClient guest;
+            for (net::GameClient *c : {&host, &guest}) {
+                QSignalSpy welcome(c, &net::GameClient::welcomed);
+                c->connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("x"));
+                QVERIFY(welcome.wait());
+                QSignalSpy joined(c, &net::GameClient::joined);
+                c->join(c == &host ? QStringLiteral("Anna") : QStringLiteral("Bertil"),
+                        c == &host ? QStringLiteral("car_blue") : QStringLiteral("train_red"));
+                QVERIFY(joined.wait());
+            }
+            game = guest.gameId();
+            QVERIFY(!game.isEmpty());
+            QCOMPARE(host.gameId(), game);
+            QSignalSpy state(&host, &net::GameClient::stateReceived);
+            host.startGame();
+            QVERIFY(state.wait());
+
+            // Everyone at the table learns what the save is.
+            QSignalSpy guestPrint(&guest, &net::GameClient::fingerprintReceived);
+            QSignalSpy saved(&host, &net::GameClient::saved);
+            host.requestSave(QString());
+            QVERIFY(saved.wait());
+            QVERIFY(guestPrint.count() || guestPrint.wait());
+            file = saved.last().constFirst().toJsonObject();
+            QCOMPARE(guestPrint.last().at(0).toString(), game);
+            QCOMPARE(guestPrint.last().at(1).toString(), server::GameServer::fingerprint(file.value(QStringLiteral("game")).toObject()));
+        }
+        const QString print = server::GameServer::fingerprint(file.value(QStringLiteral("game")).toObject());
+
+        // The lobby of the saved game shows it: the same through a file,
+        // another one when the save was changed.
+        const auto lobbyOf = [](const QJsonObject &doc) {
+            server::GameServer srv;
+            QString error;
+            if (!srv.loadFile(QJsonDocument::fromJson(QJsonDocument(doc).toJson()).object(), &error) || !srv.listen(QHostAddress::LocalHost, 0))
+                return QJsonObject();
+            net::GameClient c;
+            QSignalSpy lobby(&c, &net::GameClient::lobbyReceived);
+            c.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("c"));
+            lobby.wait();
+            return lobby.isEmpty() ? QJsonObject() : lobby.last().constFirst().toJsonObject();
+        };
+        const QJsonObject same = lobbyOf(file);
+        QCOMPARE(same.value(QStringLiteral("game")).toString(), game);
+        QCOMPARE(same.value(QStringLiteral("fingerprint")).toString(), print);
+
+        QJsonObject changed = file;
+        QJsonObject g = changed.value(QStringLiteral("game")).toObject();
+        QJsonObject engine = g.value(QStringLiteral("engine")).toObject();
+        QJsonObject st = engine.value(QStringLiteral("state")).toObject();
+        QJsonArray players = st.value(QStringLiteral("players")).toArray();
+        QJsonObject anna = players.at(0).toObject();
+        anna.insert(QStringLiteral("cash"), 1000000);
+        players.replace(0, anna);
+        st.insert(QStringLiteral("players"), players);
+        engine.insert(QStringLiteral("state"), st);
+        g.insert(QStringLiteral("engine"), engine);
+        changed.insert(QStringLiteral("game"), g);
+        changed.insert(QStringLiteral("name"), QStringLiteral("Renamed")); // not part of it
+        const QJsonObject other = lobbyOf(changed);
+        QCOMPARE(other.value(QStringLiteral("game")).toString(), game);
+        QVERIFY(!other.value(QStringLiteral("fingerprint")).toString().isEmpty());
+        QVERIFY(other.value(QStringLiteral("fingerprint")).toString() != print);
+        QJsonObject renamed = file;
+        renamed.insert(QStringLiteral("name"), QStringLiteral("Renamed"));
+        QCOMPARE(lobbyOf(renamed).value(QStringLiteral("fingerprint")).toString(), print);
+    }
+
+    void aServerOnThisComputerNeedsNoKeys()
+    {
+        QJsonObject save;
+        {
+            server::GameServer srv;
+            srv.setAiThinkDelay(100000, 0);
+            QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+            net::GameClient a;
+            QSignalSpy welcome(&a, &net::GameClient::welcomed);
+            a.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("a"));
+            QVERIFY(welcome.wait());
+            QSignalSpy joined(&a, &net::GameClient::joined);
+            a.join(QStringLiteral("Anna"), QStringLiteral("car_blue"));
+            a.join(QStringLiteral("Bertil"), QStringLiteral("train_red"));
+            QTRY_COMPARE(joined.count(), 2);
+            QSignalSpy state(&a, &net::GameClient::stateReceived);
+            a.startGame();
+            QVERIFY(state.wait());
+            save = srv.saveGame();
+        }
+        server::GameServer srv;
+        srv.setSeatKeysRequired(false);
+        QVERIFY(srv.loadGame(save));
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+        net::GameClient a;
+        QSignalSpy welcome(&a, &net::GameClient::welcomed);
+        a.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("a"));
+        QVERIFY(welcome.wait());
+        QSignalSpy joined(&a, &net::GameClient::joined);
+        a.join(QStringLiteral("Anna"), QString());
+        QVERIFY(joined.wait());
+        QCOMPARE(joined.last().at(0).toInt(), 0);
+    }
+
     void aSavedDebtWaitsForItsPlayer()
     {
         // Anna, at the table with a computer player, is 7 000 kr short and
         // the game is saved.
         QJsonObject save;
+        QString annaKey;
         {
             server::GameServer srv;
             srv.setAiThinkDelay(100000, 0);
@@ -281,6 +460,7 @@ private slots:
             a.join(QStringLiteral("Anna"), QStringLiteral("car_blue"));
             a.addAi(QStringLiteral("Bertil"), QStringLiteral("train_red"));
             QTRY_COMPARE(joined.count(), 1);
+            annaKey = joined.at(0).at(2).toString();
             QSignalSpy state(&a, &net::GameClient::stateReceived);
             a.startGame();
             QVERIFY(state.wait());
@@ -297,7 +477,7 @@ private slots:
             e->refreshOffers();
             save = srv.saveFile();
         }
-        const auto resume = [&save](bool annaComes) {
+        const auto resume = [&save, &annaKey](bool annaComes) {
             auto srv = std::make_unique<server::GameServer>();
             srv->setAiThinkDelay(100000, 0);
             QString error;
@@ -309,7 +489,7 @@ private slots:
             welcome.wait();
             if (annaComes) {
                 QSignalSpy joined(&host, &net::GameClient::joined);
-                host.join(QStringLiteral("Anna"), QString());
+                host.join(QStringLiteral("Anna"), QString(), annaKey);
                 joined.wait();
             }
             QSignalSpy state(&host, &net::GameClient::stateReceived);
