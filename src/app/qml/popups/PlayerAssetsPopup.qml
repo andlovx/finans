@@ -166,6 +166,14 @@ FinansDialog {
                     value: GameController.formatMoney(modelData.face * modelData.count)
                 }
             }
+            // What all the shares pay together, as printed on them.
+            AssetRow {
+                visible: !!popup.a.stocks && popup.a.stocks.length > 0
+                indented: true
+                bold: true
+                label: qsTr("Dividend on all shares")
+                value: GameController.formatMoney(popup.a.stockDividend || 0)
+            }
             NoneText { visible: !popup.a.stocks || popup.a.stocks.length === 0 }
 
             // Bonds

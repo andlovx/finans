@@ -618,4 +618,6 @@ TEXTS = {
     "You paid %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which bond do you take?": "Pagaste %1. Nos sorteios a soma dos dados ganha o primeiro prémio, o dado maior o segundo e o dado menor o terceiro. Que obrigação escolhes?",
     # Loans only to pay (house rule)
     "House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.": "Os terrenos de habitação e de comércio, e as casas, podem ser hipotecados (vê as escrituras), mas só quando o teu dinheiro não chega para um pagamento, ou para um bilhete, uma obrigação ou uma fiança que escolhas. Não para comprar nem construir. Uma hipoteca paga-se antes de lançar.",
+    # Assets: the dividend on all shares
+    "Dividend on all shares": "Dividendo de todas as ações",
 }

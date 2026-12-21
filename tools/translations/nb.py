@@ -618,4 +618,6 @@ TEXTS = {
     "You paid %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which bond do you take?": "Du har betalt %1. I trekningene vinner summen av terningene høyeste gevinst, terningen som viser mest den nest høyeste og den som viser minst den laveste. Hvilken obligasjon tar du?",
     # Loans only to pay (house rule)
     "House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.": "Hus- og butikktomter, og hus, kan belånes (se skjøtene), men bare når kontantene ikke strekker til for en betaling, eller for en billett, obligasjon eller kausjon du velger. Ikke for å kjøpe eller bygge. Et lån betales tilbake før kastet.",
+    # Assets: the dividend on all shares
+    "Dividend on all shares": "Utbytte på alle aksjer",
 }

@@ -806,10 +806,12 @@ QVariantMap GameController::assets(int id) const
     // data; two certificates of the same value share a row.
     QVariantList stocks;
     Money stockValue = 0;
+    Money stockDividend = 0; // the dividends printed on the shares
     for (const StockType &t : m_securities.stocks) {
         if (!p->stocks.contains(t.id))
             continue;
         stockValue += t.face;
+        stockDividend += t.dividend;
         if (!stocks.isEmpty()) {
             QVariantMap last = stocks.last().toMap();
             if (last.value(QStringLiteral("company")).toString() == t.company
@@ -865,6 +867,7 @@ QVariantMap GameController::assets(int id) const
         {QStringLiteral("bonds"), bonds},
         {QStringLiteral("plotValue"), static_cast<double>(plotTotal)},
         {QStringLiteral("stockValue"), static_cast<double>(stockValue)},
+        {QStringLiteral("stockDividend"), static_cast<double>(stockDividend)},
         {QStringLiteral("bondValue"), static_cast<double>(bondValue)},
         {QStringLiteral("loans"), static_cast<double>(loanTotal)},
         {QStringLiteral("total"), static_cast<double>(netWorth(*p))},

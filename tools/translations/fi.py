@@ -623,4 +623,6 @@ TEXTS = {
     "You paid %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which bond do you take?": "Maksoit %1. Arvonnoissa noppien summa voittaa päävoiton, suurempi noppa toisen ja pienempi noppa kolmannen. Minkä obligaation otat?",
     # Loans only to pay (house rule)
     "House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.": "Talo- ja liiketontit sekä talot voi pantata (katso omistuskirjat), mutta vain kun käteinen ei riitä maksuun tai valitsemaasi lippuun, obligaatioon tai takuuseen. Ei ostamiseen eikä rakentamiseen. Laina maksetaan takaisin ennen heittoa.",
+    # Assets: the dividend on all shares
+    "Dividend on all shares": "Osinko kaikista osakkeista",
 }
