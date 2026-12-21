@@ -1600,12 +1600,18 @@ QVariantList GameController::sales() const
     QVariantList l;
     for (const Offer &o : bankOffers(false)) {
         const bool stock = o.kind == QLatin1StringView("sellStock");
+        // A share as in the Buy tab: its dividend rate and dividend.
+        QString income;
+        if (!stock)
+            income = incomeText(o.square);
+        else if (const StockType *st = m_securities.stock(o.stock))
+            income = tr("%1 % · dividend %2").arg(st->percent).arg(finans::formatMoney(st->dividend));
         l.append(QVariantMap{
             {QStringLiteral("kind"), o.kind},
             {QStringLiteral("square"), o.square},
             {QStringLiteral("stock"), o.stock},
             {QStringLiteral("name"), stock ? stockName(o.stock) : squareName(o.square)},
-            {QStringLiteral("income"), stock ? QString() : incomeText(o.square)},
+            {QStringLiteral("income"), income},
             {QStringLiteral("price"), static_cast<double>(o.price)},
             {QStringLiteral("affordable"), true},
         });

@@ -24,6 +24,8 @@ FinansDialog {
 
     readonly property var plots: GameController.purchases.filter(o => o.kind === "plot")
     readonly property var shares: GameController.purchases.filter(o => o.kind === "stock")
+    readonly property var plotSales: GameController.sales.filter(o => o.kind === "sellPlot")
+    readonly property var shareSales: GameController.sales.filter(o => o.kind === "sellStock")
     readonly property var bonds: GameController.purchases.filter(o => o.kind === "bond")
     readonly property var me: GameController.players[GameController.bankPlayer] || ({})
     readonly property bool canBuy: GameController.purchases.length > 0
@@ -289,23 +291,37 @@ FinansDialog {
             }
         }
 
-        // Sell
+        // Sell: plots and places, then shares, as in the Buy tab.
         Page {
+            Heading { text: qsTr("Plots and places"); visible: popup.plotSales.length > 0 }
             Repeater {
-                model: GameController.sales
+                model: popup.plotSales
                 OfferRow {
                     required property var modelData
                     number: modelData.square
                     name: modelData.name
                     // What is given up, and what happens to a loan.
-                    detail: [modelData.income, modelData.kind === "sellPlot" ? qsTr("Any loan is repaid from the price") : ""]
-                            .filter(t => t).join(" · ")
+                    detail: [modelData.income, qsTr("Any loan is repaid from the price")].filter(t => t).join(" · ")
                     price: modelData.price
                     action: qsTr("Sell")
-                    infoKind: modelData.kind === "sellStock" ? "share" : "square"
-                    infoKey: modelData.kind === "sellStock" ? modelData.stock : modelData.square
-                    onTriggered: modelData.kind === "sellStock" ? GameController.sellStock(modelData.stock)
-                                                                 : GameController.sellPlot(modelData.square)
+                    infoKind: "square"
+                    infoKey: modelData.square
+                    onTriggered: GameController.sellPlot(modelData.square)
+                }
+            }
+            Heading { text: qsTr("Shares"); visible: popup.shareSales.length > 0 }
+            Repeater {
+                model: popup.shareSales
+                OfferRow {
+                    required property var modelData
+                    name: modelData.name
+                    // The dividend rate and the dividend given up.
+                    detail: modelData.income
+                    price: modelData.price
+                    action: qsTr("Sell")
+                    infoKind: "share"
+                    infoKey: modelData.stock
+                    onTriggered: GameController.sellStock(modelData.stock)
                 }
             }
             Note {
