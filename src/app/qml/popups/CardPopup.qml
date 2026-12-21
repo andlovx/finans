@@ -3,23 +3,27 @@
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import Finans
 
-// Shows a drawn Finanstidningen / Börstips card: for a few seconds, or,
-// for a person at this computer (`confirm`), until Continue is pressed.
-Popup {
+// Shows a drawn Finanstidningen / Börstips card, in the look of the other
+// dialogs (see "Dialogs" in docs/DEVELOPMENT.md) with the deck's colour as
+// the accent, as in the deck browser: for a few seconds, or, for a person
+// at this computer (`confirm`), until Continue is pressed.
+FinansDialog {
     id: popup
     property string deck: "finanstidningen"
-    property string title
-    property string text
-    property string playerName
+    property string cardTitle
+    property string cardText
+    property int playerId: -1
     property bool confirm: false
+    readonly property var p: GameController.players[playerId] || ({})
 
-    function showCard(deckName, cardTitle, cardText, who) {
+    function showCard(deckName, title, text, who) {
         deck = deckName
-        title = cardTitle
-        text = cardText
-        playerName = who
+        cardTitle = title
+        cardText = text
+        playerId = who
         open()
         shownAt = Date.now()
         closeTimer.interval = 5000
@@ -34,116 +38,73 @@ Popup {
         closeTimer.interval = Math.max(1, 2000 - (Date.now() - shownAt))
         closeTimer.restart()
     }
+    Timer { id: closeTimer; interval: 5000; onTriggered: popup.close() }
 
     readonly property bool tips: deck === "borstips"
-    // The printed colours of the two decks (see "Dialogs" in docs/DEVELOPMENT.md).
-    readonly property color paper: tips ? Theme.tipsPink : "#f0d9b0"
-    readonly property color edge: tips ? "#a5574a" : Theme.tidningOrange
 
-    anchors.centerIn: Overlay.overlay
-    // Every card the same size, as printed cards are, lying in the golden
-    // ratio; the longest text (Fastighetsskatt) still fits.
-    width: 440
-    height: Math.round(width / 1.618) + (confirm ? continueButton.height + 12 : 0)
     modal: false
-    padding: 22
-    topPadding: 18
+    closable: true
     closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
+    width: 420
+    title: tips ? qsTr("Börstips") : qsTr("Finanstidningen")
+    subtitle: qsTr("%1 draws a card").arg(popup.p.name || "")
+    icon: popup.p.marker ? GameController.markerSource(popup.p.marker) : ""
+    accent: tips ? Theme.tipsPink : Theme.tidningOrange
+    accentFrame: false
     enter: Transition {
         ParallelAnimation {
-            NumberAnimation { property: "scale"; from: 0.6; to: 1; duration: 220; easing.type: Easing.OutBack }
+            NumberAnimation { property: "scale"; from: 0.8; to: 1; duration: 200; easing.type: Easing.OutBack }
             NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 180 }
         }
     }
     exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 200 } }
 
-    Timer { id: closeTimer; interval: 5000; onTriggered: popup.close() }
-
-    // A printed card: the paper, its coloured edge and a thin frame inside.
-    background: Rectangle {
-        radius: 8
-        color: popup.paper
-        border.color: popup.edge
-        border.width: 3
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 8
-            radius: 4
-            color: "transparent"
-            border.color: Qt.rgba(popup.edge.r, popup.edge.g, popup.edge.b, 0.55)
-            border.width: 1
-        }
-    }
-
-    contentItem: Item {
-        // Masthead between two rules, as on the printed cards, and who drew it.
-        Column {
-            id: masthead
-            width: parent.width
-            spacing: 5
-            Rectangle { width: parent.width; height: 1; color: popup.edge }
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: popup.tips ? qsTr("BÖRSTIPS") : qsTr("FINANSTIDNINGEN")
-                font.family: "serif"
-                font.pixelSize: 15
-                font.bold: true
-                font.letterSpacing: 3
-                color: Theme.navy
-            }
-            Rectangle { width: parent.width; height: 1; color: popup.edge }
-            Text {
-                width: parent.width
-                topPadding: 3
-                visible: text.length > 0
-                horizontalAlignment: Text.AlignHCenter
-                text: popup.playerName
-                font.pixelSize: 11
-                font.italic: true
-                color: "#6b5b47"
-            }
-        }
-
-        // The card's title and text, centred in the space below.
-        Column {
+    // The card: its headline, if it has one, and its text. Every card the
+    // same size, as printed cards are; the longest text still fits.
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.topMargin: 4
+        Layout.preferredHeight: Math.max(150, face.implicitHeight + 28)
+        radius: 6
+        color: Theme.surfaceRaised
+        border.color: popup.accent
+        border.width: 1
+        ColumnLayout {
+            id: face
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: (masthead.height - (popup.confirm ? continueButton.height + 12 : 0)) / 2
+            anchors.margins: 14
             spacing: 8
             Text {
-                visible: popup.title.length > 0
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
+                Layout.fillWidth: true
+                visible: text.length > 0
+                text: popup.cardTitle
                 wrapMode: Text.WordWrap
-                text: popup.title
-                font.family: "serif"
-                font.pixelSize: 17
+                horizontalAlignment: Text.AlignHCenter
+                font.pixelSize: 16
                 font.bold: true
-                color: Theme.ink
+                color: Theme.surfaceText
             }
             Text {
-                width: parent.width
+                Layout.fillWidth: true
+                // Keep "20 %" and "4.000 kr" on one line.
+                text: popup.cardText.replace(/(\d) (%|kr)/g, "$1 $2")
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
                 lineHeight: 1.15
-                // Keep "20 %" and "4.000 kr" on one line.
-                text: popup.text.replace(/(\d) (%|kr)/g, "$1\u00a0$2")
-                font.pixelSize: 13
-                color: Theme.ink
+                font.pixelSize: 14
+                color: Theme.surfaceText
             }
         }
+    }
 
-        // For a person here the card waits to be read.
-        FinansButton {
-            id: continueButton
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            visible: popup.confirm
-            text: qsTr("Continue")
-            tint: popup.edge
-            onClicked: popup.close()
-        }
+    // For a person here the card waits to be read.
+    FinansButton {
+        Layout.alignment: Qt.AlignRight
+        Layout.topMargin: 14
+        visible: popup.confirm
+        text: qsTr("Continue")
+        onClicked: popup.close()
     }
 }

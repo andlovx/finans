@@ -287,17 +287,30 @@
 <context>
     <name>CardPopup</name>
     <message>
-        <location filename="../qml/popups/CardPopup.qml" line="88"/>
         <source>BÖRSTIPS</source>
-        <translation>CONSEJOS BURSÁTILES</translation>
+        <translation type="vanished">CONSEJOS BURSÁTILES</translation>
     </message>
     <message>
-        <location filename="../qml/popups/CardPopup.qml" line="88"/>
         <source>FINANSTIDNINGEN</source>
-        <translation>FINANSTIDNINGEN</translation>
+        <translation type="vanished">FINANSTIDNINGEN</translation>
     </message>
     <message>
-        <location filename="../qml/popups/CardPopup.qml" line="144"/>
+        <location filename="../qml/popups/CardPopup.qml" line="49"/>
+        <source>Börstips</source>
+        <translation>Consejos bursátiles</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/CardPopup.qml" line="49"/>
+        <source>Finanstidningen</source>
+        <translation>Finanstidningen</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/CardPopup.qml" line="50"/>
+        <source>%1 draws a card</source>
+        <translation>%1 roba una carta</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/CardPopup.qml" line="107"/>
         <source>Continue</source>
         <translation>Continuar</translation>
     </message>

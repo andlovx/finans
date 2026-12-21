@@ -620,4 +620,6 @@ TEXTS = {
     "House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.": "Haus- und Ladengrundstücke sowie Häuser können beliehen werden (siehe Besitzurkunden), aber nur, wenn dein Bargeld für eine Zahlung nicht reicht oder für eine Fahrkarte, Obligation oder Kaution, die du wählst. Nicht zum Kaufen oder Bauen. Ein Kredit wird vor dem Würfeln zurückgezahlt.",
     # Assets: the dividend on all shares
     "Dividend on all shares": "Dividende auf alle Aktien",
+    # The drawn card as a dialog
+    "%1 draws a card": "%1 zieht eine Karte",
 }

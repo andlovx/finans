@@ -624,4 +624,6 @@ TEXTS = {
     "House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.": "Les terrains d'habitation et de commerce, ainsi que les maisons, peuvent être hypothéqués (voir les titres de propriété), mais seulement quand ton argent ne suffit pas pour un paiement, ou pour un billet, une obligation ou une caution que tu choisis. Pas pour acheter ni pour construire. Une hypothèque se rembourse avant de lancer les dés.",
     # Assets: the dividend on all shares
     "Dividend on all shares": "Dividende de toutes les actions",
+    # The drawn card as a dialog
+    "%1 draws a card": "%1 tire une carte",
 }

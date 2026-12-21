@@ -625,4 +625,6 @@ TEXTS = {
     "House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.": "Talo- ja liiketontit sekä talot voi pantata (katso omistuskirjat), mutta vain kun käteinen ei riitä maksuun tai valitsemaasi lippuun, obligaatioon tai takuuseen. Ei ostamiseen eikä rakentamiseen. Laina maksetaan takaisin ennen heittoa.",
     # Assets: the dividend on all shares
     "Dividend on all shares": "Osinko kaikista osakkeista",
+    # The drawn card as a dialog
+    "%1 draws a card": "%1 nostaa kortin",
 }

@@ -550,7 +550,7 @@ Page {
         target: boardView
         function onCardShown(deck, title, text, who, playerId) {
             cardPopup.confirm = screen.humanHere(playerId)
-            cardPopup.showCard(deck, title, text, who)
+            cardPopup.showCard(deck, title, text, playerId)
         }
         function onDrawShown(draw) {
             drawPopup.confirm = screen.humanHere(draw.player) || (draw.winners || []).some(w => screen.humanHere(w))

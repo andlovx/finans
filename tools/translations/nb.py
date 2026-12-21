@@ -620,4 +620,6 @@ TEXTS = {
     "House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.": "Hus- og butikktomter, og hus, kan belånes (se skjøtene), men bare når kontantene ikke strekker til for en betaling, eller for en billett, obligasjon eller kausjon du velger. Ikke for å kjøpe eller bygge. Et lån betales tilbake før kastet.",
     # Assets: the dividend on all shares
     "Dividend on all shares": "Utbytte på alle aksjer",
+    # The drawn card as a dialog
+    "%1 draws a card": "%1 trekker et kort",
 }
