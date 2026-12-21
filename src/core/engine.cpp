@@ -902,7 +902,9 @@ void GameEngine::movePlayer(Player &p, const QList<int> &path, const QString &re
         p.vehicle.clear();
         p.ticketPrice = 0;
     }
-    if (gratuity)
+    // Rule o: "när Ni passerar in i banken (f o m ruta 44)": through square
+    // 44, not backwards from square 1 onto 60 and 59.
+    if (gratuity && (jump || forward))
         payGratuity(p);
 }
 

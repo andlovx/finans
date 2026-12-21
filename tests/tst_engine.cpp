@@ -1111,6 +1111,24 @@ private slots:
         QCOMPARE(e->state().players[2].bonds, QStringList{QStringLiteral("bond-11")});
     }
 
+    void steppingBackFromSquareOneEarnsNoGratuity()
+    {
+        // 59 -> 1 (Börstips "Två steg"), then two steps back to 60 and 59:
+        // into the bank, but not through square 44 (rule o).
+        auto e = makeEngine({{1, 1}});
+        e->start();
+        place(*e, 0, 59);
+        e->putCardOnTopForTesting(DeckType::Borstips, QStringLiteral("tva-steg"));
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 1);
+        QCOMPARE(e->state().choices.first().kind, QStringLiteral("moveDirection"));
+        QSignalSpy events(e.get(), &GameEngine::eventOccurred);
+        QVERIFY(e->apply(choose(0, QStringLiteral("back"))).ok);
+        QCOMPARE(e->state().players[0].position, 59);
+        for (const QList<QVariant> &ev : std::as_const(events))
+            QVERIFY(ev.first().toJsonObject().value(QStringLiteral("type")).toString() != QStringLiteral("gratuity"));
+    }
+
     void goodTimesAddFiveAndRaiseTheGratuity()
     {
         auto e = makeEngine({{1, 1}, {1, 1}, {2, 2}, {1, 1}});
