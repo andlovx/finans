@@ -199,7 +199,7 @@ before the throw and the Börstips on square 1 to players coming round; retrain 
 the rules change. Expert's network was trained again on 2026-12-16 against Hard, to make
 the step from Hard to Expert clearer. The networks were kept when the players began to
 borrow for tickets, bonds and bail (2026-12-20), and when loans were limited to paying (a house
-rule, 2026-12-21, see RULES.md): the arena showed no loss. Hard and Expert now also pick bonds
+rule, 2026-12-20, see RULES.md): the arena showed no loss. Hard and Expert now also pick bonds
 by their chance in the draws. Arena results from 2026-12-21, on seeds 700001 and up (2 dice,
 win rate with 95 % margin):
 
