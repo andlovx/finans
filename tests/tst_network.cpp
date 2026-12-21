@@ -51,9 +51,11 @@ private slots:
 
         QSignalSpy aJoined(&a, &net::GameClient::joined);
         QSignalSpy bJoined(&b, &net::GameClient::joined);
+        // One after the other: the server takes the two connections in
+        // whatever order they are read, and Anna is to be player 0.
         a.join(QStringLiteral("Anna"), QStringLiteral("car_blue"));
-        b.join(QStringLiteral("Bertil"), QStringLiteral("train_red"));
         QVERIFY(aJoined.count() || aJoined.wait());
+        b.join(QStringLiteral("Bertil"), QStringLiteral("train_red"));
         QVERIFY(bJoined.count() || bJoined.wait());
 
         QSignalSpy state(&a, &net::GameClient::stateReceived);

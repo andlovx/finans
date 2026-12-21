@@ -111,6 +111,38 @@ bool hasStock(const QList<Offer> &offers, const QString &id)
 {
     return std::any_of(offers.cbegin(), offers.cend(), [&](const Offer &o) { return o.stock == id; });
 }
+
+// Where two saves differ, as "path: actual != expected" lines, so that a
+// failure shows the fields and not only the start of two long objects.
+void jsonDiff(const QJsonValue &a, const QJsonValue &b, const QString &path, QStringList &out)
+{
+    if (a == b)
+        return;
+    if (a.isObject() && b.isObject()) {
+        const QJsonObject x = a.toObject(), y = b.toObject();
+        QStringList keys = x.keys() + y.keys();
+        keys.removeDuplicates();
+        for (const QString &k : std::as_const(keys))
+            jsonDiff(x.value(k), y.value(k), path + u'.' + k, out);
+    } else if (a.isArray() && b.isArray() && a.toArray().size() == b.toArray().size()) {
+        const QJsonArray x = a.toArray(), y = b.toArray();
+        for (qsizetype i = 0; i < x.size(); ++i)
+            jsonDiff(x.at(i), y.at(i), path + u'[' + QString::number(i) + u']', out);
+    } else {
+        // Wrapped in an array so that every kind of value prints as JSON.
+        const auto text = [](const QJsonValue &v) {
+            return QString::fromUtf8(QJsonDocument(QJsonArray{v}).toJson(QJsonDocument::Compact));
+        };
+        out.append(path + QStringLiteral(": ") + text(a) + QStringLiteral(" != ") + text(b));
+    }
+}
+
+QString saveDiff(const QJsonObject &actual, const QJsonObject &expected)
+{
+    QStringList out;
+    jsonDiff(actual, expected, QStringLiteral("save"), out);
+    return out.join(u'\n');
+}
 } // namespace
 
 class TestEngine : public QObject
@@ -1684,7 +1716,7 @@ private slots:
         QString error;
         auto loaded = GameEngine::restore(save, 77, &error);
         QVERIFY2(loaded, qPrintable(error));
-        QCOMPARE(loaded->saveJson(), e->saveJson());
+        QVERIFY2(loaded->saveJson() == e->saveJson(), qPrintable(saveDiff(loaded->saveJson(), e->saveJson())));
         QCOMPARE(loaded->rules().maxPlayers, 5);
 
         // It plays on exactly like the original, given the same dice.
@@ -1694,7 +1726,7 @@ private slots:
             QVERIFY(loaded->apply(*c).ok);
             QVERIFY(twin->apply(*c).ok);
         }
-        QCOMPARE(loaded->saveJson(), twin->saveJson());
+        QVERIFY2(loaded->saveJson() == twin->saveJson(), qPrintable(saveDiff(loaded->saveJson(), twin->saveJson())));
 
         // A save from another version of the cards, or none at all, is refused.
         QJsonObject wrong = save;
