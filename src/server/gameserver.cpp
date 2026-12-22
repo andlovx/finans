@@ -13,6 +13,7 @@
 #include <QRandomGenerator>
 #include <QSaveFile>
 #include <QSysInfo>
+#include <QtEndian>
 
 namespace finans::server {
 
@@ -20,12 +21,15 @@ using namespace finans::protocol;
 
 namespace {
 
-// 128 random bits from the system's generator, in hex.
+// 128 random bits, in hex.
 QString randomHex()
 {
-    quint32 words[4];
-    QRandomGenerator::system()->fillRange(words);
-    return QString::fromLatin1(QByteArray(reinterpret_cast<const char *>(words), sizeof words).toHex());
+    return QString::fromLatin1(fairplay::randomBytes().left(16).toHex());
+}
+
+quint32 randomSeed()
+{
+    return qFromLittleEndian<quint32>(fairplay::randomBytes().constData());
 }
 
 QString hashKey(const QString &key)
@@ -38,7 +42,7 @@ QString hashKey(const QString &key)
 GameServer::GameServer(QObject *parent)
     : QObject(parent)
     , m_rules(Rules::loadDefault())
-    , m_seed(QRandomGenerator::global()->generate())
+    , m_seed(randomSeed())
     , m_name(QSysInfo::machineHostName())
     , m_gameId(randomHex())
     , m_secret(fairplay::randomBytes())

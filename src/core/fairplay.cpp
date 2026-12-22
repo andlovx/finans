@@ -11,6 +11,8 @@
 #include <QJsonDocument>
 #include <QRandomGenerator>
 
+#include <optional>
+
 namespace finans::fairplay {
 
 QString hash(const QByteArray &bytes)
@@ -18,11 +20,27 @@ QString hash(const QByteArray &bytes)
     return QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex());
 }
 
+namespace {
+std::optional<QRandomGenerator> &testGenerator()
+{
+    static std::optional<QRandomGenerator> generator;
+    return generator;
+}
+} // namespace
+
 QByteArray randomBytes()
 {
     quint32 words[8];
-    QRandomGenerator::system()->fillRange(words);
+    if (testGenerator())
+        testGenerator()->fillRange(words);
+    else
+        QRandomGenerator::system()->fillRange(words);
     return QByteArray(reinterpret_cast<const char *>(words), sizeof words);
+}
+
+void setTestSeed(quint32 seed)
+{
+    testGenerator().emplace(seed);
 }
 
 QByteArray seed(const QByteArray &secret, const QList<QByteArray> &contributions)

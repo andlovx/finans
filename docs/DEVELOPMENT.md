@@ -26,6 +26,12 @@ With a Qt online installer setup, `CMAKE_PREFIX_PATH` is for example
 `~/Qt/6.7.2/gcc_64`, `C:/Qt/6.7.2/msvc2019_64` or `~/Qt/6.7.2/macos`. Use
 `CMakePresets.json` (`cmake --preset debug`) if Qt is already on your path.
 
+Tests are predictable: a test plays the same game on every run, whatever ran before it.
+Engine tests give their seeds; `tst_network` calls `fairplay::setTestSeed()` before each
+test, which fixes everything the server and the clients draw (the server's seed, the fair
+play secret and contributions, game ids, seat keys). A new test should do the same, not
+depend on a game being long or short by chance.
+
 CMake options: `FINANS_BUILD_CLIENT`, `FINANS_BUILD_SERVER`, `FINANS_BUILD_TESTS` (all `ON`).
 Server-only builds (`-DFINANS_BUILD_CLIENT=OFF`) need only Qt Core and Network.
 

@@ -20,8 +20,14 @@ namespace finans::fairplay {
 
 // Hex SHA-256.
 QString hash(const QByteArray &bytes);
-// 32 random bytes from the system's generator.
+// 32 random bytes from the system's generator. Everything the server and
+// the client draw goes through here: the secret, the contributions, the
+// server's seed, game ids and seat keys.
 QByteArray randomBytes();
+// For tests: from here on randomBytes() gives the same bytes in the same
+// order every time, from this seed, so that a test plays the same game on
+// every run.
+void setTestSeed(quint32 seed);
 // The engine's seed (GameEngine::reseed()): the SHA-256 of the secret and
 // the contributions, in the order given.
 QByteArray seed(const QByteArray &secret, const QList<QByteArray> &contributions);

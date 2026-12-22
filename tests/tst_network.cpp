@@ -49,6 +49,10 @@ class TestNetwork : public QObject
     Q_OBJECT
 
 private slots:
+    // Every test draws the same "random" numbers, whatever ran before it:
+    // the same seeds, secrets and contributions, so the same games.
+    void init() { fairplay::setTestSeed(1); }
+
     void framingRoundTrip()
     {
         net::FrameDecoder d;
@@ -631,8 +635,9 @@ private slots:
 
     void aLongAuditComesInParts()
     {
-        // Messages of at most 4 KiB: even a short game's audit is split.
-        constexpr qsizetype Limit = 4096;
+        // Messages of at most 1.5 KiB, not much more than an audit without
+        // its steps (about 800 bytes): any game's audit is split.
+        constexpr qsizetype Limit = 1536;
         server::GameServer srv;
         srv.setAiThinkDelay(0, 0);
         srv.setMaxAuditMessage(Limit);
@@ -675,8 +680,8 @@ private slots:
 
         // In parts of at most the limit, put together again: the whole game.
         const QJsonObject report = audit.last().constFirst().toJsonObject();
-        QVERIFY(QJsonDocument(report).toJson(QJsonDocument::Compact).size() > 2 * Limit);
-        QVERIFY(parts >= 2);
+        QVERIFY(QJsonDocument(report).toJson(QJsonDocument::Compact).size() > 4 * Limit);
+        QVERIFY(parts >= 3);
         QVERIFY2(largest <= Limit, qPrintable(QString::number(largest)));
         QCOMPARE(fairplay::verify(report, a.fairRecord()).verdict, fairplay::Verdict::Fair);
     }
