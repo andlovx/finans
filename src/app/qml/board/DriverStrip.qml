@@ -11,9 +11,13 @@ import Finans
 // vehicle is on and the next ones, each in its colour with its number and
 // a band in its owner's colour. While it walks, the squares still to pass
 // are outlined, the one it stops on is marked, and the steps left count
-// down. In the dialog style (see "Dialogs" in docs/DEVELOPMENT.md).
+// down. A click on a square, or on "You are here" for the one it is on,
+// shows its details, as a click on the board does (BoardView.showDetails). In the dialog style (see "Dialogs" in
+// docs/DEVELOPMENT.md).
 DialogBackground {
     id: strip
+    // A square, or "You are here", was clicked.
+    signal squareClicked(int square)
     property Item rider: null
     // The squares still to walk over, the last where it stops
     // (BoardView.routeAhead), while the rider walks.
@@ -55,21 +59,23 @@ DialogBackground {
         anchors.centerIn: parent
         spacing: 5
 
-        // Steps left while walking; else "Square", over the first tile.
+        // Steps left while walking; else "You are here", which shows the
+        // square's details.
         ColumnLayout {
+            id: hereColumn
             Layout.preferredWidth: 64
             spacing: 0
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: strip.walking ? strip.route.length : "●"
-                color: strip.walking ? "#ffd23f" : Theme.surfaceTextDim
+                color: strip.walking ? "#ffd23f" : hereArea.containsMouse ? Theme.surfaceText : Theme.surfaceTextDim
                 font.pixelSize: strip.walking ? 26 : 12
                 font.bold: true
             }
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: strip.walking ? (strip.route.length === 1 ? qsTr("step to go") : qsTr("steps to go")) : qsTr("You are here")
-                color: Theme.surfaceTextDim
+                color: !strip.walking && hereArea.containsMouse ? Theme.surfaceText : Theme.surfaceTextDim
                 font.pixelSize: 11
             }
         }
@@ -123,11 +129,32 @@ DialogBackground {
                         font.bold: true
                     }
                 }
-                // The square's name on hover.
+                // The square's name on hover; a click shows its details.
+                // Presses stay here: they would turn the driver's head.
                 HoverHandler { id: tileHover }
+                MouseArea {
+                    anchors.fill: parent
+                    preventStealing: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: strip.squareClicked(tile.modelData)
+                }
                 ToolTip.visible: tileHover.hovered
                 ToolTip.text: tile.sq.name || qsTr("Empty square")
             }
         }
+    }
+
+    // A click on "You are here" (not while walking). Presses stay here: they
+    // would turn the driver's head (BoardView's look handler).
+    MouseArea {
+        id: hereArea
+        x: row.x + hereColumn.x - 6
+        width: hereColumn.width + 12
+        height: strip.height
+        enabled: !strip.walking
+        hoverEnabled: true
+        preventStealing: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: strip.squareClicked(strip.here)
     }
 }

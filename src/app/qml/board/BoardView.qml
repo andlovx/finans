@@ -746,6 +746,7 @@ Item {
         rider: view.driverView ? view.rider : null
         // Walking along the track; a jump goes straight to where it lands.
         route: view.routeWalks && view.rider && view.routePlayer === view.rider.playerId ? view.routeAhead : []
+        onSquareClicked: (square) => view.showDetails("square", square)
     }
 
     // The fade between vehicles (seatChange).
