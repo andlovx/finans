@@ -8,13 +8,13 @@ import Finans
 
 // Everything one player owns. Opened by clicking a player in the side panel;
 // stays up to date while the game goes on. Not modal, and can be dragged by
-// its header, so the board stays visible and usable while it is open.
+// its header, so the board stays visible and usable while it is open; it
+// opens in the middle each time.
 FinansDialog {
     id: popup
     property int playerId: -1
     property var a: ({})
 
-    property bool placed: false
     // The player at this computer may bid for another player's site permit
     // (rule h); its owner decides.
     readonly property var bidder: GameController.players[GameController.bankPlayer] || ({})
@@ -38,13 +38,14 @@ FinansDialog {
             close()
             return
         }
-        playerId = id
-        refresh()
-        if (!placed) {
+        // Opens in the middle, wherever it was dragged before; switching
+        // player leaves it where it is.
+        if (!visible) {
             x = (parent.width - width) / 2
             y = (parent.height - implicitHeight) / 2
-            placed = true
         }
+        playerId = id
+        refresh()
         open()
         keepInside()
     }

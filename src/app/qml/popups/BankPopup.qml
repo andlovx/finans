@@ -19,6 +19,8 @@ import Finans
 // - Sell: what the bank buys back, at the deed prices, at any time (rule b).
 // Each deal shows in a receipt at the bottom, newest first, with what it
 // did to the cash, which shows the change beside it for a moment too.
+// Not modal, and can be dragged by its header, like a player's assets
+// (PlayerAssetsPopup): the two open side by side (SidePanel).
 FinansDialog {
     id: popup
 
@@ -42,7 +44,24 @@ FinansDialog {
                      : canBuy ? 0 : canBank ? 1 : GameController.loans.length > 0 ? 2 : 3
         amountField.text = ""
         receipt.clear()
+        // In the middle, unless it is open already: it stays where it is
+        // (beside a player's assets, say).
+        if (!visible) {
+            x = (parent.width - width) / 2
+            y = (parent.height - height) / 2
+        }
         open()
+    }
+    function keepInside() {
+        x = Math.max(0, Math.min(x, parent.width - width))
+        y = Math.max(0, Math.min(y, parent.height - height))
+    }
+    // Stay inside the window when it shrinks.
+    Connections {
+        target: popup.parent
+        enabled: popup.visible
+        function onWidthChanged() { popup.keepInside() }
+        function onHeightChanged() { popup.keepInside() }
     }
 
     ListModel { id: receipt } // this visit's deals: {what, change}
@@ -73,8 +92,12 @@ FinansDialog {
 
     width: Math.min(540, parent ? parent.width - 40 : 540)
     height: Math.min(640, parent ? parent.height - 60 : 640)
+    centred: false
+    modal: false
+    draggable: true
+    onDragged: keepInside()
     focus: true
-    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    closePolicy: Popup.CloseOnEscape
 
     title: qsTr("Bank")
     subtitle: qsTr("Cash: %1 · Deposited: %2").arg(GameController.formatMoney(popup.me.cash || 0))

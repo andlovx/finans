@@ -13,15 +13,26 @@ Rectangle {
     id: shade
     property bool overWindow: true
     color: Qt.rgba(0, 0, 0, 0.66)
-    Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.InOutCubic } }
+    // Over the window, it comes at once while another shows or just went
+    // (Shades).
+    Behavior on opacity {
+        enabled: !(shade.overWindow && !shade.counted && (Shades.overWindow > 0 || Shades.justGone))
+        NumberAnimation { duration: 300; easing.type: Easing.InOutCubic }
+    }
 
     // Counted from half-way in to half-way out: the board's shade fades the
-    // other way at the same time.
-    readonly property bool counted: overWindow && visible && opacity > 0.5
+    // other way at the same time. Not before its opacity is first set: Qt
+    // makes a popup's shade dark and then clear before it fades in, which is
+    // not one going.
+    readonly property bool counted: overWindow && set && visible && opacity > 0.5
+    property bool set: false
+    onOpacityChanged: set = true
     property bool wasCounted: false
     onCountedChanged: {
         Shades.overWindow += counted ? 1 : -1
         wasCounted = counted
+        if (!counted)
+            Shades.gone()
     }
-    Component.onDestruction: if (wasCounted) Shades.overWindow -= 1
+    Component.onDestruction: if (wasCounted) { Shades.overWindow -= 1; Shades.gone() }
 }

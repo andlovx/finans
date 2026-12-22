@@ -115,7 +115,7 @@ Page {
             anchors.rightMargin: screen.boardRoom
             bottomInset: screen.statusRoom
             diceRolling: sidePanel.compact ? compactPanel.dice.busy : sidePanel.dice.busy
-            dimmed: cardPopup.visible || drawPopup.visible || gratuityPopup.visible || sidePanel.assetsShown || GameController.phase === "gameOver"
+            dimmed: cardPopup.visible || drawPopup.visible || gratuityPopup.visible || sidePanel.assetsShown || sidePanel.bankShown || GameController.phase === "gameOver"
 
             // The small side panel, over the board's top right corner.
             CompactPanel {

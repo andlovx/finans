@@ -53,6 +53,34 @@ Rectangle {
     PlayerAssetsPopup { id: assetsPopup; onDetailsRequested: (kind, key) => panel.detailsRequested(kind, key) }
     readonly property bool assetsShown: assetsPopup.visible
     BankPopup { id: bankPopup; onDetailsRequested: (kind, key) => panel.detailsRequested(kind, key) }
+    readonly property bool bankShown: bankPopup.visible
+
+    // A player's assets and the bank open together: side by side, the
+    // assets on the left, their tops in line. The assets go back to where
+    // they were when the bank closes.
+    readonly property bool pairShown: assetsPopup.visible && bankPopup.visible
+    property point assetsWere: Qt.point(-1, -1)
+    function placePair() {
+        const gap = 16
+        const room = bankPopup.parent.width
+        const left = Math.max(20, (room - assetsPopup.width - gap - bankPopup.width) / 2)
+        assetsPopup.x = left
+        bankPopup.x = Math.max(left, Math.min(left + assetsPopup.width + gap, room - bankPopup.width - 20))
+        bankPopup.y = (bankPopup.parent.height - bankPopup.height) / 2
+        assetsPopup.y = bankPopup.y
+        assetsPopup.keepInside()
+        bankPopup.keepInside()
+    }
+    onPairShownChanged: {
+        if (pairShown) {
+            assetsWere = Qt.point(assetsPopup.x, assetsPopup.y)
+            placePair()
+        } else if (assetsWere.x >= 0) {
+            assetsPopup.x = assetsWere.x
+            assetsPopup.y = assetsWere.y
+            assetsPopup.keepInside()
+        }
+    }
     // Not enough cash: the suggested loans and sales, or the bank.
     DebtPopup {
         ready: panel.boardSettled
