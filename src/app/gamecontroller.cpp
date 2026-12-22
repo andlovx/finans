@@ -4,6 +4,7 @@
 #include "gamecontroller.h"
 
 #include "ai/levels.h"
+#include "core/fairplay.h"
 #include "core/money.h"
 #include "core/protocol.h"
 #include "core/rules.h"
@@ -216,6 +217,7 @@ void GameController::connectClient(net::GameClient *client, bool isPrimary)
         emit connectionChanged();
     });
     connect(client, &net::GameClient::lobbyReceived, this, &GameController::onLobby);
+    connect(client, &net::GameClient::auditReceived, this, &GameController::onAudit);
     connect(client, &net::GameClient::saved, this, [this](const QJsonObject &save) {
         m_savePending = false;
         emit saveFinished(storeSave(save));
@@ -366,6 +368,11 @@ void GameController::leaveGame()
     m_lobbySeats.clear();
     m_lobbyResumed = false;
     m_saveAltered = false;
+    if (!m_fairPlay.isEmpty()) {
+        m_fairPlay.clear();
+        m_fairPlayOk = false;
+        emit fairPlayChanged();
+    }
     m_savePending = false;
     m_log.clear();
     m_chat.clear();
@@ -693,6 +700,46 @@ void GameController::onLobby(const QJsonObject &lobby)
     // The players' levels come from the seats.
     if (m_state.phase != Phase::Lobby)
         emit stateChanged();
+}
+
+// The game is over: played through again from the seeds, is it what this
+// computer saw? A game hosted here needs no check.
+void GameController::onAudit(const QJsonObject &audit)
+{
+    const fairplay::Record &record = primary()->fairRecord();
+    if (m_server || !record.recording)
+        return;
+    using fairplay::Verdict;
+    const fairplay::Check check = fairplay::verify(audit, record);
+    m_fairPlayOk = check.verdict == Verdict::Fair;
+    switch (check.verdict) {
+    case Verdict::Fair:
+        m_fairPlay = tr("Fair play: every throw and card came from seeds all the players drew together, and the game went by the rules.");
+        break;
+    case Verdict::WrongSecret:
+        m_fairPlay = tr("Fair play check failed: the host's secret is not the one it promised before the game.");
+        break;
+    case Verdict::ContributionMissing:
+        m_fairPlay = tr("Fair play check failed: your part of the seed was left out.");
+        break;
+    case Verdict::OtherSave:
+        m_fairPlay = tr("Fair play check failed: the game did not go on from the save shown in the lobby.");
+        break;
+    case Verdict::CannotReplay:
+        m_fairPlay = tr("Fair play check failed: the game could not be played through again.");
+        break;
+    case Verdict::EventsDiffer:
+        m_fairPlay = check.type == QLatin1StringView("diceRolled") ? tr("Fair play check failed: a throw of the dice was not what the seeds give.")
+                   : check.type == QLatin1StringView("cardDrawn")  ? tr("Fair play check failed: a card drawn was not the one the seeds give.")
+                                                                   : tr("Fair play check failed: the game played through again differs from what you saw (event %1).").arg(check.event + 1);
+        break;
+    case Verdict::StateDiffers:
+        m_fairPlay = tr("Fair play check failed: the game played through again ends differently.");
+        break;
+    }
+    qInfo("fair play: %s", qPrintable(m_fairPlay));
+    appendLog(m_fairPlay, false);
+    emit fairPlayChanged();
 }
 
 void GameController::onState(const QJsonObject &state)

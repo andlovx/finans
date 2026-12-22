@@ -9,9 +9,11 @@
 #include "core/rules.h"
 #include "net/connection.h"
 #include "net/discovery.h"
+#include "net/framing.h"
 
 #include <QHash>
 #include <QFile>
+#include <QJsonArray>
 #include <QHostAddress>
 #include <QObject>
 #include <QTcpServer>
@@ -32,7 +34,19 @@ public:
 
     void setServerName(const QString &name) { m_name = name; }
     void setRules(const Rules &rules) { m_rules = rules; }
-    void setSeed(quint32 seed) { m_seed = seed; }
+    // A seed of its own makes the same dice and cards for the same moves
+    // (finans-server --seed), and so turns fair play off: the dice then come
+    // from the server alone. See core/fairplay.h.
+    void setSeed(quint32 seed)
+    {
+        m_seed = seed;
+        m_fairDice = false;
+    }
+    bool fairDice() const { return m_fairDice; }
+    // The largest message the server sends with the audit of a game; above
+    // it the steps go first, in auditSteps messages. A client takes no frame
+    // larger than net::FrameDecoder::MaxFrameSize.
+    void setMaxAuditMessage(qsizetype bytes) { m_maxAuditMessage = bytes; }
     void setAiThinkDelay(int ms, int perStepMs = 250)
     {
         m_aiDelayMs = ms;
@@ -107,6 +121,8 @@ private:
         QString name;
         bool welcomed = false;
         bool host = false;
+        QString commit;          // of its contribution to the dice, from join
+        QByteArray contribution; // shown at the start
     };
     struct Seat {
         QString name;
@@ -130,6 +146,12 @@ private:
     bool keyFits(const Seat &s, const QString &key) const;
     void sendSeats(ClientInfo &c);
     void handleStart(ClientInfo &c);
+    void handleSeed(ClientInfo &c, const QJsonObject &msg);
+    bool awaitingSeeds() const;
+    void startWhenSeeded();
+    void startGame(ClientInfo &c);
+    void setSettles(int seat, bool on);
+    void sendAudit();
     void handleCommand(ClientInfo &c, const QJsonObject &msg);
     void handleChat(ClientInfo &c, const QJsonObject &msg);
     void handleSave(ClientInfo &c, const QJsonObject &msg);
@@ -157,6 +179,18 @@ private:
     std::unique_ptr<GameEngine> m_engine;
     std::unique_ptr<GameEngine> m_resume; // a saved game, until it is started
     QString m_gameId;
+    // Fair play: the secret committed to, and what the game is checked with.
+    QByteArray m_secret;
+    bool m_fairDice = true;
+    bool m_starting = false; // waiting for the contributions
+    int m_startClient = -1;
+    QJsonObject m_resumeGame;
+    QJsonArray m_contributions;
+    QJsonObject m_auditStart;
+    QJsonArray m_auditSettles;
+    QJsonArray m_auditSteps;
+    bool m_audited = false;
+    qsizetype m_maxAuditMessage = net::FrameDecoder::MaxFrameSize;
     bool m_keysRequired = true;
     QString m_resumeFingerprint; // of the saved game loaded, until it is started
     QString m_autosave;

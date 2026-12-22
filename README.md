@@ -21,6 +21,10 @@ Ways to play:
   take their seat in a saved game, or take it back from the computer after leaving.
   When a saved game is loaded, the lobby warns a player if the save was not one made
   while they were at the table, since it may have been changed.
+- **Provably fair dice.** In a game hosted elsewhere, the dice and the cards come from a seed
+  that every player's computer helps draw, so the host cannot choose them. When the game
+  is over, each computer plays it through again and says whether every throw, card and
+  rule was what it should have been.
 
 ![The cover of the original Finans board game box](docs/images/cover.jpg)
 

@@ -629,4 +629,14 @@ TEXTS = {
     "%1 draws a card": "%1 nostaa kortin",
     # A saved game that may have been changed
     "This save was not made while you were at the table: it may have been changed.": "Tätä tallennusta ei tehty, kun istuit pöydän ääressä: sitä on ehkä muutettu.",
+    # Fair play
+    "Fair play: every throw and card came from seeds all the players drew together, and the game went by the rules.": "Reilu peli: jokainen heitto ja kortti tuli siemenistä, jotka kaikki pelaajat arpoivat yhdessä, ja peli eteni sääntöjen mukaan.",
+    "Fair play check failed: the host's secret is not the one it promised before the game.": "Reilun pelin tarkistus epäonnistui: isännän salaisuus ei ole se, jonka se lupasi ennen peliä.",
+    "Fair play check failed: your part of the seed was left out.": "Reilun pelin tarkistus epäonnistui: sinun osuutesi siemenestä jätettiin pois.",
+    "Fair play check failed: the game did not go on from the save shown in the lobby.": "Reilun pelin tarkistus epäonnistui: peli ei jatkunut odotushuoneessa näytetystä tallennuksesta.",
+    "Fair play check failed: the game could not be played through again.": "Reilun pelin tarkistus epäonnistui: peliä ei voitu pelata uudelleen läpi.",
+    "Fair play check failed: a throw of the dice was not what the seeds give.": "Reilun pelin tarkistus epäonnistui: nopanheitto ei ollut se, minkä siemenet antavat.",
+    "Fair play check failed: a card drawn was not the one the seeds give.": "Reilun pelin tarkistus epäonnistui: nostettu kortti ei ollut se, minkä siemenet antavat.",
+    "Fair play check failed: the game played through again differs from what you saw (event %1).": "Reilun pelin tarkistus epäonnistui: uudelleen läpi pelattu peli poikkeaa siitä, mitä näit (tapahtuma %1).",
+    "Fair play check failed: the game played through again ends differently.": "Reilun pelin tarkistus epäonnistui: uudelleen läpi pelattu peli päättyy toisin.",
 }

@@ -4,8 +4,10 @@
 #pragma once
 
 #include "core/command.h"
+#include "core/fairplay.h"
 #include "net/connection.h"
 
+#include <QJsonArray>
 #include <QList>
 #include <QObject>
 #include <QPointer>
@@ -31,6 +33,9 @@ public:
     int clientId() const { return m_clientId; }
     // The table's game, from the welcome: see GameServer::gameId().
     QString gameId() const { return m_gameId; }
+    // Fair play: what this connection saw of the game, to check its audit
+    // with (see auditReceived()).
+    const fairplay::Record &fairRecord() const { return m_record; }
     QList<PlayerId> players() const { return m_players; }
     bool controls(PlayerId id) const { return m_players.contains(id); }
 
@@ -60,6 +65,8 @@ signals:
     void saved(const QJsonObject &save);
     // A save of this game was made: what it is (GameServer::fingerprint()).
     void fingerprintReceived(const QString &game, const QString &fingerprint);
+    // The game is over: everything to check it with (fairplay::verify()).
+    void auditReceived(const QJsonObject &audit);
 
 private:
     void onMessage(const QJsonObject &msg);
@@ -68,6 +75,13 @@ private:
     QString m_name;
     int m_clientId = -1;
     QString m_gameId;
+    // Fair play.
+    QByteArray m_contribution; // to the dice, committed to in join
+    QString m_serverCommit;    // the latest the server showed
+    QString m_commitShown;     // the one it showed when we gave ours
+    QString m_lobbyFingerprint;
+    fairplay::Record m_record;
+    QJsonArray m_auditSteps; // the first steps of an audit, from auditSteps
     bool m_host = false;
     QList<PlayerId> m_players;
 };

@@ -66,6 +66,14 @@ GameEngine::GameEngine(Board board, Deeds deeds, Deck finanstidningen, Deck bors
     }
 }
 
+void GameEngine::reseed(const QByteArray &seed)
+{
+    quint32 words[8] = {};
+    for (qsizetype i = 0; i < seed.size() && i < qsizetype(sizeof words); ++i)
+        words[i / 4] |= quint32(quint8(seed.at(i))) << (8 * (i % 4));
+    m_rng = QRandomGenerator(words, 8);
+}
+
 std::unique_ptr<GameEngine> GameEngine::clone(quint32 seed, PlayerId viewer) const
 {
     auto copy = std::make_unique<GameEngine>(m_board, m_deeds, m_finanstidningen, m_borstips, m_securities, m_rules, seed);

@@ -113,7 +113,9 @@ else's game writes nothing. Every record has `time` (UTC, ISO 8601) and `kind`:
 | `kind` | Other fields |
 |--------|--------------|
 | `server` | `message`: the same status lines the server prints (listening, connections, joins) |
-| `gameStarted` | `seed`, `rules`, `players` (`name`, `marker`, `ai`). Passing the seed to `finans-server --seed` gives the same dice and cards if the same moves are made |
+| `gameStarted` | `seed`, `rules`, `players` (`name`, `marker`, `ai`), and with fair play `dice`. Passing the seed to `finans-server --seed` gives the same dice and cards if the same moves are made; with fair play (no `--seed`) they come from `dice` instead, the hex seed given to `GameEngine::reseed()` |
+| `gameResumed` | As `gameStarted`, with `save` (the engine's save) for `rules` |
+| `fairPlay` | `secret`: the server's secret, shown when the game is over (see "Fair play" in [PROTOCOL.md](PROTOCOL.md)) |
 | `command` | `command`: a player action (`command`, `player`, `args`), from people and computer players alike. Written before the events it causes |
 | `rejected` | `command` and `error`: an action that was refused, such as a roll out of turn |
 | `event` | `event`: a game event exactly as the server broadcasts it (see [PROTOCOL.md](PROTOCOL.md)) |

@@ -624,4 +624,14 @@ TEXTS = {
     "%1 draws a card": "%1 trekker et kort",
     # A saved game that may have been changed
     "This save was not made while you were at the table: it may have been changed.": "Dette lagrede spillet ble ikke lagret mens du satt ved bordet: det kan ha blitt endret.",
+    # Fair play
+    "Fair play: every throw and card came from seeds all the players drew together, and the game went by the rules.": "Rent spill: hvert kast og kort kom fra frø som alle spillerne trakk sammen, og spillet gikk etter reglene.",
+    "Fair play check failed: the host's secret is not the one it promised before the game.": "Kontrollen av rent spill mislyktes: vertens hemmelighet er ikke den som ble lovet før spillet.",
+    "Fair play check failed: your part of the seed was left out.": "Kontrollen av rent spill mislyktes: din del av frøet ble utelatt.",
+    "Fair play check failed: the game did not go on from the save shown in the lobby.": "Kontrollen av rent spill mislyktes: spillet fortsatte ikke fra det lagrede spillet som ble vist i venterommet.",
+    "Fair play check failed: the game could not be played through again.": "Kontrollen av rent spill mislyktes: spillet kunne ikke spilles gjennom på nytt.",
+    "Fair play check failed: a throw of the dice was not what the seeds give.": "Kontrollen av rent spill mislyktes: et terningkast var ikke det frøene gir.",
+    "Fair play check failed: a card drawn was not the one the seeds give.": "Kontrollen av rent spill mislyktes: et trukket kort var ikke det frøene gir.",
+    "Fair play check failed: the game played through again differs from what you saw (event %1).": "Kontrollen av rent spill mislyktes: spillet, spilt gjennom på nytt, skiller seg fra det du så (hendelse %1).",
+    "Fair play check failed: the game played through again ends differently.": "Kontrollen av rent spill mislyktes: spillet, spilt gjennom på nytt, slutter annerledes.",
 }

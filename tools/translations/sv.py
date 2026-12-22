@@ -625,4 +625,14 @@ TEXTS = {
     "%1 draws a card": "%1 tar ett kort",
     # A saved game that may have been changed
     "This save was not made while you were at the table: it may have been changed.": "Det här sparade spelet sparades inte medan du satt vid bordet: det kan ha ändrats.",
+    # Fair play
+    "Fair play: every throw and card came from seeds all the players drew together, and the game went by the rules.": "Rent spel: varje kast och kort kom från frön som alla spelarna drog tillsammans, och spelet gick enligt reglerna.",
+    "Fair play check failed: the host's secret is not the one it promised before the game.": "Kontrollen av rent spel misslyckades: värdens hemlighet är inte den som utlovades före spelet.",
+    "Fair play check failed: your part of the seed was left out.": "Kontrollen av rent spel misslyckades: din del av fröet togs inte med.",
+    "Fair play check failed: the game did not go on from the save shown in the lobby.": "Kontrollen av rent spel misslyckades: spelet fortsatte inte från det sparade spel som visades i väntrummet.",
+    "Fair play check failed: the game could not be played through again.": "Kontrollen av rent spel misslyckades: spelet kunde inte spelas igenom igen.",
+    "Fair play check failed: a throw of the dice was not what the seeds give.": "Kontrollen av rent spel misslyckades: ett tärningsslag var inte det som fröna ger.",
+    "Fair play check failed: a card drawn was not the one the seeds give.": "Kontrollen av rent spel misslyckades: ett draget kort var inte det som fröna ger.",
+    "Fair play check failed: the game played through again differs from what you saw (event %1).": "Kontrollen av rent spel misslyckades: spelet, genomspelat igen, skiljer sig från det du såg (händelse %1).",
+    "Fair play check failed: the game played through again ends differently.": "Kontrollen av rent spel misslyckades: spelet, genomspelat igen, slutar annorlunda.",
 }

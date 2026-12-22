@@ -592,10 +592,12 @@ Page {
         anchors.centerIn: parent
         visible: GameController.phase === "gameOver"
         width: 420
-        height: 160
+        height: overColumn.implicitHeight + 56
         accent: Theme.accent
         Column {
+            id: overColumn
             anchors.centerIn: parent
+            width: parent.width - 48
             spacing: 12
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -603,6 +605,16 @@ Page {
                 font.pixelSize: 30
                 font.bold: true
                 color: Theme.accent
+            }
+            // A game hosted elsewhere, checked (core/fairplay.h).
+            Text {
+                visible: GameController.fairPlay !== ""
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                text: GameController.fairPlay
+                font.bold: !GameController.fairPlayOk
+                color: GameController.fairPlayOk ? Theme.surfaceText : Theme.surfaceNegative
             }
             FinansButton {
                 anchors.horizontalCenter: parent.horizontalCenter

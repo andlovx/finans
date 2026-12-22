@@ -52,6 +52,10 @@ class GameController : public QObject
     // A saved game in the lobby that this computer was at the table of, but
     // whose save it did not see made: it may have been changed.
     Q_PROPERTY(bool saveAltered READ saveAltered NOTIFY lobbyChanged)
+    // When a game hosted elsewhere is over: what the fair play check found
+    // (core/fairplay.h), and whether it was fair. Empty until then.
+    Q_PROPERTY(QString fairPlay READ fairPlay NOTIFY fairPlayChanged)
+    Q_PROPERTY(bool fairPlayOk READ fairPlayOk NOTIFY fairPlayChanged)
     // The game can be saved (not once it is over): hosted here, or by its
     // host when it is played on another server.
     Q_PROPERTY(bool canSave READ canSave NOTIFY stateChanged)
@@ -141,6 +145,8 @@ public:
     QVariantList lobbySeats() const { return m_lobbySeats; }
     bool lobbyResumed() const { return m_lobbyResumed; }
     bool saveAltered() const { return m_saveAltered; }
+    QString fairPlay() const { return m_fairPlay; }
+    bool fairPlayOk() const { return m_fairPlayOk; }
     bool canSave() const;
     QVariantList savedGames() const { return m_savedGames; }
     QVariantList discoveredServers() const { return m_discovered; }
@@ -305,6 +311,7 @@ signals:
     void connectionChanged();
     void inGameChanged();
     void lobbyChanged();
+    void fairPlayChanged();
     void discoveredServersChanged();
     void stateChanged();
     void playerCountChanged();
@@ -382,6 +389,7 @@ private:
     void setStatus(const QString &status);
     void setInGame(bool inGame);
     void onLobby(const QJsonObject &lobby);
+    void onAudit(const QJsonObject &audit);
     void onState(const QJsonObject &state);
     void onEvent(const QJsonObject &event);
     void appendLog(const QString &line, bool forStatus = true);
@@ -429,6 +437,8 @@ private:
     QVariantList m_lobbySeats;
     bool m_lobbyResumed = false;
     bool m_saveAltered = false;
+    QString m_fairPlay;
+    bool m_fairPlayOk = false;
     bool m_savePending = false; // waiting for the server's save file
     QVariantList m_savedGames;
     finans::GameState m_state;

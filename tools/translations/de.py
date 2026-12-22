@@ -624,4 +624,14 @@ TEXTS = {
     "%1 draws a card": "%1 zieht eine Karte",
     # A saved game that may have been changed
     "This save was not made while you were at the table: it may have been changed.": "Dieser Spielstand wurde nicht gespeichert, während du am Tisch saßt: Er wurde vielleicht verändert.",
+    # Fair play
+    "Fair play: every throw and card came from seeds all the players drew together, and the game went by the rules.": "Faires Spiel: Jeder Wurf und jede Karte kam aus Startwerten, die alle Spieler gemeinsam gezogen haben, und das Spiel lief nach den Regeln.",
+    "Fair play check failed: the host's secret is not the one it promised before the game.": "Prüfung auf faires Spiel fehlgeschlagen: Das Geheimnis des Gastgebers ist nicht das vor dem Spiel zugesagte.",
+    "Fair play check failed: your part of the seed was left out.": "Prüfung auf faires Spiel fehlgeschlagen: Dein Teil des Startwerts wurde weggelassen.",
+    "Fair play check failed: the game did not go on from the save shown in the lobby.": "Prüfung auf faires Spiel fehlgeschlagen: Das Spiel ging nicht vom Spielstand weiter, der im Warteraum gezeigt wurde.",
+    "Fair play check failed: the game could not be played through again.": "Prüfung auf faires Spiel fehlgeschlagen: Das Spiel ließ sich nicht noch einmal durchspielen.",
+    "Fair play check failed: a throw of the dice was not what the seeds give.": "Prüfung auf faires Spiel fehlgeschlagen: Ein Wurf war nicht der, den die Startwerte ergeben.",
+    "Fair play check failed: a card drawn was not the one the seeds give.": "Prüfung auf faires Spiel fehlgeschlagen: Eine gezogene Karte war nicht die, die die Startwerte ergeben.",
+    "Fair play check failed: the game played through again differs from what you saw (event %1).": "Prüfung auf faires Spiel fehlgeschlagen: Das noch einmal durchgespielte Spiel weicht von dem ab, was du gesehen hast (Ereignis %1).",
+    "Fair play check failed: the game played through again ends differently.": "Prüfung auf faires Spiel fehlgeschlagen: Das noch einmal durchgespielte Spiel endet anders.",
 }

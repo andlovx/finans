@@ -624,4 +624,14 @@ TEXTS = {
     "%1 draws a card": "%1 trækker et kort",
     # A saved game that may have been changed
     "This save was not made while you were at the table: it may have been changed.": "Dette gemte spil blev ikke gemt, mens du sad ved bordet: det kan være blevet ændret.",
+    # Fair play
+    "Fair play: every throw and card came from seeds all the players drew together, and the game went by the rules.": "Fair spil: hvert slag og kort kom fra frø, som alle spillerne trak sammen, og spillet gik efter reglerne.",
+    "Fair play check failed: the host's secret is not the one it promised before the game.": "Kontrollen af fair spil mislykkedes: værtens hemmelighed er ikke den, der blev lovet før spillet.",
+    "Fair play check failed: your part of the seed was left out.": "Kontrollen af fair spil mislykkedes: din del af frøet blev udeladt.",
+    "Fair play check failed: the game did not go on from the save shown in the lobby.": "Kontrollen af fair spil mislykkedes: spillet fortsatte ikke fra det gemte spil, der blev vist i venteværelset.",
+    "Fair play check failed: the game could not be played through again.": "Kontrollen af fair spil mislykkedes: spillet kunne ikke spilles igennem igen.",
+    "Fair play check failed: a throw of the dice was not what the seeds give.": "Kontrollen af fair spil mislykkedes: et terningslag var ikke det, frøene giver.",
+    "Fair play check failed: a card drawn was not the one the seeds give.": "Kontrollen af fair spil mislykkedes: et trukket kort var ikke det, frøene giver.",
+    "Fair play check failed: the game played through again differs from what you saw (event %1).": "Kontrollen af fair spil mislykkedes: spillet, spillet igennem igen, adskiller sig fra det, du så (hændelse %1).",
+    "Fair play check failed: the game played through again ends differently.": "Kontrollen af fair spil mislykkedes: spillet, spillet igennem igen, ender anderledes.",
 }

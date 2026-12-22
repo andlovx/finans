@@ -3,6 +3,7 @@
 
 #include "server/gameserver.h"
 
+#include "core/fairplay.h"
 #include "core/protocol.h"
 
 #include <QCryptographicHash>
@@ -40,6 +41,7 @@ GameServer::GameServer(QObject *parent)
     , m_seed(QRandomGenerator::global()->generate())
     , m_name(QSysInfo::machineHostName())
     , m_gameId(randomHex())
+    , m_secret(fairplay::randomBytes())
 {
     connect(&m_tcp, &QTcpServer::newConnection, this, &GameServer::onNewConnection);
     connect(this, &GameServer::logMessage, this, [this](const QString &m) {
@@ -141,6 +143,7 @@ bool GameServer::loadGame(const QJsonObject &save, QString *error)
     if (const QString id = save.value(QStringLiteral("id")).toString(); !id.isEmpty())
         m_gameId = id;
     m_resumeFingerprint = fingerprint(save);
+    m_resumeGame = save;
     m_rules = engine->rules();
     m_resume = std::move(engine);
     emit logMessage(QStringLiteral("Saved game loaded with %1 players").arg(m_seats.size()));
@@ -159,8 +162,7 @@ bool GameServer::isSaveFile(const QJsonObject &doc)
 
 QString GameServer::fingerprint(const QJsonObject &game)
 {
-    return QString::fromLatin1(QCryptographicHash::hash(QJsonDocument(game).toJson(QJsonDocument::Compact),
-                                                        QCryptographicHash::Sha256).toHex());
+    return fairplay::fingerprint(game);
 }
 
 QJsonObject GameServer::saveFile(const QString &name) const
@@ -269,7 +271,7 @@ void GameServer::onDisconnected(int clientId)
                 m_seats[i].clientId = -1;
                 m_seats[i].level = ai::DefaultLevel;
                 m_ai->control(i, ai::createAi(ai::DefaultLevel, m_seed + static_cast<quint32>(i)));
-                m_engine->setSettlesOwnDebts(i, false);
+                setSettles(i, false);
                 emit logMessage(QStringLiteral("Player %1 is now computer controlled").arg(i));
             }
         }
@@ -280,9 +282,12 @@ void GameServer::onDisconnected(int clientId)
         next.connection->send(makeMessage(Welcome, {{QStringLiteral("clientId"), next.id},
                                                     {QStringLiteral("host"), true},
                                                     {QStringLiteral("serverName"), m_name},
-                                                    {QStringLiteral("game"), m_gameId}}));
+                                                    {QStringLiteral("game"), m_gameId},
+                                                    {QStringLiteral("seedCommit"), m_fairDice ? fairplay::hash(m_secret) : QString()}}));
     }
     broadcastLobby();
+    // One fewer to wait for.
+    startWhenSeeded();
 }
 
 void GameServer::onMessage(int clientId, const QJsonObject &msg)
@@ -313,6 +318,8 @@ void GameServer::onMessage(int clientId, const QJsonObject &msg)
         handleChat(c, msg);
     else if (type == Save)
         handleSave(c, msg);
+    else if (type == SeedMsg)
+        handleSeed(c, msg);
     else
         sendError(c, QStringLiteral("Unknown message type '%1'").arg(type));
 }
@@ -381,7 +388,8 @@ void GameServer::handleHello(ClientInfo &c, const QJsonObject &msg)
     c.connection->send(makeMessage(Welcome, {{QStringLiteral("clientId"), c.id},
                                              {QStringLiteral("host"), c.host},
                                              {QStringLiteral("serverName"), m_name},
-                                             {QStringLiteral("game"), m_gameId}}));
+                                             {QStringLiteral("game"), m_gameId},
+                                             {QStringLiteral("seedCommit"), m_fairDice ? fairplay::hash(m_secret) : QString()}}));
     c.connection->send(lobbyMessage());
     if (gameStarted())
         c.connection->send(makeMessage(State, {{QStringLiteral("state"), m_engine->state().toJson()}}));
@@ -408,8 +416,17 @@ void GameServer::handleJoin(ClientInfo &c, const QJsonObject &msg, bool ai)
         sendError(c, QStringLiteral("Only the host can add computer players"));
         return;
     }
+    if (m_starting) {
+        sendError(c, QStringLiteral("The game is starting"));
+        return;
+    }
     const QString name = msg.value(QStringLiteral("name")).toString().trimmed();
     const QString key = msg.value(QStringLiteral("key")).toString();
+    // What this computer will add to the dice when the game starts.
+    if (const QString commit = msg.value(QStringLiteral("commit")).toString(); !ai && !commit.isEmpty() && commit != c.commit) {
+        c.commit = commit;
+        c.contribution.clear();
+    }
     if (resuming()) {
         takeSavedSeat(c, name, key, ai);
         return;
@@ -481,7 +498,7 @@ bool GameServer::takeSeatBack(ClientInfo &c, const QString &name, const QString 
         s.ai = false;
         s.abandoned = false;
         m_ai->release(i);
-        m_engine->setSettlesOwnDebts(i, true);
+        setSettles(i, true);
         seat(c, i, key);
         sendSeats(c);
         emit logMessage(QStringLiteral("%1 took their seat back").arg(s.name));
@@ -533,6 +550,108 @@ void GameServer::handleStart(ClientInfo &c)
         sendError(c, QStringLiteral("The game has already started"));
         return;
     }
+    if (m_starting)
+        return;
+    // Fair play: first every computer at the table shows its contribution.
+    m_startClient = c.id;
+    m_starting = true;
+    if (m_fairDice) {
+        for (ClientInfo &o : m_clients) {
+            bool seated = false;
+            for (const Seat &s : std::as_const(m_seats))
+                seated = seated || (!s.ai && s.clientId == o.id);
+            if (seated && !o.commit.isEmpty() && o.contribution.isEmpty())
+                o.connection->send(makeMessage(SeedRequest));
+        }
+    }
+    startWhenSeeded();
+}
+
+bool GameServer::awaitingSeeds() const
+{
+    if (!m_fairDice)
+        return false;
+    for (const ClientInfo &o : m_clients) {
+        bool seated = false;
+        for (const Seat &s : m_seats)
+            seated = seated || (!s.ai && s.clientId == o.id);
+        if (seated && !o.commit.isEmpty() && o.contribution.isEmpty())
+            return true;
+    }
+    return false;
+}
+
+void GameServer::handleSeed(ClientInfo &c, const QJsonObject &msg)
+{
+    if (!m_starting || c.commit.isEmpty() || !c.contribution.isEmpty())
+        return;
+    const QByteArray value = QByteArray::fromHex(msg.value(QStringLiteral("value")).toString().toLatin1());
+    if (fairplay::hash(value) != c.commit) {
+        sendError(c, QStringLiteral("That is not the contribution you committed to"));
+        return;
+    }
+    c.contribution = value;
+    startWhenSeeded();
+}
+
+// Starts the game once every contribution is in.
+void GameServer::startWhenSeeded()
+{
+    if (!m_starting || awaitingSeeds())
+        return;
+    m_starting = false;
+    auto it = m_clients.find(m_startClient);
+    if (it == m_clients.end()) {
+        // The one who started it left: the host now.
+        for (it = m_clients.begin(); it != m_clients.end() && !it->host; ++it) {
+        }
+    }
+    if (it != m_clients.end())
+        startGame(*it);
+}
+
+void GameServer::setSettles(int seat, bool on)
+{
+    if (m_fairDice)
+        m_auditSteps.append(QJsonObject{{QStringLiteral("settles"), QJsonObject{{QStringLiteral("player"), seat}, {QStringLiteral("on"), on}}}});
+    m_engine->setSettlesOwnDebts(seat, on);
+}
+
+void GameServer::sendAudit()
+{
+    m_audited = true;
+    writeLog(QStringLiteral("fairPlay"), {{QStringLiteral("secret"), QString::fromLatin1(m_secret.toHex())}});
+    QJsonObject audit = makeMessage(Audit, {{QStringLiteral("secret"), QString::fromLatin1(m_secret.toHex())},
+                                            {QStringLiteral("contributions"), m_contributions},
+                                            {QStringLiteral("start"), m_auditStart},
+                                            {QStringLiteral("settles"), m_auditSettles},
+                                            {QStringLiteral("steps"), QJsonArray()}});
+    // A long game's steps do not fit in one message: the first ones go
+    // ahead in auditSteps messages, each with as many as there is room for
+    // beside the rest of the audit (and a little to spare).
+    const auto size = [](const QJsonValue &v) {
+        return QJsonDocument(QJsonArray{v}).toJson(QJsonDocument::Compact).size() - 1; // with its comma
+    };
+    const qsizetype room = m_maxAuditMessage - size(audit) - 64;
+    QList<QJsonArray> parts(1);
+    qsizetype used = 0;
+    for (const QJsonValue &step : std::as_const(m_auditSteps)) {
+        const qsizetype n = size(step);
+        if (used + n > room && !parts.last().isEmpty()) {
+            parts.append(QJsonArray());
+            used = 0;
+        }
+        parts.last().append(step);
+        used += n;
+    }
+    for (qsizetype i = 0; i + 1 < parts.size(); ++i)
+        broadcast(makeMessage(AuditSteps, {{QStringLiteral("steps"), parts.at(i)}}));
+    audit.insert(QStringLiteral("steps"), parts.last());
+    broadcast(audit);
+}
+
+void GameServer::startGame(ClientInfo &c)
+{
     const bool resumed = resuming();
     if (resumed) {
         // A seat of the saved game that nobody took is played by the computer.
@@ -554,6 +673,37 @@ void GameServer::handleStart(ClientInfo &c)
             return;
         }
     }
+    // Fair play: the dice from the secret and every contribution shown.
+    QByteArray fairSeed;
+    if (m_fairDice) {
+        QList<QByteArray> contributions;
+        QSet<int> counted;
+        m_contributions = {};
+        for (const Seat &s : std::as_const(m_seats)) {
+            const auto o = m_clients.constFind(s.clientId);
+            if (s.ai || o == m_clients.constEnd() || o->contribution.isEmpty() || counted.contains(o->id))
+                continue;
+            counted.insert(o->id);
+            contributions.append(o->contribution);
+            m_contributions.append(QString::fromLatin1(o->contribution.toHex()));
+        }
+        fairSeed = fairplay::seed(m_secret, contributions);
+        m_engine->reseed(fairSeed);
+        if (resumed) {
+            m_auditStart = {{QStringLiteral("game"), m_resumeGame}};
+        } else {
+            QJsonArray players;
+            for (const Seat &s : std::as_const(m_seats))
+                players.append(QJsonObject{{QStringLiteral("name"), s.name}, {QStringLiteral("marker"), s.marker}, {QStringLiteral("ai"), s.ai}});
+            m_auditStart = {{QStringLiteral("rules"), m_rules.toJson()}, {QStringLiteral("players"), players}};
+        }
+        m_auditSettles = {};
+        m_auditSteps = {};
+        m_audited = false;
+        // Before anything happens: the players' computers record from here.
+        broadcast(makeMessage(SeedsUsed, {{QStringLiteral("commitment"), fairplay::hash(m_secret)},
+                                          {QStringLiteral("contributions"), m_contributions}}));
+    }
     m_ai = std::make_unique<ai::AiDirector>(m_engine.get());
     m_ai->setThinkDelay(m_aiDelayMs);
     m_ai->setStepDelay(m_aiStepMs);
@@ -571,18 +721,22 @@ void GameServer::handleStart(ClientInfo &c)
             player.insert(QStringLiteral("level"), ai::toString(s.level));
         players.append(player);
     }
+    QJsonObject record{{QStringLiteral("seed"), static_cast<qint64>(m_seed)}, {QStringLiteral("players"), players}};
+    // Fair play: the dice come from this seed instead (GameEngine::reseed()).
+    if (m_fairDice)
+        record.insert(QStringLiteral("dice"), QString::fromLatin1(fairSeed.toHex()));
     if (resumed) {
-        writeLog(QStringLiteral("gameResumed"), {{QStringLiteral("seed"), static_cast<qint64>(m_seed)},
-                                                 {QStringLiteral("save"), m_engine->saveJson()},
-                                                 {QStringLiteral("players"), players}});
+        record.insert(QStringLiteral("save"), m_engine->saveJson());
+        writeLog(QStringLiteral("gameResumed"), record);
     } else {
-        writeLog(QStringLiteral("gameStarted"), {{QStringLiteral("seed"), static_cast<qint64>(m_seed)},
-                                                 {QStringLiteral("rules"), m_rules.toJson()},
-                                                 {QStringLiteral("players"), players}});
+        record.insert(QStringLiteral("rules"), m_rules.toJson());
+        writeLog(QStringLiteral("gameStarted"), record);
     }
 
     connect(m_engine.get(), &GameEngine::commandReceived, this, [this](const QJsonObject &cmd) {
         writeLog(QStringLiteral("command"), {{QStringLiteral("command"), cmd}});
+        if (m_fairDice)
+            m_auditSteps.append(QJsonObject{{QStringLiteral("command"), cmd}});
     });
     connect(m_engine.get(), &GameEngine::commandRejected, this, [this](const QJsonObject &cmd, const QString &error) {
         writeLog(QStringLiteral("rejected"), {{QStringLiteral("command"), cmd}, {QStringLiteral("error"), error}});
@@ -593,10 +747,17 @@ void GameServer::handleStart(ClientInfo &c)
     });
     connect(m_engine.get(), &GameEngine::stateChanged, this, &GameServer::broadcastState);
     connect(m_engine.get(), &GameEngine::stateChanged, this, &GameServer::autosave);
+    // When the game is over everyone can check it (core/fairplay.h).
+    connect(m_engine.get(), &GameEngine::stateChanged, this, [this] {
+        if (m_fairDice && !m_audited && m_engine && m_engine->state().phase == Phase::GameOver)
+            sendAudit();
+    });
     // People settle their own debts; the computer pays at once. A saved
     // game's debt of a seat the computer now plays is settled here.
-    for (int i = 0; i < m_seats.size(); ++i)
+    for (int i = 0; i < m_seats.size(); ++i) {
+        m_auditSettles.append(!m_seats.at(i).ai);
         m_engine->setSettlesOwnDebts(i, !m_seats.at(i).ai);
+    }
 
     // Tell each client which players it controls.
     for (ClientInfo &client : m_clients)
@@ -695,6 +856,7 @@ QJsonObject GameServer::lobbyMessage() const
                                {QStringLiteral("resumed"), resuming()},
                                {QStringLiteral("game"), m_gameId},
                                {QStringLiteral("fingerprint"), m_resumeFingerprint},
+                               {QStringLiteral("seedCommit"), m_fairDice ? fairplay::hash(m_secret) : QString()},
                                {QStringLiteral("serverName"), m_name},
                                {QStringLiteral("maxPlayers"), m_rules.maxPlayers}});
 }

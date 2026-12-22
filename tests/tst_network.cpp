@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Finans contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include "ai/strategies/basicai.h"
+#include "core/fairplay.h"
+#include "core/protocol.h"
 #include "net/framing.h"
 #include "net/gameclient.h"
 #include "server/gameserver.h"
@@ -9,10 +12,37 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QSignalSpy>
+#include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTest>
 
 using namespace finans;
+
+// A person's computer that plays its player as the basic computer player
+// would, settling their debts as suggested.
+void playAsComputer(net::GameClient &client, PlayerId id)
+{
+    static const Board board = Board::loadDefault();
+    QObject::connect(&client, &net::GameClient::stateReceived, &client, [&client, id](const QJsonObject &json) {
+        const GameState st = GameState::fromJson(json);
+        Command cmd;
+        if (!st.debts.isEmpty()) {
+            if (st.debts.constFirst().player != id)
+                return;
+            cmd.type = CommandType::SettleDebt;
+            cmd.player = id;
+        } else if (st.actor() == id) {
+            ai::BasicAi bot;
+            const std::optional<Command> c = bot.decide(st, board, id);
+            if (!c)
+                return;
+            cmd = *c;
+        } else {
+            return;
+        }
+        client.sendCommand(cmd);
+    });
+}
 
 class TestNetwork : public QObject
 {
@@ -440,6 +470,238 @@ private slots:
         a.join(QStringLiteral("Anna"), QString());
         QVERIFY(joined.wait());
         QCOMPARE(joined.last().at(0).toInt(), 0);
+    }
+
+    void aWholeGameChecksOutAsFair()
+    {
+        // Anna, at her own computer, against the computer; Cecilia watches.
+        server::GameServer srv;
+        srv.setAiThinkDelay(0, 0);
+        QVERIFY(srv.fairDice());
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+        net::GameClient a;
+        net::GameClient watcher;
+        QSignalSpy aWelcome(&a, &net::GameClient::welcomed);
+        a.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("a"));
+        QVERIFY(aWelcome.wait());
+        QSignalSpy wWelcome(&watcher, &net::GameClient::welcomed);
+        watcher.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("Cecilia"));
+        QVERIFY(wWelcome.wait());
+        QSignalSpy joined(&a, &net::GameClient::joined);
+        a.join(QStringLiteral("Anna"), QStringLiteral("car_blue"));
+        QVERIFY(joined.wait());
+        a.addAi(QStringLiteral("Bertil"), QStringLiteral("train_red"));
+
+        // Anna plays as the basic computer player would, from her computer.
+        playAsComputer(a, 0);
+        QSignalSpy aAudit(&a, &net::GameClient::auditReceived);
+        QSignalSpy wAudit(&watcher, &net::GameClient::auditReceived);
+        a.startGame();
+        QTRY_VERIFY_WITH_TIMEOUT(aAudit.count() == 1 && wAudit.count() == 1, 120000);
+        QVERIFY(srv.engine()->state().phase == Phase::GameOver);
+
+        // Anna's contribution went into the dice, and the game checks out:
+        // for her and for the spectator.
+        const fairplay::Record record = a.fairRecord();
+        QVERIFY(record.recording);
+        QCOMPARE(record.contribution.size(), 32);
+        const QJsonObject audit = aAudit.last().constFirst().toJsonObject();
+        QCOMPARE(audit.value(QStringLiteral("contributions")).toArray().size(), 1);
+        QVERIFY(!record.events.isEmpty());
+        QCOMPARE(fairplay::verify(audit, record).verdict, fairplay::Verdict::Fair);
+        QVERIFY(watcher.fairRecord().contribution.isEmpty());
+        QCOMPARE(fairplay::verify(wAudit.last().constFirst().toJsonObject(), watcher.fairRecord()).verdict, fairplay::Verdict::Fair);
+
+        // What a check finds when something was changed.
+        QJsonObject wrong = audit;
+        wrong.insert(QStringLiteral("secret"), QString::fromLatin1(fairplay::randomBytes().toHex()));
+        QCOMPARE(fairplay::verify(wrong, record).verdict, fairplay::Verdict::WrongSecret);
+        wrong = audit;
+        wrong.insert(QStringLiteral("contributions"), QJsonArray{QString::fromLatin1(fairplay::randomBytes().toHex())});
+        QCOMPARE(fairplay::verify(wrong, record).verdict, fairplay::Verdict::ContributionMissing);
+        // Other dice than the seeds give: one throw shown differently.
+        fairplay::Record shown = record;
+        qsizetype throwAt = -1;
+        for (qsizetype i = 0; i < shown.events.size() && throwAt < 0; ++i) {
+            if (shown.events.at(i).value(QStringLiteral("type")).toString() == QLatin1StringView("diceRolled"))
+                throwAt = i;
+        }
+        QVERIFY(throwAt >= 0);
+        QJsonObject rolled = shown.events.at(throwAt);
+        QJsonArray dice = rolled.value(QStringLiteral("dice")).toArray();
+        dice.replace(0, dice.at(0).toInt() % 6 + 1);
+        rolled.insert(QStringLiteral("dice"), dice);
+        shown.events.replace(throwAt, rolled);
+        const fairplay::Check check = fairplay::verify(audit, shown);
+        QCOMPARE(check.verdict, fairplay::Verdict::EventsDiffer);
+        QCOMPARE(check.event, int(throwAt));
+        QCOMPARE(check.type, QStringLiteral("diceRolled"));
+        // A command left out.
+        wrong = audit;
+        QJsonArray steps = wrong.value(QStringLiteral("steps")).toArray();
+        steps.removeAt(steps.size() / 2);
+        wrong.insert(QStringLiteral("steps"), steps);
+        QVERIFY(fairplay::verify(wrong, record).verdict != fairplay::Verdict::Fair);
+    }
+
+    void aResumedGameChecksOutAsFair()
+    {
+        // Anna saves a game a few throws in.
+        QJsonObject file;
+        QString key;
+        {
+            server::GameServer srv;
+            srv.setAiThinkDelay(100000, 0);
+            QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+            net::GameClient a;
+            QSignalSpy welcome(&a, &net::GameClient::welcomed);
+            a.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("a"));
+            QVERIFY(welcome.wait());
+            QSignalSpy joined(&a, &net::GameClient::joined);
+            a.join(QStringLiteral("Anna"), QStringLiteral("car_blue"));
+            QVERIFY(joined.wait());
+            key = joined.last().at(2).toString();
+            a.addAi(QStringLiteral("Bertil"), QStringLiteral("train_red"));
+            QSignalSpy state(&a, &net::GameClient::stateReceived);
+            a.startGame();
+            QVERIFY(state.wait());
+            file = srv.saveFile();
+        }
+
+        // She goes on with it another day, to the end.
+        server::GameServer srv;
+        srv.setAiThinkDelay(0, 0);
+        QString error;
+        QVERIFY2(srv.loadFile(QJsonDocument::fromJson(QJsonDocument(file).toJson()).object(), &error), qPrintable(error));
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+        net::GameClient a;
+        QSignalSpy welcome(&a, &net::GameClient::welcomed);
+        a.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("a"));
+        QVERIFY(welcome.wait());
+        QSignalSpy joined(&a, &net::GameClient::joined);
+        a.join(QStringLiteral("Anna"), QString(), key);
+        QVERIFY(joined.wait());
+        playAsComputer(a, 0);
+        QSignalSpy audit(&a, &net::GameClient::auditReceived);
+        a.startGame();
+        QTRY_VERIFY_WITH_TIMEOUT(audit.count() == 1, 120000);
+        const fairplay::Record record = a.fairRecord();
+        QCOMPARE(record.fingerprint, server::GameServer::fingerprint(file.value(QStringLiteral("game")).toObject()));
+        const QJsonObject report = audit.last().constFirst().toJsonObject();
+        QCOMPARE(fairplay::verify(report, record).verdict, fairplay::Verdict::Fair);
+        // Not from the save the lobby showed.
+        fairplay::Record other = record;
+        other.fingerprint = fairplay::hash("another save");
+        QCOMPARE(fairplay::verify(report, other).verdict, fairplay::Verdict::OtherSave);
+    }
+
+    void aGameAPlayerLeftChecksOutAsFair()
+    {
+        // Anna leaves early; the computer plays her (and settles her debts)
+        // from then on. Cecilia, watching, checks the game.
+        server::GameServer srv;
+        srv.setAiThinkDelay(0, 0);
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+        auto a = std::make_unique<net::GameClient>();
+        net::GameClient watcher;
+        QSignalSpy aWelcome(a.get(), &net::GameClient::welcomed);
+        a->connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("a"));
+        QVERIFY(aWelcome.wait());
+        QSignalSpy wWelcome(&watcher, &net::GameClient::welcomed);
+        watcher.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("Cecilia"));
+        QVERIFY(wWelcome.wait());
+        QSignalSpy joined(a.get(), &net::GameClient::joined);
+        a->join(QStringLiteral("Anna"), QStringLiteral("car_blue"));
+        QVERIFY(joined.wait());
+        a->addAi(QStringLiteral("Bertil"), QStringLiteral("train_red"));
+        QSignalSpy audit(&watcher, &net::GameClient::auditReceived);
+        QSignalSpy state(&watcher, &net::GameClient::stateReceived);
+        a->startGame();
+        QVERIFY(state.wait());
+        a.reset();
+        QTRY_VERIFY_WITH_TIMEOUT(audit.count() == 1, 120000);
+        const QJsonObject report = audit.last().constFirst().toJsonObject();
+        bool handedOver = false;
+        for (const QJsonValue &step : report.value(QStringLiteral("steps")).toArray())
+            handedOver = handedOver || step.toObject().contains(QStringLiteral("settles"));
+        QVERIFY(handedOver);
+        QCOMPARE(report.value(QStringLiteral("contributions")).toArray().size(), 1);
+        QCOMPARE(fairplay::verify(report, watcher.fairRecord()).verdict, fairplay::Verdict::Fair);
+    }
+
+    void aLongAuditComesInParts()
+    {
+        // Messages of at most 4 KiB: even a short game's audit is split.
+        constexpr qsizetype Limit = 4096;
+        server::GameServer srv;
+        srv.setAiThinkDelay(0, 0);
+        srv.setMaxAuditMessage(Limit);
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+
+        // A spectator that reads the frames as they come (after Anna, who
+        // is the host).
+        net::FrameDecoder decoder;
+        qsizetype parts = 0, largest = 0;
+        QTcpSocket raw;
+        connect(&raw, &QTcpSocket::readyRead, this, [&] {
+            decoder.feed(raw.readAll());
+            QJsonObject msg;
+            while (decoder.next(&msg) == net::FrameDecoder::Status::Ok) {
+                const QString type = msg.value(QStringLiteral("type")).toString();
+                if (type == protocol::Audit || type == protocol::AuditSteps) {
+                    largest = qMax(largest, QJsonDocument(msg).toJson(QJsonDocument::Compact).size());
+                    parts += type == protocol::AuditSteps ? 1 : 0;
+                }
+            }
+        });
+        net::GameClient a;
+        QSignalSpy welcome(&a, &net::GameClient::welcomed);
+        a.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("a"));
+        QVERIFY(welcome.wait());
+        QSignalSpy joined(&a, &net::GameClient::joined);
+        a.join(QStringLiteral("Anna"), QStringLiteral("car_blue"));
+        QVERIFY(joined.wait());
+        a.addAi(QStringLiteral("Bertil"), QStringLiteral("train_red"));
+        raw.connectToHost(QHostAddress::LocalHost, srv.port());
+        QVERIFY(raw.waitForConnected());
+        raw.write(net::encodeFrame(protocol::makeMessage(protocol::Hello, {{QStringLiteral("version"), protocol::Version},
+                                                                            {QStringLiteral("name"), QStringLiteral("raw")}})));
+        QTRY_COMPARE(srv.info().value(QStringLiteral("players")).toInt(), 2);
+        playAsComputer(a, 0);
+        QSignalSpy audit(&a, &net::GameClient::auditReceived);
+        a.startGame();
+        QTRY_VERIFY_WITH_TIMEOUT(audit.count() == 1, 120000);
+        QTRY_VERIFY(largest > 0);
+
+        // In parts of at most the limit, put together again: the whole game.
+        const QJsonObject report = audit.last().constFirst().toJsonObject();
+        QVERIFY(QJsonDocument(report).toJson(QJsonDocument::Compact).size() > 2 * Limit);
+        QVERIFY(parts >= 2);
+        QVERIFY2(largest <= Limit, qPrintable(QString::number(largest)));
+        QCOMPARE(fairplay::verify(report, a.fairRecord()).verdict, fairplay::Verdict::Fair);
+    }
+
+    void aFixedSeedIsNotFairPlay()
+    {
+        server::GameServer srv;
+        srv.setSeed(42);
+        QVERIFY(!srv.fairDice());
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+        net::GameClient a;
+        QSignalSpy welcome(&a, &net::GameClient::welcomed);
+        QSignalSpy lobby(&a, &net::GameClient::lobbyReceived);
+        a.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("a"));
+        QVERIFY(welcome.wait());
+        QTRY_VERIFY(!lobby.isEmpty());
+        QVERIFY(lobby.last().constFirst().toJsonObject().value(QStringLiteral("seedCommit")).toString().isEmpty());
+        QSignalSpy joined(&a, &net::GameClient::joined);
+        a.join(QStringLiteral("Anna"), QStringLiteral("car_blue"));
+        QVERIFY(joined.wait());
+        a.addAi(QStringLiteral("Bertil"), QStringLiteral("train_red"));
+        QSignalSpy state(&a, &net::GameClient::stateReceived);
+        a.startGame();
+        QVERIFY(state.wait());
+        QVERIFY(!a.fairRecord().recording);
     }
 
     void aSavedDebtWaitsForItsPlayer()

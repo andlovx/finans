@@ -125,6 +125,23 @@ where the player takes a Börstips card.
   of is reported as possibly changed. This shows a save edited by hand; it cannot stop
   a host who runs a changed program.
 
+## Fair play
+
+- The engine's dice and shuffles come from one generator. `GameEngine::reseed()` seeds
+  it with 256 bits instead of the constructor's 32, too many to find by trying seeds
+  against the throws seen.
+- The server commits to a secret (its hash in `welcome` and `lobby`) and every
+  person's computer to a contribution (its hash in `join`). At the start they show
+  their contributions, and the seed is the hash of the secret and all of them
+  (`fairplay::seed()`): neither the host nor any one player can choose the dice.
+- The server keeps what it takes to play the game through again: how it started, who
+  settles their own debts, and every command and change of hands. When the game is
+  over it sends that with its secret (`audit`). `GameClient` records the events and the
+  last state from the start, and `GameController` checks the game with
+  `fairplay::verify()` when it is hosted elsewhere; the game-over box shows the result.
+- A fixed seed (`GameServer::setSeed()`, `finans-server --seed`) turns it off, so that
+  the same seed still gives the same game.
+
 ## Extending the rules
 
 1. Add the data to `resources/data/*.json` (a new square type also needs an entry in `core/types.*`).

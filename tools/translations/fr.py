@@ -628,4 +628,14 @@ TEXTS = {
     "%1 draws a card": "%1 tire une carte",
     # A saved game that may have been changed
     "This save was not made while you were at the table: it may have been changed.": "Cette sauvegarde n’a pas été faite pendant que vous étiez à la table\u00a0: elle a peut-être été modifiée.",
+    # Fair play
+    "Fair play: every throw and card came from seeds all the players drew together, and the game went by the rules.": "Jeu loyal\u00a0: chaque lancer et chaque carte venaient de graines tirées ensemble par tous les joueurs, et la partie a suivi les règles.",
+    "Fair play check failed: the host's secret is not the one it promised before the game.": "Échec de la vérification du jeu loyal\u00a0: le secret de l’hôte n’est pas celui promis avant la partie.",
+    "Fair play check failed: your part of the seed was left out.": "Échec de la vérification du jeu loyal\u00a0: votre part de la graine a été omise.",
+    "Fair play check failed: the game did not go on from the save shown in the lobby.": "Échec de la vérification du jeu loyal\u00a0: la partie n’a pas repris depuis la sauvegarde montrée dans la salle d’attente.",
+    "Fair play check failed: the game could not be played through again.": "Échec de la vérification du jeu loyal\u00a0: la partie n’a pas pu être rejouée.",
+    "Fair play check failed: a throw of the dice was not what the seeds give.": "Échec de la vérification du jeu loyal\u00a0: un lancer de dés n’était pas celui que donnent les graines.",
+    "Fair play check failed: a card drawn was not the one the seeds give.": "Échec de la vérification du jeu loyal\u00a0: une carte tirée n’était pas celle que donnent les graines.",
+    "Fair play check failed: the game played through again differs from what you saw (event %1).": "Échec de la vérification du jeu loyal\u00a0: la partie rejouée diffère de ce que vous avez vu (événement %1).",
+    "Fair play check failed: the game played through again ends differently.": "Échec de la vérification du jeu loyal\u00a0: la partie rejouée se termine autrement.",
 }

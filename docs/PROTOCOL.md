@@ -1,4 +1,4 @@
-# Network protocol (version 2)
+# Network protocol (version 3)
 
 TCP, default port **45454**. Each message is a 4-byte big-endian length followed by a
 compact UTF-8 JSON object with a `"type"` field. Frames are limited to 4 MiB.
@@ -13,12 +13,12 @@ with JSON: `{name, port, players, maxPlayers, started, version}`.
 | Direction | type | payload |
 |-----------|------|---------|
 | C→S | `hello` | `{version, name}`. Must come first |
-| S→C | `welcome` | `{clientId, host, serverName, game}`. The first client becomes host. `game`: the game's id, the same after a save of it is loaded; a client keeps its seat keys and the fingerprints of saves under it |
-| C→S | `join` | `{name, marker, key?}`. Takes a seat for a human player. At the table of a saved game it takes back the empty seat of the player with that name (any case); `marker` is not used. While the game is on, it takes back the seat of a player who left, which the computer plays meanwhile. Either needs the seat's `key` (see `joined`), except for a seat from a save made before keys, and at the table of a saved game on a server that only its own computer reaches |
+| S→C | `welcome` | `{clientId, host, serverName, game, seedCommit}`. The first client becomes host. `seedCommit`: see Fair play. `game`: the game's id, the same after a save of it is loaded; a client keeps its seat keys and the fingerprints of saves under it |
+| C→S | `join` | `{name, marker, key?, commit}`. Takes a seat for a human player. `commit`: see Fair play. At the table of a saved game it takes back the empty seat of the player with that name (any case); `marker` is not used. While the game is on, it takes back the seat of a player who left, which the computer plays meanwhile. Either needs the seat's `key` (see `joined`), except for a seat from a save made before keys, and at the table of a saved game on a server that only its own computer reaches |
 | S→C | `joined` | `{seat, name, key}`. Reply to `join` only. `key`: the seat's key, for the client to keep; the server and the save keep only its SHA-256 |
 | C→S | `addAi` | `{name, marker, level}`. Host only; not at the table of a saved game. `level` is `easy`, `normal` (the default), `hard` or `expert` (the last two when the server has their networks); an unknown level is refused |
 | C→S | `start` | `{}`. Host only. A saved game goes on where it was saved; a seat still empty is played by the computer |
-| S→C | `lobby` | `{seats:[{name, marker, ai, clientId, level, keyed, abandoned}], started, resumed, game, fingerprint, serverName, maxPlayers}`. `level` only for computer players. `resumed`: the table of a saved game, its seats fixed; `clientId` is -1 for a seat not yet taken. `keyed`: the seat has a key. `abandoned`: a person's seat the computer plays, which its player can take back. `fingerprint`: of the saved game, at its table (else empty) |
+| S→C | `lobby` | `{seats:[{name, marker, ai, clientId, level, keyed, abandoned}], started, resumed, game, fingerprint, seedCommit, serverName, maxPlayers}`. `level` only for computer players. `resumed`: the table of a saved game, its seats fixed; `clientId` is -1 for a seat not yet taken. `keyed`: the seat has a key. `abandoned`: a person's seat the computer plays, which its player can take back. `fingerprint`: of the saved game, at its table (else empty) |
 | S→C | `seats` | `{players:[playerId…]}`. Sent at game start, and when a seat is taken back: the players this connection controls |
 | S→C | `error` | `{message}` |
 | C→S | `save` | `{name}`. Host only, while the game is on (not once it is over). Asks for the game, to be saved at the host's computer |
@@ -26,6 +26,31 @@ with JSON: `{name, port, players, maxPlayers, started, version}`.
 | S→C | `fingerprint` | `{game, fingerprint}`. To everyone, whenever a save is made (also `finans-server --save`'s): the hex SHA-256 of the save's `game` object as compact JSON. A client that was at the table of a saved game but never got its fingerprint warns that the save may have been changed |
 | C→S | `chat` | `{text, to}`. `to` is a list of player ids; leave it out or empty to send to everyone. At most 500 characters; an empty text is dropped and an unknown player refused with an error |
 | S→C | `chat` | `{id, from, fromName, text, to}`. Sent to everyone, or only to the connections of the players in `to` and the sender's own. `from` is the sender's player id, -1 for a spectator. A connection gets each message once; a client with several local players drops the copies with an `id` it has seen. Chat is not written to the game log |
+
+## Fair play
+
+The dice and the cards come from a seed that neither the host nor any one player can
+choose, and when the game is over every player's computer checks the whole game
+(`core/fairplay.h`).
+
+| Direction | type | payload |
+|-----------|------|---------|
+| S→C | (in `welcome` and `lobby`) | `seedCommit`: the hex SHA-256 of the server's secret, 32 random bytes it keeps until the game is over. Empty when the server has a fixed seed (`finans-server --seed`): then there is no fair play |
+| C→S | (in `join`) | `commit`: the hex SHA-256 of the client's contribution, 32 random bytes of its own |
+| S→C | `seedRequest` | `{}`. When the host starts the game, to each connection with a seat: the game starts when all have answered (or left). No one may join meanwhile |
+| C→S | `seed` | `{value}`. The contribution, in hex; refused unless it has the hash committed to |
+| S→C | `seedsUsed` | `{commitment, contributions}`. Just before the game starts (or goes on from a save): the server's `seedCommit` and every contribution, in hex, in the order of the seats. The engine's seed is the SHA-256 of the secret followed by the contributions (`GameEngine::reseed()`). A client records every `event` and the last `state` from here |
+| S→C | `audit` | `{secret, contributions, start, settles, steps}`. When the game is over. `secret` in hex. `start`: `{rules, players:[{name, marker, ai}]}` for a new game, `{game}` (the save's) for one that went on from a save. `settles`: per seat, whether its player settles their own debts. `steps`: every command the engine was given, `{command}`, and every change of hands, `{settles:{player, on}}`, in order |
+| S→C | `auditSteps` | `{steps}`. Only when the audit would be larger than a frame (4 MiB): the first steps go ahead in as many of these as needed, each smaller than a frame, and `audit` has the rest. A client puts them in front of the audit's steps |
+
+A client checks that the secret has the hash it was shown before it gave its
+contribution, that its contribution is among those used, and, for a saved game, that
+`start.game` has the fingerprint the lobby showed. Then it plays the game through
+again: the engine from `start`, reseeded, `settles`, the start (for a new game) and
+the steps. Every event and the last state must be the ones it recorded. This shows
+dice, shuffles or rules that were not what the seeds and the commands give. Play
+before the start (or the resumption) is not covered: the part of a game before it was
+saved is checked only if it is played to its end.
 
 ## Game
 

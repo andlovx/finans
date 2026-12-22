@@ -45,6 +45,10 @@ public:
                                                      QString *error = nullptr);
 
     void setDiceProvider(DiceProvider provider) { m_diceProvider = std::move(provider); }
+    // Dice and shuffles from a seed of up to 256 bits (32 bytes) in place of
+    // the 32 of the constructor's: too many to find by trying them all from
+    // the throws seen. See server/fairplay.h.
+    void reseed(const QByteArray &seed);
 
     // A saved game: the rules, the state, the order of both decks and the
     // sealed bids. restore() makes the engine of a saved game, with dice

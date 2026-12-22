@@ -624,4 +624,14 @@ TEXTS = {
     "%1 draws a card": "%1 tira uma carta",
     # A saved game that may have been changed
     "This save was not made while you were at the table: it may have been changed.": "Este jogo guardado não foi guardado enquanto estavas à mesa: pode ter sido alterado.",
+    # Fair play
+    "Fair play: every throw and card came from seeds all the players drew together, and the game went by the rules.": "Jogo limpo: cada lançamento e cada carta vieram de sementes que todos os jogadores tiraram juntos, e o jogo seguiu as regras.",
+    "Fair play check failed: the host's secret is not the one it promised before the game.": "A verificação de jogo limpo falhou: o segredo do anfitrião não é o que prometeu antes do jogo.",
+    "Fair play check failed: your part of the seed was left out.": "A verificação de jogo limpo falhou: a sua parte da semente foi deixada de fora.",
+    "Fair play check failed: the game did not go on from the save shown in the lobby.": "A verificação de jogo limpo falhou: o jogo não continuou a partir do jogo guardado mostrado na sala de espera.",
+    "Fair play check failed: the game could not be played through again.": "A verificação de jogo limpo falhou: não foi possível jogar o jogo de novo.",
+    "Fair play check failed: a throw of the dice was not what the seeds give.": "A verificação de jogo limpo falhou: um lançamento dos dados não foi o que as sementes dão.",
+    "Fair play check failed: a card drawn was not the one the seeds give.": "A verificação de jogo limpo falhou: uma carta tirada não foi a que as sementes dão.",
+    "Fair play check failed: the game played through again differs from what you saw (event %1).": "A verificação de jogo limpo falhou: o jogo, jogado de novo, difere do que viu (acontecimento %1).",
+    "Fair play check failed: the game played through again ends differently.": "A verificação de jogo limpo falhou: o jogo, jogado de novo, termina de outra forma.",
 }

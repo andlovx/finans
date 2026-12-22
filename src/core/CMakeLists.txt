@@ -13,6 +13,7 @@ qt_add_library(finans_core STATIC
     state.h state.cpp
     command.h command.cpp
     engine.h engine.cpp
+    fairplay.h fairplay.cpp
     protocol.h
 )
 

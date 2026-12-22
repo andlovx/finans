@@ -48,6 +48,12 @@ void GameClient::disconnectFromServer()
     m_connection = nullptr;
     m_clientId = -1;
     m_gameId.clear();
+    m_contribution.clear();
+    m_serverCommit.clear();
+    m_commitShown.clear();
+    m_lobbyFingerprint.clear();
+    m_record = {};
+    m_auditSteps = {};
     m_host = false;
     m_players.clear();
 }
@@ -59,7 +65,11 @@ bool GameClient::isConnected() const
 
 void GameClient::join(const QString &name, const QString &marker, const QString &key)
 {
-    QJsonObject msg{{QStringLiteral("name"), name}, {QStringLiteral("marker"), marker}};
+    // What this computer adds to the dice; only its hash for now.
+    if (m_contribution.isEmpty())
+        m_contribution = fairplay::randomBytes();
+    QJsonObject msg{{QStringLiteral("name"), name}, {QStringLiteral("marker"), marker},
+                    {QStringLiteral("commit"), fairplay::hash(m_contribution)}};
     if (!key.isEmpty())
         msg.insert(QStringLiteral("key"), key);
     if (m_connection)
@@ -110,20 +120,54 @@ void GameClient::onMessage(const QJsonObject &msg)
         m_clientId = msg.value(QStringLiteral("clientId")).toInt();
         m_host = msg.value(QStringLiteral("host")).toBool();
         m_gameId = msg.value(QStringLiteral("game")).toString();
+        m_serverCommit = msg.value(QStringLiteral("seedCommit")).toString();
         emit welcomed(m_host);
     } else if (type == protocol::Joined) {
         emit joined(msg.value(QStringLiteral("seat")).toInt(), msg.value(QStringLiteral("name")).toString(),
                     msg.value(QStringLiteral("key")).toString());
     } else if (type == protocol::Lobby) {
+        m_serverCommit = msg.value(QStringLiteral("seedCommit")).toString();
+        m_lobbyFingerprint = msg.value(QStringLiteral("resumed")).toBool() ? msg.value(QStringLiteral("fingerprint")).toString() : QString();
         emit lobbyReceived(msg);
+    } else if (type == protocol::SeedRequest) {
+        // The server committed to its secret before seeing this.
+        if (!m_contribution.isEmpty() && !m_serverCommit.isEmpty() && m_connection) {
+            m_commitShown = m_serverCommit;
+            m_connection->send(protocol::makeMessage(protocol::SeedMsg, {{QStringLiteral("value"), QString::fromLatin1(m_contribution.toHex())}}));
+        }
+    } else if (type == protocol::SeedsUsed) {
+        m_record = {};
+        // A spectator, who gave nothing, has the commitment shown now.
+        m_record.commitment = m_commitShown.isEmpty() ? msg.value(QStringLiteral("commitment")).toString() : m_commitShown;
+        if (!m_commitShown.isEmpty())
+            m_record.contribution = m_contribution;
+        m_record.fingerprint = m_lobbyFingerprint;
+        m_record.recording = true;
+    } else if (type == protocol::AuditSteps) {
+        for (const QJsonValue &step : msg.value(QStringLiteral("steps")).toArray())
+            m_auditSteps.append(step);
+    } else if (type == protocol::Audit) {
+        // With the steps that came ahead of it, if any.
+        QJsonObject audit = msg;
+        if (!m_auditSteps.isEmpty()) {
+            for (const QJsonValue &step : msg.value(QStringLiteral("steps")).toArray())
+                m_auditSteps.append(step);
+            audit.insert(QStringLiteral("steps"), m_auditSteps);
+            m_auditSteps = {};
+        }
+        emit auditReceived(audit);
     } else if (type == protocol::Seats) {
         m_players.clear();
         for (const QJsonValue &v : msg.value(QStringLiteral("players")).toArray())
             m_players.append(v.toInt());
         emit seatsReceived(m_players);
     } else if (type == protocol::State) {
+        if (m_record.recording)
+            m_record.state = msg.value(QStringLiteral("state")).toObject();
         emit stateReceived(msg.value(QStringLiteral("state")).toObject());
     } else if (type == protocol::Event) {
+        if (m_record.recording)
+            m_record.events.append(msg.value(QStringLiteral("event")).toObject());
         emit eventReceived(msg.value(QStringLiteral("event")).toObject());
     } else if (type == protocol::Chat) {
         emit chatReceived(msg);
