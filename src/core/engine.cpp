@@ -375,6 +375,8 @@ void GameEngine::beginTurn(bool advance)
     m_state.lastDice.clear();
     m_state.pendingSquare = 0;
     m_state.turnSquares.clear();
+    m_state.boughtThisTurn.clear();
+    m_state.builtThisTurn.clear();
     m_state.bondPurchase = false;
     setPhase(Phase::AwaitRoll);
     emitEvent(QStringLiteral("turnStarted"),
@@ -424,7 +426,7 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
     // Rule h: a bid for another player's site permit, by any player.
     if (cmd.type == CommandType::BidForPermit)
         return bidForPermit(cmd);
-    // Rule b: sales to the bank at any time, by any player; loans to pay (mayBorrow).
+    // Rule b: loans and sales to the bank at any time, by any player.
     if ((cmd.type == CommandType::Mortgage || cmd.type == CommandType::SellToBank))
         return bankDeal(cmd);
     if (m_state.phase == Phase::AwaitBids)
@@ -488,6 +490,7 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
                 return Result::fail(QStringLiteral("Not enough cash"));
             purse(p).cash -= sq.price;
             m_state.owners.insert(sq.number, p.id);
+            m_state.boughtThisTurn.append(sq.number);
             noteCartelPlot(p, sq.number);
             emitEvent(QStringLiteral("propertyBought"),
                       {{QStringLiteral("player"), p.id}, {QStringLiteral("square"), sq.number}, {QStringLiteral("price"), sq.price}});
@@ -508,6 +511,7 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
         } else {
             p.cash -= offer.price;
             m_state.owners.insert(requested, p.id);
+            m_state.boughtThisTurn.append(requested);
             noteCartelPlot(p, requested);
             emitEvent(QStringLiteral("propertyBought"),
                       {{QStringLiteral("player"), p.id}, {QStringLiteral("square"), requested}, {QStringLiteral("price"), offer.price}});
@@ -543,6 +547,7 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
         const Offer offer = *o;
         p.cash -= offer.price;
         m_state.buildings.insert(square, 1);
+        m_state.builtThisTurn.append(square);
         if (m_state.cartel.has(p.id))
             m_state.cartel.buildings.append(square);
         emitEvent(QStringLiteral("built"),
@@ -1842,7 +1847,7 @@ QList<Offer> GameEngine::raisePlan(const Player &p, Money amount) const
         for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
             if (!samePurse(it.value(), p.id) || mortgages.contains(it.key()))
                 continue;
-            const Money v = mortgageValue(it.key());
+            const Money v = loanValue(it.key());
             if (v > 0 && (best == 0 || v < best)) {
                 best = v;
                 square = it.key();
@@ -2018,6 +2023,19 @@ Money GameEngine::mortgageValue(int square) const
     if (built && d->loan->built)
         return *d->loan->built;
     return d->loan->plain.value_or(0);
+}
+
+Money GameEngine::loanValue(int square) const
+{
+    // House rule: what is bought cannot pay for the next purchase in the
+    // same turn, nor a house for itself.
+    if (m_state.boughtThisTurn.contains(square))
+        return 0;
+    if (m_state.builtThisTurn.contains(square)) {
+        const Deed *d = deedAt(square);
+        return d && d->loan ? d->loan->plain.value_or(0) : 0;
+    }
+    return mortgageValue(square);
 }
 
 void GameEngine::payBankDividends(Player &p, const QList<int> &exceptPercents, bool returnFreeShare)
@@ -2656,6 +2674,7 @@ void GameEngine::buyGroup(Player &p, Money price)
     m_state.groupOwner = p.id;
     for (int square : g->squares) {
         m_state.owners.insert(square, p.id);
+        m_state.boughtThisTurn.append(square);
         noteCartelPlot(p, square);
     }
     emitEvent(QStringLiteral("groupBought"), {{QStringLiteral("player"), p.id}, {QStringLiteral("price"), price}});
@@ -2775,7 +2794,7 @@ GameEngine::Result GameEngine::bidForPermit(const Command &cmd)
     return {};
 }
 
-// Rule b: a sale to the bank at any time, or a loan to pay (mayBorrow), by any player.
+// Rule b: a sale to the bank or a loan at any time, by any player.
 GameEngine::Result GameEngine::bankDeal(const Command &cmd)
 {
     Player *found = m_state.findPlayer(cmd.player);
@@ -2809,8 +2828,8 @@ GameEngine::Result GameEngine::bankDeal(const Command &cmd)
 
 bool GameEngine::canDealWithBank(const Player &p) const
 {
-    // Rule b: loans and buy-backs during the game (loans only to pay, see
-    // mayBorrow), in or out of turn; in a cartel only by the director.
+    // Rule b: loans and buy-backs during the game, in or out of turn; in a
+    // cartel only by the director.
     return !p.bankrupt && !cartelMemberOnly(p) && m_state.phase != Phase::Lobby && m_state.phase != Phase::GameOver;
 }
 
@@ -2895,36 +2914,13 @@ QList<Offer> GameEngine::computePurchases(const Player &p) const
     return offers;
 }
 
-bool GameEngine::mayBorrow(const Player &p) const
-{
-    // House rule (rule b says "at any time"): a loan only while a payment is
-    // more than the cash, or a ticket, bond or bail the player chooses. A plot
-    // bought could otherwise be mortgaged for its whole price at once, and
-    // the money spent on the next, until every plot was taken.
-    if (!canDealWithBank(p))
-        return false;
-    const Player &payer = purse(p);
-    if (m_state.debtOf(p.id) || m_state.debtOf(payer.id))
-        return true;
-    if (m_state.phase != Phase::AwaitChoice || m_state.choices.isEmpty())
-        return false;
-    const Choice &c = m_state.choices.first();
-    if (!samePurse(c.player, p.id))
-        return false;
-    Money cost = 0;
-    for (const QString &option : c.options)
-        cost = qMax(cost, c.cost(option));
-    return payer.cash < cost;
-}
-
 QList<Offer> GameEngine::computeLoans(const Player &p) const
 {
-    // Rules b and c: mortgage when a payment needs it (mayBorrow); redeem
-    // when it is your turn to throw.
+    // Rules b and c: mortgage at any time (not what was bought or built this
+    // turn, see loanValue); redeem when it is your turn to throw.
     QList<Offer> offers;
     if (!canDealWithBank(p))
         return offers;
-    const bool borrow = mayBorrow(p);
     const bool redeem = p.id == m_state.currentPlayerId() && m_state.phase == Phase::AwaitRoll;
     for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
         if (!samePurse(it.value(), p.id))
@@ -2933,8 +2929,8 @@ QList<Offer> GameEngine::computeLoans(const Player &p) const
         o.square = it.key();
         if (m_state.mortgages.contains(it.key())) {
             // A house built on a mortgaged plot can be mortgaged too.
-            const Money more = mortgageValue(it.key()) - m_state.mortgages.value(it.key());
-            if (more > 0 && borrow) {
+            const Money more = loanValue(it.key()) - m_state.mortgages.value(it.key());
+            if (more > 0) {
                 Offer m = o;
                 m.kind = QStringLiteral("mortgage");
                 m.price = more;
@@ -2946,8 +2942,8 @@ QList<Offer> GameEngine::computeLoans(const Player &p) const
             o.price = m_state.mortgages.value(it.key());
         } else {
             o.kind = QStringLiteral("mortgage");
-            o.price = mortgageValue(it.key());
-            if (o.price <= 0 || !borrow)
+            o.price = loanValue(it.key());
+            if (o.price <= 0)
                 continue;
         }
         offers.append(o);

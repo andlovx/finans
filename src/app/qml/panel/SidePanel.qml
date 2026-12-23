@@ -280,7 +280,7 @@ Rectangle {
 
         // The bank: buying (rule a), deposits, loans and sales (rule b).
         // Green when there is something to buy or bank here.
-        // Out of turn: sales at any time (rule b), loans to pay.
+        // Out of turn: loans and sales at any time (rule b).
         FinansButton {
             Layout.fillWidth: true
             readonly property var banker: GameController.players[GameController.bankPlayer] || ({})

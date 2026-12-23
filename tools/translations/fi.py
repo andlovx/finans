@@ -641,4 +641,6 @@ TEXTS = {
     "Fair play check failed: the game played through again ends differently.": "Reilun pelin tarkistus epäonnistui: uudelleen läpi pelattu peli päättyy toisin.",
     # Square 45 with a card that keeps a player out of prison
     "%1 may do business first; a card in hand keeps them out of prison when the turn ends.": "%1 saa hoitaa asiansa ensin; kädessä oleva kortti pitää hänet poissa vankilasta, kun vuoro päättyy.",
+    # Loans at any time, not on what was bought or built this turn
+    "House and shop plots, and houses, can be mortgaged at any time (see the deeds), but not in the turn they were bought or built. A mortgage is repaid before you throw.": "Talo- ja liiketontit sekä talot voi pantata milloin tahansa (katso omistuskirjat), mutta ei sillä vuorolla, jolla ne ostettiin tai rakennettiin. Laina maksetaan takaisin ennen heittoa.",
 }

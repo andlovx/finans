@@ -636,4 +636,6 @@ TEXTS = {
     "Fair play check failed: the game played through again ends differently.": "A verificação de jogo limpo falhou: o jogo, jogado de novo, termina de outra forma.",
     # Square 45 with a card that keeps a player out of prison
     "%1 may do business first; a card in hand keeps them out of prison when the turn ends.": "%1 pode fazer negócios primeiro; uma carta na mão livra-o da prisão quando o turno acabar.",
+    # Loans at any time, not on what was bought or built this turn
+    "House and shop plots, and houses, can be mortgaged at any time (see the deeds), but not in the turn they were bought or built. A mortgage is repaid before you throw.": "Os terrenos de habitação e de comércio, e as casas, podem ser hipotecados a qualquer momento (vê as escrituras), mas não na vez em que foram comprados ou construídos. Uma hipoteca paga-se antes de lançar.",
 }

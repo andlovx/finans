@@ -155,11 +155,15 @@ struct GameState {
     int turn = 0;
     int pendingSquare = 0; // square offered for purchase (Sports cabin)
     QList<int> turnSquares; // squares the current player passed or stopped on this turn
+    // House rule: plots bought and houses built this turn, not yet to be
+    // mortgaged (see GameEngine::loanValue).
+    QList<int> boughtThisTurn;
+    QList<int> builtThisTurn;
     QList<Offer> purchases; // what the current player may buy from the bank now
     QList<Offer> builds;    // where the current player may build now
     QList<Offer> loans;     // mortgages to take and (before throwing) to redeem
     QList<Offer> sales;     // what the bank buys back from the current player
-    // Rule b: loans (only to pay) and sales open to the other players,
+    // Rule b: loans and sales open to the other players,
     // by player: mortgage, sellPlot and sellStock offers.
     QMap<PlayerId, QList<Offer>> bankDeals;
     bool canDeposit = false;

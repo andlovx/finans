@@ -9,8 +9,8 @@ import Finans
 // A decision the game waits for: buying or selling a ticket, which way to
 // move, bail, a bond on square 60 in good times, ... The engine describes the
 // choice; this popup only shows it to the player at this computer it belongs to.
-// An option that costs more cash than the player has (rule b, and the house
-// rule that loans are only to pay) says what the bank would lend or buy to cover it:
+// An option that costs more cash than the player has (rule b) says what the
+// bank would lend or buy to cover it:
 // choosing it takes those first. Or the player goes to the bank and
 // chooses; the question shows again when the bank closes. Pointing at an
 // option that leads to a square shows that square (squarePointed).

@@ -169,8 +169,12 @@
     </message>
     <message>
         <location filename="../qml/popups/BankPopup.qml" line="313"/>
+        <source>House and shop plots, and houses, can be mortgaged at any time (see the deeds), but not in the turn they were bought or built. A mortgage is repaid before you throw.</source>
+        <translation>Talo- ja liiketontit sekä talot voi pantata milloin tahansa (katso omistuskirjat), mutta ei sillä vuorolla, jolla ne ostettiin tai rakennettiin. Laina maksetaan takaisin ennen heittoa.</translation>
+    </message>
+    <message>
         <source>House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.</source>
-        <translation>Talo- ja liiketontit sekä talot voi pantata (katso omistuskirjat), mutta vain kun käteinen ei riitä maksuun tai valitsemaasi lippuun, obligaatioon tai takuuseen. Ei ostamiseen eikä rakentamiseen. Laina maksetaan takaisin ennen heittoa.</translation>
+        <translation type="vanished">Talo- ja liiketontit sekä talot voi pantata (katso omistuskirjat), mutta vain kun käteinen ei riitä maksuun tai valitsemaasi lippuun, obligaatioon tai takuuseen. Ei ostamiseen eikä rakentamiseen. Laina maksetaan takaisin ennen heittoa.</translation>
     </message>
     <message>
         <source>House and shop plots, and houses, can be mortgaged at any time; see the deeds. A mortgage is repaid before you throw.</source>
@@ -340,52 +344,52 @@
         <translation type="vanished">Näytä koko sivupaneeli (P)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="54"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="56"/>
         <source>Show the full side panel</source>
         <translation>Näytä koko sivupaneeli</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="67"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="69"/>
         <source>Roll</source>
         <translation>Heitä</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="73"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="75"/>
         <source>Bank</source>
         <translation>Pankki</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="85"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="87"/>
         <source>Build…</source>
         <translation>Rakenna…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="100"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="102"/>
         <source>Buy %1?</source>
         <translation>Ostetaanko %1?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="112"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="114"/>
         <source>Buy</source>
         <translation>Osta</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="113"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="115"/>
         <source>No thanks</source>
         <translation>Ei kiitos</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="121"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="123"/>
         <source>Buy a bond?</source>
         <translation>Ostatko obligaation?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="128"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="130"/>
         <source>Choose a bond…</source>
         <translation>Valitse obligaatio…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="135"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="137"/>
         <source>End turn</source>
         <translation>Lopeta vuoro</translation>
     </message>
@@ -503,7 +507,7 @@
 <context>
     <name>FinansDialog</name>
     <message>
-        <location filename="../qml/controls/FinansDialog.qml" line="139"/>
+        <location filename="../qml/controls/FinansDialog.qml" line="197"/>
         <source>Close</source>
         <translation>Sulje</translation>
     </message>
@@ -1914,188 +1918,188 @@
 <context>
     <name>GameScreen</name>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="149"/>
         <location filename="../qml/pages/GameScreen.qml" line="150"/>
+        <location filename="../qml/pages/GameScreen.qml" line="151"/>
         <source>Menu</source>
         <translation>Valikko</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="178"/>
+        <location filename="../qml/pages/GameScreen.qml" line="179"/>
         <source>Camera</source>
         <translation>Kamera</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="180"/>
+        <location filename="../qml/pages/GameScreen.qml" line="181"/>
         <source>Mode: %1</source>
         <translation>Tila: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="192"/>
+        <location filename="../qml/pages/GameScreen.qml" line="193"/>
         <source>Tilt</source>
         <translation>Kallista</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="202"/>
+        <location filename="../qml/pages/GameScreen.qml" line="203"/>
         <source>Turn board</source>
         <translation>Käännä lautaa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="204"/>
+        <location filename="../qml/pages/GameScreen.qml" line="205"/>
         <source>Turn left</source>
         <translation>Käännä vasemmalle</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="209"/>
+        <location filename="../qml/pages/GameScreen.qml" line="210"/>
         <source>Turn right</source>
         <translation>Käännä oikealle</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="214"/>
+        <location filename="../qml/pages/GameScreen.qml" line="215"/>
         <source>Turn back</source>
         <translation>Käännä takaisin</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="225"/>
+        <location filename="../qml/pages/GameScreen.qml" line="226"/>
         <source>Game</source>
         <translation>Peli</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="227"/>
+        <location filename="../qml/pages/GameScreen.qml" line="228"/>
         <source>Settings</source>
         <translation>Asetukset</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="228"/>
+        <location filename="../qml/pages/GameScreen.qml" line="229"/>
         <source>Board</source>
         <translation>Lauta</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="230"/>
+        <location filename="../qml/pages/GameScreen.qml" line="231"/>
         <source>3D board</source>
         <translation>3D-lauta</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="239"/>
+        <location filename="../qml/pages/GameScreen.qml" line="240"/>
         <source>Glossy pieces</source>
         <translation>Kiiltävät nappulat</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="257"/>
+        <location filename="../qml/pages/GameScreen.qml" line="258"/>
         <source>Driver&apos;s cab</source>
         <translation>Ohjaamo</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="266"/>
+        <location filename="../qml/pages/GameScreen.qml" line="267"/>
         <source>Room round the board</source>
         <translation>Huone laudan ympärillä</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="275"/>
+        <location filename="../qml/pages/GameScreen.qml" line="276"/>
         <source>Window</source>
         <translation>Ikkuna</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="277"/>
+        <location filename="../qml/pages/GameScreen.qml" line="278"/>
         <source>Narrow side panel</source>
         <translation>Kapea sivupaneeli</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="284"/>
+        <location filename="../qml/pages/GameScreen.qml" line="285"/>
         <source>Status bar</source>
         <translation>Tilarivi</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="291"/>
+        <location filename="../qml/pages/GameScreen.qml" line="292"/>
         <source>Dock side panel</source>
         <translation>Kiinnitä sivupaneeli</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="301"/>
+        <location filename="../qml/pages/GameScreen.qml" line="302"/>
         <source>Language: %1</source>
         <translation>Kieli: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="317"/>
+        <location filename="../qml/pages/GameScreen.qml" line="318"/>
         <source>Full screen</source>
         <translation>Koko näyttö</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="324"/>
+        <location filename="../qml/pages/GameScreen.qml" line="325"/>
         <source>Rules</source>
         <translation>Säännöt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="329"/>
+        <location filename="../qml/pages/GameScreen.qml" line="330"/>
         <source>Help</source>
         <translation>Ohje</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="336"/>
+        <location filename="../qml/pages/GameScreen.qml" line="337"/>
         <source>Save game…</source>
         <translation>Tallenna peli…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="342"/>
+        <location filename="../qml/pages/GameScreen.qml" line="343"/>
         <source>Leave game…</source>
         <translation>Poistu pelistä…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="346"/>
+        <location filename="../qml/pages/GameScreen.qml" line="347"/>
         <source>Quit</source>
         <translation>Lopeta</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="392"/>
+        <location filename="../qml/pages/GameScreen.qml" line="393"/>
         <source>Waiting…</source>
         <translation>Odotetaan…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="397"/>
+        <location filename="../qml/pages/GameScreen.qml" line="398"/>
         <source>Next (N)</source>
         <translation>Seuraava (N)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="460"/>
+        <location filename="../qml/pages/GameScreen.qml" line="462"/>
         <source>Overview</source>
         <translation>Yleiskuva</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="461"/>
+        <location filename="../qml/pages/GameScreen.qml" line="463"/>
         <source>Follow</source>
         <translation>Seuraa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="462"/>
+        <location filename="../qml/pages/GameScreen.qml" line="464"/>
         <source>Director</source>
         <translation>Ohjaaja</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="463"/>
+        <location filename="../qml/pages/GameScreen.qml" line="465"/>
         <source>Free</source>
         <translation>Vapaa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="464"/>
+        <location filename="../qml/pages/GameScreen.qml" line="466"/>
         <source>Fill window</source>
         <translation>Täytä ikkuna</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="465"/>
+        <location filename="../qml/pages/GameScreen.qml" line="467"/>
         <source>Driver&apos;s seat</source>
         <translation>Kuljettajan paikka</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="589"/>
+        <location filename="../qml/pages/GameScreen.qml" line="604"/>
         <source>Leave the game?</source>
         <translation>Poistutaanko pelistä?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="608"/>
+        <location filename="../qml/pages/GameScreen.qml" line="623"/>
         <source>%1 wins!</source>
         <translation>%1 voittaa!</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="625"/>
+        <location filename="../qml/pages/GameScreen.qml" line="640"/>
         <source>Back to menu</source>
         <translation>Valikkoon</translation>
     </message>
@@ -2799,127 +2803,127 @@
 <context>
     <name>PlayerAssetsPopup</name>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="87"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="93"/>
         <source>Assets · Computer</source>
         <translation>Omaisuus · Tietokone</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="87"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="93"/>
         <source>Assets</source>
         <translation>Omaisuus</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="121"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="127"/>
         <source>Director of the cartel: the cash, shares and bonds below are the cartel&apos;s.</source>
         <translation>Kartellin johtaja: alla olevat käteinen, osakkeet ja obligaatiot ovat kartellin.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="122"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="128"/>
         <source>In the cartel: the director keeps this player&apos;s cash, shares and bonds.</source>
         <translation>Kartellissa: johtaja hoitaa tämän pelaajan käteistä, osakkeita ja obligaatioita.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="129"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="135"/>
         <source>Cash</source>
         <translation>Käteinen</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="130"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="136"/>
         <source>Deposited in the bank</source>
         <translation>Talletettu pankkiin</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="134"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="140"/>
         <source>Plots (%1)</source>
         <translation>Tontit (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="146"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="152"/>
         <source>mortgaged</source>
         <translation>pantattu</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="154"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="160"/>
         <source>Shares</source>
         <translation>Osakkeet</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="164"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="170"/>
         <source>%1 × %2, %3 (%4 % dividend)</source>
         <translation>%1 × %2, %3 (%4 % osinko)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="175"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="181"/>
         <source>Dividend on all shares</source>
         <translation>Osinko kaikista osakkeista</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="182"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="188"/>
         <source>Bonds</source>
         <translation>Obligaatiot</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="192"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="198"/>
         <source>No. %1 (free bond)</source>
         <translation>Nro %1 (ilmainen obligaatio)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="193"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="199"/>
         <source>No. %1</source>
         <translation>Nro %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="200"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="206"/>
         <source>Site permits</source>
         <translation>Paikkaluvat</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="208"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="214"/>
         <source>Site permit %1</source>
         <translation>Paikkalupa %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="212"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="218"/>
         <source>Bid…</source>
         <translation>Tarjoa…</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="223"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="229"/>
         <source>Ticket: %1</source>
         <translation>Lippu: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="232"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="238"/>
         <source>Card in hand: %1</source>
         <translation>Kortti kädessä: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="236"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="242"/>
         <source>Auction</source>
         <translation>Huutokauppa</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="246"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="252"/>
         <source>Bank loans</source>
         <translation>Pankkilainat</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="253"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="259"/>
         <source>Bill to the bank</source>
         <translation>Vekseli pankille</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="261"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="267"/>
         <source>Total</source>
         <translation>Yhteensä</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="268"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="274"/>
         <source>Plots and buildings at cost, shares and bonds at face value, less bank loans and bills.</source>
         <translation>Tontit ja rakennukset hankintahintaan, osakkeet ja obligaatiot nimellisarvoon, vähennettynä pankkilainoilla ja vekseleillä.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="353"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="359"/>
         <source>None</source>
         <translation>Ei mitään</translation>
     </message>
@@ -3123,32 +3127,32 @@
 <context>
     <name>SidePanel</name>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="134"/>
+        <location filename="../qml/panel/SidePanel.qml" line="200"/>
         <source>Game over</source>
         <translation>Peli päättyi</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="135"/>
+        <location filename="../qml/panel/SidePanel.qml" line="201"/>
         <source>%1&apos;s turn</source>
         <translation>Pelaajan %1 vuoro</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="141"/>
+        <location filename="../qml/panel/SidePanel.qml" line="207"/>
         <source>Computer (%1) is thinking...</source>
         <translation>Tietokone (%1) miettii...</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="142"/>
+        <location filename="../qml/panel/SidePanel.qml" line="208"/>
         <source>Computer is thinking...</source>
         <translation>Tietokone miettii...</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="143"/>
+        <location filename="../qml/panel/SidePanel.qml" line="209"/>
         <source>Your move</source>
         <translation>Sinun siirtosi</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="143"/>
+        <location filename="../qml/panel/SidePanel.qml" line="209"/>
         <source>Waiting for another player</source>
         <translation>Odotetaan toista pelaajaa</translation>
     </message>
@@ -3157,103 +3161,103 @@
         <translation type="vanished">Kavenna sivupaneeli (P)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="155"/>
+        <location filename="../qml/panel/SidePanel.qml" line="221"/>
         <source>Make the side panel narrow</source>
         <translation>Kavenna sivupaneeli</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="167"/>
+        <location filename="../qml/panel/SidePanel.qml" line="233"/>
         <source>Roll</source>
         <translation>Heitä</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="223"/>
-        <location filename="../qml/panel/SidePanel.qml" line="234"/>
+        <location filename="../qml/panel/SidePanel.qml" line="289"/>
+        <location filename="../qml/panel/SidePanel.qml" line="300"/>
         <source>Bank: loans and sales…</source>
         <translation>Pankki: lainat ja myynnit…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="234"/>
+        <location filename="../qml/panel/SidePanel.qml" line="300"/>
         <source>Bank: buy and deposit…</source>
         <translation>Pankki: osta ja talleta…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="253"/>
+        <location filename="../qml/panel/SidePanel.qml" line="319"/>
         <source>Build</source>
         <translation>Rakenna</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="277"/>
+        <location filename="../qml/panel/SidePanel.qml" line="343"/>
         <source>Uses site permit %1</source>
         <translation>Käyttää paikkaluvan %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="278"/>
+        <location filename="../qml/panel/SidePanel.qml" line="344"/>
         <source>Rent then %1</source>
         <translation>Vuokra on silloin %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="313"/>
+        <location filename="../qml/panel/SidePanel.qml" line="379"/>
         <source>Buy %1 for %2?</source>
         <translation>Ostetaanko %1 hintaan %2?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="319"/>
+        <location filename="../qml/panel/SidePanel.qml" line="385"/>
         <source>Buy</source>
         <translation>Osta</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="320"/>
+        <location filename="../qml/panel/SidePanel.qml" line="386"/>
         <source>No thanks</source>
         <translation>Ei kiitos</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="341"/>
+        <location filename="../qml/panel/SidePanel.qml" line="407"/>
         <source>Buy a bond for %1?</source>
         <translation>Ostatko obligaation hintaan %1?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="349"/>
+        <location filename="../qml/panel/SidePanel.qml" line="415"/>
         <source>One bond, picked by its number in the bank, until the turn ends.</source>
         <translation>Yksi obligaatio, jonka valitset numeron mukaan pankissa, kunnes vuoro päättyy.</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="353"/>
+        <location filename="../qml/panel/SidePanel.qml" line="419"/>
         <source>Choose a bond…</source>
         <translation>Valitse obligaatio…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="359"/>
+        <location filename="../qml/panel/SidePanel.qml" line="425"/>
         <source>End turn</source>
         <translation>Lopeta vuoro</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="366"/>
+        <location filename="../qml/panel/SidePanel.qml" line="432"/>
         <source>Players</source>
         <translation>Pelaajat</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="375"/>
+        <location filename="../qml/panel/SidePanel.qml" line="441"/>
         <source>cartel director</source>
         <translation>kartellin johtaja</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="376"/>
+        <location filename="../qml/panel/SidePanel.qml" line="442"/>
         <source>in the cartel</source>
         <translation>kartellissa</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="377"/>
+        <location filename="../qml/panel/SidePanel.qml" line="443"/>
         <source>in prison (%1)</source>
         <translation>vankilassa (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="378"/>
+        <location filename="../qml/panel/SidePanel.qml" line="444"/>
         <source>to prison after this turn</source>
         <translation>vankilaan tämän vuoron jälkeen</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="379"/>
+        <location filename="../qml/panel/SidePanel.qml" line="445"/>
         <source>ticket: %1</source>
         <translation>lippu: %1</translation>
     </message>
@@ -3262,7 +3266,7 @@
         <translation type="vanished">Näytä omaisuus</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="427"/>
+        <location filename="../qml/panel/SidePanel.qml" line="493"/>
         <source>Plots %1 · Shares %2 · Bonds %3</source>
         <translation>Tontit %1 · Osakkeet %2 · Obligaatiot %3</translation>
     </message>
@@ -3497,17 +3501,17 @@
 <context>
     <name>SquareInfoPopup</name>
     <message>
-        <location filename="../qml/popups/SquareInfoPopup.qml" line="24"/>
+        <location filename="../qml/popups/SquareInfoPopup.qml" line="29"/>
         <source>Empty square</source>
         <translation>Tyhjä ruutu</translation>
     </message>
     <message>
-        <location filename="../qml/popups/SquareInfoPopup.qml" line="25"/>
+        <location filename="../qml/popups/SquareInfoPopup.qml" line="30"/>
         <source>Square %1</source>
         <translation>Ruutu %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/SquareInfoPopup.qml" line="32"/>
+        <location filename="../qml/popups/SquareInfoPopup.qml" line="37"/>
         <source>(Rule text not yet verified)</source>
         <translation>(Sääntötekstiä ei ole vielä tarkistettu)</translation>
     </message>

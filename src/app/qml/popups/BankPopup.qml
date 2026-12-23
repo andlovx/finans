@@ -13,9 +13,9 @@ import Finans
 //   great draw.
 // - Deposits: in the bank, after the first lap; a lap between deposit and
 //   withdrawal; 10 % interest on full withdrawal (rules b and m).
-// - Loans: mortgage only to pay (house rule, see docs/RULES.md), also out of
-//   turn; redeem before throwing
-//   (rules b, c, n).
+// - Loans: mortgage at any time, also out of turn, but not what was bought
+//   or built this turn (house rule, see docs/RULES.md); redeem before
+//   throwing (rules b, c, n).
 // - Sell: what the bank buys back, at the deed prices, at any time (rule b).
 // Each deal shows in a receipt at the bottom, newest first, with what it
 // did to the cash, which shows the change beside it for a moment too.
@@ -81,7 +81,7 @@ FinansDialog {
         target: GameController
         enabled: popup.visible
         function onStateChanged() {
-            // Out of turn it stays open: sales at any time (rule b), loans to pay.
+            // Out of turn it stays open: loans and sales at any time (rule b).
             if (popup.inDebt)
                 return
             if (GameController.bankPlayer < 0 || popup.me.cartel === "member"
@@ -310,7 +310,7 @@ FinansDialog {
                 }
             }
             Note {
-                text: qsTr("House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.")
+                text: qsTr("House and shop plots, and houses, can be mortgaged at any time (see the deeds), but not in the turn they were bought or built. A mortgage is repaid before you throw.")
             }
         }
 

@@ -349,6 +349,12 @@ QJsonObject GameState::toJson() const
     QJsonArray passed;
     for (int n : turnSquares)
         passed.append(n);
+    QJsonArray bought;
+    for (int n : boughtThisTurn)
+        bought.append(n);
+    QJsonArray builtNow;
+    for (int n : builtThisTurn)
+        builtNow.append(n);
     QJsonObject mort;
     for (auto it = mortgages.cbegin(); it != mortgages.cend(); ++it)
         mort.insert(QString::number(it.key()), it.value());
@@ -383,6 +389,8 @@ QJsonObject GameState::toJson() const
         {QStringLiteral("pendingSquare"), pendingSquare},
         {QStringLiteral("winner"), winner},
         {QStringLiteral("turnSquares"), passed},
+        {QStringLiteral("boughtThisTurn"), bought},
+        {QStringLiteral("builtThisTurn"), builtNow},
         {QStringLiteral("purchases"), toArray(purchases)},
         {QStringLiteral("builds"), toArray(builds)},
         {QStringLiteral("loans"), toArray(loans)},
@@ -431,6 +439,10 @@ GameState GameState::fromJson(const QJsonObject &o)
     s.winner = o.value(QStringLiteral("winner")).toInt(NoPlayer);
     for (const QJsonValue &v : o.value(QStringLiteral("turnSquares")).toArray())
         s.turnSquares.append(v.toInt());
+    for (const QJsonValue &v : o.value(QStringLiteral("boughtThisTurn")).toArray())
+        s.boughtThisTurn.append(v.toInt());
+    for (const QJsonValue &v : o.value(QStringLiteral("builtThisTurn")).toArray())
+        s.builtThisTurn.append(v.toInt());
     s.purchases = toOffers(o.value(QStringLiteral("purchases")));
     s.builds = toOffers(o.value(QStringLiteral("builds")));
     s.loans = toOffers(o.value(QStringLiteral("loans")));

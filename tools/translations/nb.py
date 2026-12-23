@@ -636,4 +636,6 @@ TEXTS = {
     "Fair play check failed: the game played through again ends differently.": "Kontrollen av rent spill mislyktes: spillet, spilt gjennom på nytt, slutter annerledes.",
     # Square 45 with a card that keeps a player out of prison
     "%1 may do business first; a card in hand keeps them out of prison when the turn ends.": "%1 kan ordne sine forretninger først; et kort på hånden holder %1 utenfor fengselet når turen er over.",
+    # Loans at any time, not on what was bought or built this turn
+    "House and shop plots, and houses, can be mortgaged at any time (see the deeds), but not in the turn they were bought or built. A mortgage is repaid before you throw.": "Hus- og butikktomter, og hus, kan belånes når som helst (se skjøtene), men ikke i den turen de ble kjøpt eller bygget. Et lån betales tilbake før kastet.",
 }

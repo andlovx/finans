@@ -106,6 +106,9 @@ public:
     int buildingsLeft(const QString &type) const;
     // What the bank lends on a plot (rules c and n); 0 if it cannot be mortgaged.
     Money mortgageValue(int square) const;
+    // What the bank lends on it now, in all: mortgageValue, but nothing on a
+    // plot bought this turn and nothing on a house built this turn (house rule).
+    Money loanValue(int square) const;
     // What the bank pays for a plot it buys back (rule b), before any loan is repaid.
     Money saleValue(int square) const;
     // The deed that applies to a square: Koncernen's for 41–43 while it is owned.
@@ -170,7 +173,6 @@ private:
     bool canDoBusiness(const Player &p) const;
     bool inTurn(const Player &p) const;
     bool canDealWithBank(const Player &p) const;
-    bool mayBorrow(const Player &p) const;
     Result bankDeal(const Command &cmd);
     Result bidForPermit(const Command &cmd);
     // The cartel (optional addition).

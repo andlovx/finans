@@ -169,8 +169,12 @@
     </message>
     <message>
         <location filename="../qml/popups/BankPopup.qml" line="313"/>
+        <source>House and shop plots, and houses, can be mortgaged at any time (see the deeds), but not in the turn they were bought or built. A mortgage is repaid before you throw.</source>
+        <translation>Les terrains d’habitation et de commerce, ainsi que les maisons, peuvent être hypothéqués à tout moment (voir les titres de propriété), mais pas pendant le tour où ils ont été achetés ou construits. Une hypothèque se rembourse avant de lancer les dés.</translation>
+    </message>
+    <message>
         <source>House and shop plots, and houses, can be mortgaged (see the deeds), but only when your cash is too little for a payment, or for a ticket, bond or bail you choose. Not to buy or build. A mortgage is repaid before you throw.</source>
-        <translation>Les terrains d'habitation et de commerce, ainsi que les maisons, peuvent être hypothéqués (voir les titres de propriété), mais seulement quand ton argent ne suffit pas pour un paiement, ou pour un billet, une obligation ou une caution que tu choisis. Pas pour acheter ni pour construire. Une hypothèque se rembourse avant de lancer les dés.</translation>
+        <translation type="vanished">Les terrains d&apos;habitation et de commerce, ainsi que les maisons, peuvent être hypothéqués (voir les titres de propriété), mais seulement quand ton argent ne suffit pas pour un paiement, ou pour un billet, une obligation ou une caution que tu choisis. Pas pour acheter ni pour construire. Une hypothèque se rembourse avant de lancer les dés.</translation>
     </message>
     <message>
         <source>House and shop plots, and houses, can be mortgaged at any time; see the deeds. A mortgage is repaid before you throw.</source>
@@ -340,52 +344,52 @@
         <translation type="vanished">Afficher tout le panneau latéral (P)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="54"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="56"/>
         <source>Show the full side panel</source>
         <translation>Afficher tout le panneau latéral</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="67"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="69"/>
         <source>Roll</source>
         <translation>Lancer</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="73"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="75"/>
         <source>Bank</source>
         <translation>Banque</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="85"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="87"/>
         <source>Build…</source>
         <translation>Construire…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="100"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="102"/>
         <source>Buy %1?</source>
         <translation>Acheter %1 ?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="112"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="114"/>
         <source>Buy</source>
         <translation>Acheter</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="113"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="115"/>
         <source>No thanks</source>
         <translation>Non merci</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="121"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="123"/>
         <source>Buy a bond?</source>
         <translation>Acheter une obligation ?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="128"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="130"/>
         <source>Choose a bond…</source>
         <translation>Choisir une obligation…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="135"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="137"/>
         <source>End turn</source>
         <translation>Fin du tour</translation>
     </message>
@@ -503,7 +507,7 @@
 <context>
     <name>FinansDialog</name>
     <message>
-        <location filename="../qml/controls/FinansDialog.qml" line="139"/>
+        <location filename="../qml/controls/FinansDialog.qml" line="197"/>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
@@ -1914,188 +1918,188 @@
 <context>
     <name>GameScreen</name>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="149"/>
         <location filename="../qml/pages/GameScreen.qml" line="150"/>
+        <location filename="../qml/pages/GameScreen.qml" line="151"/>
         <source>Menu</source>
         <translation>Menu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="178"/>
+        <location filename="../qml/pages/GameScreen.qml" line="179"/>
         <source>Camera</source>
         <translation>Caméra</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="180"/>
+        <location filename="../qml/pages/GameScreen.qml" line="181"/>
         <source>Mode: %1</source>
         <translation>Mode : %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="192"/>
+        <location filename="../qml/pages/GameScreen.qml" line="193"/>
         <source>Tilt</source>
         <translation>Incliner</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="202"/>
+        <location filename="../qml/pages/GameScreen.qml" line="203"/>
         <source>Turn board</source>
         <translation>Tourner le plateau</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="204"/>
+        <location filename="../qml/pages/GameScreen.qml" line="205"/>
         <source>Turn left</source>
         <translation>Tourner à gauche</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="209"/>
+        <location filename="../qml/pages/GameScreen.qml" line="210"/>
         <source>Turn right</source>
         <translation>Tourner à droite</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="214"/>
+        <location filename="../qml/pages/GameScreen.qml" line="215"/>
         <source>Turn back</source>
         <translation>Remettre droit</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="225"/>
+        <location filename="../qml/pages/GameScreen.qml" line="226"/>
         <source>Game</source>
         <translation>Partie</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="227"/>
+        <location filename="../qml/pages/GameScreen.qml" line="228"/>
         <source>Settings</source>
         <translation>Réglages</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="228"/>
+        <location filename="../qml/pages/GameScreen.qml" line="229"/>
         <source>Board</source>
         <translation>Plateau</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="230"/>
+        <location filename="../qml/pages/GameScreen.qml" line="231"/>
         <source>3D board</source>
         <translation>Plateau 3D</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="239"/>
+        <location filename="../qml/pages/GameScreen.qml" line="240"/>
         <source>Glossy pieces</source>
         <translation>Pions brillants</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="257"/>
+        <location filename="../qml/pages/GameScreen.qml" line="258"/>
         <source>Driver&apos;s cab</source>
         <translation>Cabine</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="266"/>
+        <location filename="../qml/pages/GameScreen.qml" line="267"/>
         <source>Room round the board</source>
         <translation>Pièce autour du plateau</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="275"/>
+        <location filename="../qml/pages/GameScreen.qml" line="276"/>
         <source>Window</source>
         <translation>Fenêtre</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="277"/>
+        <location filename="../qml/pages/GameScreen.qml" line="278"/>
         <source>Narrow side panel</source>
         <translation>Panneau latéral étroit</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="284"/>
+        <location filename="../qml/pages/GameScreen.qml" line="285"/>
         <source>Status bar</source>
         <translation>Barre d'état</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="291"/>
+        <location filename="../qml/pages/GameScreen.qml" line="292"/>
         <source>Dock side panel</source>
         <translation>Ancrer le panneau latéral</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="301"/>
+        <location filename="../qml/pages/GameScreen.qml" line="302"/>
         <source>Language: %1</source>
         <translation>Langue : %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="317"/>
+        <location filename="../qml/pages/GameScreen.qml" line="318"/>
         <source>Full screen</source>
         <translation>Plein écran</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="324"/>
+        <location filename="../qml/pages/GameScreen.qml" line="325"/>
         <source>Rules</source>
         <translation>Règle du jeu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="329"/>
+        <location filename="../qml/pages/GameScreen.qml" line="330"/>
         <source>Help</source>
         <translation>Aide</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="336"/>
+        <location filename="../qml/pages/GameScreen.qml" line="337"/>
         <source>Save game…</source>
         <translation>Sauvegarder la partie…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="342"/>
+        <location filename="../qml/pages/GameScreen.qml" line="343"/>
         <source>Leave game…</source>
         <translation>Quitter la partie…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="346"/>
+        <location filename="../qml/pages/GameScreen.qml" line="347"/>
         <source>Quit</source>
         <translation>Quitter</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="392"/>
+        <location filename="../qml/pages/GameScreen.qml" line="393"/>
         <source>Waiting…</source>
         <translation>En attente…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="397"/>
+        <location filename="../qml/pages/GameScreen.qml" line="398"/>
         <source>Next (N)</source>
         <translation>Suivant (N)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="460"/>
+        <location filename="../qml/pages/GameScreen.qml" line="462"/>
         <source>Overview</source>
         <translation>Vue d'ensemble</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="461"/>
+        <location filename="../qml/pages/GameScreen.qml" line="463"/>
         <source>Follow</source>
         <translation>Suivre</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="462"/>
+        <location filename="../qml/pages/GameScreen.qml" line="464"/>
         <source>Director</source>
         <translation>Réalisateur</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="463"/>
+        <location filename="../qml/pages/GameScreen.qml" line="465"/>
         <source>Free</source>
         <translation>Libre</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="464"/>
+        <location filename="../qml/pages/GameScreen.qml" line="466"/>
         <source>Fill window</source>
         <translation>Remplir la fenêtre</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="465"/>
+        <location filename="../qml/pages/GameScreen.qml" line="467"/>
         <source>Driver&apos;s seat</source>
         <translation>Place du conducteur</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="589"/>
+        <location filename="../qml/pages/GameScreen.qml" line="604"/>
         <source>Leave the game?</source>
         <translation>Quitter la partie ?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="608"/>
+        <location filename="../qml/pages/GameScreen.qml" line="623"/>
         <source>%1 wins!</source>
         <translation>%1 gagne !</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="625"/>
+        <location filename="../qml/pages/GameScreen.qml" line="640"/>
         <source>Back to menu</source>
         <translation>Au menu</translation>
     </message>
@@ -2799,127 +2803,127 @@
 <context>
     <name>PlayerAssetsPopup</name>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="87"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="93"/>
         <source>Assets · Computer</source>
         <translation>Patrimoine · Ordinateur</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="87"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="93"/>
         <source>Assets</source>
         <translation>Patrimoine</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="121"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="127"/>
         <source>Director of the cartel: the cash, shares and bonds below are the cartel&apos;s.</source>
         <translation>Directeur du cartel : les liquidités, actions et obligations ci-dessous appartiennent au cartel.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="122"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="128"/>
         <source>In the cartel: the director keeps this player&apos;s cash, shares and bonds.</source>
         <translation>Dans le cartel : le directeur gère les liquidités, actions et obligations de ce joueur.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="129"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="135"/>
         <source>Cash</source>
         <translation>Liquidités</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="130"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="136"/>
         <source>Deposited in the bank</source>
         <translation>Dépôt à la banque</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="134"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="140"/>
         <source>Plots (%1)</source>
         <translation>Terrains (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="146"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="152"/>
         <source>mortgaged</source>
         <translation>hypothéqué</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="154"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="160"/>
         <source>Shares</source>
         <translation>Actions</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="164"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="170"/>
         <source>%1 × %2, %3 (%4 % dividend)</source>
         <translation>%1 × %2, %3 (dividende %4 %)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="175"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="181"/>
         <source>Dividend on all shares</source>
         <translation>Dividende de toutes les actions</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="182"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="188"/>
         <source>Bonds</source>
         <translation>Obligations</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="192"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="198"/>
         <source>No. %1 (free bond)</source>
         <translation>N° %1 (obligation gratuite)</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="193"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="199"/>
         <source>No. %1</source>
         <translation>N° %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="200"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="206"/>
         <source>Site permits</source>
         <translation>Permis</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="208"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="214"/>
         <source>Site permit %1</source>
         <translation>Permis %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="212"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="218"/>
         <source>Bid…</source>
         <translation>Enchérir…</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="223"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="229"/>
         <source>Ticket: %1</source>
         <translation>Billet : %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="232"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="238"/>
         <source>Card in hand: %1</source>
         <translation>Carte en main : %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="236"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="242"/>
         <source>Auction</source>
         <translation>Enchères</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="246"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="252"/>
         <source>Bank loans</source>
         <translation>Prêts bancaires</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="253"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="259"/>
         <source>Bill to the bank</source>
         <translation>Lettre de change à la banque</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="261"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="267"/>
         <source>Total</source>
         <translation>Total</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="268"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="274"/>
         <source>Plots and buildings at cost, shares and bonds at face value, less bank loans and bills.</source>
         <translation>Terrains et bâtiments au prix d'achat, actions et obligations à leur valeur nominale, moins les prêts bancaires et les lettres de change.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="353"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="359"/>
         <source>None</source>
         <translation>Aucune</translation>
     </message>
@@ -3123,32 +3127,32 @@
 <context>
     <name>SidePanel</name>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="134"/>
+        <location filename="../qml/panel/SidePanel.qml" line="200"/>
         <source>Game over</source>
         <translation>Partie terminée</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="135"/>
+        <location filename="../qml/panel/SidePanel.qml" line="201"/>
         <source>%1&apos;s turn</source>
         <translation>Au tour de %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="141"/>
+        <location filename="../qml/panel/SidePanel.qml" line="207"/>
         <source>Computer (%1) is thinking...</source>
         <translation>L'ordinateur (%1) réfléchit...</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="142"/>
+        <location filename="../qml/panel/SidePanel.qml" line="208"/>
         <source>Computer is thinking...</source>
         <translation>L'ordinateur réfléchit...</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="143"/>
+        <location filename="../qml/panel/SidePanel.qml" line="209"/>
         <source>Your move</source>
         <translation>À toi de jouer</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="143"/>
+        <location filename="../qml/panel/SidePanel.qml" line="209"/>
         <source>Waiting for another player</source>
         <translation>En attente d'un autre joueur</translation>
     </message>
@@ -3157,103 +3161,103 @@
         <translation type="vanished">Rétrécir le panneau latéral (P)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="155"/>
+        <location filename="../qml/panel/SidePanel.qml" line="221"/>
         <source>Make the side panel narrow</source>
         <translation>Rétrécir le panneau latéral</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="167"/>
+        <location filename="../qml/panel/SidePanel.qml" line="233"/>
         <source>Roll</source>
         <translation>Lancer</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="223"/>
-        <location filename="../qml/panel/SidePanel.qml" line="234"/>
+        <location filename="../qml/panel/SidePanel.qml" line="289"/>
+        <location filename="../qml/panel/SidePanel.qml" line="300"/>
         <source>Bank: loans and sales…</source>
         <translation>Banque : prêts et ventes…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="234"/>
+        <location filename="../qml/panel/SidePanel.qml" line="300"/>
         <source>Bank: buy and deposit…</source>
         <translation>Banque : acheter et déposer…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="253"/>
+        <location filename="../qml/panel/SidePanel.qml" line="319"/>
         <source>Build</source>
         <translation>Construire</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="277"/>
+        <location filename="../qml/panel/SidePanel.qml" line="343"/>
         <source>Uses site permit %1</source>
         <translation>Utilise le permis %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="278"/>
+        <location filename="../qml/panel/SidePanel.qml" line="344"/>
         <source>Rent then %1</source>
         <translation>Le loyer est alors de %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="313"/>
+        <location filename="../qml/panel/SidePanel.qml" line="379"/>
         <source>Buy %1 for %2?</source>
         <translation>Acheter %1 pour %2 ?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="319"/>
+        <location filename="../qml/panel/SidePanel.qml" line="385"/>
         <source>Buy</source>
         <translation>Acheter</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="320"/>
+        <location filename="../qml/panel/SidePanel.qml" line="386"/>
         <source>No thanks</source>
         <translation>Non merci</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="341"/>
+        <location filename="../qml/panel/SidePanel.qml" line="407"/>
         <source>Buy a bond for %1?</source>
         <translation>Acheter une obligation pour %1 ?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="349"/>
+        <location filename="../qml/panel/SidePanel.qml" line="415"/>
         <source>One bond, picked by its number in the bank, until the turn ends.</source>
         <translation>Une obligation, choisie par son numéro à la banque, jusqu'à la fin du tour.</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="353"/>
+        <location filename="../qml/panel/SidePanel.qml" line="419"/>
         <source>Choose a bond…</source>
         <translation>Choisir une obligation…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="359"/>
+        <location filename="../qml/panel/SidePanel.qml" line="425"/>
         <source>End turn</source>
         <translation>Fin du tour</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="366"/>
+        <location filename="../qml/panel/SidePanel.qml" line="432"/>
         <source>Players</source>
         <translation>Joueurs</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="375"/>
+        <location filename="../qml/panel/SidePanel.qml" line="441"/>
         <source>cartel director</source>
         <translation>directeur du cartel</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="376"/>
+        <location filename="../qml/panel/SidePanel.qml" line="442"/>
         <source>in the cartel</source>
         <translation>dans le cartel</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="377"/>
+        <location filename="../qml/panel/SidePanel.qml" line="443"/>
         <source>in prison (%1)</source>
         <translation>en prison (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="378"/>
+        <location filename="../qml/panel/SidePanel.qml" line="444"/>
         <source>to prison after this turn</source>
         <translation>en prison après ce tour</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="379"/>
+        <location filename="../qml/panel/SidePanel.qml" line="445"/>
         <source>ticket: %1</source>
         <translation>billet : %1</translation>
     </message>
@@ -3262,7 +3266,7 @@
         <translation type="vanished">Voir le patrimoine</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="427"/>
+        <location filename="../qml/panel/SidePanel.qml" line="493"/>
         <source>Plots %1 · Shares %2 · Bonds %3</source>
         <translation>Terrains %1 · Actions %2 · Obligations %3</translation>
     </message>
@@ -3497,17 +3501,17 @@
 <context>
     <name>SquareInfoPopup</name>
     <message>
-        <location filename="../qml/popups/SquareInfoPopup.qml" line="24"/>
+        <location filename="../qml/popups/SquareInfoPopup.qml" line="29"/>
         <source>Empty square</source>
         <translation>Case vide</translation>
     </message>
     <message>
-        <location filename="../qml/popups/SquareInfoPopup.qml" line="25"/>
+        <location filename="../qml/popups/SquareInfoPopup.qml" line="30"/>
         <source>Square %1</source>
         <translation>Case %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/SquareInfoPopup.qml" line="32"/>
+        <location filename="../qml/popups/SquareInfoPopup.qml" line="37"/>
         <source>(Rule text not yet verified)</source>
         <translation>(Texte de la règle pas encore vérifié)</translation>
     </message>

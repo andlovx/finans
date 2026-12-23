@@ -640,4 +640,6 @@ TEXTS = {
     "Fair play check failed: the game played through again ends differently.": "Échec de la vérification du jeu loyal\u00a0: la partie rejouée se termine autrement.",
     # Square 45 with a card that keeps a player out of prison
     "%1 may do business first; a card in hand keeps them out of prison when the turn ends.": "%1 peut d’abord faire des affaires\u00a0; une carte en main lui évite la prison à la fin du tour.",
+    # Loans at any time, not on what was bought or built this turn
+    "House and shop plots, and houses, can be mortgaged at any time (see the deeds), but not in the turn they were bought or built. A mortgage is repaid before you throw.": "Les terrains d’habitation et de commerce, ainsi que les maisons, peuvent être hypothéqués à tout moment (voir les titres de propriété), mais pas pendant le tour où ils ont été achetés ou construits. Une hypothèque se rembourse avant de lancer les dés.",
 }

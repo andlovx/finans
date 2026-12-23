@@ -585,7 +585,7 @@ void GameController::withdraw(double amount)
 {
     sendFor(CommandType::Withdraw, {{QStringLiteral("amount"), static_cast<qint64>(amount)}});
 }
-// Sales at any time (rule b) and loans to pay, for whoever the bank window is for.
+// Loans and sales at any time (rule b), for whoever the bank window is for.
 void GameController::mortgage(int square) { sendAs(bankPlayer(), CommandType::Mortgage, {{QStringLiteral("square"), square}}); }
 void GameController::redeem(int square) { sendFor(CommandType::Redeem, {{QStringLiteral("square"), square}}); }
 void GameController::sellPlot(int square) { sendAs(bankPlayer(), CommandType::SellToBank, {{QStringLiteral("square"), square}}); }
