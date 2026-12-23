@@ -956,6 +956,17 @@ bool GameEngine::inPrison(const Player &p) const
     return p.skipTurns > 0 && p.position == m_prisonSquare;
 }
 
+// Börstips "Fängelsefri" in hand: the next prison is avoided.
+bool GameEngine::hasImmunity(const Player &p) const
+{
+    for (const QString &id : p.cards) {
+        const Card *card = m_borstips.find(id);
+        if (card && card->effect.value(QStringLiteral("type")).toString() == QLatin1StringView("prisonImmunity"))
+            return true;
+    }
+    return false;
+}
+
 bool GameEngine::useImmunity(Player &p)
 {
     // Börstips "Fängelsefri": kept in hand, used when going to prison.
@@ -1016,7 +1027,9 @@ void GameEngine::resolveLanding(Player &p, int depth)
         // Rule i: business first, prison when the turn ends.
         if (isCurrent) {
             p.prisonPending = true;
-            emitEvent(QStringLiteral("prisonAfterBusiness"), {{QStringLiteral("player"), p.id}});
+            // `immune`: a kept "Fängelsefri" will keep them out.
+            emitEvent(QStringLiteral("prisonAfterBusiness"),
+                      {{QStringLiteral("player"), p.id}, {QStringLiteral("immune"), hasImmunity(p)}});
         } else {
             sendToPrison(p, depth);
         }

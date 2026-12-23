@@ -638,4 +638,6 @@ TEXTS = {
     "Fair play check failed: a card drawn was not the one the seeds give.": "Échec de la vérification du jeu loyal\u00a0: une carte tirée n’était pas celle que donnent les graines.",
     "Fair play check failed: the game played through again differs from what you saw (event %1).": "Échec de la vérification du jeu loyal\u00a0: la partie rejouée diffère de ce que vous avez vu (événement %1).",
     "Fair play check failed: the game played through again ends differently.": "Échec de la vérification du jeu loyal\u00a0: la partie rejouée se termine autrement.",
+    # Square 45 with a card that keeps a player out of prison
+    "%1 may do business first; a card in hand keeps them out of prison when the turn ends.": "%1 peut d’abord faire des affaires\u00a0; une carte en main lui évite la prison à la fin du tour.",
 }

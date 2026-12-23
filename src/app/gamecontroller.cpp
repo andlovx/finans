@@ -1329,8 +1329,11 @@ QString GameController::describeEvent(const QJsonObject &ev) const
         return tr("%1 inherits the plot.").arg(who);
     if (type == QLatin1StringView("inheritedLotPassed"))
         return tr("%1 hands the inherited plot to %2.").arg(who, playerName(ev.value(QStringLiteral("to")).toInt()));
-    if (type == QLatin1StringView("prisonAfterBusiness"))
+    if (type == QLatin1StringView("prisonAfterBusiness")) {
+        if (ev.value(QStringLiteral("immune")).toBool())
+            return tr("%1 may do business first; a card in hand keeps them out of prison when the turn ends.").arg(who);
         return tr("%1 may do business before going to prison.").arg(who);
+    }
     if (type == QLatin1StringView("prisonAvoided"))
         return tr("%1 shows the card and stays out of prison.").arg(who);
     if (type == QLatin1StringView("noBankIncome"))

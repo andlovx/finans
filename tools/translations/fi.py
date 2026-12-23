@@ -639,4 +639,6 @@ TEXTS = {
     "Fair play check failed: a card drawn was not the one the seeds give.": "Reilun pelin tarkistus epäonnistui: nostettu kortti ei ollut se, minkä siemenet antavat.",
     "Fair play check failed: the game played through again differs from what you saw (event %1).": "Reilun pelin tarkistus epäonnistui: uudelleen läpi pelattu peli poikkeaa siitä, mitä näit (tapahtuma %1).",
     "Fair play check failed: the game played through again ends differently.": "Reilun pelin tarkistus epäonnistui: uudelleen läpi pelattu peli päättyy toisin.",
+    # Square 45 with a card that keeps a player out of prison
+    "%1 may do business first; a card in hand keeps them out of prison when the turn ends.": "%1 saa hoitaa asiansa ensin; kädessä oleva kortti pitää hänet poissa vankilasta, kun vuoro päättyy.",
 }

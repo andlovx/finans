@@ -1010,14 +1010,29 @@ private slots:
         QCOMPARE(e->state().players[0].cash, Money(13750 + 500 - 4000 - 2000));
     }
 
+    // The first event of a type the spy saw, or an empty object.
+    static QJsonObject firstEvent(const QSignalSpy &spy, const QString &type)
+    {
+        for (const QList<QVariant> &ev : spy) {
+            const QJsonObject o = ev.first().toJsonObject();
+            if (o.value(QStringLiteral("type")).toString() == type)
+                return o;
+        }
+        return {};
+    }
+
     void squareFortyFiveLetsYouDoBusinessFirst()
     {
         // Rule i: on 45 the player may still buy; prison when the turn ends.
         auto e = makeEngine({{2, 3}});
         e->start();
         place(*e, 0, 40);
+        QSignalSpy events(e.get(), &GameEngine::eventOccurred);
         QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
         QCOMPARE(e->state().players[0].position, 45);
+        const QJsonObject business = firstEvent(events, QStringLiteral("prisonAfterBusiness"));
+        QVERIFY(business.contains(QStringLiteral("immune")));
+        QCOMPARE(business.value(QStringLiteral("immune")).toBool(), false);
         QVERIFY(hasOffer(e->state().purchases, QStringLiteral("plot"), 8));
         QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
         QCOMPARE(e->state().players[0].position, 2);
@@ -1037,7 +1052,10 @@ private slots:
         QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
         QVERIFY(e->apply(cmd(CommandType::EndTurn, 1)).ok);
         place(*e, 0, 40);
+        QSignalSpy events(e.get(), &GameEngine::eventOccurred);
         QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        // On 45 the card is still in hand: it will keep them out.
+        QCOMPARE(firstEvent(events, QStringLiteral("prisonAfterBusiness")).value(QStringLiteral("immune")).toBool(), true);
         QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
         QCOMPARE(e->state().players[0].position, 45);
         QCOMPARE(e->state().players[0].skipTurns, 0);

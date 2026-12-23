@@ -149,6 +149,7 @@ private:
     QJsonObject bondNumbers(const QStringList &ids) const; // id -> number, for a choice's data
     void finishBondAuction(Player *winner, const QString &bond, Money amount);
     void sendToPrison(Player &p, int depth);
+    bool hasImmunity(const Player &p) const;
     bool useImmunity(Player &p);
     void drawCard(Player &p, DeckType deck, int depth);
     void applyCardEffect(Player &p, const Card &card, int depth);

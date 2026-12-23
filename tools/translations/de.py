@@ -634,4 +634,6 @@ TEXTS = {
     "Fair play check failed: a card drawn was not the one the seeds give.": "Prüfung auf faires Spiel fehlgeschlagen: Eine gezogene Karte war nicht die, die die Startwerte ergeben.",
     "Fair play check failed: the game played through again differs from what you saw (event %1).": "Prüfung auf faires Spiel fehlgeschlagen: Das noch einmal durchgespielte Spiel weicht von dem ab, was du gesehen hast (Ereignis %1).",
     "Fair play check failed: the game played through again ends differently.": "Prüfung auf faires Spiel fehlgeschlagen: Das noch einmal durchgespielte Spiel endet anders.",
+    # Square 45 with a card that keeps a player out of prison
+    "%1 may do business first; a card in hand keeps them out of prison when the turn ends.": "%1 darf zuerst Geschäfte machen; eine Karte auf der Hand hält %1 aus dem Gefängnis, wenn der Zug endet.",
 }

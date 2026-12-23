@@ -634,4 +634,6 @@ TEXTS = {
     "Fair play check failed: a card drawn was not the one the seeds give.": "Kontrollen av rent spill mislyktes: et trukket kort var ikke det frøene gir.",
     "Fair play check failed: the game played through again differs from what you saw (event %1).": "Kontrollen av rent spill mislyktes: spillet, spilt gjennom på nytt, skiller seg fra det du så (hendelse %1).",
     "Fair play check failed: the game played through again ends differently.": "Kontrollen av rent spill mislyktes: spillet, spilt gjennom på nytt, slutter annerledes.",
+    # Square 45 with a card that keeps a player out of prison
+    "%1 may do business first; a card in hand keeps them out of prison when the turn ends.": "%1 kan ordne sine forretninger først; et kort på hånden holder %1 utenfor fengselet når turen er over.",
 }
