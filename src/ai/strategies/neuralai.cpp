@@ -111,6 +111,42 @@ void keepBestBond(QList<Command> &legal, const GameEngine &engine)
     });
 }
 
+// The player whose cash pays: the director for a cartel member.
+const Player *payer(const GameState &s, PlayerId self)
+{
+    if (s.cartel.has(self))
+        return s.findPlayer(s.cartel.director);
+    return s.findPlayer(self);
+}
+
+bool samePurse(const GameState &s, PlayerId a, PlayerId b)
+{
+    return a == b || (s.cartel.has(a) && s.cartel.has(b));
+}
+
+// Whether a payment needs a loan: a debt, or a choice that costs more than
+// the cash.
+bool loanNeeded(const GameState &s, PlayerId self)
+{
+    const Player *p = payer(s, self);
+    if (!p)
+        return false;
+    for (const Debt &d : s.debts) {
+        if (samePurse(s, d.player, self))
+            return true;
+    }
+    if (s.phase == Phase::AwaitChoice && !s.choices.isEmpty()) {
+        const Choice &c = s.choices.first();
+        if (!samePurse(s, c.player, self))
+            return false;
+        Money cost = 0;
+        for (const QString &option : c.options)
+            cost = qMax(cost, c.cost(option));
+        return p->cash < cost;
+    }
+    return false;
+}
+
 } // namespace
 
 bool NeuralAi::allowed(const Command &cmd) const
@@ -175,6 +211,8 @@ std::optional<Command> NeuralAi::decide(const GameEngine &engine, PlayerId self)
 
     QList<Command> legal = engine.legalCommands(self);
     legal.removeIf([this](const Command &c) { return !allowed(c); });
+    if (!loanNeeded(s, self))
+        legal.removeIf([](const Command &c) { return c.type == CommandType::Mortgage; });
     keepBestBond(legal, engine);
     if (legal.isEmpty())
         return std::nullopt;

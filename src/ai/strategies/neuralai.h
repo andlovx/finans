@@ -23,7 +23,10 @@ namespace finans::ai {
 // Business (buying, mortgaging, banking ...) must beat throwing the dice or
 // ending the turn by a small margin, a turn holds at most a few such
 // commands, and a mortgage, redemption, deposit or withdrawal is never undone
-// in the same turn, so that it cannot go round in circles.
+// in the same turn, so that it cannot go round in circles. The game lends at
+// any time, but a loan is only considered when a payment needs it: a debt,
+// or a ticket, bond or bail chosen. Loans to buy as well made Expert weaker
+// (arena, 2026-12-23).
 //
 // With a guide (the rule-based player) it plays the guide's command unless
 // another looks better by a margin: the network then only has to improve on

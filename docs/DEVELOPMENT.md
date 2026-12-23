@@ -164,6 +164,9 @@ by a margin (0.03): the network only has to improve on sound play where it is su
 need not judge every odd line well. Business has to beat rolling or ending the turn by a
 little, at most 12 business commands are made in a turn, and a mortgage, redemption,
 deposit or withdrawal is never undone in the same turn, so it cannot go round in circles.
+The game lends at any time, but Hard and Expert only mortgage when a payment needs it (a
+debt, or a ticket, bond or bail they choose): a loan to buy as well made Expert weaker
+(see below).
 
 Expert also looks over the dice. Of the commands within 0.05 of the best rating it takes
 the best three and BasicAi's command, and plays each out eight times: random throws,
@@ -207,8 +210,14 @@ before the throw and the Börstips on square 1 to players coming round; retrain 
 the rules change. Expert's network was trained again on 2026-12-16 against Hard, to make
 the step from Hard to Expert clearer. The networks were kept when the players began to
 borrow for tickets, bonds and bail (2026-12-20), and when loans were limited to paying (a house
-rule, 2026-12-20, see RULES.md): the arena showed no loss. Hard and Expert now also pick bonds
-by their chance in the draws. Arena results from 2026-12-21, on seeds 700001 and up (2 dice,
+rule, 2026-12-20, see RULES.md): the arena showed no loss. They were kept again when loans
+became free at any time except on what was bought or built that turn (2026-12-23), with Hard
+and Expert borrowing only to pay; on seeds 700001 and up, Hard beat Normal in 66.8 % ± 2.1
+(67.8 % ± 2.0 just before the change), Expert beat Normal in 81.3 % ± 2.4 and Hard in
+73.6 % ± 2.2. Letting them borrow freely cost Expert 7 points against Normal, and
+letting Expert borrow to buy on the bank squares cost it 6 points against Hard (67.9 % ±
+2.4). Hard trained on for 80 iterations under the new rule did no better (66.4 %).
+Hard and Expert now also pick bonds by their chance in the draws. Arena results from 2026-12-21, on seeds 700001 and up (2 dice,
 win rate with 95 % margin):
 
 | Players | Games | Results |
