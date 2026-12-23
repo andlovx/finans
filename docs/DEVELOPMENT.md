@@ -241,6 +241,12 @@ panels of the start pages (main menu, new game, join, lobby).
   close button (`closable`) and a rule in the `accent` colour. Its children go
   below the header. It is centred and modal unless told otherwise (`centred`, `modal`,
   `draggable`). The start pages' panels use the same padding.
+- **Motion:** a dialog fades in as it opens (150 ms) and out as it closes (120 ms),
+  without growing or moving. New content in an open dialog fades in over the old,
+  which fades out where it was (`swap`, 220 ms), as when the corner panel shows
+  another square or the assets switch player. When a player's assets and the bank
+  open together, the one already open glides aside (250 ms, `SidePanel`); a dialog
+  dragged by its header never animates.
 - **Text:** `Theme.surfaceText` (light) and `Theme.surfaceTextDim`; problems in
   `Theme.surfaceNegative`. No dark text on light paper.
 - **Buttons:** `FinansButton`. The main action uses the accent, going back or leaving

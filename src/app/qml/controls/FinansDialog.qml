@@ -20,6 +20,9 @@ import Finans
 //
 // Centred and modal by default. A dialog that is not modal must keep presses
 // away from the board: the frame does that.
+//
+// It fades in as it opens and out as it closes. New content fades in over
+// the old (`swap`).
 Popup {
     id: dialog
 
@@ -34,6 +37,10 @@ Popup {
     property bool closable: false
     property bool draggable: false // move the dialog by its header
     property bool centred: true
+    // Open or opening, not closing: `visible` stays true while it fades out.
+    property bool showing: false
+    onAboutToShow: showing = true
+    onAboutToHide: showing = false
     property alias badge: badgeHolder.data // shown after the subtitle
     property alias actions: actionHolder.data // buttons before the close button
     default property alias content: body.data
@@ -48,9 +55,60 @@ Popup {
     padding: Theme.dialogPadding
     topPadding: Theme.dialogPadding - 4
 
+    enter: Transition {
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 150; easing.type: Easing.OutCubic }
+    }
+    exit: Transition {
+        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 120; easing.type: Easing.InCubic }
+    }
+
+    // Change what the dialog shows, the new content fading in over the old
+    // (a picture of it, behind, kept where it was while the dialog takes its
+    // new size) as that fades out.
+    function swap(change) {
+        if (!visible || crossFade.running) {
+            change()
+            return
+        }
+        const item = contentItem
+        item.grabToImage(result => {
+            previous.source = result.url
+            previous.wasX = x
+            previous.wasY = y
+            change()
+            crossFade.restart()
+        }, Qt.size(item.width * Screen.devicePixelRatio, item.height * Screen.devicePixelRatio))
+    }
+    ParallelAnimation {
+        id: crossFade
+        NumberAnimation { target: dialog.contentItem; property: "opacity"; from: 0; to: 1; duration: 220; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: previous; property: "opacity"; from: 1; to: 0; duration: 220; easing.type: Easing.InOutQuad }
+        onFinished: previous.source = ""
+    }
+
     background: DialogBackground {
         accent: dialog.accentFrame ? dialog.accent : Theme.surfaceBorder
         opaque: dialog.opaque
+        // The content as it was, fading out under the new (swap), where it
+        // was on screen; cut to where the content is now.
+        Item {
+            x: dialog.leftPadding
+            y: dialog.topPadding
+            width: dialog.availableWidth
+            height: dialog.availableHeight
+            clip: true
+            Image {
+                id: previous
+                property real wasX: 0
+                property real wasY: 0
+                x: wasX - dialog.x
+                y: wasY - dialog.y
+                width: sourceSize.width / Screen.devicePixelRatio
+                height: sourceSize.height / Screen.devicePixelRatio
+                opacity: 0
+                visible: source.toString().length > 0
+            }
+        }
         // Presses that a non-modal dialog does not use would reach the
         // board below, whose DragHandler would pan it.
         MouseArea {

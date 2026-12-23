@@ -34,16 +34,22 @@ FinansDialog {
 
     // Clicking the shown player again closes; another player switches.
     function toggle(id) {
-        if (visible && playerId === id) {
+        if (showing && playerId === id) {
             close()
             return
         }
-        // Opens in the middle, wherever it was dragged before; switching
-        // player leaves it where it is.
-        if (!visible) {
-            x = (parent.width - width) / 2
-            y = (parent.height - implicitHeight) / 2
+        // Switching player leaves it where it is, the content fading over.
+        if (showing) {
+            swap(() => {
+                playerId = id
+                refresh()
+                keepInside()
+            })
+            return
         }
+        // Opens in the middle, wherever it was dragged before.
+        x = (parent.width - width) / 2
+        y = (parent.height - implicitHeight) / 2
         playerId = id
         refresh()
         open()

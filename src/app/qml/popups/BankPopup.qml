@@ -46,7 +46,7 @@ FinansDialog {
         receipt.clear()
         // In the middle, unless it is open already: it stays where it is
         // (beside a player's assets, say).
-        if (!visible) {
+        if (!showing) {
             x = (parent.width - width) / 2
             y = (parent.height - height) / 2
         }

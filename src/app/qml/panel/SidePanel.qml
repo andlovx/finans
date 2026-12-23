@@ -62,30 +62,90 @@ Rectangle {
     readonly property bool bankShown: bankPopup.visible
 
     // A player's assets and the bank open together: side by side, the
-    // assets on the left, their tops in line. The assets go back to where
-    // they were when the bank closes.
-    readonly property bool pairShown: assetsPopup.visible && bankPopup.visible
+    // assets on the left, their tops in line. The one already open glides to
+    // its place while the other fades in at its own; when the bank closes,
+    // the assets glide back to where they were. Only placing them glides: a
+    // dialog dragged by its header follows the pointer.
+    property bool paired: false
     property point assetsWere: Qt.point(-1, -1)
-    function placePair() {
+    function pairPlaces() {
         const gap = 16
-        const room = bankPopup.parent.width
-        const left = Math.max(20, (room - assetsPopup.width - gap - bankPopup.width) / 2)
-        assetsPopup.x = left
-        bankPopup.x = Math.max(left, Math.min(left + assetsPopup.width + gap, room - bankPopup.width - 20))
-        bankPopup.y = (bankPopup.parent.height - bankPopup.height) / 2
-        assetsPopup.y = bankPopup.y
-        assetsPopup.keepInside()
-        bankPopup.keepInside()
-    }
-    onPairShownChanged: {
-        if (pairShown) {
-            assetsWere = Qt.point(assetsPopup.x, assetsPopup.y)
-            placePair()
-        } else if (assetsWere.x >= 0) {
-            assetsPopup.x = assetsWere.x
-            assetsPopup.y = assetsWere.y
-            assetsPopup.keepInside()
+        const room = bankPopup.parent
+        const left = Math.max(20, (room.width - assetsPopup.width - gap - bankPopup.width) / 2)
+        const top = Math.max(0, (room.height - bankPopup.height) / 2)
+        return {
+            assets: Qt.point(left, Math.max(0, Math.min(top, room.height - assetsPopup.height))),
+            bank: Qt.point(Math.max(left, Math.min(left + assetsPopup.width + gap, room.width - bankPopup.width - 20)), top)
         }
+    }
+    // `opening`: the dialog that opens at its place; the other glides.
+    function pair(opening) {
+        assetsWere = Qt.point(assetsPopup.x, assetsPopup.y)
+        const at = pairPlaces()
+        paired = true
+        if (opening === bankPopup) {
+            bankPopup.x = at.bank.x
+            bankPopup.y = at.bank.y
+            glide(assetsGlide, at.assets)
+        } else {
+            assetsPopup.x = at.assets.x
+            assetsPopup.y = at.assets.y
+            glide(bankGlide, at.bank)
+        }
+    }
+    function glide(animation, to) {
+        animation.stop()
+        animation.to = to
+        animation.start()
+    }
+    component Glide: ParallelAnimation {
+        id: glideAnimation
+        property var target
+        property point to
+        NumberAnimation { target: glideAnimation.target; property: "x"; to: glideAnimation.to.x; duration: 250; easing.type: Easing.InOutCubic }
+        NumberAnimation { target: glideAnimation.target; property: "y"; to: glideAnimation.to.y; duration: 250; easing.type: Easing.InOutCubic }
+    }
+    Glide { id: assetsGlide; target: assetsPopup }
+    Glide { id: bankGlide; target: bankPopup }
+    Connections {
+        target: assetsPopup
+        function onAboutToShow() {
+            if (bankPopup.showing)
+                panel.pair(assetsPopup)
+        }
+        function onAboutToHide() {
+            panel.paired = false
+            assetsGlide.stop()
+        }
+    }
+    Connections {
+        target: bankPopup
+        function onAboutToShow() {
+            if (assetsPopup.showing)
+                panel.pair(bankPopup)
+        }
+        function onAboutToHide() {
+            bankGlide.stop()
+            if (panel.paired && assetsPopup.showing)
+                panel.glide(assetsGlide, panel.assetsWere)
+            panel.paired = false
+        }
+    }
+    // The window resized: straight to their places.
+    Connections {
+        target: bankPopup.parent
+        enabled: panel.paired
+        function onWidthChanged() { panel.placePair() }
+        function onHeightChanged() { panel.placePair() }
+    }
+    function placePair() {
+        assetsGlide.stop()
+        bankGlide.stop()
+        const at = pairPlaces()
+        assetsPopup.x = at.assets.x
+        assetsPopup.y = at.assets.y
+        bankPopup.x = at.bank.x
+        bankPopup.y = at.bank.y
     }
     // Not enough cash: the suggested loans and sales, or the bank.
     DebtPopup {

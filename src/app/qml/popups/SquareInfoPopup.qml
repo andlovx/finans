@@ -12,7 +12,12 @@ import Finans
 FinansDialog {
     id: squareInfo
     property var sq: ({})
+    // Open, another square fading over the one shown.
     function showSquare(n) {
+        if (showing && sq.number !== n) {
+            swap(() => sq = GameController.square(n))
+            return
+        }
         sq = GameController.square(n)
         open()
     }
