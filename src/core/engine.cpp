@@ -975,10 +975,12 @@ bool GameEngine::hasImmunity(const Player &p) const
 bool GameEngine::useImmunity(Player &p)
 {
     // Börstips "Fängelsefri": kept in hand, used when going to prison.
-    for (const QString &id : std::as_const(p.cards)) {
+    for (qsizetype i = 0; i < p.cards.size(); ++i) {
+        // A copy: a reference into the list would dangle once it is removed.
+        const QString id = p.cards.at(i);
         const Card *card = m_borstips.find(id);
         if (card && card->effect.value(QStringLiteral("type")).toString() == QLatin1StringView("prisonImmunity")) {
-            p.cards.removeOne(id);
+            p.cards.removeAt(i);
             m_borstips.release(id);
             emitEvent(QStringLiteral("prisonAvoided"), {{QStringLiteral("player"), p.id}, {QStringLiteral("card"), id}});
             return true;

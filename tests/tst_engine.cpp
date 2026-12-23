@@ -1069,6 +1069,8 @@ private slots:
         QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
         QVERIFY(e->apply(cmd(CommandType::EndTurn, 1)).ok);
         place(*e, 0, 40);
+        // The card's id in a string of its own, as from a saved game.
+        e->stateForTesting().players[0].cards = {QString::fromLatin1("fangelsefri")};
         QSignalSpy events(e.get(), &GameEngine::eventOccurred);
         QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
         // On 45 the card is still in hand: it will keep them out.
@@ -1077,6 +1079,12 @@ private slots:
         QCOMPARE(e->state().players[0].position, 45);
         QCOMPARE(e->state().players[0].skipTurns, 0);
         QVERIFY(e->state().players[0].cards.isEmpty());
+        // Used, it goes to the bottom of the deck, and the event names it.
+        QCOMPARE(firstEvent(events, QStringLiteral("prisonAvoided")).value(QStringLiteral("card")).toString(),
+                 QStringLiteral("fangelsefri"));
+        const QJsonObject deck = e->saveJson().value(QStringLiteral("borstips")).toObject();
+        QVERIFY(deck.value(QStringLiteral("held")).toArray().isEmpty());
+        QCOMPARE(deck.value(QStringLiteral("cards")).toArray().last().toString(), QStringLiteral("fangelsefri"));
     }
 
     void noIncomeFromTheBankInPrison()
