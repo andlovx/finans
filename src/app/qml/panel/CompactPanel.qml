@@ -24,6 +24,7 @@ Rectangle {
     signal expand()
     signal showAssets(int playerId)
     signal showBank()
+    signal showHeadline()
 
     width: 112
     height: column.implicitHeight + 16
@@ -50,9 +51,6 @@ Rectangle {
             font.pixelSize: 18
             palette.buttonText: Theme.surfaceText
             onClicked: compact.expand()
-            ToolTip.visible: hovered
-            ToolTip.delay: 500
-            ToolTip.text: qsTr("Show the full side panel (P)")
             Accessible.name: qsTr("Show the full side panel")
         }
 
@@ -140,7 +138,8 @@ Rectangle {
             onClicked: GameController.endTurn()
         }
 
-        // The Finanstidningen headline lying face up, as a hint.
+        // The Finanstidningen headline lying face up, as a hint; a click
+        // shows the card.
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 22
@@ -158,9 +157,11 @@ Rectangle {
                 font.bold: true
                 color: Theme.tidningOrange
             }
-            ToolTip.visible: headlineMouse.containsMouse
-            ToolTip.text: (GameController.headline.title || "") + "\n" + (GameController.headline.text || "")
-            MouseArea { id: headlineMouse; anchors.fill: parent; hoverEnabled: true }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: compact.showHeadline()
+            }
         }
 
         Rectangle { Layout.fillWidth: true; height: 1; color: Theme.surfaceBorder }
@@ -204,9 +205,6 @@ Rectangle {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: compact.showAssets(card.playerId)
-                    ToolTip.visible: containsMouse
-                    ToolTip.delay: 400
-                    ToolTip.text: (card.p.name || "") + (card.p.ai && card.p.levelName ? " (" + card.p.levelName + ")" : "")
                 }
             }
         }

@@ -46,6 +46,9 @@ DialogBackground {
             out.push((here - 1 + i) % squareCount + 1)
         return out
     }
+    // A square pointed at elsewhere (BoardView.pointedSquare): marked like
+    // the one it stops on.
+    property int pointed: 0
     // Where it stops, while walking, if the strip shows it.
     readonly property int stop: walking ? route[route.length - 1] : 0
 
@@ -91,7 +94,7 @@ DialogBackground {
                 readonly property var owner: ownerId !== undefined ? GameController.players[ownerId] : undefined
                 readonly property bool current: index === 0
                 readonly property bool onRoute: strip.walking && strip.route.indexOf(modelData) >= 0
-                readonly property bool isStop: modelData === strip.stop
+                readonly property bool isStop: modelData === strip.stop || modelData === strip.pointed
                 implicitWidth: current ? 58 : 46
                 implicitHeight: current ? 58 : 46
                 Layout.alignment: Qt.AlignVCenter

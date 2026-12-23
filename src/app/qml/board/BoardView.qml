@@ -101,6 +101,9 @@ Item {
     // Darkens the board while something is shown over it (a card, a
     // player's assets, the winner).
     property bool dimmed: false
+    // A square pointed at elsewhere (a choice's option), marked on the board
+    // and in the driver's strip.
+    property int pointedSquare: 0
     readonly property bool fill: mode === "fill"
     // Riding in a piece, on the 3D board (Board3D's driver camera).
     readonly property bool driverView: mode === "driver" && board3D
@@ -736,6 +739,7 @@ Item {
         rider: view.driverView ? view.rider : null
         // Below the road ahead.
         cardTop: driverStrip.visible ? driverStrip.y + driverStrip.height + 10 : 16
+        onDetailsRequested: (square) => view.showDetails("square", square)
     }
     // The road ahead, at the top.
     DriverStrip {
@@ -747,6 +751,7 @@ Item {
         // Walking along the track; a jump goes straight to where it lands.
         route: view.routeWalks && view.rider && view.routePlayer === view.rider.playerId ? view.routeAhead : []
         onSquareClicked: (square) => view.showDetails("square", square)
+        pointed: view.pointedSquare
     }
 
     // The fade between vehicles (seatChange).

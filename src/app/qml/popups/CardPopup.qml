@@ -9,7 +9,8 @@ import Finans
 // Shows a drawn Finanstidningen / Börstips card, in the look of the other
 // dialogs (see "Dialogs" in docs/DEVELOPMENT.md) with the deck's colour as
 // the accent, as in the deck browser: for a few seconds, or, for a person
-// at this computer (`confirm`), until Continue is pressed.
+// at this computer (`confirm`), until Continue is pressed. Also shows the
+// Finanstidningen headline lying face up (showHeadline), until closed.
 FinansDialog {
     id: popup
     property string deck: "finanstidningen"
@@ -17,6 +18,8 @@ FinansDialog {
     property string cardText
     property int playerId: -1
     property bool confirm: false
+    // A card being drawn, not the headline lying face up.
+    property bool drawn: true
     readonly property var p: GameController.players[playerId] || ({})
 
     function showCard(deckName, title, text, who) {
@@ -24,16 +27,26 @@ FinansDialog {
         cardTitle = title
         cardText = text
         playerId = who
+        drawn = true
         open()
         shownAt = Date.now()
         closeTimer.interval = 5000
         if (!confirm)
             closeTimer.restart()
     }
+    function showHeadline(title, text) {
+        deck = "finanstidningen"
+        cardTitle = title
+        cardText = text
+        playerId = -1
+        drawn = false
+        closeTimer.stop()
+        open()
+    }
     // Something else waits to be shown: close soon, once read for a moment.
     property double shownAt: 0
     function hurry() {
-        if (!visible || confirm)
+        if (!visible || confirm || !drawn)
             return
         closeTimer.interval = Math.max(1, 2000 - (Date.now() - shownAt))
         closeTimer.restart()
@@ -47,7 +60,7 @@ FinansDialog {
     closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
     width: 420
     title: tips ? qsTr("Börstips") : qsTr("Finanstidningen")
-    subtitle: qsTr("%1 draws a card").arg(popup.p.name || "")
+    subtitle: drawn ? qsTr("%1 draws a card").arg(popup.p.name || "") : ""
     icon: popup.p.marker ? GameController.markerSource(popup.p.marker) : ""
     accent: tips ? Theme.tipsPink : Theme.tidningOrange
     accentFrame: false

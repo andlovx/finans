@@ -12,7 +12,8 @@ import Finans
 // An option that costs more cash than the player has (rule b, and the house
 // rule that loans are only to pay) says what the bank would lend or buy to cover it:
 // choosing it takes those first. Or the player goes to the bank and
-// chooses; the question shows again when the bank closes.
+// chooses; the question shows again when the bank closes. Pointing at an
+// option that leads to a square shows that square (squarePointed).
 FinansDialog {
     id: popup
     readonly property var c: GameController.choice
@@ -28,6 +29,9 @@ FinansDialog {
     property bool ready: true
     property bool bankOpen: false
     signal bankRequested()
+    // The pointer is on an option leading to this square, or left it (0).
+    signal squarePointed(int square)
+    onVisibleChanged: if (!visible) squarePointed(0)
     visible: c.kind !== undefined && ready && !bankOpen
     // Too little cash for an option, and loans and sales that would cover it.
     readonly property bool lacksCash: (c.shortText || "").length > 0
@@ -102,6 +106,7 @@ FinansDialog {
                 // Too little cash: only with the loans and sales above.
                 enabled: !modelData.short || popup.covered
                 onClicked: GameController.choose(modelData.id, modelData.short === true)
+                onHoveredChanged: if (modelData.square > 0) popup.squarePointed(hovered ? modelData.square : 0)
             }
         }
     }

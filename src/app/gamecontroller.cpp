@@ -1722,8 +1722,12 @@ QVariantMap GameController::choiceTexts(const Choice &c) const
     QString text;
     QVariantList options;
     bool grid = false; // short options in a grid, also when there are few
-    auto option = [&options](const QString &id, const QString &label) {
-        options.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("label"), label}});
+    // `square`: where the option takes the player, shown while pointing at it.
+    auto option = [&options](const QString &id, const QString &label, int square = 0) {
+        QVariantMap o{{QStringLiteral("id"), id}, {QStringLiteral("label"), label}};
+        if (square > 0)
+            o.insert(QStringLiteral("square"), square);
+        options.append(o);
     };
     if (c.kind == QLatin1StringView("sellTicket")) {
         title = tr("Sell a ticket?");
@@ -1746,17 +1750,21 @@ QVariantMap GameController::choiceTexts(const Choice &c) const
         text = tr("You threw %1. The boat goes one step further or one step shorter.").arg(steps);
         const QList<int> further = m_board.forwardPath(p->position, steps + step, true);
         const QList<int> shorter = m_board.forwardPath(p->position, steps - step, true);
-        option(QStringLiteral("plus"), tr("One step further, to %1").arg(squareName(further.isEmpty() ? p->position : further.last())));
-        option(QStringLiteral("minus"), tr("One step shorter, to %1").arg(squareName(shorter.isEmpty() ? p->position : shorter.last())));
+        const int furtherTo = further.isEmpty() ? p->position : further.last();
+        const int shorterTo = shorter.isEmpty() ? p->position : shorter.last();
+        option(QStringLiteral("plus"), tr("One step further, to %1").arg(squareName(furtherTo)), furtherTo);
+        option(QStringLiteral("minus"), tr("One step shorter, to %1").arg(squareName(shorterTo)), shorterTo);
     } else if (c.kind == QLatin1StringView("freeSteps")) {
         title = tr("Good times");
         text = tr("You travel by car or train: move 1–10 steps without throwing.");
-        for (const QString &o : c.options)
-            option(o, o);
+        for (const QString &o : c.options) {
+            const QList<int> path = m_board.forwardPath(p->position, o.toInt(), true);
+            option(o, o, path.isEmpty() ? 0 : path.last());
+        }
     } else if (c.kind == QLatin1StringView("cabinShortcut")) {
         title = tr("The Sports cabin");
         text = tr("Continue to square %1? You get no gratuity.").arg(square);
-        option(QStringLiteral("go"), tr("Continue to %1").arg(square));
+        option(QStringLiteral("go"), tr("Continue to %1").arg(square), square);
         option(QStringLiteral("stay"), tr("Stay"));
     } else if (c.kind == QLatin1StringView("moveDirection")) {
         const int steps = d.value(QStringLiteral("steps")).toInt();
@@ -1768,14 +1776,14 @@ QVariantMap GameController::choiceTexts(const Choice &c) const
         }
         title = tr("Move %1 steps").arg(steps);
         text = tr("Forward or back, as you please.");
-        option(QStringLiteral("forward"), tr("Forward to %1").arg(squareName(forward)));
-        option(QStringLiteral("back"), tr("Back to %1").arg(squareName(back)));
+        option(QStringLiteral("forward"), tr("Forward to %1").arg(squareName(forward)), forward);
+        option(QStringLiteral("back"), tr("Back to %1").arg(squareName(back)), back);
         option(QStringLiteral("stay"), tr("Stay"));
     } else if (c.kind == QLatin1StringView("ownPlot")) {
         title = tr("To one of your plots");
         text = tr("Which plot do you go to?");
         for (const QString &o : c.options)
-            option(o, squareName(o.toInt()));
+            option(o, squareName(o.toInt()), o.toInt());
     } else if (c.kind == QLatin1StringView("bail")) {
         const QString bail = finans::formatMoney(d.value(QStringLiteral("bail")).toInteger());
         title = tr("Arrested");

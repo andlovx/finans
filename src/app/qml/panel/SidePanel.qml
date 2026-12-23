@@ -92,7 +92,15 @@ Rectangle {
         ready: panel.boardSettled
         bankOpen: bankPopup.visible
         onBankRequested: bankPopup.show()
+        // Where an option leads: marked on the board, its details shown.
+        onSquarePointed: (square) => {
+            panel.pointedSquare = square
+            if (square > 0)
+                panel.detailsRequested("square", square)
+        }
     }
+    // The square a choice's option leads to, while the pointer is on it.
+    property int pointedSquare: 0
 
     Connections {
         target: GameController
@@ -144,9 +152,6 @@ Rectangle {
                     font.pixelSize: 18
                     palette.buttonText: Theme.surfaceTextDim
                     onClicked: panel.compact = true
-                    ToolTip.visible: hovered
-                    ToolTip.delay: 500
-                    ToolTip.text: qsTr("Make the side panel narrow (P)")
                     Accessible.name: qsTr("Make the side panel narrow")
                 }
             }
@@ -284,9 +289,6 @@ Rectangle {
                             Layout.preferredWidth: 92
                             enabled: modelData.affordable
                             onClicked: GameController.build(modelData.square)
-                            ToolTip.visible: hovered
-                            ToolTip.delay: 500
-                            ToolTip.text: qsTr("Build")
                         }
                     }
                 }
@@ -391,9 +393,6 @@ Rectangle {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: assetsPopup.toggle(card.playerId)
-                    ToolTip.visible: containsMouse
-                    ToolTip.delay: 600
-                    ToolTip.text: qsTr("Show assets")
                 }
 
                 RowLayout {

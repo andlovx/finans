@@ -115,6 +115,7 @@ Page {
             anchors.rightMargin: screen.boardRoom
             bottomInset: screen.statusRoom
             diceRolling: sidePanel.compact ? compactPanel.dice.busy : sidePanel.dice.busy
+            pointedSquare: sidePanel.pointedSquare
             dimmed: cardPopup.visible || drawPopup.visible || gratuityPopup.visible || sidePanel.assetsShown || sidePanel.bankShown || GameController.phase === "gameOver"
 
             // The small side panel, over the board's top right corner.
@@ -132,6 +133,7 @@ Page {
                 onExpand: sidePanel.compact = false
                 onShowAssets: (id) => sidePanel.showAssets(id)
                 onShowBank: sidePanel.showBank()
+                onShowHeadline: headlinePopup.showHeadline(GameController.headline.title || "", GameController.headline.text || "")
             }
 
             // Menu button: the camera, the settings, rules, leaving.
@@ -535,6 +537,8 @@ Page {
         id: cardPopup
         onClosed: boardView.stepDone("card")
     }
+    // The headline lying face up, from the compact side panel.
+    CardPopup { id: headlinePopup }
     // A bond draw, in its turn likewise: it waits when a person here drew
     // it or won.
     BondDrawPopup {

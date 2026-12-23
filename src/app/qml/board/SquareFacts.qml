@@ -9,8 +9,9 @@ import Finans
 // note, price and rents, owner, building and loan. `detailed` adds the rest
 // of the deed: what building costs, tickets and entrance, inheritance tax,
 // the bank loan and buy-back, the deed's text. Shown by the square's details
-// (SquareInfoPopup) and, without the details, the card in the driver's seat
-// (DriverSquareInfo).
+// (SquareInfoPopup). Without the details, for the card in the driver's seat
+// (DriverSquareInfo), only what counts on landing: the note, and the price
+// if nobody owns it, or the owner and the rent that applies.
 ColumnLayout {
     id: facts
     property int number: 0
@@ -102,23 +103,30 @@ ColumnLayout {
     }
 
     Line {
-        text: facts.kindName(facts.sq.kind)
+        text: facts.detailed ? facts.kindName(facts.sq.kind) : ""
         color: Theme.surfaceTextDim
         font.pixelSize: 13
     }
     Line { text: facts.sq.note || "" }
-    Line { text: facts.sq.price > 0 ? qsTr("Price: %1").arg(facts.money(facts.sq.price)) : "" }
-    // The deed's rents; the one that does not apply now is dimmed.
     Line {
-        text: facts.sq.rent > 0 ? qsTr("Rent: %1").arg(facts.money(facts.sq.rent)) : ""
+        text: facts.sq.price > 0 && (facts.detailed || facts.owner === undefined)
+              ? qsTr("Price: %1").arg(facts.money(facts.sq.price)) : ""
+    }
+    // The deed's rents; the one that does not apply now is dimmed. Without
+    // the details, only the one that applies, on an owned plot.
+    readonly property bool rentsShown: detailed || owner !== undefined
+    Line {
+        text: facts.sq.rent > 0 && (facts.detailed || (facts.rentsShown && !facts.built))
+              ? qsTr("Rent: %1").arg(facts.money(facts.sq.rent)) : ""
         color: facts.built ? Theme.surfaceTextDim : Theme.surfaceText
     }
     Line {
-        text: facts.sq.rentBuilt > 0 ? facts.rentText(facts.sq.building, facts.sq.rentBuilt) : ""
+        text: facts.sq.rentBuilt > 0 && (facts.detailed || (facts.rentsShown && facts.built && facts.discount === 0))
+              ? facts.rentText(facts.sq.building, facts.sq.rentBuilt) : ""
         color: facts.built ? Theme.surfaceText : Theme.surfaceTextDim
     }
     Line {
-        text: facts.discount > 0
+        text: facts.discount > 0 && (facts.detailed || (facts.rentsShown && facts.built))
               ? qsTr("Share discount −%1 %: %2").arg(facts.discount)
                 .arg(facts.money(Math.floor((facts.sq.rentBuilt || 0) * (100 - facts.discount) / 100)))
               : ""
@@ -209,7 +217,7 @@ ColumnLayout {
             font.pixelSize: 14
         }
     }
-    Line { text: facts.built ? facts.builtText(facts.sq.building) : "" }
+    Line { text: facts.detailed && facts.built ? facts.builtText(facts.sq.building) : "" }
     Line {
         text: facts.loanNow <= 0 ? "" : facts.detailed ? qsTr("Mortgaged for %1").arg(facts.money(facts.loanNow)) : qsTr("Mortgaged")
         color: Theme.surfaceNegative

@@ -99,6 +99,7 @@ Item {
             y: flat.height / 2 - view.shownY * view.zoomY
 
             BoardSurface {
+                pointedSquare: flat.boardView.pointedSquare
                 onSquareActivated: (n) => flat.squareActivated(n)
                 onDeckActivated: (key) => flat.deckActivated(key)
                 onSquareFocusRequested: (n) => flat.squareFocusRequested(n)

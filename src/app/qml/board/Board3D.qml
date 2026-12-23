@@ -278,6 +278,7 @@ View3D {
                         sourceComponent: BoardSurface {
                             hoveredSquare: scene.hoveredSquare
                             route: scene.boardView.shownRoute
+                            pointedSquare: scene.boardView.pointedSquare
                         }
                     }
                     }
@@ -399,6 +400,7 @@ View3D {
                             y: 14
                             hoveredSquare: scene.hoveredSquare
                             route: scene.boardView.shownRoute
+                            pointedSquare: scene.boardView.pointedSquare
                         }
                     }
                 }
