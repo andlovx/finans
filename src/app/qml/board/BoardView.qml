@@ -949,6 +949,12 @@ Item {
         else if (kind === "bond") bondInfo.showBond(key)
         else if (kind === "deck") deckInfo.showDeck(key)
     }
+    function closeDetails() {
+        squareInfo.close()
+        shareInfo.close()
+        bondInfo.close()
+        deckInfo.close()
+    }
     SquareInfoPopup { id: squareInfo; parent: view }
     DeckInfoPopup { id: deckInfo; parent: view }
     ShareInfoPopup { id: shareInfo; parent: view }

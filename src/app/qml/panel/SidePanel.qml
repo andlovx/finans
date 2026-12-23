@@ -23,6 +23,12 @@ Rectangle {
     property bool boardSettled: true
     function showAssets(id) { assetsPopup.toggle(id) }
     function showBank() { bankPopup.show() }
+    function closePopups() {
+        assetsPopup.close()
+        bankPopup.close()
+    }
+    // Roll or End turn was clicked: the open dialogs close (GameScreen).
+    signal turnActed()
 
     readonly property var current: GameController.players[GameController.currentPlayerId] || ({})
     readonly property bool myTurn: GameController.localTurn
@@ -167,7 +173,7 @@ Rectangle {
                 text: qsTr("Roll")
                 enabled: panel.myTurn && panel.phase === "awaitRoll" && !diceView.rolling && panel.boardSettled
                          && !GameController.debtsOpen
-                onClicked: GameController.rollDice()
+                onClicked: { panel.turnActed(); GameController.rollDice() }
             }
         }
 
@@ -359,7 +365,7 @@ Rectangle {
             text: qsTr("End turn")
             visible: panel.myTurn && panel.phase === "awaitEndTurn" && !panel.turnEndsItself
             enabled: !GameController.debtsOpen
-            onClicked: GameController.endTurn()
+            onClicked: { panel.turnActed(); GameController.endTurn() }
         }
 
         // Players

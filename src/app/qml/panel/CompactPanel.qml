@@ -25,6 +25,8 @@ Rectangle {
     signal showAssets(int playerId)
     signal showBank()
     signal showHeadline()
+    // Roll or End turn was clicked: the open dialogs close (GameScreen).
+    signal turnActed()
 
     width: 112
     height: column.implicitHeight + 16
@@ -67,7 +69,7 @@ Rectangle {
             text: qsTr("Roll")
             visible: compact.myTurn && compact.phase === "awaitRoll"
             enabled: !diceView.rolling && compact.boardSettled && !GameController.debtsOpen
-            onClicked: GameController.rollDice()
+            onClicked: { compact.turnActed(); GameController.rollDice() }
         }
         SmallButton {
             text: qsTr("Bank")
@@ -135,7 +137,7 @@ Rectangle {
             text: qsTr("End turn")
             visible: compact.myTurn && compact.phase === "awaitEndTurn" && !compact.turnEndsItself
             enabled: !GameController.debtsOpen
-            onClicked: GameController.endTurn()
+            onClicked: { compact.turnActed(); GameController.endTurn() }
         }
 
         // The Finanstidningen headline lying face up, as a hint; a click

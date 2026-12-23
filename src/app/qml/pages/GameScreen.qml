@@ -133,6 +133,7 @@ Page {
                 onExpand: sidePanel.compact = false
                 onShowAssets: (id) => sidePanel.showAssets(id)
                 onShowBank: sidePanel.showBank()
+                onTurnActed: screen.closeDialogs()
                 onShowHeadline: headlinePopup.showHeadline(GameController.headline.title || "", GameController.headline.text || "")
             }
 
@@ -405,6 +406,7 @@ Page {
             id: sidePanel
             boardSettled: boardView.settled
             onDetailsRequested: (kind, key) => boardView.showDetails(kind, key)
+            onTurnActed: screen.closeDialogs()
             floating: !screen.docked
             anchors.top: parent.top
             anchors.bottom: parent.bottom
@@ -523,7 +525,12 @@ Page {
     Shortcut { sequence: "-"; onActivated: boardView.zoomBy(0.8, boardView.width / 2, boardView.height / 2) }
     Shortcut {
         sequence: "Space"
-        onActivated: if (GameController.localTurn && GameController.phase === "awaitRoll" && boardView.settled && !GameController.debtsOpen) GameController.rollDice()
+        onActivated: {
+            if (GameController.localTurn && GameController.phase === "awaitRoll" && boardView.settled && !GameController.debtsOpen) {
+                screen.closeDialogs()
+                GameController.rollDice()
+            }
+        }
     }
 
     // A drawn card, in its turn on the board: after the walk to its square.
@@ -539,6 +546,14 @@ Page {
     }
     // The headline lying face up, from the compact side panel.
     CardPopup { id: headlinePopup }
+    // Roll or End turn clicked: the dialogs open to look things up close
+    // (a player's assets, the bank, a square's or share's details, the
+    // headline), so that the board shows what happens next.
+    function closeDialogs() {
+        sidePanel.closePopups()
+        boardView.closeDetails()
+        headlinePopup.close()
+    }
     // A bond draw, in its turn likewise: it waits when a person here drew
     // it or won.
     BondDrawPopup {
