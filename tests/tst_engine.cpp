@@ -1221,6 +1221,20 @@ private slots:
         QCOMPARE(e->state().players[0].cash, Money(13750 + 2000 + 5000));
     }
 
+    void cardToASquareGoesPastSquareOne()
+    {
+        // Börstips "Fortsätt till ruta 26" from square 40: round past 60 and
+        // on to 26; the lap counts, square 1 is only passed.
+        auto e = makeEngine({{1, 1}});
+        e->start();
+        place(*e, 0, 38);
+        const int laps = e->state().players[0].laps;
+        e->putCardOnTopForTesting(DeckType::Borstips, QStringLiteral("till-ruta-26"));
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok); // square 40
+        QCOMPARE(e->state().players[0].position, 26);
+        QCOMPARE(e->state().players[0].laps, laps + 1);
+    }
+
     void takingTheTopFinanstidningEndsTheOpenHeadline()
     {
         // Börstips "Tag en Finanstidning": the face-up headline is the top

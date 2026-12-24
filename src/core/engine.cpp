@@ -945,13 +945,10 @@ void GameEngine::payGratuity(Player &p)
 
 void GameEngine::moveTo(Player &p, int target, MoveDirection dir, const QString &reason, int depth)
 {
-    QList<int> path = m_board.pathTo(p.position, target, dir);
-    // Rule x: a forward move that passes square 60 stops on square 1.
-    if (dir == MoveDirection::Forward && m_rules.stopAtStart) {
-        const qsizetype start = path.indexOf(1);
-        if (start >= 0)
-            path = path.first(start + 1);
-    }
+    // A move to a named square goes all the way there, also past square 60
+    // (Börstips "Fortsätt till ruta 26" from 40): rule x stops a throw on
+    // square 1, not a card. The lap counts; no Börstips for passing square 1.
+    const QList<int> path = m_board.pathTo(p.position, target, dir);
     movePlayer(p, path, dir == MoveDirection::Jump ? QStringLiteral("jump") : reason);
     resolveLanding(p, depth + 1);
 }
