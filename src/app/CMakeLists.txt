@@ -114,6 +114,7 @@ qt_add_qml_module(finans
         trackgeometry.h trackgeometry.cpp
         roomprobe.h roomprobe.cpp
         textsearch.h textsearch.cpp
+        sounds.h sounds.cpp
 )
 
 # Pictures of the buildings (MarkerStudio).
@@ -216,6 +217,23 @@ target_link_libraries(finans PRIVATE
     Qt6::Svg
 )
 target_compile_definitions(finans PRIVATE FINANS_VERSION="${PROJECT_VERSION}")
+
+# The sounds (tools/make_sounds.py), with Qt Multimedia only.
+if(TARGET Qt6::Multimedia)
+    target_link_libraries(finans PRIVATE Qt6::Multimedia)
+    target_compile_definitions(finans PRIVATE FINANS_HAVE_SOUND)
+    set(sound_files)
+    foreach(sound dice turn buy build deal pay card prison free prize bankrupt fanfare)
+        list(APPEND sound_files "${PROJECT_SOURCE_DIR}/resources/sounds/${sound}.wav")
+    endforeach()
+    qt_add_resources(finans "finans_sounds"
+        PREFIX "/finans"
+        BASE "${PROJECT_SOURCE_DIR}/resources"
+        FILES ${sound_files}
+    )
+else()
+    message(STATUS "Qt Multimedia not found: the game will have no sounds")
+endif()
 
 set_target_properties(finans PROPERTIES
     WIN32_EXECUTABLE TRUE

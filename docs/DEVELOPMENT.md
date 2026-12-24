@@ -6,7 +6,10 @@ How to build, test and work on Finans. For what the game is, see the [README](..
 
 Requirements: CMake ≥ 3.21, a C++20 compiler, and Qt ≥ 6.5 with the modules
 Core, Network, Gui, Qml, Quick, QuickControls2, Quick3D, Svg, LinguistTools (and Test for the
-tests). Quick3D is an add-on module; it needs ShaderTools as well.
+tests). Quick3D is an add-on module; it needs ShaderTools as well. Multimedia (an add-on
+module too) is optional: with it the game has sounds, without it the game builds and plays
+silently, and CMake says so. The CI workflow does not install it yet; add `qtmultimedia` to
+its modules for sound in the CI builds.
 
 ```sh
 cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/<platform>
@@ -232,6 +235,34 @@ win rate with 95 % margin):
 
 For comparison, Easy wins 41 % heads-up against Normal.
 
+## Sounds
+
+`tools/make_sounds.py` synthesizes every sound into `resources/sounds/*.wav` (sine tones with
+a few partials, filtered noise and envelopes; the standard library only, and the same seed
+gives the same files), so nothing is borrowed or licensed. Run it with `python3 -B` after
+changing a sound and commit the WAV files.
+
+`Sounds` (src/app/sounds.h, a QML singleton) plays them by name and keeps the on/off setting
+(game menu → Settings → Sounds, key M; on by default). `GameController::soundFor` picks the
+sound for an event and sends it as `soundCue`; BoardView tells it in its timeline, so it is
+heard when the board shows the event (a card as it is drawn, rent as the piece arrives). The
+dice are heard as they roll. The sounds:
+
+| Sound | Events |
+| --- | --- |
+| dice | a throw |
+| turn | the turn of a player at this computer |
+| buy | a plot, share, bond, ticket or Koncernen bought |
+| build | a building |
+| deal | a loan, repayment, sale to the bank, deposit or withdrawal |
+| pay | money from one player to another (rent, entrance, ...) |
+| card | a Finanstidningen or Börstips card drawn |
+| prison / free | to prison; kept out by a card |
+| prize | an auction won, a bond prize, a card sold |
+| bankrupt / fanfare | a player bankrupt; the game won |
+
+On the offscreen platform (tests, screenshots) nothing plays.
+
 ## Dialogs
 
 Decided 2026-12-08: every dialog and panel has one look, that of the player's assets
@@ -302,9 +333,9 @@ src/server   GameServer (used in-process by the app and by finans-server)
 src/arena    finans-arena: plays computer levels against each other
 src/train    finans-train: trains the networks of Hard and Expert by self-play
 src/app      QML client: GameController bridge, board layout, QML UI
-resources    board/cards/rules data (JSON), pictures of the pieces (PNG), building artwork (SVG), the AI networks
+resources    board/cards/rules data (JSON), pictures of the pieces (PNG), building artwork (SVG), sounds (WAV), the AI networks
 tests        Qt Test unit and integration tests
-tools        generators for the house SVGs, and the translations of the screen text
+tools        generators for the house SVGs and the sounds, and the translations of the screen text
 docs         development, architecture, protocol, glossary and rules transcription status
 images       photos of the original game (not in git, it is large)
 ```

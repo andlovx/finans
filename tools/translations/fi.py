@@ -643,4 +643,8 @@ TEXTS = {
     "%1 may do business first; a card in hand keeps them out of prison when the turn ends.": "%1 saa hoitaa asiansa ensin; kädessä oleva kortti pitää hänet poissa vankilasta, kun vuoro päättyy.",
     # Loans at any time, not on what was bought or built this turn
     "House and shop plots, and houses, can be mortgaged at any time (see the deeds), but not in the turn they were bought or built. A mortgage is repaid before you throw.": "Talo- ja liiketontit sekä talot voi pantata milloin tahansa (katso omistuskirjat), mutta ei sillä vuorolla, jolla ne ostettiin tai rakennettiin. Laina maksetaan takaisin ennen heittoa.",
+    # Sounds
+    "Sound": "Ääni",
+    "Sounds": "Äänet",
+    "Sounds for the dice, your turn, deals, cards, prison, prizes and the winner.": "Äänet nopille, vuorollesi, kaupoille, korteille, vankilalle, voitoille ja voittajalle.",
 }

@@ -638,4 +638,8 @@ TEXTS = {
     "%1 may do business first; a card in hand keeps them out of prison when the turn ends.": "%1 pode fazer negócios primeiro; uma carta na mão livra-o da prisão quando o turno acabar.",
     # Loans at any time, not on what was bought or built this turn
     "House and shop plots, and houses, can be mortgaged at any time (see the deeds), but not in the turn they were bought or built. A mortgage is repaid before you throw.": "Os terrenos de habitação e de comércio, e as casas, podem ser hipotecados a qualquer momento (vê as escrituras), mas não na vez em que foram comprados ou construídos. Uma hipoteca paga-se antes de lançar.",
+    # Sounds
+    "Sound": "Som",
+    "Sounds": "Sons",
+    "Sounds for the dice, your turn, deals, cards, prison, prizes and the winner.": "Sons para os dados, a tua vez, os negócios, as cartas, a prisão, os prémios e o vencedor.",
 }

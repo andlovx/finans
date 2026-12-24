@@ -527,8 +527,9 @@ Item {
 
     // What happens on the board is told in order, one step at a time: the
     // dice, the walk, then a card drawn there, then a move the card makes.
-    // Steps: {kind: "move", playerId, squares} and {kind: "card", deck,
-    // title, text, who, playerId}. A card is shown by whoever listens to cardShown,
+    // Steps: {kind: "move", playerId, squares}, {kind: "card", deck,
+    // title, text, who, playerId} and {kind: "sound", name}, heard as its
+    // turn comes (Sounds). A card is shown by whoever listens to cardShown,
     // who calls stepDone() when it has been read.
     property var timeline: []
     property string telling: "" // the kind of step being told, or empty
@@ -573,6 +574,10 @@ Item {
         while (telling === "" && timeline.length > 0) {
             const step = timeline[0]
             timeline = timeline.slice(1)
+            if (step.kind === "sound") {
+                Sounds.play(step.name)
+                continue
+            }
             if (step.kind === "card") {
                 telling = "card"
                 cardShown(step.deck, step.title, step.text, step.who, step.playerId)
@@ -631,6 +636,8 @@ Item {
             view.tell({kind: "gratuity", gratuity: {player: playerId, dice: dice, amount: amount,
                                                     bonus: bonus, lowestDieOnly: lowestDieOnly}})
         }
+        function onSoundCue(name) { view.tell({kind: "sound", name: name}) }
+        function onDiceRolled(playerId, dice) { Sounds.play("dice") }
         function onCardDrawn(playerId, deck, title, text) {
             const p = GameController.players[playerId]
             view.tell({kind: "card", deck: deck, title: title, text: text, who: p ? p.name : "", playerId: playerId})

@@ -961,6 +961,9 @@ void GameController::onEvent(const QJsonObject &ev)
 {
     const QString type = ev.value(QStringLiteral("type")).toString();
     const int player = ev.value(QStringLiteral("player")).toInt(NoPlayer);
+    // Before the card or draw it belongs to, so that it is heard as that shows.
+    if (const QString sound = soundFor(ev); !sound.isEmpty())
+        emit soundCue(sound);
     if (type == QLatin1StringView("moved")) {
         emit playerMoved(player, toVariantList(ev.value(QStringLiteral("path")).toArray()),
                          ev.value(QStringLiteral("reason")).toString());
@@ -990,6 +993,38 @@ void GameController::onEvent(const QJsonObject &ev)
         QStringLiteral("buyOffered"), QStringLiteral("bidPlaced"), QStringLiteral("choiceOffered"),
     };
     appendLog(line, !routine.contains(type));
+}
+
+QString GameController::soundFor(const QJsonObject &ev) const
+{
+    const QString type = ev.value(QStringLiteral("type")).toString();
+    const auto is = [&type](const char *t) { return type == QLatin1StringView(t); };
+    if (is("turnStarted"))
+        return clientFor(ev.value(QStringLiteral("player")).toInt(NoPlayer)) ? QStringLiteral("turn") : QString();
+    if (is("propertyBought") || is("stockBought") || is("bondBought") || is("groupBought") || is("ticketBought"))
+        return QStringLiteral("buy");
+    if (is("built"))
+        return QStringLiteral("build");
+    if (is("mortgaged") || is("redeemed") || is("soldToBank") || is("deposited") || is("withdrew"))
+        return QStringLiteral("deal");
+    // Money from one player to another (rent, entrance, a ticket, ...).
+    if (is("cashTransferred"))
+        return ev.value(QStringLiteral("to")).toInt(NoPlayer) != NoPlayer && ev.value(QStringLiteral("amount")).toDouble() > 0
+                   ? QStringLiteral("pay")
+                   : QString();
+    if (is("cardDrawn"))
+        return QStringLiteral("card");
+    if (is("imprisoned"))
+        return QStringLiteral("prison");
+    if (is("prisonAvoided"))
+        return QStringLiteral("free");
+    if (is("auctionWon") || is("bondWon") || is("freeBondWon") || is("cardSold"))
+        return QStringLiteral("prize");
+    if (is("bankrupt"))
+        return QStringLiteral("bankrupt");
+    if (is("gameOver"))
+        return QStringLiteral("fanfare");
+    return {};
 }
 
 void GameController::reportBankDeal(const QJsonObject &ev)

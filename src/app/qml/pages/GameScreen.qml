@@ -295,6 +295,22 @@ Page {
                             checked: screen.docked
                             onTriggered: screen.docked = checked
                         }
+                        // Not in a build without Qt Multimedia (Sounds).
+                        Item {
+                            visible: Sounds.available
+                            implicitWidth: soundLabel.implicitWidth
+                            implicitHeight: visible ? soundLabel.implicitHeight : 0
+                            SectionLabel { id: soundLabel; text: qsTr("Sound") }
+                        }
+                        KeyMenuItem {
+                            text: qsTr("Sounds")
+                            key: "M"
+                            checkable: true
+                            visible: Sounds.available
+                            height: visible ? implicitHeight : 0
+                            checked: Sounds.enabled
+                            onTriggered: Sounds.enabled = checked
+                        }
                         MenuSeparator {}
                         DarkMenu {
                             id: languageMenu
@@ -504,6 +520,7 @@ Page {
     Shortcut { sequence: "P"; onActivated: sidePanel.compact = !sidePanel.compact }
     Shortcut { sequence: "D"; onActivated: screen.docked = !screen.docked }
     Shortcut { sequence: "S"; onActivated: screen.statusShown = !screen.statusShown }
+    Shortcut { sequence: "M"; enabled: Sounds.available; onActivated: Sounds.enabled = !Sounds.enabled }
     Shortcut {
         sequence: "N"
         enabled: stepBar.visible && stepBar.ready

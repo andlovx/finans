@@ -329,6 +329,10 @@ signals:
     void languageChanged();
     void savedGamesChanged();
 
+    // A sound for an event (Sounds::play), told in order with the
+    // animations (BoardView); the dice are heard as diceRolled comes.
+    void soundCue(const QString &name);
+
     // Fine-grained events for animation
     void playerMoved(int playerId, const QVariantList &path, const QString &reason);
     void diceRolled(int playerId, const QVariantList &dice);
@@ -394,6 +398,7 @@ private:
     void onEvent(const QJsonObject &event);
     void appendLog(const QString &line, bool forStatus = true);
     QString describeEvent(const QJsonObject &event) const;
+    QString soundFor(const QJsonObject &event) const;
     void reportBankDeal(const QJsonObject &event);
     // A command in words, for the step button: "AI 2: buy Kyrkogatan".
     QString describeCommand(const QJsonObject &command) const;

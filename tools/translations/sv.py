@@ -639,4 +639,8 @@ TEXTS = {
     "%1 may do business first; a card in hand keeps them out of prison when the turn ends.": "%1 får ordna sina affärer först; ett kort på handen håller %1 utanför fängelset när turen är slut.",
     # Loans at any time, not on what was bought or built this turn
     "House and shop plots, and houses, can be mortgaged at any time (see the deeds), but not in the turn they were bought or built. A mortgage is repaid before you throw.": "Hus- och affärstomter, och hus, kan belånas när som helst (se lagfarterna), men inte under den tur de köptes eller byggdes. Ett lån betalas tillbaka före kastet.",
+    # Sounds
+    "Sound": "Ljud",
+    "Sounds": "Spela ljud",
+    "Sounds for the dice, your turn, deals, cards, prison, prizes and the winner.": "Ljud för tärningarna, din tur, affärer, kort, fängelset, vinster och vinnaren.",
 }

@@ -52,6 +52,7 @@ FinansDialog {
             { key: "P", name: qsTr("Narrow side panel"), text: qsTr("A narrower side panel, leaving more room for the board.") },
             { key: "D", name: qsTr("Dock side panel"), text: qsTr("The side panel beside the board instead of over it.") },
             { key: "S", name: qsTr("Status bar"), text: qsTr("The line at the bottom with the latest event.") },
+            { key: "M", name: qsTr("Sounds"), text: qsTr("Sounds for the dice, your turn, deals, cards, prison, prizes and the winner.") },
             { key: "F11", name: qsTr("Full screen"), text: qsTr("Switches full screen on and off.") },
         ]},
         { title: qsTr("Game"), rows: [
