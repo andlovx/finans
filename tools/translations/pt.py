@@ -642,4 +642,7 @@ TEXTS = {
     "Sound": "Som",
     "Sounds": "Sons",
     "Sounds for the dice, your turn, deals, cards, prison, prizes and the winner.": "Sons para os dados, a tua vez, os negócios, as cartas, a prisão, os prémios e o vencedor.",
+    # Who holds a site permit (its square)
+    "Held by %1": "Na posse de %1",
+    "In the bank, free to the next player to stop here": "No banco, grátis para o próximo jogador que parar aqui",
 }

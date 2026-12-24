@@ -642,4 +642,7 @@ TEXTS = {
     "Sound": "Lyd",
     "Sounds": "Spill av lyder",
     "Sounds for the dice, your turn, deals, cards, prison, prizes and the winner.": "Lyder for terningene, din tur, handler, kort, fengselet, gevinster og vinneren.",
+    # Who holds a site permit (its square)
+    "Held by %1": "Eies av %1",
+    "In the bank, free to the next player to stop here": "Hos banken, gratis til neste spiller som stopper her",
 }

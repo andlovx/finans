@@ -2903,47 +2903,47 @@
         <translation>Licença %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="218"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="222"/>
         <source>Bid…</source>
         <translation>Licitar…</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="229"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="233"/>
         <source>Ticket: %1</source>
         <translation>Bilhete: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="238"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="242"/>
         <source>Card in hand: %1</source>
         <translation>Carta na mão: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="242"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="246"/>
         <source>Auction</source>
         <translation>Leilão</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="252"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="256"/>
         <source>Bank loans</source>
         <translation>Empréstimos bancários</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="259"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="263"/>
         <source>Bill to the bank</source>
         <translation>Letra ao banco</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="267"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="271"/>
         <source>Total</source>
         <translation>Total</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="274"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="278"/>
         <source>Plots and buildings at cost, shares and bonds at face value, less bank loans and bills.</source>
         <translation>Terrenos e edifícios pelo preço de custo, ações e obrigações pelo valor nominal, menos os empréstimos bancários e as letras.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="359"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="363"/>
         <source>None</source>
         <translation>Nenhuma</translation>
     </message>
@@ -3498,22 +3498,32 @@
         <translation>Regras</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="203"/>
+        <location filename="../qml/board/SquareFacts.qml" line="215"/>
         <source>Now</source>
         <translation>Agora</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="215"/>
+        <location filename="../qml/board/SquareFacts.qml" line="228"/>
+        <source>Held by %1</source>
+        <translation>Na posse de %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="228"/>
+        <source>In the bank, free to the next player to stop here</source>
+        <translation>No banco, grátis para o próximo jogador que parar aqui</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="243"/>
         <source>Owner: %1</source>
         <translation>Dono: %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="222"/>
+        <location filename="../qml/board/SquareFacts.qml" line="250"/>
         <source>Mortgaged for %1</source>
         <translation>Hipotecado por %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="222"/>
+        <location filename="../qml/board/SquareFacts.qml" line="250"/>
         <source>Mortgaged</source>
         <translation>Hipotecado</translation>
     </message>

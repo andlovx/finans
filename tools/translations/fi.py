@@ -647,4 +647,7 @@ TEXTS = {
     "Sound": "Ääni",
     "Sounds": "Äänet",
     "Sounds for the dice, your turn, deals, cards, prison, prizes and the winner.": "Äänet nopille, vuorollesi, kaupoille, korteille, vankilalle, voitoille ja voittajalle.",
+    # Who holds a site permit (its square)
+    "Held by %1": "Haltija: %1",
+    "In the bank, free to the next player to stop here": "Pankissa, ilmainen seuraavalle tähän pysähtyvälle pelaajalle",
 }

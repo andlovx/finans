@@ -212,6 +212,10 @@ FinansDialog {
                     AssetRow {
                         indented: true
                         label: qsTr("Site permit %1").arg(parent.modelData)
+                        // Its square on the board, with what it allows.
+                        readonly property var square: GameController.squares.find(s => s.permit === parent.modelData)
+                        clickable: square !== undefined
+                        onClicked: popup.detailsRequested("square", square.number)
                     }
                     TradeButton {
                         visible: popup.canBid

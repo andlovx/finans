@@ -197,10 +197,38 @@ ColumnLayout {
         }
     }
 
+    // A site permit square: who holds the permit now.
+    readonly property var permitHolder: {
+        if (!sq.permit)
+            return undefined
+        const ps = GameController.players
+        for (let i = 0; i < ps.length; ++i) {
+            if (!ps[i].bankrupt && (ps[i].permits || "").split(", ").includes(sq.permit))
+                return ps[i]
+        }
+        return undefined
+    }
+
     // How it stands now.
     Heading {
-        visible: facts.detailed && facts.owner !== undefined
+        visible: facts.detailed && (facts.owner !== undefined || !!facts.sq.permit)
         text: qsTr("Now")
+    }
+    RowLayout {
+        visible: facts.detailed && !!facts.sq.permit
+        spacing: 6
+        Rectangle {
+            visible: facts.permitHolder !== undefined
+            implicitWidth: 10
+            implicitHeight: 10
+            radius: 5
+            color: facts.permitHolder ? GameController.markerColor(facts.permitHolder.marker) : Theme.surfaceBorder
+        }
+        Text {
+            text: facts.permitHolder ? qsTr("Held by %1").arg(facts.permitHolder.name) : qsTr("In the bank, free to the next player to stop here")
+            color: Theme.surfaceText
+            font.pixelSize: 14
+        }
     }
     RowLayout {
         visible: facts.owner !== undefined
