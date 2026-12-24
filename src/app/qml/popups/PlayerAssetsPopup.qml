@@ -231,6 +231,9 @@ FinansDialog {
                 visible: !!popup.a.vehicle
                 Layout.topMargin: 10
                 label: qsTr("Ticket: %1").arg(popup.a.vehicle || "")
+                // The place's square, with its deed.
+                clickable: popup.a.vehicleSquare > 0
+                onClicked: popup.detailsRequested("square", popup.a.vehicleSquare)
             }
             Repeater {
                 model: popup.a.cardIds || []

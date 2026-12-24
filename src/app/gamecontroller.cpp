@@ -932,6 +932,11 @@ QVariantMap GameController::assets(int id) const
         {QStringLiteral("deposit"), static_cast<double>(p->deposit)},
         {QStringLiteral("permits"), p->permits},
         {QStringLiteral("vehicle"), p->vehicle.isEmpty() ? QString() : deedName(m_deeds.byId(p->vehicle))},
+        // The square of the place the ticket is for, or 0.
+        {QStringLiteral("vehicleSquare"), [&] {
+             const Deed *d = p->vehicle.isEmpty() ? nullptr : m_deeds.byId(p->vehicle);
+             return d && !d->squares.isEmpty() ? d->squares.constFirst() : 0;
+         }()},
         {QStringLiteral("cards"), [&] {
              QStringList l;
              for (const QString &c : p->cards)
