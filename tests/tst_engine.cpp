@@ -1221,6 +1221,31 @@ private slots:
         QCOMPARE(e->state().players[0].cash, Money(13750 + 2000 + 5000));
     }
 
+    void takingTheTopFinanstidningEndsTheOpenHeadline()
+    {
+        // Börstips "Tag en Finanstidning": the face-up headline is the top
+        // card; it ends, and the deck stays as it is.
+        auto e = makeEngine({{1, 1}, {1, 1}});
+        e->start();
+        place(*e, 0, 14);
+        e->stateForTesting().headline = QStringLiteral("kopstopp");
+        const QList<Card> before = e->deck(DeckType::Finanstidningen).cards();
+        e->putCardOnTopForTesting(DeckType::Borstips, QStringLiteral("tag-finanstidning"));
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok); // square 16
+        QCOMPARE(e->state().players[0].position, 16);
+        QVERIFY(e->state().headline.isEmpty());
+        QCOMPARE(e->deck(DeckType::Finanstidningen).cards().first().id, before.first().id);
+
+        // With no headline open, the top card goes to the bottom unread.
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        place(*e, 1, 14);
+        e->putCardOnTopForTesting(DeckType::Borstips, QStringLiteral("tag-finanstidning"));
+        const QString top = e->deck(DeckType::Finanstidningen).cards().first().id;
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
+        QCOMPARE(e->deck(DeckType::Finanstidningen).cards().last().id, top);
+        QVERIFY(e->state().headline.isEmpty());
+    }
+
     void badTimesMoveByTheLowestDie()
     {
         auto e = makeEngine({{1, 1}, {4, 6}});

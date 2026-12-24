@@ -1544,6 +1544,14 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
         }
     } else if (is("discardTop")) {
         const DeckType which = deckTypeFromString(e.value(QStringLiteral("deck")).toString());
+        // "Tag översta kortet i Finanstidningen och lägg det underst": the
+        // headline lying face up is the top card; it ends (decided by the
+        // owner of the game). It is already the deck's bottom card, as drawn.
+        if (which == DeckType::Finanstidningen && !m_state.headline.isEmpty()) {
+            emitEvent(QStringLiteral("headlineEnded"), {{QStringLiteral("card"), m_state.headline}});
+            m_state.headline.clear();
+            return;
+        }
         (which == DeckType::Finanstidningen ? m_finanstidningen : m_borstips).draw();
         emitEvent(QStringLiteral("cardDiscarded"), {{QStringLiteral("player"), p.id}, {QStringLiteral("deck"), toString(which)}});
     } else if (is("shuffleStep")) {
