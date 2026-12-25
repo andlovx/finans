@@ -279,6 +279,7 @@ View3D {
                             hoveredSquare: scene.hoveredSquare
                             route: scene.boardView.shownRoute
                             pointedSquare: scene.boardView.pointedSquare
+                            ownerDiscs: false // bulbs stand there
                         }
                     }
                     }
@@ -401,6 +402,7 @@ View3D {
                             hoveredSquare: scene.hoveredSquare
                             route: scene.boardView.shownRoute
                             pointedSquare: scene.boardView.pointedSquare
+                            ownerDiscs: false // bulbs stand there
                         }
                     }
                 }
@@ -444,6 +446,59 @@ View3D {
             // The way the track comes in: from the square before.
             heading: scene.boardView.headingAt(modelData.number > 1 ? modelData.number - 1
                                                                     : scene.boardView.squareData.length)
+        }
+    }
+
+    // The owner's disc in the corner of a square's print (BoardSquare)
+    // stands up as a bulb: a ball glowing in the owner's colour on a stem,
+    // on a dark plate a little wider than the ball, so that from above it is
+    // the flat board's disc with its dark edge. Dark when mortgaged.
+    Repeater3D {
+        model: scene.boardView.squareData
+        Node {
+            id: bulb
+            required property var modelData
+            readonly property var ownerId: GameController.owners[modelData.number]
+            readonly property var owner: ownerId !== undefined ? GameController.players[ownerId] : undefined
+            readonly property bool mortgaged: GameController.mortgages[modelData.number] !== undefined
+            readonly property color tint: owner ? owner.color : "transparent"
+            // The light it gives: the owner's colour, dark ones (the blue car)
+            // lifted a little; not so much that red turns pink.
+            readonly property color glow: Qt.hsla(tint.hslHue, tint.hslSaturation, Math.max(tint.hslLightness, 0.48), 1)
+            // Where the disc is: the print's top right corner, turned with it.
+            readonly property real disc: Math.max(9, Math.min(16, Math.min(modelData.labelWidth, modelData.labelHeight) * 0.24))
+            readonly property real cx: modelData.labelWidth / 2 - 4 - disc / 2
+            readonly property real cy: -modelData.labelHeight / 2 + 4 + disc / 2
+            readonly property real rad: modelData.labelRotation * Math.PI / 180
+            visible: owner !== undefined
+            // Stretched with the board when it fills the view (fillX, fillY).
+            position: Qt.vector3d((modelData.labelX + cx * Math.cos(rad) - cy * Math.sin(rad)) * scene.fillX, scene.road,
+                                  (modelData.labelY + cx * Math.sin(rad) + cy * Math.cos(rad)) * scene.fillY)
+            // The ball's radius, the disc's less its edge.
+            readonly property real ball: disc / 2 - 2
+            Model {
+                source: "#Cylinder" // 100 high, 50 in radius
+                y: 0.5
+                scale: Qt.vector3d(bulb.disc / 100, 0.01, bulb.disc / 100)
+                materials: PrincipledMaterial { baseColor: Theme.ink; roughness: 0.6 }
+            }
+            Model {
+                source: "#Cylinder"
+                y: 3
+                scale: Qt.vector3d(0.012, 0.06, 0.012)
+                materials: PrincipledMaterial { baseColor: Theme.ink; roughness: 0.5; metalness: 0.6 }
+            }
+            Model {
+                source: "#Sphere" // 50 in radius
+                y: 6 + bulb.ball
+                scale: Qt.vector3d(bulb.ball / 50, bulb.ball / 50, bulb.ball / 50)
+                materials: PrincipledMaterial {
+                    baseColor: bulb.mortgaged ? Qt.darker(bulb.tint, 2.5) : bulb.tint
+                    roughness: 0.25
+                    emissiveFactor: bulb.mortgaged ? Qt.vector3d(0, 0, 0)
+                                                   : Qt.vector3d(bulb.glow.r * 0.75, bulb.glow.g * 0.75, bulb.glow.b * 0.75)
+                }
+            }
         }
     }
 

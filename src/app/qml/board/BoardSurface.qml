@@ -5,7 +5,7 @@ import QtQuick
 import Finans
 
 // The printed board, 1000 units square: the blue rim (reaching 14 units
-// outside), the middle and the squares, with their owners' frames. Drawn on
+// outside), the middle and the squares, with their owners' frames and discs. Drawn on
 // the flat board (BoardView) and as the surface of the 3D board (Board3D).
 Item {
     id: surface
@@ -15,6 +15,8 @@ Item {
     // A square the pointer is over, shown lighter like a hovered one: on the
     // 3D board, where the squares cannot see the pointer themselves.
     property int hoveredSquare: 0
+    // The owners' discs; off from the driver's seat, where bulbs stand up.
+    property bool ownerDiscs: true
     // A square pointed at elsewhere (BoardView.pointedSquare), likewise.
     property int pointedSquare: 0
     // The squares a piece is still to walk over, the last where it stops
@@ -57,6 +59,7 @@ Item {
             owner: GameController.owners[modelData.number] !== undefined ? GameController.owners[modelData.number] : -1
             ownerColor: owner >= 0 && GameController.players[owner] ? GameController.players[owner].color : "transparent"
             mortgaged: GameController.mortgages[modelData.number] !== undefined
+            ownerDisc: surface.ownerDiscs
             highlighted: hovered || surface.hoveredSquare === modelData.number
                          || surface.pointedSquare === modelData.number
                          || GameController.pendingSquare === modelData.number

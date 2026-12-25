@@ -13,6 +13,7 @@ Shape {
     property int owner: -1
     property color ownerColor: "transparent"
     property bool mortgaged: false // rule c: the deed is turned face down
+    property bool ownerDisc: true // false from the driver's seat: a bulb stands there (Board3D)
     property bool highlighted: false
     // On the route a piece walks (from the driver's seat): 1 on the way,
     // 2 where it stops.
@@ -132,6 +133,22 @@ Shape {
             radius: 3
             border.width: 4
             border.color: root.ownerColor
+        }
+
+        // A disc in the owner's colour in the corner, edged dark so that it
+        // shows on any square (a yellow owner on a yellow plot).
+        Rectangle {
+            readonly property real size: Math.max(9, Math.min(16, Math.min(parent.width, parent.height) * 0.24))
+            visible: root.owner >= 0 && root.ownerDisc
+            width: size
+            height: size
+            radius: size / 2
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.margins: 4
+            color: root.ownerColor
+            border.width: 2
+            border.color: Theme.ink
         }
     }
 }
