@@ -125,6 +125,7 @@ Node {
         z: 0.2
         eulerRotation.z: post.mortgaged ? -75 : 0
         Shape {
+            preferredRendererType: Shape.CurveRenderer
             ShapePath {
                 fillColor: post.owner ? post.owner.color : "transparent"
                 strokeColor: Theme.ink

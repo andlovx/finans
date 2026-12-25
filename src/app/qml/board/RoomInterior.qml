@@ -572,7 +572,7 @@ Node {
                         { ground: "#7b4dff", die: "#9cf04a", pip: "#ff3b30", face: 2 }
                     ]
                     Rectangle {
-                        id: print
+                        id: diePrint
                         required property var modelData
                         required property int index
                         width: 256; height: 256
@@ -585,18 +585,18 @@ Node {
                         readonly property real dx: [7, -6, 5, -8][index]
                         readonly property real dy: [-5, 6, 8, -4][index]
                         Rectangle {
-                            x: 48 + print.dx; y: 48 + print.dy
+                            x: 48 + diePrint.dx; y: 48 + diePrint.dy
                             width: 160; height: 160; radius: 26
-                            color: print.modelData.die
+                            color: diePrint.modelData.die
                         }
                         Repeater {
-                            model: print.spots
+                            model: diePrint.spots
                             Rectangle {
                                 required property var modelData
-                                x: 48 + 30 + (modelData % 3) * 50 - 14 + print.dx
-                                y: 48 + 30 + Math.floor(modelData / 3) * 50 - 14 + print.dy
+                                x: 48 + 30 + (modelData % 3) * 50 - 14 + diePrint.dx
+                                y: 48 + 30 + Math.floor(modelData / 3) * 50 - 14 + diePrint.dy
                                 width: 28; height: 28; radius: 14
-                                color: print.modelData.pip
+                                color: diePrint.modelData.pip
                             }
                         }
                         // The black screen: the die's outline and its pips.
@@ -608,7 +608,7 @@ Node {
                             border.width: 9
                         }
                         Repeater {
-                            model: print.spots
+                            model: diePrint.spots
                             Rectangle {
                                 required property var modelData
                                 x: 48 + 30 + (modelData % 3) * 50 - 12

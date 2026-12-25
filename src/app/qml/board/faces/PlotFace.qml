@@ -16,7 +16,7 @@ Item {
     BoardPrint {
         face: root.face
         box: parent.head
-        text: face.print(face.kindName(face.sq.kind).toUpperCase() + "\n" + GameController.formatMoney(face.sq.price))
+        text: face.printText(face.kindName(face.sq.kind).toUpperCase() + "\n" + GameController.formatMoney(face.sq.price))
         font.weight: Font.Bold
     }
     Rectangle {

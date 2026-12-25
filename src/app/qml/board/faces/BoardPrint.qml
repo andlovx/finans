@@ -8,7 +8,7 @@ import Finans
 // `size`), wrapped at spaces and never inside a word. Text.Fit is not
 // used: it lets a wrapped line run past the box now and then.
 Text {
-    id: print
+    id: boardPrint
     required property Item face // the SquareFace: pad and ink
     property rect box
     property real size: 11
@@ -36,8 +36,8 @@ Text {
 
     FontMetrics {
         id: fm
-        font.family: print.font.family
-        font.weight: print.font.weight
+        font.family: boardPrint.font.family
+        font.weight: boardPrint.font.weight
         font.hintingPreference: Font.PreferNoHinting
         font.pixelSize: 100
     }

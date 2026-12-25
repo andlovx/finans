@@ -24,12 +24,12 @@ if(FINANS_BUILD_TESTS)
     list(APPEND _finans_qt_components Test)
 endif()
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS ${_finans_qt_components})
+find_package(Qt6 6.12 REQUIRED COMPONENTS ${_finans_qt_components})
 if(FINANS_BUILD_CLIENT)
     # Sounds play only with Qt Multimedia; without it the game is silent.
-    find_package(Qt6 6.5 QUIET OPTIONAL_COMPONENTS Multimedia)
+    find_package(Qt6 6.12 QUIET OPTIONAL_COMPONENTS Multimedia)
 endif()
-qt_standard_project_setup(REQUIRES 6.5)
+qt_standard_project_setup(REQUIRES 6.12)
 include(GNUInstallDirs)
 
 if(MSVC)

@@ -4,7 +4,7 @@ How to build, test and work on Finans. For what the game is, see the [README](..
 
 ## Building
 
-Requirements: CMake ≥ 3.21, a C++20 compiler, and Qt ≥ 6.5 with the modules
+Requirements: CMake ≥ 3.21, a C++20 compiler, and Qt ≥ 6.12 with the modules
 Core, Network, Gui, Qml, Quick, QuickControls2, Quick3D, Svg, LinguistTools (and Test for the
 tests). Quick3D is an add-on module; it needs ShaderTools as well. Multimedia (an add-on
 module too) is optional: with it the game has sounds, without it the game builds and plays
@@ -26,7 +26,7 @@ app's save format, so a save can also move between the app's saved games and the
 Without the options, the host can still save the game from the app's game menu.
 
 With a Qt online installer setup, `CMAKE_PREFIX_PATH` is for example
-`~/Qt/6.7.2/gcc_64`, `C:/Qt/6.7.2/msvc2019_64` or `~/Qt/6.7.2/macos`. Use
+`~/Qt/6.12.1/gcc_64`, `C:/Qt/6.12.1/msvc2022_64` or `~/Qt/6.12.1/macos`. Use
 `CMakePresets.json` (`cmake --preset debug`) if Qt is already on your path.
 
 Tests are predictable: a test plays the same game on every run, whatever ran before it.
@@ -187,7 +187,7 @@ and every few iterations plays Hard against Normal, keeping the best network. Th
 iterations (`--warmup`) learn from rule-based games only. Build it in Release:
 
 ```
-cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/opt/qt/6.7.2/gcc_64 \
+cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/opt/qt/6.12.1/gcc_64 \
       -DFINANS_BUILD_CLIENT=OFF -DFINANS_BUILD_TESTS=OFF
 cmake --build build/release -j16 --target finans-train finans-arena
 build/release/src/train/finans-train --iterations 160 --warmup 10 --out run1.json

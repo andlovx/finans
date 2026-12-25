@@ -8,4 +8,4 @@ The docs are the reference; read the one that fits the task:
 - [docs/RULES.md](docs/RULES.md): what is transcribed from the original game, and how unchecked data is marked.
 - [docs/GLOSSARY.md](docs/GLOSSARY.md): Swedish game terms and their English names.
 
-On this machine Qt is at `/opt/qt/6.7.2/gcc_64`: pass `-DCMAKE_PREFIX_PATH=/opt/qt/6.7.2/gcc_64` to CMake, and build with `-j16`.
+On this machine Qt is at `/opt/qt/6.12.1/gcc_64`: pass `-DCMAKE_PREFIX_PATH=/opt/qt/6.12.1/gcc_64` to CMake, and build with `-j16`.

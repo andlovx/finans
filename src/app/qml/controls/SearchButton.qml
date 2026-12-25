@@ -24,6 +24,7 @@ ToolButton {
             anchors.centerIn: parent
             width: 18
             height: 18
+            preferredRendererType: Shape.CurveRenderer
             ShapePath {
                 strokeColor: control.active ? Theme.accent : Theme.surfaceText
                 strokeWidth: 2

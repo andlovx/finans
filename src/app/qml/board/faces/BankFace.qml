@@ -30,6 +30,6 @@ Item {
         readonly property real m: parent.inset + parent.edge
         box: parent.wide ? Qt.rect(m, 0, face.width - 2 * m, face.height)
                          : Qt.rect(0, m, face.width, face.height - 2 * m)
-        text: face.print(face.sq.name)
+        text: face.printText(face.sq.name)
     }
 }

@@ -23,7 +23,7 @@ Item {
         face: root.face
         box: Qt.rect(arrowShape.x + arrowShape.shaftRect.x, arrowShape.y + arrowShape.shaftRect.y,
                      arrowShape.shaftRect.width, arrowShape.shaftRect.height)
-        text: face.print(face.sq.name)
+        text: face.printText(face.sq.name)
         color: Theme.ink
     }
 }

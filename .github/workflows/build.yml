@@ -9,6 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Chosen with Qt 6.7.2 and not retried since the move to 6.12.
         # Not ubuntu-latest: its GCC 15 fails to link against Qt 6.7.2
         # (multiple definition of QtPrivate::IsFloatType_v<_Float16>).
         # Not windows-latest: on its VS 2026 image tst_network fails
@@ -23,7 +24,7 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.7.2'
+          version: '6.12.1'
           modules: 'qtquick3d qtshadertools'
           cache: true
 

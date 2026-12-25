@@ -13,13 +13,13 @@ Item {
     BoardPrint {
         face: root.face
         box: face.part(0, 0.32)
-        text: face.print(parent.parts[0].toUpperCase())
+        text: face.printText(parent.parts[0].toUpperCase())
         font.weight: Font.Bold
     }
     FacePicture { face: root.face; box: face.part(0.32, 0.58) }
     BoardPrint {
         face: root.face
         box: face.part(0.58, 1)
-        text: face.print(parent.parts.slice(1).join(", "))
+        text: face.printText(parent.parts.slice(1).join(", "))
     }
 }

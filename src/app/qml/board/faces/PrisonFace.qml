@@ -25,7 +25,7 @@ Item {
     BoardPrint {
         face: root.face
         box: face.part(0.48, 1)
-        text: face.print(face.sq.name.replace(" – ", "\n"))
+        text: face.printText(face.sq.name.replace(" – ", "\n"))
         font.weight: Font.Bold
         color: Theme.ink
     }

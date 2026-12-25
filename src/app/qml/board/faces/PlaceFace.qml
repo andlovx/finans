@@ -18,7 +18,7 @@ Item {
         box: face.sideways ? face.part(0, 0.5)
                            : !parent.drawn ? face.part(0, 0.26)
                            : parent.squat ? face.part(0.56, 0.8) : face.part(0, 0.22)
-        text: face.print(face.sq.name.toUpperCase())
+        text: face.printText(face.sq.name.toUpperCase())
         font.weight: Font.Bold
     }
     FacePicture {

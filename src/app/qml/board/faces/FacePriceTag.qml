@@ -16,7 +16,7 @@ Item {
         face: root.face
         box: Qt.rect(0, 0, parent.width, parent.height)
         visible: face.sq.price > 0
-        text: face.print(GameController.formatMoney(face.sq.price))
+        text: face.printText(GameController.formatMoney(face.sq.price))
         size: 10
     }
 }

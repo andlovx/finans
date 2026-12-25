@@ -23,7 +23,7 @@ Column {
             BoardPrint {
                 face: root.face
                 box: Qt.rect(0, 0, parent.width, parent.height)
-                text: face.print(parent.modelData)
+                text: face.printText(parent.modelData)
                 color: parent.index === 0 ? Theme.textColor("bankDay") : Theme.ink
             }
         }
