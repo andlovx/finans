@@ -808,6 +808,19 @@ private slots:
         QCOMPARE(e->state().players[0].cash, Money(13750 - 3000 + 2000)); // gratuity 1 + 1
     }
 
+    void flyingOverOwnPlotsGivesNoBuilding()
+    {
+        // Rule f: the flight "hoppar direkt till ruta 44", so Strandvägen
+        // (14), flown over, is not passed and cannot be built on (rule a).
+        auto e = makeEngine({{6, 6}, {1, 1}});
+        e->start();
+        e->stateForTesting().owners.insert(14, 0);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->apply(choose(0, QStringLiteral("buy"))).ok);
+        QCOMPARE(e->state().players[0].position, 44);
+        QVERIFY(!hasOffer(e->state().builds, QStringLiteral("build"), 14));
+    }
+
     // Anna has 2 000 kr and Strandvägen (14), lent on for 4 000 kr, and
     // stops on the Airport (13): the ticket is 3 000 kr.
     std::unique_ptr<GameEngine> annaShortOfATicket()
