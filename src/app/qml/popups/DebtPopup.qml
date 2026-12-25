@@ -25,6 +25,8 @@ FinansDialog {
 
     width: Math.min(480, parent ? parent.width - 40 : 480)
     closePolicy: Popup.NoAutoClose
+    // Not modal: the assets and the squares show what a loan or a sale gives up.
+    modal: false
 
     title: qsTr("Not enough cash")
     subtitle: popup.p.name || ""

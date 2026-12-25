@@ -26,6 +26,8 @@ FinansDialog {
     focus: true
     closable: true
     closePolicy: Popup.CloseOnEscape
+    // Not modal, like the assets it is opened from.
+    modal: false
     accentFrame: false
     title: qsTr("Bid for site permit %1").arg(dialog.permit)
 

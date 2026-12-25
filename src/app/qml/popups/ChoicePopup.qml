@@ -39,6 +39,8 @@ FinansDialog {
 
     width: Math.min(460, parent ? parent.width - 40 : 460)
     closePolicy: Popup.NoAutoClose
+    // Not modal: the board, the side panel and a player's assets help decide.
+    modal: false
 
     title: popup.c.title || ""
     subtitle: popup.p.name || ""

@@ -60,7 +60,8 @@ Rectangle {
     readonly property bool assetsShown: assetsPopup.visible
     BankPopup { id: bankPopup; onDetailsRequested: (kind, key) => panel.detailsRequested(kind, key) }
     readonly property bool bankShown: bankPopup.visible
-    readonly property bool auctionShown: auctionPopup.visible
+    // Dialogs that leave the game usable: they dim only the board.
+    readonly property bool questionShown: auctionPopup.visible || debtPopup.visible || choicePopup.visible
 
     // A player's assets and the bank open together: side by side, the
     // assets on the left, their tops in line. The one already open glides to
@@ -150,12 +151,14 @@ Rectangle {
     }
     // Not enough cash: the suggested loans and sales, or the bank.
     DebtPopup {
+        id: debtPopup
         ready: panel.boardSettled
         bankOpen: bankPopup.visible
         onBankRequested: bankPopup.show()
     }
     AuctionPopup { id: auctionPopup; ready: panel.boardSettled }
     ChoicePopup {
+        id: choicePopup
         ready: panel.boardSettled
         bankOpen: bankPopup.visible
         onBankRequested: bankPopup.show()
