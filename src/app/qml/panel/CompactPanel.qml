@@ -87,7 +87,8 @@ Rectangle {
         SmallButton {
             text: qsTr("Build…")
             visible: compact.myTurn && GameController.builds.length > 0
-            tint: Theme.arrowGreen
+            // Green when the cash pays for one of them, grey otherwise.
+            tint: GameController.builds.some(o => o.affordable) ? Theme.arrowGreen : Theme.buttonNeutral
             onClicked: compact.expand()
         }
         // Buying the square stopped on.

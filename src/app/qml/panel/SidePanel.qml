@@ -358,6 +358,8 @@ Rectangle {
                             font.pixelSize: 13
                             padding: 6
                             tint: Theme.arrowGreen
+                            // Not enough cash: grey, set off from the box it is in.
+                            disabledColor: Theme.buttonNeutral
                             Layout.preferredWidth: 92
                             enabled: modelData.affordable
                             onClicked: GameController.build(modelData.square)
