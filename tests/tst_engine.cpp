@@ -1221,6 +1221,28 @@ private slots:
         QCOMPARE(e->state().players[0].cash, Money(13750 + 2000 + 5000));
     }
 
+    void squareFortyFiveDoesAllBusinessBeforePrison()
+    {
+        // Rule i: on 45 the player does business first, a loan repaid too.
+        auto e = makeEngine({{1, 1}, {1, 1}, {3, 3}});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.owners.insert(8, 0);
+        s.mortgages.insert(8, 1000);
+        place(*e, 0, 43);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok); // 45, gratuity on the way
+        QCOMPARE(e->state().players[0].position, 45);
+        QVERIFY(e->state().players[0].prisonPending);
+        QVERIFY(std::any_of(e->state().purchases.cbegin(), e->state().purchases.cend(),
+                            [](const Offer &o) { return o.kind == QStringLiteral("plot"); }));
+        Command red = cmd(CommandType::Redeem, 0);
+        red.args.insert(QStringLiteral("square"), 8);
+        QVERIFY(e->apply(red).ok);
+        QVERIFY(e->state().mortgages.isEmpty());
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 2);
+    }
+
     void extraThrowInTheBankMayBuyFirst()
     {
         // Square 48 "Gör ett extrakast": in the bank and before throwing

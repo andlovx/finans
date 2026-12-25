@@ -2924,11 +2924,12 @@ QList<Offer> GameEngine::computePurchases(const Player &p) const
 QList<Offer> GameEngine::computeLoans(const Player &p) const
 {
     // Rules b and c: mortgage at any time (not what was bought or built this
-    // turn, see loanValue); redeem when it is your turn to throw.
+    // turn, see loanValue); redeem when it is your turn to throw, or on
+    // square 45 before going to prison (rule i: all business first).
     QList<Offer> offers;
     if (!canDealWithBank(p))
         return offers;
-    const bool redeem = p.id == m_state.currentPlayerId() && m_state.phase == Phase::AwaitRoll;
+    const bool redeem = p.id == m_state.currentPlayerId() && (m_state.phase == Phase::AwaitRoll || p.prisonPending);
     for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
         if (!samePurse(it.value(), p.id))
             continue;

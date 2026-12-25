@@ -15,7 +15,7 @@ import Finans
 //   withdrawal; 10 % interest on full withdrawal (rules b and m).
 // - Loans: mortgage at any time, also out of turn, but not what was bought
 //   or built this turn (house rule, see docs/RULES.md); redeem before
-//   throwing (rules b, c, n).
+//   throwing or on square 45 before prison (rules b, c, i, n).
 // - Sell: what the bank buys back, at the deed prices, at any time (rule b).
 // Each deal shows in a receipt at the bottom, newest first, with what it
 // did to the cash, which shows the change beside it for a moment too.
