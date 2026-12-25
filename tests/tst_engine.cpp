@@ -1243,6 +1243,26 @@ private slots:
         QCOMPARE(e->state().players[0].position, 2);
     }
 
+    void buildingOnlyOnTheLatestThrowsSquares()
+    {
+        // Rule a: 42 is passed on the way to 48; it may be built on before
+        // the extra throw, not after it.
+        auto e = makeEngine({{4, 4}, {1, 1}, {1, 1}});
+        e->start();
+        e->stateForTesting().owners.insert(42, 0);
+        place(*e, 0, 40);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok); // 48, gratuity on the way
+        QCOMPARE(e->state().players[0].position, 48);
+        auto offered = [&] {
+            return std::any_of(e->state().builds.cbegin(), e->state().builds.cend(),
+                               [](const Offer &o) { return o.square == 42; });
+        };
+        QVERIFY(offered());
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok); // the extra throw
+        QCOMPARE(e->state().players[0].position, 50);
+        QVERIFY(!offered());
+    }
+
     void extraThrowInTheBankMayBuyFirst()
     {
         // Square 48 "Gör ett extrakast": in the bank and before throwing

@@ -441,6 +441,9 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
     case CommandType::RollDice: {
         if (m_state.phase != Phase::AwaitRoll)
             return Result::fail(QStringLiteral("You cannot roll now"));
+        // Rule a: building only on the squares of the latest throw; an extra
+        // throw starts afresh.
+        m_state.turnSquares.clear();
         // "Goda tider": car and train passengers move 1–10 steps without throwing.
         const QJsonObject free = headlineEffect().value(QStringLiteral("vehicleStepsWithoutDice")).toObject();
         if (!p.vehicle.isEmpty() && free.value(QStringLiteral("vehicles")).toArray().contains(p.vehicle)) {

@@ -154,7 +154,7 @@ struct GameState {
     QList<int> lastDice;
     int turn = 0;
     int pendingSquare = 0; // square offered for purchase (Sports cabin)
-    QList<int> turnSquares; // squares the current player passed or stopped on this turn
+    QList<int> turnSquares; // squares the current player passed or stopped on in the latest throw
     // House rule: plots bought and houses built this turn, not yet to be
     // mortgaged (see GameEngine::loanValue).
     QList<int> boughtThisTurn;
