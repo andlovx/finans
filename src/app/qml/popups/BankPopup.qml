@@ -85,7 +85,8 @@ FinansDialog {
             if (popup.inDebt)
                 return
             if (GameController.bankPlayer < 0 || popup.me.cartel === "member"
-                    || (GameController.localTurn && GameController.phase !== "awaitRoll" && GameController.phase !== "awaitEndTurn"))
+                    || (GameController.localTurn && GameController.phase !== "awaitRoll" && GameController.phase !== "awaitEndTurn"
+                        && GameController.phase !== "awaitBids"))
                 popup.close()
         }
     }

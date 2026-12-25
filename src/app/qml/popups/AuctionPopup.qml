@@ -8,7 +8,9 @@ import Finans
 
 // Square 46: the bank sells a bond to the highest bidder, who then picks it
 // by number. Every player bids once, without seeing the other bids. Shown in
-// turn for each player at this computer who still has to bid.
+// turn for each player at this computer who still has to bid. Not modal:
+// the side panel shows the cash, and the bank lends and buys back while
+// the bids are made (rule b).
 FinansDialog {
     id: popup
     readonly property int bidder: GameController.localBidder
@@ -22,6 +24,7 @@ FinansDialog {
 
     width: Math.min(420, parent ? parent.width - 40 : 420)
     closePolicy: Popup.NoAutoClose
+    modal: false
 
     // A bond from the bank (square 46), or a card a player sells.
     readonly property bool card: GameController.auctionCard.length > 0

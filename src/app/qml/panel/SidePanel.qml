@@ -60,6 +60,7 @@ Rectangle {
     readonly property bool assetsShown: assetsPopup.visible
     BankPopup { id: bankPopup; onDetailsRequested: (kind, key) => panel.detailsRequested(kind, key) }
     readonly property bool bankShown: bankPopup.visible
+    readonly property bool auctionShown: auctionPopup.visible
 
     // A player's assets and the bank open together: side by side, the
     // assets on the left, their tops in line. The one already open glides to
@@ -153,7 +154,7 @@ Rectangle {
         bankOpen: bankPopup.visible
         onBankRequested: bankPopup.show()
     }
-    AuctionPopup { ready: panel.boardSettled }
+    AuctionPopup { id: auctionPopup; ready: panel.boardSettled }
     ChoicePopup {
         ready: panel.boardSettled
         bankOpen: bankPopup.visible
@@ -293,7 +294,9 @@ Rectangle {
         FinansButton {
             Layout.fillWidth: true
             // Cartel members leave all business to the director.
-            visible: panel.myTurn && (panel.phase === "awaitRoll" || panel.phase === "awaitEndTurn")
+            // During an auction too: loans and sales for a bid (rule b).
+            visible: panel.myTurn && (panel.phase === "awaitRoll" || panel.phase === "awaitEndTurn"
+                                      || panel.phase === "awaitBids")
                      && panel.current.cartel !== "member"
             readonly property bool inBank: GameController.purchases.length > 0 || GameController.canDeposit
                                            || GameController.canWithdraw

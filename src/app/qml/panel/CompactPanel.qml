@@ -75,7 +75,8 @@ Rectangle {
             text: qsTr("Bank")
             // Out of turn too, for loans and sales (rule b).
             readonly property var banker: GameController.players[GameController.bankPlayer] || ({})
-            visible: compact.myTurn ? (compact.phase === "awaitRoll" || compact.phase === "awaitEndTurn")
+            visible: compact.myTurn ? (compact.phase === "awaitRoll" || compact.phase === "awaitEndTurn"
+                                       || compact.phase === "awaitBids")
                                       && compact.current.cartel !== "member"
                                     : GameController.bankPlayer >= 0 && banker.cartel !== "member" && compact.phase !== "gameOver"
             readonly property bool inBank: GameController.purchases.length > 0 || GameController.canDeposit
