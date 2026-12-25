@@ -656,4 +656,6 @@ TEXTS = {
     # Building with loans (rule b)
     "Build with loans?": "Rakennetaanko lainalla?",
     "%1 costs %2 and you have %3. Building first takes these loans and sales:": "%1 maksaa %2 ja sinulla on %3. Jos rakennat, ensin otetaan nämä lainat ja myynnit:",
+    # The Build box's heading, which folds it
+    "Build (%1)": "Rakenna (%1)",
 }

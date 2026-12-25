@@ -651,4 +651,6 @@ TEXTS = {
     # Building with loans (rule b)
     "Build with loans?": "Construir com empréstimos?",
     "%1 costs %2 and you have %3. Building first takes these loans and sales:": "%1 custa %2 e tens %3. Se construíres, primeiro fazem-se estes empréstimos e vendas:",
+    # The Build box's heading, which folds it
+    "Build (%1)": "Construir (%1)",
 }

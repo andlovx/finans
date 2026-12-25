@@ -21,6 +21,8 @@ Rectangle {
     // The board has shown everything that happened: the next throw and
     // choices wait for it.
     property bool boardSettled: true
+    // The "Build" box folded to its heading.
+    property bool buildsFolded: false
     function showAssets(id) { assetsPopup.toggle(id) }
     function showBank() { bankPopup.show() }
     function closePopups() {
@@ -231,386 +233,414 @@ Rectangle {
     }
 
     ColumnLayout {
+        id: sideColumn
         anchors.fill: parent
         anchors.margins: 14
         spacing: 10
         visible: !panel.compact
 
-        // Whose turn
-        Rectangle {
+        // Everything above the chat; it scrolls when it does not fit, and
+        // leaves the chat and the events at least `minMessages` high.
+        Flickable {
+            id: topScroll
+            readonly property real minMessages: 160
             Layout.fillWidth: true
-            Layout.preferredHeight: 64
-            radius: 6
-            color: Theme.surfaceRaised
-            RowLayout {
-                anchors.fill: parent
-                anchors.margins: 8
+            Layout.preferredHeight: Math.min(topColumn.implicitHeight, sideColumn.height - minMessages - sideColumn.spacing)
+            contentWidth: width
+            contentHeight: topColumn.implicitHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar { policy: topScroll.contentHeight > topScroll.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff }
+            ColumnLayout {
+                id: topColumn
+                // Room for the scroll bar when it shows.
+                width: topScroll.width - (topScroll.contentHeight > topScroll.height ? 12 : 0)
                 spacing: 10
-                Image {
-                    source: panel.current.marker ? GameController.markerSource(panel.current.marker) : ""
-                    sourceSize: Qt.size(80, 45)
-                }
-                ColumnLayout {
-                    spacing: 0
-                    Text {
-                        text: GameController.phase === "gameOver"
-                              ? qsTr("Game over")
-                              : qsTr("%1's turn").arg(panel.current.name || "")
-                        color: Theme.surfaceText
-                        font.pixelSize: 18
-                        font.bold: true
-                    }
-                    Text {
-                        text: panel.current.ai ? (panel.current.levelName ? qsTr("Computer (%1) is thinking...").arg(panel.current.levelName)
-                                                                          : qsTr("Computer is thinking..."))
-                              : panel.myTurn ? qsTr("Your move") : qsTr("Waiting for another player")
-                        color: Theme.surfaceTextDim
-                        font.pixelSize: 13
-                    }
-                }
-                Item { Layout.fillWidth: true }
-                ToolButton {
-                    Layout.alignment: Qt.AlignTop
-                    text: "»"
-                    font.pixelSize: 18
-                    palette.buttonText: Theme.surfaceTextDim
-                    onClicked: panel.compact = true
-                    Accessible.name: qsTr("Make the side panel narrow")
-                }
-            }
-        }
 
-        // Dice and actions
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 12
-            DiceView { id: diceView; values: GameController.lastDice.length ? GameController.lastDice : [1, 1] }
-            Item { Layout.fillWidth: true }
-            FinansButton {
-                text: qsTr("Roll")
-                enabled: panel.myTurn && panel.phase === "awaitRoll" && !diceView.rolling && panel.boardSettled
-                         && !GameController.debtsOpen
-                onClicked: { panel.turnActed(); GameController.rollDice() }
-            }
-        }
-
-        // The Finanstidningen headline lying face up (rule d), in the dark
-        // style with the newspaper's orange.
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: headlineColumn.implicitHeight + 20
-            visible: GameController.headline.title !== undefined
-            radius: 8
-            color: Theme.surfaceRaised
-            border.color: Theme.tidningOrange
-            border.width: 2
-            ColumnLayout {
-                id: headlineColumn
-                anchors.fill: parent
-                anchors.margins: 10
-                spacing: 3
-                Text {
+                // Whose turn
+                Rectangle {
                     Layout.fillWidth: true
-                    text: "FINANSTIDNINGEN"
-                    font.pixelSize: 10
-                    font.bold: true
-                    font.letterSpacing: 1.5
-                    color: Theme.tidningOrange
-                }
-                Text {
-                    Layout.fillWidth: true
-                    text: GameController.headline.title || ""
-                    wrapMode: Text.WordWrap
-                    font.pixelSize: 15
-                    font.bold: true
-                    color: Theme.surfaceText
-                }
-                Text {
-                    Layout.fillWidth: true
-                    text: GameController.headline.text || ""
-                    wrapMode: Text.WordWrap
-                    font.pixelSize: 11
-                    color: Theme.surfaceTextDim
-                }
-            }
-        }
-
-        // The bank: buying (rule a), deposits, loans and sales (rule b).
-        // Green when there is something to buy or bank here.
-        // Out of turn: loans and sales at any time (rule b).
-        FinansButton {
-            Layout.fillWidth: true
-            readonly property var banker: GameController.players[GameController.bankPlayer] || ({})
-            visible: !panel.myTurn && GameController.bankPlayer >= 0 && banker.cartel !== "member"
-                     && panel.phase !== "gameOver"
-            text: qsTr("Bank: loans and sales…")
-            tint: "#56606f"
-            onClicked: bankPopup.show()
-        }
-        FinansButton {
-            Layout.fillWidth: true
-            // Cartel members leave all business to the director.
-            // During an auction too: loans and sales for a bid (rule b).
-            visible: panel.myTurn && (panel.phase === "awaitRoll" || panel.phase === "awaitEndTurn"
-                                      || panel.phase === "awaitBids")
-                     && panel.current.cartel !== "member"
-            readonly property bool inBank: GameController.purchases.length > 0 || GameController.canDeposit
-                                           || GameController.canWithdraw
-            text: inBank ? qsTr("Bank: buy and deposit…") : qsTr("Bank: loans and sales…")
-            tint: inBank ? Theme.arrowGreen : "#56606f"
-            onClicked: bankPopup.show()
-        }
-
-        // Rule a: building on your own plots passed or stopped on this turn.
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: buildColumn.implicitHeight + 20
-            visible: panel.myTurn && GameController.builds.length > 0
-            radius: 6
-            color: Theme.surfaceRaised
-            border.color: Theme.surfaceBorder
-            ColumnLayout {
-                id: buildColumn
-                anchors.fill: parent
-                anchors.margins: 10
-                spacing: 6
-                Text {
-                    text: qsTr("Build")
-                    font.pixelSize: 13
-                    font.bold: true
-                    color: Theme.surfaceTextDim
-                }
-                Repeater {
-                    model: GameController.builds
+                    Layout.preferredHeight: 64
+                    radius: 6
+                    color: Theme.surfaceRaised
                     RowLayout {
-                        required property var modelData
-                        Layout.fillWidth: true
-                        spacing: 8
+                        anchors.fill: parent
+                        anchors.margins: 8
+                        spacing: 10
+                        Image {
+                            source: panel.current.marker ? GameController.markerSource(panel.current.marker) : ""
+                            sourceSize: Qt.size(80, 45)
+                        }
                         ColumnLayout {
-                            Layout.fillWidth: true
                             spacing: 0
                             Text {
-                                Layout.fillWidth: true
-                                text: modelData.label
-                                elide: Text.ElideRight
-                                font.pixelSize: 14
-                                font.bold: true
+                                text: GameController.phase === "gameOver"
+                                      ? qsTr("Game over")
+                                      : qsTr("%1's turn").arg(panel.current.name || "")
                                 color: Theme.surfaceText
+                                font.pixelSize: 18
+                                font.bold: true
                             }
                             Text {
-                                Layout.fillWidth: true
-                                text: modelData.permit ? qsTr("Uses site permit %1").arg(modelData.permit)
-                                                       : qsTr("Rent then %1").arg(GameController.formatMoney(modelData.rent))
-                                elide: Text.ElideRight
-                                font.pixelSize: 12
+                                text: panel.current.ai ? (panel.current.levelName ? qsTr("Computer (%1) is thinking...").arg(panel.current.levelName)
+                                                                                  : qsTr("Computer is thinking..."))
+                                      : panel.myTurn ? qsTr("Your move") : qsTr("Waiting for another player")
                                 color: Theme.surfaceTextDim
+                                font.pixelSize: 13
                             }
                         }
-                        FinansButton {
-                            text: GameController.formatMoney(modelData.price)
-                            font.pixelSize: 13
-                            padding: 6
-                            // Green when the cash pays; grey when loans and
-                            // sales must (rule b), asked first; off when
-                            // nothing would.
-                            tint: modelData.affordable ? Theme.arrowGreen : Theme.buttonNeutral
-                            disabledColor: Theme.buttonNeutral
-                            Layout.preferredWidth: 92
-                            enabled: modelData.affordable || modelData.covered
-                            onClicked: modelData.affordable ? GameController.build(modelData.square)
-                                                            : buildConfirm.ask(modelData)
+                        Item { Layout.fillWidth: true }
+                        ToolButton {
+                            Layout.alignment: Qt.AlignTop
+                            text: "»"
+                            font.pixelSize: 18
+                            palette.buttonText: Theme.surfaceTextDim
+                            onClicked: panel.compact = true
+                            Accessible.name: qsTr("Make the side panel narrow")
                         }
                     }
                 }
-            }
-        }
 
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: buyColumn.implicitHeight + 20
-            visible: panel.phase === "awaitBuyDecision" && panel.myTurn
-            radius: 6
-            color: Theme.surfaceRaised
-            border.color: Theme.accent
-            ColumnLayout {
-                id: buyColumn
-                anchors.fill: parent
-                anchors.margins: 10
-                Text {
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    readonly property var sq: GameController.square(GameController.pendingSquare)
-                    text: qsTr("Buy %1 for %2?").arg(sq.name || "").arg(GameController.formatMoney(sq.price || 0))
-                    font.pixelSize: 16
-                    font.bold: true
-                    color: Theme.surfaceText
-                }
+                // Dice and actions
                 RowLayout {
-                    FinansButton { text: qsTr("Buy"); tint: Theme.arrowGreen; onClicked: GameController.buyProperty() }
-                    FinansButton { text: qsTr("No thanks"); tint: "#56606f"; onClicked: GameController.declineProperty() }
-                }
-            }
-        }
-
-        // A bond may be bought, as a plot stopped on above; it is picked by
-        // its number in the bank.
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: bondColumn.implicitHeight + 20
-            visible: panel.bondOffer !== undefined && !bankPopup.visible
-            radius: 6
-            color: Theme.surfaceRaised
-            border.color: Theme.accent
-            ColumnLayout {
-                id: bondColumn
-                anchors.fill: parent
-                anchors.margins: 10
-                Text {
                     Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    text: qsTr("Buy a bond for %1?").arg(GameController.formatMoney(panel.bondOffer ? panel.bondOffer.price : 0))
-                    font.pixelSize: 16
-                    font.bold: true
-                    color: Theme.surfaceText
+                    spacing: 12
+                    DiceView { id: diceView; values: GameController.lastDice.length ? GameController.lastDice : [1, 1] }
+                    Item { Layout.fillWidth: true }
+                    FinansButton {
+                        text: qsTr("Roll")
+                        enabled: panel.myTurn && panel.phase === "awaitRoll" && !diceView.rolling && panel.boardSettled
+                                 && !GameController.debtsOpen
+                        onClicked: { panel.turnActed(); GameController.rollDice() }
+                    }
                 }
-                Text {
+
+                // The Finanstidningen headline lying face up (rule d), in the dark
+                // style with the newspaper's orange.
+                Rectangle {
                     Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    text: qsTr("One bond, picked by its number in the bank, until the turn ends.")
-                    font.pixelSize: 12
-                    color: Theme.surfaceTextDim
-                }
-                FinansButton { text: qsTr("Choose a bond…"); tint: Theme.arrowGreen; onClicked: bankPopup.show() }
-            }
-        }
-
-        FinansButton {
-            Layout.fillWidth: true
-            text: qsTr("End turn")
-            visible: panel.myTurn && panel.phase === "awaitEndTurn" && !panel.turnEndsItself
-            enabled: !GameController.debtsOpen
-            onClicked: { panel.turnActed(); GameController.endTurn() }
-        }
-
-        // Players
-        Text { text: qsTr("Players"); font.pixelSize: 13; font.bold: true; color: Theme.surfaceTextDim }
-        Repeater {
-            // In the order of play, drawn by lot.
-            model: GameController.turnOrder
-            Rectangle {
-                id: card
-                required property var modelData
-                readonly property int playerId: modelData
-                readonly property var p: GameController.players[playerId] || ({})
-                readonly property string status: [card.p.cartel === "director" ? qsTr("cartel director")
-                                                  : card.p.cartel === "member" ? qsTr("in the cartel") : "",
-                                                  card.p.skipTurns > 0 ? qsTr("in prison (%1)").arg(card.p.skipTurns) : "",
-                                                  card.p.prisonPending ? qsTr("to prison after this turn") : "",
-                                                  card.p.vehicle ? qsTr("ticket: %1").arg(card.p.vehicle) : ""]
-                                                 .filter(s => s.length > 0).join(" · ")
-                Layout.fillWidth: true
-                Layout.preferredHeight: status.length > 0 ? 76 : 62
-                radius: 5
-                color: cardMouse.containsMouse ? Theme.surfaceHover
-                     : GameController.currentPlayerId === playerId ? Theme.surfaceSelected : Theme.surfaceRaised
-                border.color: p.color || "gray"
-                border.width: GameController.currentPlayerId === playerId ? 3 : 1
-                opacity: p.bankrupt ? 0.5 : 1
-
-                MouseArea {
-                    id: cardMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: assetsPopup.toggle(card.playerId)
-                }
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.margins: 6
-                    spacing: 8
-                    Image { source: card.p.marker ? GameController.markerSource(card.p.marker) : ""; sourceSize: Qt.size(55, 31) }
+                    Layout.preferredHeight: headlineColumn.implicitHeight + 20
+                    visible: GameController.headline.title !== undefined
+                    radius: 8
+                    color: Theme.surfaceRaised
+                    border.color: Theme.tidningOrange
+                    border.width: 2
                     ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
-                        RowLayout {
+                        id: headlineColumn
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        spacing: 3
+                        Text {
                             Layout.fillWidth: true
-                            spacing: 6
-                            Text {
-                                Layout.maximumWidth: implicitWidth
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                                text: card.p.name || ""
-                                font.bold: true
-                                font.strikeout: card.p.bankrupt === true
-                                color: Theme.surfaceText
-                            }
-                            SkillBadge {
-                                visible: card.p.ai === true
-                                rank: card.p.levelRank || 0
-                                label: card.p.levelName || ""
-                                tint: card.p.color || Theme.accent
-                            }
-                            Item { Layout.fillWidth: true }
+                            text: "FINANSTIDNINGEN"
+                            font.pixelSize: 10
+                            font.bold: true
+                            font.letterSpacing: 1.5
+                            color: Theme.tidningOrange
                         }
                         Text {
-                            text: qsTr("Plots %1 · Shares %2 · Bonds %3").arg(card.p.properties || 0).arg(card.p.stocks || 0).arg(card.p.bonds || 0)
                             Layout.fillWidth: true
-                            elide: Text.ElideRight
+                            text: GameController.headline.title || ""
+                            wrapMode: Text.WordWrap
+                            font.pixelSize: 15
+                            font.bold: true
+                            color: Theme.surfaceText
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: GameController.headline.text || ""
+                            wrapMode: Text.WordWrap
                             font.pixelSize: 11
                             color: Theme.surfaceTextDim
                         }
-                        Text {
-                            visible: card.status.length > 0
-                            text: card.status
-                            Layout.fillWidth: true
-                            elide: Text.ElideRight
-                            font.pixelSize: 11
-                            color: Theme.accent
-                        }
                     }
-                    // The total of all assets, and below it the cash.
+                }
+
+                // The bank: buying (rule a), deposits, loans and sales (rule b).
+                // Green when there is something to buy or bank here.
+                // Out of turn: loans and sales at any time (rule b).
+                FinansButton {
+                    Layout.fillWidth: true
+                    readonly property var banker: GameController.players[GameController.bankPlayer] || ({})
+                    visible: !panel.myTurn && GameController.bankPlayer >= 0 && banker.cartel !== "member"
+                             && panel.phase !== "gameOver"
+                    text: qsTr("Bank: loans and sales…")
+                    tint: "#56606f"
+                    onClicked: bankPopup.show()
+                }
+                FinansButton {
+                    Layout.fillWidth: true
+                    // Cartel members leave all business to the director.
+                    // During an auction too: loans and sales for a bid (rule b).
+                    visible: panel.myTurn && (panel.phase === "awaitRoll" || panel.phase === "awaitEndTurn"
+                                              || panel.phase === "awaitBids")
+                             && panel.current.cartel !== "member"
+                    readonly property bool inBank: GameController.purchases.length > 0 || GameController.canDeposit
+                                                   || GameController.canWithdraw
+                    text: inBank ? qsTr("Bank: buy and deposit…") : qsTr("Bank: loans and sales…")
+                    tint: inBank ? Theme.arrowGreen : "#56606f"
+                    onClicked: bankPopup.show()
+                }
+
+                // Rule a: building on your own plots passed or stopped on this turn.
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: buildColumn.implicitHeight + 20
+                    visible: panel.myTurn && GameController.builds.length > 0
+                    radius: 6
+                    color: Theme.surfaceRaised
+                    border.color: Theme.surfaceBorder
                     ColumnLayout {
-                        spacing: 0
+                        id: buildColumn
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        spacing: 6
+                        // The heading folds the list away: with site permit A it can be long.
                         Text {
-                            Layout.alignment: Qt.AlignRight
-                            text: GameController.formatMoney(card.p.total || 0)
-                            font.pixelSize: 15
+                            Layout.fillWidth: true
+                            text: qsTr("Build (%1)").arg(GameController.builds.length) + (panel.buildsFolded ? "  ▸" : "  ▾")
+                            font.pixelSize: 13
                             font.bold: true
-                            color: (card.p.total || 0) < 0 ? Theme.surfaceNegative : Theme.surfaceText
+                            color: Theme.surfaceTextDim
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: panel.buildsFolded = !panel.buildsFolded
+                            }
                         }
-                        Text {
-                            Layout.alignment: Qt.AlignRight
-                            text: GameController.formatMoney(card.p.cash || 0)
-                            font.pixelSize: 15
-                            font.bold: true
-                            color: (card.p.cash || 0) < 0 ? Theme.surfaceNegative : Theme.surfaceText
+                        Repeater {
+                            model: panel.buildsFolded ? [] : GameController.builds
+                            RowLayout {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                spacing: 8
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 0
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: modelData.label
+                                        elide: Text.ElideRight
+                                        font.pixelSize: 14
+                                        font.bold: true
+                                        color: Theme.surfaceText
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: modelData.permit ? qsTr("Uses site permit %1").arg(modelData.permit)
+                                                               : qsTr("Rent then %1").arg(GameController.formatMoney(modelData.rent))
+                                        elide: Text.ElideRight
+                                        font.pixelSize: 12
+                                        color: Theme.surfaceTextDim
+                                    }
+                                }
+                                FinansButton {
+                                    text: GameController.formatMoney(modelData.price)
+                                    font.pixelSize: 13
+                                    padding: 6
+                                    // Green when the cash pays; grey when loans and
+                                    // sales must (rule b), asked first; off when
+                                    // nothing would.
+                                    tint: modelData.affordable ? Theme.arrowGreen : Theme.buttonNeutral
+                                    disabledColor: Theme.buttonNeutral
+                                    Layout.preferredWidth: 92
+                                    enabled: modelData.affordable || modelData.covered
+                                    onClicked: modelData.affordable ? GameController.build(modelData.square)
+                                                                    : buildConfirm.ask(modelData)
+                                }
+                            }
                         }
                     }
                 }
-            }
-        }
 
-        // Banknotes of the player at this computer whose turn it is
-        Flow {
-            Layout.fillWidth: true
-            spacing: 4
-            visible: panel.myTurn
-            Repeater {
-                model: GameController.banknotes(panel.current.cash || 0)
                 Rectangle {
-                    required property var modelData
-                    width: 62
-                    height: 30
-                    radius: 3
-                    color: ({ 10000: "#c9d3ec", 2000: "#d6d6cf", 1000: "#f1c3b8", 500: "#e6dcc0", 200: "#e8cfae", 50: "#eaa58a" })[modelData.value]
-                    border.color: "#6b5b47"
-                    Text {
-                        anchors.centerIn: parent
-                        text: modelData.value + " ×" + modelData.count
-                        font.pixelSize: 11
-                        font.bold: true
-                        color: Theme.ink
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: buyColumn.implicitHeight + 20
+                    visible: panel.phase === "awaitBuyDecision" && panel.myTurn
+                    radius: 6
+                    color: Theme.surfaceRaised
+                    border.color: Theme.accent
+                    ColumnLayout {
+                        id: buyColumn
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        Text {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            readonly property var sq: GameController.square(GameController.pendingSquare)
+                            text: qsTr("Buy %1 for %2?").arg(sq.name || "").arg(GameController.formatMoney(sq.price || 0))
+                            font.pixelSize: 16
+                            font.bold: true
+                            color: Theme.surfaceText
+                        }
+                        RowLayout {
+                            FinansButton { text: qsTr("Buy"); tint: Theme.arrowGreen; onClicked: GameController.buyProperty() }
+                            FinansButton { text: qsTr("No thanks"); tint: "#56606f"; onClicked: GameController.declineProperty() }
+                        }
+                    }
+                }
+
+                // A bond may be bought, as a plot stopped on above; it is picked by
+                // its number in the bank.
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: bondColumn.implicitHeight + 20
+                    visible: panel.bondOffer !== undefined && !bankPopup.visible
+                    radius: 6
+                    color: Theme.surfaceRaised
+                    border.color: Theme.accent
+                    ColumnLayout {
+                        id: bondColumn
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        Text {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            text: qsTr("Buy a bond for %1?").arg(GameController.formatMoney(panel.bondOffer ? panel.bondOffer.price : 0))
+                            font.pixelSize: 16
+                            font.bold: true
+                            color: Theme.surfaceText
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            text: qsTr("One bond, picked by its number in the bank, until the turn ends.")
+                            font.pixelSize: 12
+                            color: Theme.surfaceTextDim
+                        }
+                        FinansButton { text: qsTr("Choose a bond…"); tint: Theme.arrowGreen; onClicked: bankPopup.show() }
+                    }
+                }
+
+                FinansButton {
+                    Layout.fillWidth: true
+                    text: qsTr("End turn")
+                    visible: panel.myTurn && panel.phase === "awaitEndTurn" && !panel.turnEndsItself
+                    enabled: !GameController.debtsOpen
+                    onClicked: { panel.turnActed(); GameController.endTurn() }
+                }
+
+                // Players
+                Text { text: qsTr("Players"); font.pixelSize: 13; font.bold: true; color: Theme.surfaceTextDim }
+                Repeater {
+                    // In the order of play, drawn by lot.
+                    model: GameController.turnOrder
+                    Rectangle {
+                        id: card
+                        required property var modelData
+                        readonly property int playerId: modelData
+                        readonly property var p: GameController.players[playerId] || ({})
+                        readonly property string status: [card.p.cartel === "director" ? qsTr("cartel director")
+                                                          : card.p.cartel === "member" ? qsTr("in the cartel") : "",
+                                                          card.p.skipTurns > 0 ? qsTr("in prison (%1)").arg(card.p.skipTurns) : "",
+                                                          card.p.prisonPending ? qsTr("to prison after this turn") : "",
+                                                          card.p.vehicle ? qsTr("ticket: %1").arg(card.p.vehicle) : ""]
+                                                         .filter(s => s.length > 0).join(" · ")
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: status.length > 0 ? 76 : 62
+                        radius: 5
+                        color: cardMouse.containsMouse ? Theme.surfaceHover
+                             : GameController.currentPlayerId === playerId ? Theme.surfaceSelected : Theme.surfaceRaised
+                        border.color: p.color || "gray"
+                        border.width: GameController.currentPlayerId === playerId ? 3 : 1
+                        opacity: p.bankrupt ? 0.5 : 1
+
+                        MouseArea {
+                            id: cardMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: assetsPopup.toggle(card.playerId)
+                        }
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.margins: 6
+                            spacing: 8
+                            Image { source: card.p.marker ? GameController.markerSource(card.p.marker) : ""; sourceSize: Qt.size(55, 31) }
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 0
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 6
+                                    Text {
+                                        Layout.maximumWidth: implicitWidth
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                        text: card.p.name || ""
+                                        font.bold: true
+                                        font.strikeout: card.p.bankrupt === true
+                                        color: Theme.surfaceText
+                                    }
+                                    SkillBadge {
+                                        visible: card.p.ai === true
+                                        rank: card.p.levelRank || 0
+                                        label: card.p.levelName || ""
+                                        tint: card.p.color || Theme.accent
+                                    }
+                                    Item { Layout.fillWidth: true }
+                                }
+                                Text {
+                                    text: qsTr("Plots %1 · Shares %2 · Bonds %3").arg(card.p.properties || 0).arg(card.p.stocks || 0).arg(card.p.bonds || 0)
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    font.pixelSize: 11
+                                    color: Theme.surfaceTextDim
+                                }
+                                Text {
+                                    visible: card.status.length > 0
+                                    text: card.status
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    font.pixelSize: 11
+                                    color: Theme.accent
+                                }
+                            }
+                            // The total of all assets, and below it the cash.
+                            ColumnLayout {
+                                spacing: 0
+                                Text {
+                                    Layout.alignment: Qt.AlignRight
+                                    text: GameController.formatMoney(card.p.total || 0)
+                                    font.pixelSize: 15
+                                    font.bold: true
+                                    color: (card.p.total || 0) < 0 ? Theme.surfaceNegative : Theme.surfaceText
+                                }
+                                Text {
+                                    Layout.alignment: Qt.AlignRight
+                                    text: GameController.formatMoney(card.p.cash || 0)
+                                    font.pixelSize: 15
+                                    font.bold: true
+                                    color: (card.p.cash || 0) < 0 ? Theme.surfaceNegative : Theme.surfaceText
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Banknotes of the player at this computer whose turn it is
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    visible: panel.myTurn
+                    Repeater {
+                        model: GameController.banknotes(panel.current.cash || 0)
+                        Rectangle {
+                            required property var modelData
+                            width: 62
+                            height: 30
+                            radius: 3
+                            color: ({ 10000: "#c9d3ec", 2000: "#d6d6cf", 1000: "#f1c3b8", 500: "#e6dcc0", 200: "#e8cfae", 50: "#eaa58a" })[modelData.value]
+                            border.color: "#6b5b47"
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData.value + " ×" + modelData.count
+                                font.pixelSize: 11
+                                font.bold: true
+                                color: Theme.ink
+                            }
+                        }
                     }
                 }
             }

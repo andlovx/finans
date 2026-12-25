@@ -3156,32 +3156,32 @@
 <context>
     <name>SidePanel</name>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="257"/>
+        <location filename="../qml/panel/SidePanel.qml" line="278"/>
         <source>Game over</source>
         <translation>Spillet er slutt</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="258"/>
+        <location filename="../qml/panel/SidePanel.qml" line="279"/>
         <source>%1&apos;s turn</source>
         <translation>%1 sin tur</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="264"/>
+        <location filename="../qml/panel/SidePanel.qml" line="285"/>
         <source>Computer (%1) is thinking...</source>
         <translation>Datamaskinen (%1) tenker...</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="265"/>
+        <location filename="../qml/panel/SidePanel.qml" line="286"/>
         <source>Computer is thinking...</source>
         <translation>Datamaskinen tenker...</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="266"/>
+        <location filename="../qml/panel/SidePanel.qml" line="287"/>
         <source>Your move</source>
         <translation>Ditt trekk</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="266"/>
+        <location filename="../qml/panel/SidePanel.qml" line="287"/>
         <source>Waiting for another player</source>
         <translation>Venter på en annen spiller</translation>
     </message>
@@ -3190,113 +3190,117 @@
         <translation type="vanished">Gjør sidepanelet smalt (P)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="163"/>
+        <location filename="../qml/panel/SidePanel.qml" line="165"/>
         <source>Build with loans?</source>
         <translation>Bygge med lån?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="171"/>
+        <location filename="../qml/panel/SidePanel.qml" line="173"/>
         <source>%1 costs %2 and you have %3. Building first takes these loans and sales:</source>
         <translation>%1 koster %2, og du har %3. Bygger du, tas først disse lånene og salgene:</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="278"/>
+        <location filename="../qml/panel/SidePanel.qml" line="299"/>
         <source>Make the side panel narrow</source>
         <translation>Gjør sidepanelet smalt</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="290"/>
+        <location filename="../qml/panel/SidePanel.qml" line="311"/>
         <source>Roll</source>
         <translation>Slå</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="346"/>
-        <location filename="../qml/panel/SidePanel.qml" line="359"/>
+        <location filename="../qml/panel/SidePanel.qml" line="367"/>
+        <location filename="../qml/panel/SidePanel.qml" line="380"/>
         <source>Bank: loans and sales…</source>
         <translation>Bank: lån og salg…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="359"/>
+        <location filename="../qml/panel/SidePanel.qml" line="380"/>
         <source>Bank: buy and deposit…</source>
         <translation>Bank: kjøp og innskudd…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="378"/>
         <source>Build</source>
-        <translation>Bygg</translation>
+        <translation type="vanished">Bygg</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="402"/>
+        <location filename="../qml/panel/SidePanel.qml" line="401"/>
+        <source>Build (%1)</source>
+        <translation>Bygg (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/panel/SidePanel.qml" line="430"/>
         <source>Uses site permit %1</source>
         <translation>Bruker plassbevis %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="403"/>
+        <location filename="../qml/panel/SidePanel.qml" line="431"/>
         <source>Rent then %1</source>
         <translation>Leien blir da %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="443"/>
+        <location filename="../qml/panel/SidePanel.qml" line="471"/>
         <source>Buy %1 for %2?</source>
         <translation>Kjøpe %1 for %2?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="449"/>
+        <location filename="../qml/panel/SidePanel.qml" line="477"/>
         <source>Buy</source>
         <translation>Kjøp</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="450"/>
+        <location filename="../qml/panel/SidePanel.qml" line="478"/>
         <source>No thanks</source>
         <translation>Nei takk</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="471"/>
+        <location filename="../qml/panel/SidePanel.qml" line="499"/>
         <source>Buy a bond for %1?</source>
         <translation>Kjøpe en obligasjon for %1?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="479"/>
+        <location filename="../qml/panel/SidePanel.qml" line="507"/>
         <source>One bond, picked by its number in the bank, until the turn ends.</source>
         <translation>Én obligasjon, som du velger etter nummer i banken, til turen er slutt.</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="483"/>
+        <location filename="../qml/panel/SidePanel.qml" line="511"/>
         <source>Choose a bond…</source>
         <translation>Velg obligasjon…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="489"/>
+        <location filename="../qml/panel/SidePanel.qml" line="517"/>
         <source>End turn</source>
         <translation>Avslutt tur</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="496"/>
+        <location filename="../qml/panel/SidePanel.qml" line="524"/>
         <source>Players</source>
         <translation>Spillere</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="505"/>
+        <location filename="../qml/panel/SidePanel.qml" line="533"/>
         <source>cartel director</source>
         <translation>kartelldirektør</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="506"/>
+        <location filename="../qml/panel/SidePanel.qml" line="534"/>
         <source>in the cartel</source>
         <translation>i kartellet</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="507"/>
+        <location filename="../qml/panel/SidePanel.qml" line="535"/>
         <source>in prison (%1)</source>
         <translation>i fengsel (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="508"/>
+        <location filename="../qml/panel/SidePanel.qml" line="536"/>
         <source>to prison after this turn</source>
         <translation>i fengsel etter denne turen</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="509"/>
+        <location filename="../qml/panel/SidePanel.qml" line="537"/>
         <source>ticket: %1</source>
         <translation>billett: %1</translation>
     </message>
@@ -3305,7 +3309,7 @@
         <translation type="vanished">Vis eiendeler</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="557"/>
+        <location filename="../qml/panel/SidePanel.qml" line="585"/>
         <source>Plots %1 · Shares %2 · Bonds %3</source>
         <translation>Tomter %1 · Aksjer %2 · Obligasjoner %3</translation>
     </message>
