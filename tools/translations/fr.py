@@ -652,4 +652,7 @@ TEXTS = {
     # Mortgaged plots in a player's assets
     "Mortgaged (%1)": "Hypothéqués (%1)",
     "redeemed for %1": "à lever pour %1",
+    # Building with loans (rule b)
+    "Build with loans?": "Construire avec des emprunts\u00a0?",
+    "%1 costs %2 and you have %3. Building first takes these loans and sales:": "%1 coûte %2 et tu as %3. Construire fait d'abord ces emprunts et ventes\u00a0:",
 }

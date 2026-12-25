@@ -649,4 +649,7 @@ TEXTS = {
     # Mortgaged plots in a player's assets
     "Mortgaged (%1)": "Belånade (%1)",
     "redeemed for %1": "löses för %1",
+    # Building with loans (rule b)
+    "Build with loans?": "Bygga med lån?",
+    "%1 costs %2 and you have %3. Building first takes these loans and sales:": "%1 kostar %2 och du har %3. Bygger du tas först dessa lån och försäljningar:",
 }

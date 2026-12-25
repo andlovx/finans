@@ -161,6 +161,9 @@ struct GameState {
     QList<int> builtThisTurn;
     QList<Offer> purchases; // what the current player may buy from the bank now
     QList<Offer> builds;    // where the current player may build now
+    // By square, for a building the cash does not pay for: the loans and
+    // sales that would (rule b).
+    QMap<int, QList<Offer>> buildPlans;
     QList<Offer> loans;     // mortgages to take and (before throwing) to redeem
     QList<Offer> sales;     // what the bank buys back from the current player
     // Rule b: loans and sales open to the other players,

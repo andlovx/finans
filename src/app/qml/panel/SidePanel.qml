@@ -149,6 +149,59 @@ Rectangle {
         bankPopup.x = at.bank.x
         bankPopup.y = at.bank.y
     }
+    // A building the cash does not pay for: the loans and sales that would,
+    // taken first if the player agrees (rule b).
+    ConfirmDialog {
+        id: buildConfirm
+        property var offer: ({})
+        function ask(o) {
+            offer = o
+            open()
+        }
+        parent: Overlay.overlay
+        width: Math.min(460, parent ? parent.width - 40 : 460)
+        title: qsTr("Build with loans?")
+        contentItem: ColumnLayout {
+            spacing: 6
+            Text {
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.dialogPadding
+                Layout.rightMargin: Theme.dialogPadding
+                wrapMode: Text.WordWrap
+                text: qsTr("%1 costs %2 and you have %3. Building first takes these loans and sales:")
+                      .arg(buildConfirm.offer.label || "")
+                      .arg(GameController.formatMoney(buildConfirm.offer.price || 0))
+                      .arg(GameController.formatMoney(panel.current.cash || 0))
+                font.pixelSize: 14
+                color: Theme.surfaceText
+            }
+            Repeater {
+                model: buildConfirm.offer.plan || []
+                RowLayout {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Theme.dialogPadding
+                    Layout.rightMargin: Theme.dialogPadding
+                    spacing: 8
+                    Text {
+                        Layout.fillWidth: true
+                        text: "• " + modelData.text
+                        elide: Text.ElideRight
+                        font.pixelSize: 14
+                        color: Theme.surfaceText
+                    }
+                    Text {
+                        text: "+" + GameController.formatMoney(modelData.price)
+                        font.pixelSize: 14
+                        font.bold: true
+                        color: "#8fd6a8"
+                    }
+                }
+            }
+        }
+        onAccepted: GameController.build(offer.square, true)
+    }
+
     // Not enough cash: the suggested loans and sales, or the bank.
     DebtPopup {
         id: debtPopup
@@ -357,12 +410,15 @@ Rectangle {
                             text: GameController.formatMoney(modelData.price)
                             font.pixelSize: 13
                             padding: 6
-                            tint: Theme.arrowGreen
-                            // Not enough cash: grey, set off from the box it is in.
+                            // Green when the cash pays; grey when loans and
+                            // sales must (rule b), asked first; off when
+                            // nothing would.
+                            tint: modelData.affordable ? Theme.arrowGreen : Theme.buttonNeutral
                             disabledColor: Theme.buttonNeutral
                             Layout.preferredWidth: 92
-                            enabled: modelData.affordable
-                            onClicked: GameController.build(modelData.square)
+                            enabled: modelData.affordable || modelData.covered
+                            onClicked: modelData.affordable ? GameController.build(modelData.square)
+                                                            : buildConfirm.ask(modelData)
                         }
                     }
                 }

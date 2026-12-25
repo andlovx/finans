@@ -361,6 +361,9 @@ QJsonObject GameState::toJson() const
     QJsonObject dealMap;
     for (auto it = bankDeals.cbegin(); it != bankDeals.cend(); ++it)
         dealMap.insert(QString::number(it.key()), toArray(it.value()));
+    QJsonObject buildPlanMap;
+    for (auto it = buildPlans.cbegin(); it != buildPlans.cend(); ++it)
+        buildPlanMap.insert(QString::number(it.key()), toArray(it.value()));
     QJsonArray orderList;
     for (PlayerId id : order)
         orderList.append(id);
@@ -396,6 +399,7 @@ QJsonObject GameState::toJson() const
         {QStringLiteral("loans"), toArray(loans)},
         {QStringLiteral("sales"), toArray(sales)},
         {QStringLiteral("bankDeals"), dealMap},
+        {QStringLiteral("buildPlans"), buildPlanMap},
         {QStringLiteral("canDeposit"), canDeposit},
         {QStringLiteral("canWithdraw"), canWithdraw},
         {QStringLiteral("bondPurchase"), bondPurchase},
@@ -450,6 +454,9 @@ GameState GameState::fromJson(const QJsonObject &o)
     const QJsonObject deals = o.value(QStringLiteral("bankDeals")).toObject();
     for (auto it = deals.begin(); it != deals.end(); ++it)
         s.bankDeals.insert(it.key().toInt(), toOffers(it.value()));
+    const QJsonObject buildPlans = o.value(QStringLiteral("buildPlans")).toObject();
+    for (auto it = buildPlans.begin(); it != buildPlans.end(); ++it)
+        s.buildPlans.insert(it.key().toInt(), toOffers(it.value()));
     s.canDeposit = o.value(QStringLiteral("canDeposit")).toBool();
     s.canWithdraw = o.value(QStringLiteral("canWithdraw")).toBool();
     s.bondPurchase = o.value(QStringLiteral("bondPurchase")).toBool();

@@ -545,9 +545,20 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
         const Offer *o = findOffer(offers, {"build"}, square);
         if (!o)
             return Result::fail(QStringLiteral("You cannot build there now"));
-        if (p.cash < o->price)
-            return Result::fail(QStringLiteral("Not enough cash"));
         const Offer offer = *o;
+        if (p.cash < offer.price) {
+            // Rule b: with args.raise the loans and sales the engine
+            // suggests come first; the plot built on is not sold.
+            if (!cmd.args.value(QStringLiteral("raise")).toBool())
+                return Result::fail(QStringLiteral("Not enough cash"));
+            const QList<Offer> plan = raisePlan(p, offer.price, square);
+            Money raised = 0;
+            for (const Offer &r : plan)
+                raised += r.price;
+            if (p.cash + raised < offer.price)
+                return Result::fail(QStringLiteral("Not enough cash"));
+            applyRaisePlan(p, plan, offer.price);
+        }
         p.cash -= offer.price;
         m_state.buildings.insert(square, 1);
         m_state.builtThisTurn.append(square);
@@ -1845,7 +1856,7 @@ void GameEngine::useReserves(Player &p, Money amount)
     }
 }
 
-QList<Offer> GameEngine::raisePlan(const Player &p, Money amount) const
+QList<Offer> GameEngine::raisePlan(const Player &p, Money amount, int keep) const
 {
     QList<Offer> plan;
     Money cash = p.cash;
@@ -1881,7 +1892,7 @@ QList<Offer> GameEngine::raisePlan(const Player &p, Money amount) const
         QString stock;
         Money best = 0;
         for (auto it = m_state.owners.cbegin(); it != m_state.owners.cend(); ++it) {
-            if (!samePurse(it.value(), p.id) || sold.contains(it.key()))
+            if (!samePurse(it.value(), p.id) || sold.contains(it.key()) || it.key() == keep)
                 continue;
             const Money v = saleValue(it.key()) - mortgages.value(it.key(), 0);
             if (v > 0 && (best == 0 || v < best)) {
@@ -3060,6 +3071,12 @@ void GameEngine::refreshOffers()
     const Player *p = m_state.currentPlayer();
     m_state.purchases = p ? computePurchases(*p) : QList<Offer>();
     m_state.builds = p ? computeBuilds(*p) : QList<Offer>();
+    // A building that costs more than the cash: what would pay for it.
+    m_state.buildPlans.clear();
+    for (const Offer &o : std::as_const(m_state.builds)) {
+        if (p && p->cash < o.price)
+            m_state.buildPlans.insert(o.square, raisePlan(*p, o.price, o.square));
+    }
     m_state.loans = p ? computeLoans(*p) : QList<Offer>();
     m_state.sales = p ? computeSales(*p) : QList<Offer>();
     m_state.bankDeals.clear();

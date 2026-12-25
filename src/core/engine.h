@@ -215,7 +215,8 @@ private:
     void useReserves(Player &p, Money amount);
     // The loans and sales that bring `p`'s cash up to `amount`, smallest
     // first, mortgages before sales; as many as there are when they fall short.
-    QList<Offer> raisePlan(const Player &p, Money amount) const;
+    // `keep`: a square not to sell (the plot to be built on).
+    QList<Offer> raisePlan(const Player &p, Money amount, int keep = 0) const;
     void applyRaisePlan(Player &p, const QList<Offer> &plan, Money amount);
     // Whether the player can pay `amount`, from cash or with loans and sales.
     bool canRaise(const Player &p, Money amount) const;

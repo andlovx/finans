@@ -1243,6 +1243,33 @@ private slots:
         QCOMPARE(e->state().players[0].position, 2);
     }
 
+    void buildingWithLoansNeverSellsThePlot()
+    {
+        // Rule b: short of cash, a building can take the suggested loans and
+        // sales first; the plot built on is never sold for it.
+        auto e = makeEngine({{1, 1}});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.owners.insert(8, 0);
+        s.owners.insert(9, 0);
+        place(*e, 0, 7);
+        s.players[0].cash = 100;
+        e->refreshOffers();
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok); // 9, past 8
+        Command b = cmd(CommandType::Build, 0);
+        b.args.insert(QStringLiteral("square"), 8);
+        QVERIFY(!e->apply(b).ok); // not without raise
+        QVERIFY(!e->state().buildPlans.value(8).isEmpty());
+        for (const Offer &o : e->state().buildPlans.value(8))
+            QVERIFY(!(o.kind == QStringLiteral("sellPlot") && o.square == 8));
+        b.args.insert(QStringLiteral("raise"), true);
+        QVERIFY(e->apply(b).ok);
+        QCOMPARE(e->state().buildings.value(8), 1);
+        QCOMPARE(e->state().ownerOf(8), PlayerId(0));
+        QVERIFY(e->state().players[0].cash >= 0);
+        QVERIFY(!e->state().mortgages.isEmpty());
+    }
+
     void buildingOnlyOnTheLatestThrowsSquares()
     {
         // Rule a: 42 is passed on the way to 48; it may be built on before

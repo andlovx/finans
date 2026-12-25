@@ -234,7 +234,8 @@ public:
     // square 0: the square on offer (the Sports cabin).
     Q_INVOKABLE void buyProperty(int square = 0);
     Q_INVOKABLE void buyStock(const QString &stock);
-    Q_INVOKABLE void build(int square);
+    // `raise`: take the suggested loans and sales first (rule b).
+    Q_INVOKABLE void build(int square, bool raise = false);
     Q_INVOKABLE void buyBond(const QString &bond);
     Q_INVOKABLE void deposit(double amount);
     Q_INVOKABLE void withdraw(double amount);

@@ -575,7 +575,13 @@ void GameController::buyProperty(int square)
     sendFor(CommandType::BuyProperty, square ? QJsonObject{{QStringLiteral("square"), square}} : QJsonObject());
 }
 void GameController::buyStock(const QString &stock) { sendFor(CommandType::BuyStock, {{QStringLiteral("stock"), stock}}); }
-void GameController::build(int square) { sendFor(CommandType::Build, {{QStringLiteral("square"), square}}); }
+void GameController::build(int square, bool raise)
+{
+    QJsonObject args{{QStringLiteral("square"), square}};
+    if (raise)
+        args.insert(QStringLiteral("raise"), true);
+    sendFor(CommandType::Build, args);
+}
 void GameController::buyBond(const QString &bond) { sendFor(CommandType::BuyBond, {{QStringLiteral("bond"), bond}}); }
 void GameController::deposit(double amount)
 {
@@ -1537,6 +1543,8 @@ QVariantList GameController::builds() const
     QVariantList l;
     for (const Offer &o : m_state.builds) {
         const Deed *d = deedAt(o.square);
+        Money planTotal = 0;
+        const QVariantList plan = planList(m_state.buildPlans.value(o.square), &planTotal);
         l.append(QVariantMap{
             {QStringLiteral("square"), o.square},
             {QStringLiteral("label"), buildingPhrase(o.building, BuildingPhrase::On, squareName(o.square))},
@@ -1544,6 +1552,9 @@ QVariantList GameController::builds() const
             {QStringLiteral("rent"), static_cast<double>(d && d->rent ? d->rent->built.value_or(0) : 0)},
             {QStringLiteral("permit"), o.permit},
             {QStringLiteral("affordable"), cash >= o.price},
+            // Too little cash: the loans and sales that would pay for it.
+            {QStringLiteral("plan"), plan},
+            {QStringLiteral("covered"), cash < o.price && cash + planTotal >= o.price},
         });
     }
     return l;
