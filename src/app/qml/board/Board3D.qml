@@ -464,7 +464,10 @@ View3D {
             readonly property color tint: owner ? owner.color : "transparent"
             // The light it gives: the owner's colour, dark ones (the blue car)
             // lifted a little; not so much that red turns pink.
-            readonly property color glow: Qt.hsla(tint.hslHue, tint.hslSaturation, Math.max(tint.hslLightness, 0.48), 1)
+            // A crimson (the red train) glows pure red: its own hue looks pink lit.
+            readonly property bool crimson: tint.hslHue > 0.9
+            readonly property color glow: Qt.hsla(crimson ? 0 : tint.hslHue, crimson ? Math.max(tint.hslSaturation, 0.9) : tint.hslSaturation,
+                                                  Math.max(tint.hslLightness, 0.48), 1)
             // Where the disc is: the print's top right corner, turned with it.
             readonly property real disc: Math.max(9, Math.min(16, Math.min(modelData.labelWidth, modelData.labelHeight) * 0.24))
             readonly property real cx: modelData.labelWidth / 2 - 4 - disc / 2
@@ -493,7 +496,7 @@ View3D {
                 y: 6 + bulb.ball
                 scale: Qt.vector3d(bulb.ball / 50, bulb.ball / 50, bulb.ball / 50)
                 materials: PrincipledMaterial {
-                    baseColor: bulb.mortgaged ? Qt.darker(bulb.tint, 2.5) : bulb.tint
+                    baseColor: bulb.mortgaged ? Qt.darker(bulb.tint, 2.5) : bulb.crimson ? bulb.glow : bulb.tint
                     roughness: 0.25
                     emissiveFactor: bulb.mortgaged ? Qt.vector3d(0, 0, 0)
                                                    : Qt.vector3d(bulb.glow.r * 0.75, bulb.glow.g * 0.75, bulb.glow.b * 0.75)
