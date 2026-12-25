@@ -79,7 +79,6 @@ Shape {
         anchors.fill: parent
         visible: root.routeMark > 0
         z: 1
-        preferredRendererType: Shape.CurveRenderer
         ShapePath {
             fillColor: root.routeMark === 2 ? Qt.rgba(1, 0.84, 0.25, 0.45) : Qt.rgba(1, 1, 1, 0.16)
             strokeColor: root.routeMark === 2 ? "#ffd23f" : "white"

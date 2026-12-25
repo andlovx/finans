@@ -320,7 +320,6 @@ Item {
                     Shape {
                         required property var modelData
                         anchors.fill: parent
-                        preferredRendererType: Shape.CurveRenderer
                         ShapePath {
                             strokeWidth: -1
                             fillColor: modelData.color
@@ -345,7 +344,6 @@ Item {
 
         Shape {
             anchors.fill: parent
-            preferredRendererType: Shape.CurveRenderer
             // The bonnet, lit from above, its crease down the middle.
             Fill {
                 d: "M -50,1000 L -50,760 Q 500,600 1050,760 L 1050,1000 Z"
@@ -469,7 +467,6 @@ Item {
 
         Shape {
             anchors.fill: parent
-            preferredRendererType: Shape.CurveRenderer
             // The boiler, round, lit along its top; its bands, the dome and
             // the chimney.
             Fill {
@@ -499,7 +496,6 @@ Item {
         Glare { x: cab.bx(620); y: cab.by(60); width: cab.bx(110); height: cab.by(720) }
         Shape {
             anchors.fill: parent
-            preferredRendererType: Shape.CurveRenderer
             // The cab's front wall, with the two windows cut out on either
             // side of a narrow post; brass frames round them.
             Fill {
@@ -602,7 +598,6 @@ Item {
 
         Shape {
             anchors.fill: parent
-            preferredRendererType: Shape.CurveRenderer
             // The hull's sides, and the deck between them out to the stem.
             Fill {
                 d: "M -50,1050 L -50,860 Q 260,700 500,590 Q 740,700 1050,860 L 1050,1050 Z"
@@ -644,7 +639,6 @@ Item {
         Glare { x: cab.bx(760); y: cab.by(40); width: cab.bx(60); height: cab.by(800) }
         Shape {
             anchors.fill: parent
-            preferredRendererType: Shape.CurveRenderer
             // The wheelhouse window: roof, wooden sill and posts.
             Fill {
                 d: "M -50,-50 L 1050,-50 L 1050,55 Q 500,75 -50,55 Z"
@@ -762,7 +756,6 @@ Item {
         Glare { x: cab.bx(220); y: cab.by(-60); width: cab.bx(140); height: cab.by(800) }
         Shape {
             anchors.fill: parent
-            preferredRendererType: Shape.CurveRenderer
             // The nose over the panel, lit along its top.
             Fill {
                 d: "M 200,820 Q 500,610 800,820 Z"
@@ -890,7 +883,6 @@ Item {
         }
         Shape {
             anchors.fill: parent
-            preferredRendererType: Shape.CurveRenderer
             // The canopy's frame: its edge, and two bows over the top, each
             // with a lit edge.
             Line { strokeColor: "#2a2e35"; w: 30; d: "M -20,800 Q -20,-60 500,-30 Q 1020,-60 1020,800" }
