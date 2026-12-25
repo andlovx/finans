@@ -27,6 +27,11 @@ jobs:
           version: '6.12.1'
           modules: 'qtquick3d qtshadertools'
           cache: true
+          # aqtinstall 3.3.0, the latest release, cannot install Qt 6.11+
+          # on Windows: the Qt repository there has one folder per
+          # compiler since 6.11. Its master has the fix; go back to a
+          # release (drop aqtsource) once one includes it.
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
 
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
