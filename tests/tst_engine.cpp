@@ -1221,6 +1221,20 @@ private slots:
         QCOMPARE(e->state().players[0].cash, Money(13750 + 2000 + 5000));
     }
 
+    void extraThrowInTheBankMayBuyFirst()
+    {
+        // Square 48 "Gör ett extrakast": in the bank and before throwing
+        // again, so the player may buy (rule a).
+        auto e = makeEngine({{1, 1}, {1, 2}});
+        e->start();
+        place(*e, 0, 46);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 48);
+        QVERIFY(e->state().phase == Phase::AwaitRoll);
+        QVERIFY(std::any_of(e->state().purchases.cbegin(), e->state().purchases.cend(),
+                            [](const Offer &o) { return o.kind == QStringLiteral("plot"); }));
+    }
+
     void cardToASquareGoesPastSquareOne()
     {
         // Börstips "Fortsätt till ruta 26" from square 40: round past 60 and
