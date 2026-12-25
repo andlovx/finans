@@ -14,6 +14,9 @@ FinansDialog {
     id: popup
     property int playerId: -1
     property var a: ({})
+    readonly property var freePlots: (a.plots || []).filter(p => !p.mortgaged)
+    readonly property var mortgagedPlots: (a.plots || []).filter(p => p.mortgaged)
+    function sum(plots) { return plots.reduce((t, p) => t + p.price, 0) }
 
     // The player at this computer may bid for another player's site permit
     // (rule h); its owner decides.
@@ -135,13 +138,14 @@ FinansDialog {
             AssetRow { label: qsTr("Cash"); value: GameController.formatMoney(popup.a.cash || 0); negative: (popup.a.cash || 0) < 0 }
             AssetRow { label: qsTr("Deposited in the bank"); value: GameController.formatMoney(popup.a.deposit || 0) }
 
-            // Plots
+            // Plots; the mortgaged ones apart, as on the original the deed
+            // is turned over: "BELÅNAD, löses för ..." in red (rule c).
             SectionHeading {
-                text: qsTr("Plots (%1)").arg(popup.a.plots ? popup.a.plots.length : 0)
-                total: popup.a.plots && popup.a.plots.length ? GameController.formatMoney(popup.a.plotValue || 0) : ""
+                text: qsTr("Plots (%1)").arg(popup.freePlots.length)
+                total: popup.freePlots.length ? GameController.formatMoney(popup.sum(popup.freePlots)) : ""
             }
             Repeater {
-                model: popup.a.plots || []
+                model: popup.freePlots
                 AssetRow {
                     required property var modelData
                     number: modelData.number
@@ -149,11 +153,29 @@ FinansDialog {
                     onClicked: popup.detailsRequested("square", modelData.number)
                     label: modelData.name
                            + (modelData.building ? " · " + modelData.building : "")
-                           + (modelData.mortgaged ? " · " + qsTr("mortgaged") : "")
                     value: GameController.formatMoney(modelData.price)
                 }
             }
-            NoneText { visible: !popup.a.plots || popup.a.plots.length === 0 }
+            NoneText { visible: popup.freePlots.length === 0 }
+            SectionHeading {
+                visible: popup.mortgagedPlots.length > 0
+                text: qsTr("Mortgaged (%1)").arg(popup.mortgagedPlots.length)
+                headingColor: Theme.surfaceNegative
+                total: GameController.formatMoney(popup.sum(popup.mortgagedPlots))
+            }
+            Repeater {
+                model: popup.mortgagedPlots
+                AssetRow {
+                    required property var modelData
+                    number: modelData.number
+                    clickable: true
+                    onClicked: popup.detailsRequested("square", modelData.number)
+                    label: modelData.name
+                           + (modelData.building ? " · " + modelData.building : "")
+                    warning: qsTr("redeemed for %1").arg(GameController.formatMoney(modelData.loan))
+                    value: GameController.formatMoney(modelData.price)
+                }
+            }
 
             // Shares
             SectionHeading {
@@ -288,6 +310,7 @@ FinansDialog {
     component SectionHeading: RowLayout {
         property alias text: heading.text
         property alias total: totalText.text
+        property alias headingColor: heading.color
         Layout.fillWidth: true
         Layout.topMargin: 10
         Text { id: heading; Layout.fillWidth: true; font.pixelSize: 13; font.bold: true; color: Theme.surfaceTextDim }
@@ -308,6 +331,7 @@ FinansDialog {
         property int number: 0
         property bool indented: number > 0
         property string label
+        property string warning // after the label, in red: what redeems a mortgaged plot
         property string value
         property bool negative: false
         property bool bold: false
@@ -346,7 +370,12 @@ FinansDialog {
             }
             Text {
                 Layout.fillWidth: true
-                text: assetRow.label
+                function escaped(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;") }
+                textFormat: assetRow.warning ? Text.StyledText : Text.PlainText
+                text: assetRow.warning
+                      ? escaped(assetRow.label) + " · <font color=\"" + Theme.surfaceNegative + "\">"
+                        + escaped(assetRow.warning) + "</font>"
+                      : assetRow.label
                 wrapMode: Text.WordWrap
                 font.pixelSize: 13
                 font.bold: assetRow.bold

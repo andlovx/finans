@@ -879,6 +879,7 @@ QVariantMap GameController::assets(int id) const
             {QStringLiteral("price"), static_cast<double>(value)},
             {QStringLiteral("building"), built ? buildingPhrase(deed->building, BuildingPhrase::With) : QString()},
             {QStringLiteral("mortgaged"), loan > 0},
+            {QStringLiteral("loan"), static_cast<double>(loan)}, // what redeeming it costs
         });
     }
 

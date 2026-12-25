@@ -646,4 +646,7 @@ TEXTS = {
     # Who holds a site permit (its square)
     "Held by %1": "Innehas av %1",
     "In the bank, free to the next player to stop here": "Hos banken, gratis till nästa spelare som stannar här",
+    # Mortgaged plots in a player's assets
+    "Mortgaged (%1)": "Belånade (%1)",
+    "redeemed for %1": "löses för %1",
 }
