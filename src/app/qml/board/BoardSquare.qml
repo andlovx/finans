@@ -71,6 +71,55 @@ Shape {
         color: Theme.ink
     }
 
+    // The bank's zigzag edging, along the square's own edges to the squares
+    // before and after it (BankFace draws it on a plain rectangle).
+    Repeater {
+        model: face.style === "bank" && root.sq.sides && root.sq.sides.length === 2 ? root.sq.sides : []
+        Shape {
+            id: edging
+            required property var modelData
+            readonly property real size: Math.min(root.sq.labelWidth, root.sq.labelHeight)
+            readonly property real amp: size * 0.07
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeColor: Theme.cream
+                strokeWidth: Math.max(0.5, edging.amp * 0.16)
+                fillColor: "transparent"
+                joinStyle: ShapePath.MiterJoin
+                PathPolyline {
+                    path: {
+                        const e = edging.modelData
+                        const ax = e[0] - root.sq.x, ay = e[1] - root.sq.y
+                        const bx = e[2] - root.sq.x, by = e[3] - root.sq.y
+                        const len = Math.hypot(bx - ax, by - ay)
+                        if (len <= 0 || edging.amp <= 0)
+                            return []
+                        const ux = (bx - ax) / len, uy = (by - ay) / len
+                        // Across the edge, into the square: towards its print.
+                        let nx = -uy, ny = ux
+                        const cx = root.sq.labelX - root.sq.x - ax, cy = root.sq.labelY - root.sq.y - ay
+                        if (nx * cx + ny * cy < 0) {
+                            nx = -nx
+                            ny = -ny
+                        }
+                        const pad = edging.size * 0.06
+                        const inset = edging.size * 0.025
+                        const run = len - 2 * pad
+                        const n = Math.max(2, Math.min(200, Math.round(run / (edging.amp * 1.6))))
+                        const pts = []
+                        for (let i = 0; i <= n; ++i) {
+                            const u = pad + run * i / n
+                            const v = inset + edging.amp * (i % 2 ? 0.15 : 0.85)
+                            pts.push(Qt.point(ax + ux * u + nx * v, ay + uy * u + ny * v))
+                        }
+                        return pts
+                    }
+                }
+            }
+        }
+    }
+
     HoverHandler { id: hover }
 
     // The route: an outline round each square still to pass, and a glow
@@ -103,6 +152,7 @@ Shape {
         rotation: root.sq.labelRotation
 
         SquareFace {
+            id: face
             anchors.fill: parent
             sq: root.sq
         }

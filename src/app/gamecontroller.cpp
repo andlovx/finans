@@ -2712,6 +2712,9 @@ QVariantMap GameController::square(int number) const
     QVariantList poly;
     for (const QPointF &p : g.polygon)
         poly.append(p);
+    QVariantList sides; // [x1, y1, x2, y2] each
+    for (const QLineF &l : g.sides)
+        sides.append(QVariant(QVariantList{l.x1(), l.y1(), l.x2(), l.y2()}));
     QVariantList strip;
     for (const QPointF &p : g.strip)
         strip.append(p);
@@ -2768,6 +2771,7 @@ QVariantMap GameController::square(int number) const
         {QStringLiteral("picture"), g.picture.isEmpty() ? QString() : QStringLiteral("qrc:/finans/pictures/%1.svg").arg(g.picture)},
         {QStringLiteral("movesBack"), s.type == SquareType::MoveTo && s.direction == MoveDirection::Back},
         {QStringLiteral("arc"), g.arc},
+        {QStringLiteral("sides"), sides},
         {QStringLiteral("x"), g.bounds.x()},
         {QStringLiteral("y"), g.bounds.y()},
         {QStringLiteral("width"), g.bounds.width()},

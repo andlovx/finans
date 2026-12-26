@@ -151,6 +151,7 @@ SquareGeometry arcSquare(int number, qreal cx, qreal cy, qreal r0, qreal r1, qre
     }
     g.number = number;
     g.arc = true;
+    g.sides = {QLineF(polar(cx, cy, r0, a0), polar(cx, cy, r1, a0)), QLineF(polar(cx, cy, r0, a1), polar(cx, cy, r1, a1))};
     constexpr int steps = 8;
     for (int i = 0; i <= steps; ++i)
         g.polygon.append(polar(cx, cy, r1, a0 + (a1 - a0) * i / steps));
@@ -177,30 +178,56 @@ SquareGeometry arcSquare(int number, qreal cx, qreal cy, qreal r0, qreal r1, qre
     return g;
 }
 
+// Where a straight run out to x = `toX` leaves the arc that ends at
+// `angle`: the arc goes on to its top or bottom, where it runs level, so
+// that the run carries on from it without a bend. A run that does not pass
+// that point leaves the arc at `angle` itself.
+qreal joinAngle(qreal cx, qreal cy, qreal r, qreal angle, qreal toX)
+{
+    const QPointF p = polar(cx, cy, r, angle);
+    const qreal level = p.y() < cy ? 270 : 90;
+    return (p.x() < cx) == (cx < toX) ? level : angle;
+}
+
 // A straight run that joins the arc at `angle` and runs out to x = `toX`,
-// like the bank's squares 44–46 before the arc and 57–60 after it. Its
+// like the bank's squares 44–46 before the arc and 58–60 after it. Its
 // number strip carries on from the arc's, and the square next to the arc
-// shares the arc square's slanted edge. `intoArc`: the players move from
-// `toX` towards the arc (otherwise away from it). Squares are returned in
-// playing order.
+// shares the arc square's slanted edge and follows the arc round until it
+// runs level (joinAngle). `intoArc`: the players move from `toX` towards
+// the arc (otherwise away from it). Squares are returned in playing order.
 QList<SquareGeometry> straightAtArc(int first, int count, qreal cx, qreal cy, qreal r0, qreal r1, qreal t, qreal angle,
                                     qreal toX, bool intoArc, const QList<qreal> &rotations, bool runStarts, bool runEnds)
 {
+    const qreal join = joinAngle(cx, cy, r0, angle, toX);
+    const qreal rs = r0 + t;
     const QPointF pi = polar(cx, cy, r0, angle);
-    const QPointF ps = polar(cx, cy, r0 + t, angle);
+    const QPointF ps = polar(cx, cy, rs, angle);
     const QPointF po = polar(cx, cy, r1, angle);
-    const qreal yi = pi.y(), ys = ps.y(), yo = po.y();
+    const qreal yi = polar(cx, cy, r0, join).y(), ys = polar(cx, cy, rs, join).y(), yo = polar(cx, cy, r1, join).y();
     const qreal ym = (yi + ys) / 2;
     const qreal w = (toX - pi.x()) / count;
     const qreal d = qAbs(ys - yi) * 0.55 * (w > 0 ? 1 : -1);
     const QPointF dir(((toX > pi.x()) == intoArc) ? -1 : 1, 0);
+    // Along the arc from `angle` to where it runs level, without its ends.
+    auto bend = [&](qreal r) {
+        constexpr int steps = 6;
+        QList<QPointF> pts;
+        for (int i = 1; i < steps; ++i)
+            pts.append(polar(cx, cy, r, angle + (join - angle) * i / steps));
+        if (join != angle)
+            pts.append(polar(cx, cy, r, join));
+        return pts;
+    };
+    auto reversed = [](QList<QPointF> pts) {
+        std::reverse(pts.begin(), pts.end());
+        return pts;
+    };
 
     QList<SquareGeometry> run;
     for (int j = 0; j < count; ++j) { // j = 0 is next to the arc
-        const qreal x1 = pi.x() + (j + 1) * w;
-        const QPointF li = j == 0 ? pi : QPointF(pi.x() + j * w, yi);
-        const QPointF ls = j == 0 ? ps : QPointF(pi.x() + j * w, ys);
-        const QPointF lo = j == 0 ? po : QPointF(pi.x() + j * w, yo);
+        const qreal x0 = pi.x() + j * w;
+        const qreal x1 = x0 + w;
+        const bool near = j == 0;
         const bool far = j == count - 1;
         const qreal rotation = rotations.value(intoArc ? count - 1 - j : j); // given in playing order
         // The far end of the run: a notched tail where the run starts, an
@@ -208,19 +235,36 @@ QList<SquareGeometry> straightAtArc(int first, int count, qreal cx, qreal cy, qr
         const bool notch = far && intoArc && runStarts;
         const bool arrow = far && !intoArc && runEnds;
 
-        const qreal inner = w > 0 ? qMax(ls.x(), lo.x()) : qMin(ls.x(), lo.x());
-        const QRectF labelRect(QPointF(qMin(inner, x1), qMin(ys, yo)), QPointF(qMax(inner, x1), qMax(ys, yo)));
+        // The label box: the largest that fits between the strip and the
+        // far edge, beside the arc's slanted edge on the square next to it.
+        qreal inner = x0, yl = ys, yr = yo;
+        if (near) {
+            inner = w > 0 ? qMax(ps.x(), po.x()) : qMin(ps.x(), po.x());
+            const qreal dx = inner - cx;
+            const qreal sgn = yo < cy ? -1 : 1;
+            yl = cy + sgn * qMax(qAbs(ys - cy), std::sqrt(qMax<qreal>(0, rs * rs - dx * dx)));
+            yr = cy + sgn * qMin(qAbs(yo - cy), std::sqrt(qMax<qreal>(0, r1 * r1 - dx * dx)));
+        }
+        const QRectF labelRect(QPointF(qMin(inner, x1), qMin(yl, yr)), QPointF(qMax(inner, x1), qMax(yl, yr)));
         SquareGeometry g = rectSquare(0, labelRect, rotation);
-        g.polygon = {ls, lo, QPointF(x1, yo), QPointF(x1, ys)};
-        g.strip = {li, ls};
+        if (near) {
+            g.polygon = QList<QPointF>{ps, po} + bend(r1) + QList<QPointF>{QPointF(x1, yo), QPointF(x1, ys)} + reversed(bend(rs));
+            g.strip = QList<QPointF>{pi, ps} + bend(rs);
+            g.sides = {QLineF(ps, po), QLineF(QPointF(x1, ys), QPointF(x1, yo))};
+        } else {
+            g.polygon = {QPointF(x0, ys), QPointF(x0, yo), QPointF(x1, yo), QPointF(x1, ys)};
+            g.strip = {QPointF(x0, yi), QPointF(x0, ys)};
+            g.sides = {QLineF(QPointF(x0, ys), QPointF(x0, yo)), QLineF(QPointF(x1, ys), QPointF(x1, yo))};
+        }
         if (arrow)
             g.strip << QPointF(x1 - d, ys) << QPointF(x1, ym) << QPointF(x1 - d, yi);
+        else if (notch)
+            g.strip << QPointF(x1, ys) << QPointF(x1 - d, ym) << QPointF(x1, yi);
         else
             g.strip << QPointF(x1, ys) << QPointF(x1, yi);
-        if (notch) {
-            g.strip.insert(3, QPointF(x1 - d, ym));
-        }
-        g.numberCenter = QPointF(((li.x() + ls.x()) / 2 + x1) / 2 - (notch || arrow ? d / 3 : 0), ym);
+        if (near)
+            g.strip += reversed(bend(r0));
+        g.numberCenter = QPointF(((near ? (pi.x() + ps.x()) / 2 : x0) + x1) / 2 - (notch || arrow ? d / 3 : 0), ym);
         g.numberRotation = yi < cy ? 0 : 180; // the top of the figures away from the bank
         g.numberSize = qAbs(ys - yi);
         g.stripSide = labelSide(g.numberCenter - g.labelCenter, rotation);
@@ -292,6 +336,8 @@ BoardLayout BoardLayout::load(const QString &path, int squareCount, QString *err
             const qreal cx = seg.value(QStringLiteral("cx")).toDouble(), cy = seg.value(QStringLiteral("cy")).toDouble();
             const qreal r0 = seg.value(QStringLiteral("r0")).toDouble(), r1 = seg.value(QStringLiteral("r1")).toDouble();
             std::optional<QPointF> floorStart, floorEnd;
+            // The floor's edge follows the arc on to where the runs leave it.
+            qreal floorA0 = seg.value(QStringLiteral("a0")).toDouble(), floorA1 = seg.value(QStringLiteral("a1")).toDouble();
             for (const auto &[part, intoArc] : {std::pair{before, true}, std::pair{after, false}}) {
                 if (part.isEmpty())
                     continue;
@@ -303,10 +349,9 @@ BoardLayout BoardLayout::load(const QString &path, int squareCount, QString *err
                     rotations.append(v.toDouble());
                 const qreal toX = part.value(QStringLiteral("toX")).toDouble();
                 const auto run = straightAtArc(pf, pc, cx, cy, r0, r1, stripSize, angle, toX, intoArc, rotations, true, true);
-                if (intoArc)
-                    floorStart = QPointF(toX, polar(cx, cy, r0, angle).y());
-                else
-                    floorEnd = QPointF(toX, polar(cx, cy, r0, angle).y());
+                const qreal join = joinAngle(cx, cy, r0, angle, toX);
+                (intoArc ? floorStart : floorEnd) = QPointF(toX, polar(cx, cy, r0, join).y());
+                (intoArc ? floorA0 : floorA1) = join;
                 for (const SquareGeometry &g : run) {
                     if (g.number >= 1 && g.number <= squareCount)
                         squares[g.number - 1] = g;
@@ -314,12 +359,11 @@ BoardLayout BoardLayout::load(const QString &path, int squareCount, QString *err
             }
             // The bank's floor: everything inside the number strip, out to
             // where the straight runs end.
-            const qreal a0 = seg.value(QStringLiteral("a0")).toDouble(), a1 = seg.value(QStringLiteral("a1")).toDouble();
             constexpr int steps = 48;
             if (floorStart)
                 bankFloor.append(*floorStart);
             for (int i = 0; i <= steps; ++i)
-                bankFloor.append(polar(cx, cy, r0, a0 + (a1 - a0) * i / steps));
+                bankFloor.append(polar(cx, cy, r0, floorA0 + (floorA1 - floorA0) * i / steps));
             if (floorEnd)
                 bankFloor.append(*floorEnd);
         }

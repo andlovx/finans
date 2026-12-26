@@ -20,7 +20,7 @@ Item {
     }
     // The panel's edge is as close to 14–17 and 18–26 as to 27–30.
     Rectangle {
-        x: 0; y: 158; width: 380; height: 636
+        x: 0; y: 158; width: 380; height: 658
         radius: 12
         color: Theme.boardBase
         // Square on the left, where the panel meets the board's edge.

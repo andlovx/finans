@@ -5,6 +5,7 @@
 
 #include "core/board.h"
 
+#include <QLineF>
 #include <QPointF>
 #include <QRectF>
 #include <QVariantList>
@@ -27,6 +28,9 @@ struct SquareGeometry {
     qreal labelRotation = 0;
     QPointF anchor;
     bool arc = false;
+    // The two edges the square shares with the squares before and after it,
+    // each from the strip out to the far edge (empty for a plain rectangle).
+    QList<QLineF> sides;
     QRectF bounds;
 };
 

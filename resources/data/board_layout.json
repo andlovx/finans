@@ -1,32 +1,32 @@
 {
-  "comment": "Board geometry in board units (the board is 1000 x 1000). 'strip' is the side of the run that carries the yellow number strip ('inner' for the arc), 'stripSize' its thickness. 'before' and 'after' on an arc are straight runs joined to its ends, out to x = 'toX', with a label rotation for each square in playing order. As on the original, the print in the fan and on 45, 46 and 58 has its top away from the bank; 44 reads top to bottom, 59 and 60 bottom to top. The bank's arc was measured on a straightened photo of the original: eleven squares (47-57) of 14.5 degrees around 180, ring radius 196-219, outer radius 335. Approximated from a photo of the original board; tweak freely. 'leads' are the black bands, [x, y, w, h], that carry the track on from one run to the next (13-14, 17-18, 26-27, 30-31, 43-44, 60-1). 'signs' moves a square's signpost (seen from the driver's seat, otherwise on its number strip) to [x, y] beside the road, where the track runs across the strip. 'labelRotation' is in degrees. Arc angles are in degrees, screen coordinates (0 = right, 90 = down).",
+  "comment": "Board geometry in board units (the board is 1000 x 1000). 'strip' is the side of the run that carries the yellow number strip ('inner' for the arc), 'stripSize' its thickness. 'before' and 'after' on an arc are straight runs joined to its ends, out to x = 'toX', with a label rotation for each square in playing order; they leave the arc where it runs level, at its top and bottom, so 46 and 58 follow it round from 47 and 57 without a bend. As on the original, the print in the fan and on 45, 46 and 58 has its top away from the bank; 44 reads top to bottom, 59 and 60 bottom to top. The bank's arc was measured on a straightened photo of the original: eleven squares (47-57) of 14.5 degrees around 180, ring radius 196-219, outer radius 335 on the photo, 325 here so that the gaps by 43-44 and 60-1 are as high as those by 30-31 and 13-14 (18). Approximated from a photo of the original board; tweak freely. 'leads' are the black bands, [x, y, w, h], that carry the track on from one run to the next (13-14, 17-18, 26-27, 30-31, 43-44, 60-1). 'signs' moves a square's signpost (seen from the driver's seat, otherwise on its number strip) to [x, y] beside the road, where the track runs across the strip. 'labelRotation' is in degrees. Arc angles are in degrees, screen coordinates (0 = right, 90 = down).",
   "size": [1000, 1000],
   "bank": { "cx": 862, "cy": 487, "r": 196 },
   "decks": {
-    "finanstidningen": [95, 500, 160, 115],
-    "borstips":        [95, 345, 160, 115]
+    "finanstidningen": [95, 511, 160, 115],
+    "borstips":        [95, 356, 160, 115]
   },
-  "note": [18, 340, 58, 290],
-  "leads": [[0, 789, 68.5, 42], [274, 769, 102, 22], [274, 161, 102, 22],
-            [0, 143, 53, 20], [942.4, 143, 57.6, 15.3], [942.4, 815.7, 57.6, 15.3]],
-  "signs": { "14": [100, 810], "30": [70, 156] },
+  "note": [18, 351, 58, 290],
+  "leads": [[0, 811, 68.5, 20], [274, 791, 102, 22], [274, 161, 102, 22],
+            [0, 143, 53, 20], [942.4, 143, 57.6, 20], [942.4, 811, 57.6, 20]],
+  "signs": { "14": [100, 821], "30": [70, 153] },
   "pictures": { "1": "go", "2": "prison", "6": "inherited", "7": "taxi", "10": "station", "13": "airport",
                 "21": "cinema", "22": "tivoli", "23": "racecourse", "31": "harbour", "39": "cabin", "45": "hand" },
   "segments": [
     { "from": 1,  "to": 13, "shape": "row", "x": 923.08, "y": 830, "dx": -76.92, "dy": 0, "w": 76.92, "h": 170, "labelRotation": 0, "strip": "bottom", "stripSize": 24 },
-    { "from": 14, "to": 17, "shape": "row", "x": 0, "y": 677, "dx": 68.5, "dy": 0, "w": 68.5, "h": 113, "labelRotation": 0, "strip": "bottom", "stripSize": 20 },
+    { "from": 14, "to": 17, "shape": "row", "x": 0, "y": 699, "dx": 68.5, "dy": 0, "w": 68.5, "h": 113, "labelRotation": 0, "strip": "bottom", "stripSize": 20 },
     { "from": 18, "to": 26, "shape": "rects", "labelRotation": -90, "strip": "right", "stripSize": 20,
       "comment": "Nine equal squares from the top of square 27 (below its strip) to the bottom of square 17 (above its strip), as on the original.",
       "rects": [
-        [274, 704.67, 102, 65.33],
-        [274, 639.33, 102, 65.33],
-        [274, 574.00, 102, 65.33],
-        [274, 508.67, 102, 65.33],
-        [274, 443.33, 102, 65.33],
-        [274, 378.00, 102, 65.33],
-        [274, 312.67, 102, 65.33],
-        [274, 247.33, 102, 65.33],
-        [274, 182.00, 102, 65.33]
+        [274, 724.22, 102, 67.78],
+        [274, 656.44, 102, 67.78],
+        [274, 588.67, 102, 67.78],
+        [274, 520.89, 102, 67.78],
+        [274, 453.11, 102, 67.78],
+        [274, 385.33, 102, 67.78],
+        [274, 317.56, 102, 67.78],
+        [274, 249.78, 102, 67.78],
+        [274, 182.00, 102, 67.78]
     ] },
     { "from": 27, "to": 30, "shape": "rects", "labelRotation": 0, "strip": "top", "stripSize": 20, "rects": [
         [195, 162, 79, 113],
@@ -35,7 +35,7 @@
         [0, 162, 53, 113]
     ] },
     { "from": 31, "to": 43, "shape": "row", "x": 0, "y": 0, "dx": 76.92, "dy": 0, "w": 76.92, "h": 144, "labelRotation": 0, "strip": "top", "stripSize": 24 },
-    { "from": 47, "to": 57, "shape": "arc", "cx": 862, "cy": 487, "r0": 196, "r1": 335, "a0": 259.75, "a1": 100.25, "strip": "inner", "stripSize": 23,
+    { "from": 47, "to": 57, "shape": "arc", "cx": 862, "cy": 487, "r0": 196, "r1": 325, "a0": 259.75, "a1": 100.25, "strip": "inner", "stripSize": 23,
       "before": { "from": 44, "to": 46, "toX": 1000, "labelRotations": [90, 0, 0] },
       "after": { "from": 58, "to": 60, "toX": 1000, "labelRotations": [180, -90, -90] } }
   ]
