@@ -445,9 +445,23 @@ Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true
                                 spacing: 8
+                                Component.onDestruction: if (panel.pointedSquare === modelData.square) panel.pointedSquare = 0
+                                // The plot: marked on the board while the pointer
+                                // is on it, its details shown; a click shows them too.
                                 ColumnLayout {
                                     Layout.fillWidth: true
                                     spacing: 0
+                                    HoverHandler {
+                                        cursorShape: Qt.PointingHandCursor
+                                        onHoveredChanged: {
+                                            panel.pointedSquare = hovered ? modelData.square : 0
+                                            if (hovered)
+                                                panel.detailsRequested("square", modelData.square)
+                                        }
+                                    }
+                                    TapHandler {
+                                        onTapped: panel.detailsRequested("square", modelData.square)
+                                    }
                                     Text {
                                         Layout.fillWidth: true
                                         text: modelData.label
