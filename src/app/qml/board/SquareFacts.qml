@@ -225,7 +225,10 @@ ColumnLayout {
             color: facts.permitHolder ? GameController.markerColor(facts.permitHolder.marker) : Theme.surfaceBorder
         }
         Text {
-            text: facts.permitHolder ? qsTr("Held by %1").arg(facts.permitHolder.name) : qsTr("In the bank, free to the next player to stop here")
+            text: !facts.permitHolder ? qsTr("In the bank, free to the next player to stop here")
+                  : (facts.permitHolder.permitsInUse || "").split(", ").includes(facts.sq.permit)
+                    ? qsTr("Held by %1, used this turn: back to the bank when it ends").arg(facts.permitHolder.name)
+                    : qsTr("Held by %1").arg(facts.permitHolder.name)
             color: Theme.surfaceText
             font.pixelSize: 14
         }

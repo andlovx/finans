@@ -751,4 +751,7 @@ TEXTS = {
     "You pay %1 %2.": "Du zahlst %1 %2.",
     "%1 pays you %2.": "%1 zahlt dir %2.",
     "%1 pays %2 %3.": "%1 zahlt %2 %3.",
+    # A site permit used this turn
+    "used: back to the bank when the turn ends": "benutzt: geht zurück an die Bank, wenn der Zug endet",
+    "Held by %1, used this turn: back to the bank when it ends": "Im Besitz von %1, in diesem Zug benutzt: geht zurück an die Bank, wenn er endet",
 }

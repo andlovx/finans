@@ -752,4 +752,7 @@ TEXTS = {
     "You pay %1 %2.": "Du betalar %2 till %1.",
     "%1 pays you %2.": "%1 betalar %2 till dig.",
     "%1 pays %2 %3.": "%1 betalar %3 till %2.",
+    # A site permit used this turn
+    "used: back to the bank when the turn ends": "använt: tillbaka till banken när turen slutar",
+    "Held by %1, used this turn: back to the bank when it ends": "Innehas av %1, använt denna tur: tillbaka till banken när den slutar",
 }

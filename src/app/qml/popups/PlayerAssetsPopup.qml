@@ -234,13 +234,17 @@ FinansDialog {
                     AssetRow {
                         indented: true
                         label: qsTr("Site permit %1").arg(parent.modelData)
+                        // Used this turn (rule h).
+                        warning: (popup.a.permitsInUse || []).includes(parent.modelData)
+                                 ? qsTr("used: back to the bank when the turn ends") : ""
                         // Its square on the board, with what it allows.
                         readonly property var square: GameController.squares.find(s => s.permit === parent.modelData)
                         clickable: square !== undefined
                         onClicked: popup.detailsRequested("square", square.number)
                     }
                     TradeButton {
-                        visible: popup.canBid
+                        // Not for sale while in use.
+                        visible: popup.canBid && !(popup.a.permitsInUse || []).includes(parent.modelData)
                         text: qsTr("Bid…")
                         onClicked: permitBid.bid(parent.modelData, popup.playerId)
                     }

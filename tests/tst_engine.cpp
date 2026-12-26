@@ -1524,6 +1524,27 @@ private slots:
         QCOMPARE(e->state().players[0].permits.size(), 2);
     }
 
+    void buildingWithSitePermitABeforeTheThrowReturnsIt()
+    {
+        // Built with permit A on a plot not passed, before throwing: the
+        // permit goes back to the bank when the turn ends.
+        auto e = makeEngine({{3, 4}});
+        e->start();
+        e->stateForTesting().players[0].permits = {QStringLiteral("A")};
+        e->stateForTesting().owners.insert(37, 0);
+        e->refreshOffers();
+        QVERIFY(hasOffer(e->state().builds, QStringLiteral("build"), 37));
+        Command b = cmd(CommandType::Build, 0);
+        b.args.insert(QStringLiteral("square"), 37);
+        QVERIFY(e->apply(b).ok);
+        QCOMPARE(e->state().players[0].permitsInUse, QStringList{QStringLiteral("A")});
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        while (e->state().phase == Phase::AwaitChoice)
+            QVERIFY(e->apply(choose(e->state().choices.first().player, e->state().choices.first().options.first())).ok);
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->state().players[0].permits.isEmpty());
+    }
+
     void buildingThroughByggstoppUsesSitePermitA()
     {
         // Byggstopp spares the holder of site permit A, who then uses it:

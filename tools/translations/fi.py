@@ -756,4 +756,7 @@ TEXTS = {
     "You pay %1 %2.": "Maksat pelaajalle %1 %2.",
     "%1 pays you %2.": "%1 maksaa sinulle %2.",
     "%1 pays %2 %3.": "%1 maksaa pelaajalle %2 %3.",
+    # A site permit used this turn
+    "used: back to the bank when the turn ends": "käytetty: palaa pankkiin vuoron päättyessä",
+    "Held by %1, used this turn: back to the bank when it ends": "Haltija: %1, käytetty tällä vuorolla: palaa pankkiin vuoron päättyessä",
 }

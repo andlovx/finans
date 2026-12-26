@@ -809,6 +809,8 @@ QVariantMap GameController::player(int id) const
         {QStringLiteral("stocks"), static_cast<int>(p->stocks.size())},
         {QStringLiteral("bonds"), static_cast<int>(p->bonds.size())},
         {QStringLiteral("permits"), p->permits.join(QStringLiteral(", "))},
+        // Used this turn: back to the bank when it ends (rule h).
+        {QStringLiteral("permitsInUse"), p->permitsInUse.join(QStringLiteral(", "))},
         {QStringLiteral("properties"), owned},
         {QStringLiteral("total"), static_cast<double>(netWorth(*p))},
     };
@@ -946,6 +948,7 @@ QVariantMap GameController::assets(int id) const
         {QStringLiteral("cash"), static_cast<double>(p->cash)},
         {QStringLiteral("deposit"), static_cast<double>(p->deposit)},
         {QStringLiteral("permits"), p->permits},
+        {QStringLiteral("permitsInUse"), p->permitsInUse},
         {QStringLiteral("vehicle"), p->vehicle.isEmpty() ? QString() : deedName(m_deeds.byId(p->vehicle))},
         // The square of the place the ticket is for, or 0.
         {QStringLiteral("vehicleSquare"), [&] {

@@ -354,52 +354,52 @@
         <translation type="vanished">Näytä koko sivupaneeli (P)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="56"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="51"/>
         <source>Show the full side panel</source>
         <translation>Näytä koko sivupaneeli</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="69"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="64"/>
         <source>Roll</source>
         <translation>Heitä</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="75"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="70"/>
         <source>Bank</source>
         <translation>Pankki</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="88"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="83"/>
         <source>Build…</source>
         <translation>Rakenna…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="104"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="99"/>
         <source>Buy %1?</source>
         <translation>Ostetaanko %1?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="116"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="111"/>
         <source>Buy</source>
         <translation>Osta</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="117"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="112"/>
         <source>No thanks</source>
         <translation>Ei kiitos</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="125"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="120"/>
         <source>Buy a bond?</source>
         <translation>Ostatko obligaation?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="132"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="127"/>
         <source>Choose a bond…</source>
         <translation>Valitse obligaatio…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/CompactPanel.qml" line="139"/>
+        <location filename="../qml/panel/CompactPanel.qml" line="134"/>
         <source>End turn</source>
         <translation>Lopeta vuoro</translation>
     </message>
@@ -631,826 +631,826 @@
         <translation>Tallennettua peliä ei voitu ladata: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="705"/>
+        <location filename="../gamecontroller.cpp" line="711"/>
         <source>This save was not made while you were at the table: it may have been changed.</source>
         <translation>Tätä tallennusta ei tehty, kun istuit pöydän ääressä: sitä on ehkä muutettu.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="723"/>
+        <location filename="../gamecontroller.cpp" line="729"/>
         <source>Fair play: every throw and card came from seeds all the players drew together, and the game went by the rules.</source>
         <translation>Reilu peli: jokainen heitto ja kortti tuli siemenistä, jotka kaikki pelaajat arpoivat yhdessä, ja peli eteni sääntöjen mukaan.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="726"/>
+        <location filename="../gamecontroller.cpp" line="732"/>
         <source>Fair play check failed: the host&apos;s secret is not the one it promised before the game.</source>
         <translation>Reilun pelin tarkistus epäonnistui: isännän salaisuus ei ole se, jonka se lupasi ennen peliä.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="729"/>
+        <location filename="../gamecontroller.cpp" line="735"/>
         <source>Fair play check failed: your part of the seed was left out.</source>
         <translation>Reilun pelin tarkistus epäonnistui: sinun osuutesi siemenestä jätettiin pois.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="732"/>
+        <location filename="../gamecontroller.cpp" line="738"/>
         <source>Fair play check failed: the game did not go on from the save shown in the lobby.</source>
         <translation>Reilun pelin tarkistus epäonnistui: peli ei jatkunut odotushuoneessa näytetystä tallennuksesta.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="735"/>
+        <location filename="../gamecontroller.cpp" line="741"/>
         <source>Fair play check failed: the game could not be played through again.</source>
         <translation>Reilun pelin tarkistus epäonnistui: peliä ei voitu pelata uudelleen läpi.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="738"/>
+        <location filename="../gamecontroller.cpp" line="744"/>
         <source>Fair play check failed: a throw of the dice was not what the seeds give.</source>
         <translation>Reilun pelin tarkistus epäonnistui: nopanheitto ei ollut se, minkä siemenet antavat.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="739"/>
+        <location filename="../gamecontroller.cpp" line="745"/>
         <source>Fair play check failed: a card drawn was not the one the seeds give.</source>
         <translation>Reilun pelin tarkistus epäonnistui: nostettu kortti ei ollut se, minkä siemenet antavat.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="740"/>
+        <location filename="../gamecontroller.cpp" line="746"/>
         <source>Fair play check failed: the game played through again differs from what you saw (event %1).</source>
         <translation>Reilun pelin tarkistus epäonnistui: uudelleen läpi pelattu peli poikkeaa siitä, mitä näit (tapahtuma %1).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="743"/>
+        <location filename="../gamecontroller.cpp" line="749"/>
         <source>Fair play check failed: the game played through again ends differently.</source>
         <translation>Reilun pelin tarkistus epäonnistui: uudelleen läpi pelattu peli päättyy toisin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="884"/>
+        <location filename="../gamecontroller.cpp" line="893"/>
         <source>%1 (Koncernen)</source>
         <translation>%1 (Konserni)</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1028"/>
-        <location filename="../gamecontroller.cpp" line="1035"/>
+        <location filename="../gamecontroller.cpp" line="1044"/>
+        <location filename="../gamecontroller.cpp" line="1051"/>
         <source>A card from %1</source>
         <translation>Kortti pakasta %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1094"/>
+        <location filename="../gamecontroller.cpp" line="1110"/>
         <source>Entrance money waiting at %1</source>
         <translation>Pääsymaksut, jotka odottivat kohteessa %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1102"/>
+        <location filename="../gamecontroller.cpp" line="1118"/>
         <source>Site permit %1</source>
         <translation>Paikkalupa %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1104"/>
+        <location filename="../gamecontroller.cpp" line="1120"/>
         <source>The inherited plot, %1</source>
         <translation>Peritty tontti, %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1107"/>
+        <location filename="../gamecontroller.cpp" line="1123"/>
         <source>The inherited plot, %1, to %2</source>
         <translation>Peritty tontti, %1, pelaajalle %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1108"/>
+        <location filename="../gamecontroller.cpp" line="1124"/>
         <source>The inherited plot, %1, from %2</source>
         <translation>Peritty tontti, %1, pelaajalta %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1110"/>
+        <location filename="../gamecontroller.cpp" line="1126"/>
         <source>Site permit %1, used</source>
         <translation>Paikkalupa %1, käytetty</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1115"/>
+        <location filename="../gamecontroller.cpp" line="1131"/>
         <source>%1, without compensation</source>
         <translation>%1, ilman korvausta</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1122"/>
+        <location filename="../gamecontroller.cpp" line="1138"/>
         <source>Koncernen, dissolved</source>
         <translation>Konserni, purettu</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1127"/>
+        <location filename="../gamecontroller.cpp" line="1143"/>
         <source>You go to prison and miss %1 throws.</source>
         <translation>Joudut vankilaan ja jätät %1 heittoa väliin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1128"/>
+        <location filename="../gamecontroller.cpp" line="1144"/>
         <source>%1 goes to prison and misses %2 throws.</source>
         <translation>%1 joutuu vankilaan ja jättää %2 heittoa väliin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1130"/>
+        <location filename="../gamecontroller.cpp" line="1146"/>
         <source>You show the card and stay out of prison.</source>
         <translation>Näytät kortin ja vältät vankilan.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1141"/>
+        <location filename="../gamecontroller.cpp" line="1157"/>
         <source>Koncernen</source>
         <translation>Konserni</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1147"/>
+        <location filename="../gamecontroller.cpp" line="1163"/>
         <source>A bond at the auction</source>
         <translation>Obligaatio huutokaupasta</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1195"/>
+        <location filename="../gamecontroller.cpp" line="1223"/>
         <source>Event</source>
         <translation>Tapahtuma</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1209"/>
-        <location filename="../gamecontroller.cpp" line="1234"/>
+        <location filename="../gamecontroller.cpp" line="1237"/>
+        <location filename="../gamecontroller.cpp" line="1262"/>
         <source>Payment to you</source>
         <translation>Maksu sinulle</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1234"/>
+        <location filename="../gamecontroller.cpp" line="1262"/>
         <source>Payment to %1</source>
         <translation>Maksu pelaajalle %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1235"/>
+        <location filename="../gamecontroller.cpp" line="1263"/>
         <source>You receive %1.</source>
         <translation>Saat %1.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1235"/>
+        <location filename="../gamecontroller.cpp" line="1263"/>
         <source>%1 receives %2.</source>
         <translation>%1 saa %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1209"/>
         <location filename="../gamecontroller.cpp" line="1237"/>
+        <location filename="../gamecontroller.cpp" line="1265"/>
         <source>Payment</source>
         <translation>Maksu</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1239"/>
+        <location filename="../gamecontroller.cpp" line="1267"/>
         <source>You must pay %1.</source>
         <translation>Sinun on maksettava %1.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1239"/>
+        <location filename="../gamecontroller.cpp" line="1267"/>
         <source>%1 must pay %2.</source>
         <translation>Pelaajan %1 on maksettava %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1215"/>
-        <location filename="../gamecontroller.cpp" line="1241"/>
+        <location filename="../gamecontroller.cpp" line="1243"/>
+        <location filename="../gamecontroller.cpp" line="1269"/>
         <source>%1 drew a card, so you must pay %2.</source>
         <translation>%1 nosti kortin, joten sinun on maksettava %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1242"/>
+        <location filename="../gamecontroller.cpp" line="1270"/>
         <source>%1 drew a card, so %2 must pay %3.</source>
         <translation>%1 nosti kortin, joten pelaajan %2 on maksettava %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1217"/>
-        <location filename="../gamecontroller.cpp" line="1244"/>
+        <location filename="../gamecontroller.cpp" line="1245"/>
+        <location filename="../gamecontroller.cpp" line="1272"/>
         <source>%1 landed on %2, so you must pay %3.</source>
         <translation>%1 osui ruutuun %2, joten sinun on maksettava %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1213"/>
+        <location filename="../gamecontroller.cpp" line="1241"/>
         <source>You pay %1 %2.</source>
         <translation>Maksat pelaajalle %1 %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1220"/>
+        <location filename="../gamecontroller.cpp" line="1248"/>
         <source>%1 pays you %2.</source>
         <translation>%1 maksaa sinulle %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1223"/>
+        <location filename="../gamecontroller.cpp" line="1251"/>
         <source>%1 pays %2 %3.</source>
         <translation>%1 maksaa pelaajalle %2 %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1245"/>
+        <location filename="../gamecontroller.cpp" line="1273"/>
         <source>%1 landed on %2, so %3 must pay %4.</source>
         <translation>%1 osui ruutuun %2, joten pelaajan %3 on maksettava %4.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1247"/>
+        <location filename="../gamecontroller.cpp" line="1275"/>
         <source>You get:</source>
         <translation>Saat:</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1247"/>
+        <location filename="../gamecontroller.cpp" line="1275"/>
         <source>%1 gets:</source>
         <translation>%1 saa:</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1249"/>
+        <location filename="../gamecontroller.cpp" line="1277"/>
         <source>You give back to the bank:</source>
         <translation>Palautat pankkiin:</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1249"/>
+        <location filename="../gamecontroller.cpp" line="1277"/>
         <source>%1 gives back to the bank:</source>
         <translation>%1 palauttaa pankkiin:</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1251"/>
+        <location filename="../gamecontroller.cpp" line="1279"/>
         <source>You lose:</source>
         <translation>Menetät:</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1251"/>
+        <location filename="../gamecontroller.cpp" line="1279"/>
         <source>%1 loses:</source>
         <translation>%1 menettää:</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1253"/>
+        <location filename="../gamecontroller.cpp" line="1281"/>
         <source>Purchase</source>
         <translation>Osto</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1254"/>
+        <location filename="../gamecontroller.cpp" line="1282"/>
         <source>%1 buys for %2:</source>
         <translation>%1 ostaa hintaan %2:</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1256"/>
+        <location filename="../gamecontroller.cpp" line="1284"/>
         <source>Building</source>
         <translation>Rakentaminen</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1257"/>
+        <location filename="../gamecontroller.cpp" line="1285"/>
         <source>%1 builds for %2:</source>
         <translation>%1 rakentaa hintaan %2:</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1316"/>
-        <location filename="../gamecontroller.cpp" line="1320"/>
+        <location filename="../gamecontroller.cpp" line="1344"/>
+        <location filename="../gamecontroller.cpp" line="1348"/>
         <source>Bought %1</source>
         <translation>Ostettu: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1318"/>
+        <location filename="../gamecontroller.cpp" line="1346"/>
         <source>Bought a share: %1</source>
         <translation>Ostettu osake: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1322"/>
-        <location filename="../gamecontroller.cpp" line="2046"/>
+        <location filename="../gamecontroller.cpp" line="1350"/>
+        <location filename="../gamecontroller.cpp" line="2074"/>
         <source>Loan on %1</source>
         <translation>Laina: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1324"/>
+        <location filename="../gamecontroller.cpp" line="1352"/>
         <source>Repaid the loan on %1</source>
         <translation>Laina maksettu: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1326"/>
+        <location filename="../gamecontroller.cpp" line="1354"/>
         <source>Sold %1</source>
         <translation>Myyty: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1328"/>
+        <location filename="../gamecontroller.cpp" line="1356"/>
         <source>Deposited in the bank</source>
         <translation>Talletettu pankkiin</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1330"/>
+        <location filename="../gamecontroller.cpp" line="1358"/>
         <source>Withdrew, with %1 interest</source>
         <translation>Nostettu, korkoa %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1331"/>
+        <location filename="../gamecontroller.cpp" line="1359"/>
         <source>Withdrew from the bank</source>
         <translation>Nostettu pankista</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1348"/>
+        <location filename="../gamecontroller.cpp" line="1376"/>
         <source>the bank</source>
         <translation>pankki</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1350"/>
+        <location filename="../gamecontroller.cpp" line="1378"/>
         <source>Player %1</source>
         <translation>Pelaaja %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1356"/>
+        <location filename="../gamecontroller.cpp" line="1384"/>
         <source>rent</source>
         <translation>vuokra</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1358"/>
+        <location filename="../gamecontroller.cpp" line="1386"/>
         <source>dividend</source>
         <translation>osinko</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1360"/>
+        <location filename="../gamecontroller.cpp" line="1388"/>
         <source>cash call</source>
         <translation>käteismaksu</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1362"/>
+        <location filename="../gamecontroller.cpp" line="1390"/>
         <source>card</source>
         <translation>kortti</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1364"/>
+        <location filename="../gamecontroller.cpp" line="1392"/>
         <source>gratuity</source>
         <translation>palkkio</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1366"/>
+        <location filename="../gamecontroller.cpp" line="1394"/>
         <source>interest</source>
         <translation>korko</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1368"/>
+        <location filename="../gamecontroller.cpp" line="1396"/>
         <source>bond prize</source>
         <translation>obligaatiovoitto</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1370"/>
+        <location filename="../gamecontroller.cpp" line="1398"/>
         <source>ticket</source>
         <translation>lippu</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1372"/>
+        <location filename="../gamecontroller.cpp" line="1400"/>
         <source>entrance</source>
         <translation>pääsymaksu</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1374"/>
+        <location filename="../gamecontroller.cpp" line="1402"/>
         <source>inheritance tax</source>
         <translation>perintövero</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1376"/>
+        <location filename="../gamecontroller.cpp" line="1404"/>
         <source>property tax</source>
         <translation>kiinteistövero</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1378"/>
+        <location filename="../gamecontroller.cpp" line="1406"/>
         <source>repairs</source>
         <translation>korjaukset</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1380"/>
+        <location filename="../gamecontroller.cpp" line="1408"/>
         <source>share losses</source>
         <translation>osaketappiot</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1382"/>
+        <location filename="../gamecontroller.cpp" line="1410"/>
         <source>free bond</source>
         <translation>ilmainen obligaatio</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1384"/>
+        <location filename="../gamecontroller.cpp" line="1412"/>
         <source>bill</source>
         <translation>vekseli</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1386"/>
+        <location filename="../gamecontroller.cpp" line="1414"/>
         <source>bail</source>
         <translation>takuu</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1404"/>
+        <location filename="../gamecontroller.cpp" line="1432"/>
         <source>roll the dice</source>
         <translation>heittää noppia</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1406"/>
-        <location filename="../gamecontroller.cpp" line="1426"/>
+        <location filename="../gamecontroller.cpp" line="1434"/>
+        <location filename="../gamecontroller.cpp" line="1454"/>
         <source>buy %1</source>
         <translation>ostaa kohteen %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1408"/>
+        <location filename="../gamecontroller.cpp" line="1436"/>
         <source>not buy %1</source>
         <translation>jättää kohteen %1 ostamatta</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1410"/>
+        <location filename="../gamecontroller.cpp" line="1438"/>
         <source>end the turn</source>
         <translation>lopettaa vuoron</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1412"/>
+        <location filename="../gamecontroller.cpp" line="1440"/>
         <source>buy a share: %1</source>
         <translation>ostaa osakkeen: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1414"/>
+        <location filename="../gamecontroller.cpp" line="1442"/>
         <source>build on %1</source>
         <translation>rakentaa tontille %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1416"/>
+        <location filename="../gamecontroller.cpp" line="1444"/>
         <source>deposit %1</source>
         <translation>tallettaa %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1418"/>
+        <location filename="../gamecontroller.cpp" line="1446"/>
         <source>withdraw %1</source>
         <translation>nostaa %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1420"/>
+        <location filename="../gamecontroller.cpp" line="1448"/>
         <source>mortgage %1</source>
         <translation>pantata kohteen %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1422"/>
+        <location filename="../gamecontroller.cpp" line="1450"/>
         <source>redeem %1</source>
         <translation>lunastaa kohteen %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1424"/>
+        <location filename="../gamecontroller.cpp" line="1452"/>
         <source>sell %1 to the bank</source>
         <translation>myydä kohteen %1 pankille</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1428"/>
+        <location filename="../gamecontroller.cpp" line="1456"/>
         <source>bid %1</source>
         <translation>tarjota %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1428"/>
+        <location filename="../gamecontroller.cpp" line="1456"/>
         <source>pass</source>
         <translation>passata</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1430"/>
+        <location filename="../gamecontroller.cpp" line="1458"/>
         <source>offer %1 for site permit %2</source>
         <translation>tarjota %1 paikkaluvasta %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1432"/>
+        <location filename="../gamecontroller.cpp" line="1460"/>
         <source>auction the card %1</source>
         <translation>huutokaupata kortin %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1447"/>
+        <location filename="../gamecontroller.cpp" line="1475"/>
         <source>choose &quot;%1&quot;</source>
         <translation>valita ”%1”</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1447"/>
+        <location filename="../gamecontroller.cpp" line="1475"/>
         <source>%1: &quot;%2&quot;</source>
         <translation>%1: ”%2”</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1450"/>
+        <location filename="../gamecontroller.cpp" line="1478"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1468"/>
+        <location filename="../gamecontroller.cpp" line="1496"/>
         <source>Dividend on the shares, from the bank</source>
         <translation>Osinko osakkeista, pankilta</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1470"/>
+        <location filename="../gamecontroller.cpp" line="1498"/>
         <source>Interest on the deposit, from the bank</source>
         <translation>Korko talletukselle, pankilta</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1472"/>
+        <location filename="../gamecontroller.cpp" line="1500"/>
         <source>A bill from the bank</source>
         <translation>Vekseli pankilta</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1474"/>
+        <location filename="../gamecontroller.cpp" line="1502"/>
         <source>The bail back, for a double</source>
         <translation>Takuu takaisin, tuplasta</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1476"/>
+        <location filename="../gamecontroller.cpp" line="1504"/>
         <source>The prize for the free bond</source>
         <translation>Ilmaisen obligaation voitto</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1477"/>
+        <location filename="../gamecontroller.cpp" line="1505"/>
         <source>From the bank</source>
         <translation>Pankilta</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1481"/>
+        <location filename="../gamecontroller.cpp" line="1509"/>
         <source>Rent from %1 for %2</source>
         <translation>Vuokra pelaajalta %1 ruudusta %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1483"/>
+        <location filename="../gamecontroller.cpp" line="1511"/>
         <source>A ticket bought by %1 at %2</source>
         <translation>Lippu, jonka %1 osti ruudussa %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1485"/>
+        <location filename="../gamecontroller.cpp" line="1513"/>
         <source>Dividend from %1</source>
         <translation>Osinko pelaajalta %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1487"/>
+        <location filename="../gamecontroller.cpp" line="1515"/>
         <source>From %1, for the bond</source>
         <translation>Pelaajalta %1 obligaatiosta</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1488"/>
+        <location filename="../gamecontroller.cpp" line="1516"/>
         <source>From %1</source>
         <translation>Pelaajalta %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1491"/>
+        <location filename="../gamecontroller.cpp" line="1519"/>
         <source>Rent to %1 for %2</source>
         <translation>Vuokra pelaajalle %1 ruudusta %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1493"/>
+        <location filename="../gamecontroller.cpp" line="1521"/>
         <source>Entrance at %1; the money stays on the square</source>
         <translation>Pääsymaksu ruudussa %1; rahat jäävät ruutuun</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1495"/>
+        <location filename="../gamecontroller.cpp" line="1523"/>
         <source>The bank&apos;s bill from Börstips, due on square %1 once square 60 has been passed</source>
         <translation>Pankin vekseli Börstipsistä, joka erääntyy ruudussa %1, kun ruutu 60 on ohitettu</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1497"/>
+        <location filename="../gamecontroller.cpp" line="1525"/>
         <source>Cash call on the shares held, to the bank (square %1)</source>
         <translation>Käteismaksu osakkeista pankille (ruutu %1)</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1499"/>
+        <location filename="../gamecontroller.cpp" line="1527"/>
         <source>Inheritance tax on %1</source>
         <translation>Perintövero ruudusta %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1501"/>
+        <location filename="../gamecontroller.cpp" line="1529"/>
         <source>Property tax to the bank</source>
         <translation>Kiinteistövero pankille</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1503"/>
+        <location filename="../gamecontroller.cpp" line="1531"/>
         <source>Repairs to the buildings, to the bank</source>
         <translation>Rakennusten korjaukset pankille</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1505"/>
+        <location filename="../gamecontroller.cpp" line="1533"/>
         <source>Losses on the shares, to the bank</source>
         <translation>Osaketappiot pankille</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1507"/>
+        <location filename="../gamecontroller.cpp" line="1535"/>
         <source>To %1, who holds the bond</source>
         <translation>Pelaajalle %1, jolla obligaatio on</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1509"/>
+        <location filename="../gamecontroller.cpp" line="1537"/>
         <source>Dividend to %1</source>
         <translation>Osinko pelaajalle %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1511"/>
+        <location filename="../gamecontroller.cpp" line="1539"/>
         <source>To %1</source>
         <translation>Pelaajalle %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1512"/>
+        <location filename="../gamecontroller.cpp" line="1540"/>
         <source>To the bank</source>
         <translation>Pankille</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1531"/>
+        <location filename="../gamecontroller.cpp" line="1559"/>
         <source>%1 paid %2 in rent to %3 for %4.</source>
         <translation>%1 maksoi %2 vuokraa pelaajalle %3 ruudusta %4.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1534"/>
+        <location filename="../gamecontroller.cpp" line="1562"/>
         <source>%1 paid %2 entrance at %3; it waits on the square.</source>
         <translation>%1 maksoi %2 pääsymaksua ruudussa %3; rahat jäävät ruutuun.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1536"/>
+        <location filename="../gamecontroller.cpp" line="1564"/>
         <source>%1 paid %2 to the bank for a ticket at %3.</source>
         <translation>%1 maksoi pankille %2 lipusta ruudussa %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1537"/>
+        <location filename="../gamecontroller.cpp" line="1565"/>
         <source>%1 paid %2 to %3 for a ticket at %4.</source>
         <translation>%1 maksoi pelaajalle %3 %2 lipusta ruudussa %4.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1539"/>
+        <location filename="../gamecontroller.cpp" line="1567"/>
         <source>%1 repaid the bank&apos;s bill of %2 on square %3. The bill came from Börstips and falls due there once square 60 has been passed.</source>
         <translation>%1 maksoi takaisin pankin vekselin, %2, ruudussa %3. Vekseli tuli Börstipsistä ja erääntyy siellä, kun ruutu 60 on ohitettu.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1542"/>
+        <location filename="../gamecontroller.cpp" line="1570"/>
         <source>%1 paid %2 to the bank on square %3: a cash call on the shares held.</source>
         <translation>%1 maksoi pankille %2 ruudussa %3: käteismaksu osakkeista.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1544"/>
+        <location filename="../gamecontroller.cpp" line="1572"/>
         <source>%1 paid %2 in inheritance tax on %3.</source>
         <translation>%1 maksoi %2 perintöveroa ruudusta %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1546"/>
+        <location filename="../gamecontroller.cpp" line="1574"/>
         <source>%1 paid %2 in property tax to the bank (card from %3).</source>
         <translation>%1 maksoi pankille %2 kiinteistöveroa (kortti pakasta %3).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1548"/>
+        <location filename="../gamecontroller.cpp" line="1576"/>
         <source>%1 paid %2 to the bank for repairs to their buildings (card from %3).</source>
         <translation>%1 maksoi pankille %2 rakennustensa korjauksista (kortti pakasta %3).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1550"/>
+        <location filename="../gamecontroller.cpp" line="1578"/>
         <source>%1 paid %2 to the bank for losses on their shares (card from %3).</source>
         <translation>%1 maksoi pankille %2 osaketappioistaan (kortti pakasta %3).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1552"/>
+        <location filename="../gamecontroller.cpp" line="1580"/>
         <source>%1 paid %2 to %3, who holds the bond (card from %4).</source>
         <translation>%1 maksoi %2 pelaajalle %3, jolla obligaatio on (kortti pakasta %4).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1558"/>
+        <location filename="../gamecontroller.cpp" line="1586"/>
         <source>%1 paid %2 to %3 (card from %4).</source>
         <translation>%1 maksoi %2 pelaajalle %3 (kortti pakasta %4).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1567"/>
+        <location filename="../gamecontroller.cpp" line="1595"/>
         <source>%1 paid %2 to the bank (card from %3).</source>
         <translation>%1 maksoi pankille %2 (kortti pakasta %3).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1571"/>
+        <location filename="../gamecontroller.cpp" line="1599"/>
         <source>%1 received a gratuity of %2 for entering the bank.</source>
         <translation>%1 sai %2 palkkiota pankkiin tulosta.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1573"/>
+        <location filename="../gamecontroller.cpp" line="1601"/>
         <source>%1 received %2 in interest on their deposit.</source>
         <translation>%1 sai %2 korkoa talletuksestaan.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1575"/>
+        <location filename="../gamecontroller.cpp" line="1603"/>
         <source>%1 received %2 in dividends from the bank.</source>
         <translation>%1 sai pankilta %2 osinkoa.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1577"/>
+        <location filename="../gamecontroller.cpp" line="1605"/>
         <source>%1 received a bond prize of %2.</source>
         <translation>%1 sai %2 obligaatiovoittoa.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1579"/>
+        <location filename="../gamecontroller.cpp" line="1607"/>
         <source>%1 received a bill of %2 from the bank (card from %3), to repay at square 50 once square 60 has been passed.</source>
         <translation>%1 sai pankilta %2 vekselin (kortti pakasta %3), joka maksetaan takaisin ruudussa 50, kun ruutu 60 on ohitettu.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1584"/>
+        <location filename="../gamecontroller.cpp" line="1612"/>
         <source>%1 received %2 from the bank (card from %3).</source>
         <translation>%1 sai pankilta %2 (kortti pakasta %3).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1599"/>
+        <location filename="../gamecontroller.cpp" line="1627"/>
         <source>The game has started.</source>
         <translation>Peli on alkanut.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1600"/>
+        <location filename="../gamecontroller.cpp" line="1628"/>
         <source>The game has started. Order of play, drawn by lot: %1.</source>
         <translation>Peli on alkanut. Arvottu pelijärjestys: %1.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1603"/>
+        <location filename="../gamecontroller.cpp" line="1631"/>
         <source>%1&apos;s turn.</source>
         <translation>Pelaajan %1 vuoro.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1608"/>
+        <location filename="../gamecontroller.cpp" line="1636"/>
         <source>%1 rolled %2.</source>
         <translation>%1 heitti %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1611"/>
+        <location filename="../gamecontroller.cpp" line="1639"/>
         <source>%1 moved to %2.</source>
         <translation>%1 siirtyi ruutuun: %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1613"/>
+        <location filename="../gamecontroller.cpp" line="1641"/>
         <source>%1 completed lap %2.</source>
         <translation>%1 kiersi kierroksen %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1615"/>
+        <location filename="../gamecontroller.cpp" line="1643"/>
         <source>%1 may buy %2 for %3.</source>
         <translation>%1 voi ostaa kohteen %2 hintaan %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1617"/>
+        <location filename="../gamecontroller.cpp" line="1645"/>
         <source>%1 bought %2 for %3.</source>
         <translation>%1 osti kohteen %2 hintaan %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1619"/>
+        <location filename="../gamecontroller.cpp" line="1647"/>
         <source>%1 bought a share: %2.</source>
         <translation>%1 osti osakkeen: %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1625"/>
+        <location filename="../gamecontroller.cpp" line="1653"/>
         <source>%1 built a shop on %2 for %3.</source>
         <translation>%1 rakensi liikkeen tontille %2 hintaan %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1627"/>
+        <location filename="../gamecontroller.cpp" line="1655"/>
         <source>%1 built a factory on %2 for %3.</source>
         <translation>%1 rakensi tehtaan tontille %2 hintaan %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1628"/>
+        <location filename="../gamecontroller.cpp" line="1656"/>
         <source>%1 built a house on %2 for %3.</source>
         <translation>%1 rakensi talon tontille %2 hintaan %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1634"/>
+        <location filename="../gamecontroller.cpp" line="1662"/>
         <source>%1 owns shares in %2 and gets %3 % off the rent.</source>
         <translation>%1 omistaa osakkeita yhtiössä %2 ja saa vuokrasta %3 % alennuksen.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1638"/>
-        <location filename="../gamecontroller.cpp" line="1639"/>
+        <location filename="../gamecontroller.cpp" line="1666"/>
+        <location filename="../gamecontroller.cpp" line="1667"/>
         <source>%1 sold %2 to the bank for %3.</source>
         <translation>%1 myi kohteen %2 pankille hintaan %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1642"/>
+        <location filename="../gamecontroller.cpp" line="1670"/>
         <source>%1 deposited %2 in the bank.</source>
         <translation>%1 talletti pankkiin %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1645"/>
+        <location filename="../gamecontroller.cpp" line="1673"/>
         <source>%1 withdrew %2 from the bank, with %3 interest.</source>
         <translation>%1 nosti pankista %2, korkoa %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1646"/>
+        <location filename="../gamecontroller.cpp" line="1674"/>
         <source>%1 withdrew %2 from the bank.</source>
         <translation>%1 nosti pankista %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1652"/>
+        <location filename="../gamecontroller.cpp" line="1680"/>
         <source>%1 enters the bank and throws %2 for the gratuity.</source>
         <translation>%1 tulee pankkiin ja heittää palkkiosta %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1655"/>
+        <location filename="../gamecontroller.cpp" line="1683"/>
         <source>%1 mortgaged %2 for %3.</source>
         <translation>%1 panttasi kohteen %2 summasta %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1657"/>
+        <location filename="../gamecontroller.cpp" line="1685"/>
         <source>%1 is %2 short and has to take loans or sell to the bank.</source>
         <translation>Pelaajalta %1 puuttuu %2, ja hänen on otettava lainaa tai myytävä pankille.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1659"/>
+        <location filename="../gamecontroller.cpp" line="1687"/>
         <source>%1 has raised the money.</source>
         <translation>%1 on hankkinut rahat.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1661"/>
+        <location filename="../gamecontroller.cpp" line="1689"/>
         <source>%1 redeemed %2 for %3.</source>
         <translation>%1 lunasti kohteen %2 hintaan %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1663"/>
+        <location filename="../gamecontroller.cpp" line="1691"/>
         <source>%1 is mortgaged: no rent.</source>
         <translation>%1 on pantattu: ei vuokraa.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1665"/>
+        <location filename="../gamecontroller.cpp" line="1693"/>
         <source>%1 bought %2.</source>
         <translation>%1 osti kohteen %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1671"/>
+        <location filename="../gamecontroller.cpp" line="1699"/>
         <source>The great bond draw: numbers %1 win.</source>
         <translation>Suuri obligaatioarvonta: numerot %1 voittavat.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1672"/>
+        <location filename="../gamecontroller.cpp" line="1700"/>
         <source>The small bond draw: numbers %1 win.</source>
         <translation>Pieni obligaatioarvonta: numerot %1 voittavat.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1675"/>
+        <location filename="../gamecontroller.cpp" line="1703"/>
         <source>%1 wins %2 with bond no. %3.</source>
         <translation>%1 voittaa %2 obligaatiolla nro %3.</translation>
     </message>
@@ -1459,67 +1459,67 @@
         <translation type="vanished">Pankki huutokauppaa kohteen %1. Kaikki tarjoavat, vähintään %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1686"/>
+        <location filename="../gamecontroller.cpp" line="1714"/>
         <source>%1 passes.</source>
         <translation>%1 passaa.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1686"/>
+        <location filename="../gamecontroller.cpp" line="1714"/>
         <source>%1 has bid.</source>
         <translation>%1 on tehnyt tarjouksen.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1688"/>
+        <location filename="../gamecontroller.cpp" line="1716"/>
         <source>%1 buys %2 for %3.</source>
         <translation>%1 ostaa kohteen %2 hintaan %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1690"/>
+        <location filename="../gamecontroller.cpp" line="1718"/>
         <source>%1 buys site permit %2 from %3 for %4.</source>
         <translation>%1 ostaa paikkaluvan %2 pelaajalta %3 hintaan %4.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1693"/>
+        <location filename="../gamecontroller.cpp" line="1721"/>
         <source>%1 keeps site permit %2.</source>
         <translation>%1 pitää paikkaluvan %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1695"/>
+        <location filename="../gamecontroller.cpp" line="1723"/>
         <source>%1 sells the card %2 to the highest bidder.</source>
         <translation>%1 myy kortin %2 eniten tarjoavalle.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1697"/>
+        <location filename="../gamecontroller.cpp" line="1725"/>
         <source>%1 buys %2 from %3 for %4.</source>
         <translation>%1 ostaa kohteen %2 pelaajalta %3 hintaan %4.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1700"/>
+        <location filename="../gamecontroller.cpp" line="1728"/>
         <source>Nobody bid. %1 keeps the card.</source>
         <translation>Kukaan ei tarjonnut. %1 pitää kortin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1702"/>
+        <location filename="../gamecontroller.cpp" line="1730"/>
         <source>Nobody bid. The bond stays in the bank.</source>
         <translation>Kukaan ei tarjonnut. Obligaatio jää pankkiin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1704"/>
+        <location filename="../gamecontroller.cpp" line="1732"/>
         <source>The bank has no bonds left to auction.</source>
         <translation>Pankilla ei ole enää obligaatioita huutokaupattavaksi.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1706"/>
+        <location filename="../gamecontroller.cpp" line="1734"/>
         <source>%1 returns the free share to the bank.</source>
         <translation>%1 palauttaa ilmaisen osakkeen pankkiin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1708"/>
+        <location filename="../gamecontroller.cpp" line="1736"/>
         <source>%1 declined to buy %2.</source>
         <translation>%1 jätti kohteen %2 ostamatta.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1710"/>
+        <location filename="../gamecontroller.cpp" line="1738"/>
         <source>%1 cannot afford %2.</source>
         <translation>Pelaajalla %1 ei ole varaa kohteeseen %2.</translation>
     </message>
@@ -1528,394 +1528,394 @@
         <translation type="vanished">%1 maksoi %2 pääsymaksua; rahat jäävät ruutuun.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1559"/>
+        <location filename="../gamecontroller.cpp" line="1587"/>
         <source>%1 paid %2 to %3 (%4).</source>
         <translation>%1 maksoi %2 pelaajalle %3 (%4).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1585"/>
+        <location filename="../gamecontroller.cpp" line="1613"/>
         <source>%1 received %2 (%3).</source>
         <translation>%1 sai %2 (%3).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1568"/>
+        <location filename="../gamecontroller.cpp" line="1596"/>
         <source>%1 paid %2 (%3).</source>
         <translation>%1 maksoi %2 (%3).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1029"/>
-        <location filename="../gamecontroller.cpp" line="1036"/>
-        <location filename="../gamecontroller.cpp" line="1522"/>
-        <location filename="../gamecontroller.cpp" line="1715"/>
+        <location filename="../gamecontroller.cpp" line="1045"/>
+        <location filename="../gamecontroller.cpp" line="1052"/>
+        <location filename="../gamecontroller.cpp" line="1550"/>
+        <location filename="../gamecontroller.cpp" line="1743"/>
         <source>Börstips</source>
         <translation>Pörssivinkit</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1029"/>
-        <location filename="../gamecontroller.cpp" line="1036"/>
-        <location filename="../gamecontroller.cpp" line="1522"/>
-        <location filename="../gamecontroller.cpp" line="1715"/>
+        <location filename="../gamecontroller.cpp" line="1045"/>
+        <location filename="../gamecontroller.cpp" line="1052"/>
+        <location filename="../gamecontroller.cpp" line="1550"/>
+        <location filename="../gamecontroller.cpp" line="1743"/>
         <source>Finanstidningen</source>
         <translation>Finanstidningen</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1554"/>
+        <location filename="../gamecontroller.cpp" line="1582"/>
         <source>%1 paid %2 in dividends to %3.</source>
         <translation>%1 maksoi %2 osinkoa pelaajalle %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1556"/>
+        <location filename="../gamecontroller.cpp" line="1584"/>
         <source>%1 paid %2 in bail to the bank instead of going to prison.</source>
         <translation>%1 maksoi pankille %2 takuuta, eikä joutunut vankilaan.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1582"/>
+        <location filename="../gamecontroller.cpp" line="1610"/>
         <source>%1 threw a double and got the bail of %2 back.</source>
         <translation>%1 heitti tuplat ja sai %2 takuun takaisin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1716"/>
+        <location filename="../gamecontroller.cpp" line="1744"/>
         <source>%1 drew %2: %3</source>
         <translation>%1 nosti kortin %2: %3</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1720"/>
+        <location filename="../gamecontroller.cpp" line="1748"/>
         <source>%1 takes no Finanstidningen this time.</source>
         <translation>%1 ei ota Finanstidningen-korttia tällä kertaa.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1721"/>
+        <location filename="../gamecontroller.cpp" line="1749"/>
         <source>%1 must complete a lap before taking cards.</source>
         <translation>Pelaajan %1 on kierrettävä kierros ennen kuin hän saa ottaa kortteja.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1724"/>
+        <location filename="../gamecontroller.cpp" line="1752"/>
         <source>%1 is in prison and misses %2 throws.</source>
         <translation>%1 on vankilassa ja jättää %2 heittoa väliin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1726"/>
+        <location filename="../gamecontroller.cpp" line="1754"/>
         <source>%1 misses a throw.</source>
         <translation>%1 jättää heiton väliin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1728"/>
+        <location filename="../gamecontroller.cpp" line="1756"/>
         <source>%1 throws again.</source>
         <translation>%1 heittää uudelleen.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1730"/>
+        <location filename="../gamecontroller.cpp" line="1758"/>
         <source>%1 received site permit %2.</source>
         <translation>%1 sai paikkaluvan %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1732"/>
+        <location filename="../gamecontroller.cpp" line="1760"/>
         <source>%1 received a share.</source>
         <translation>%1 sai osakkeen.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1734"/>
+        <location filename="../gamecontroller.cpp" line="1762"/>
         <source>%1 received a bond.</source>
         <translation>%1 sai obligaation.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1737"/>
+        <location filename="../gamecontroller.cpp" line="1765"/>
         <source>(This card&apos;s effect is not implemented yet.)</source>
         <translation>(Kortin vaikutusta ei ole vielä toteutettu.)</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1738"/>
+        <location filename="../gamecontroller.cpp" line="1766"/>
         <source>(Square %1: rule not implemented yet.)</source>
         <translation>(Ruutu %1: sääntöä ei ole vielä toteutettu.)</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1741"/>
+        <location filename="../gamecontroller.cpp" line="1769"/>
         <source>%1 has a ticket from %2.</source>
         <translation>Pelaajalla %1 on lippu: %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1743"/>
+        <location filename="../gamecontroller.cpp" line="1771"/>
         <source>%1 is not sold a ticket at %2.</source>
         <translation>Pelaajalle %1 ei myydä lippua: %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1745"/>
+        <location filename="../gamecontroller.cpp" line="1773"/>
         <source>%1 has reached the bank; the vehicle goes back.</source>
         <translation>%1 on saapunut pankkiin; kulkuneuvo palaa takaisin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1747"/>
+        <location filename="../gamecontroller.cpp" line="1775"/>
         <source>Bad times: no tickets are sold.</source>
         <translation>Huonot ajat: lippuja ei myydä.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1749"/>
+        <location filename="../gamecontroller.cpp" line="1777"/>
         <source>No vehicle is free at %1.</source>
         <translation>Vapaata kulkuneuvoa ei ole: %1.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1753"/>
+        <location filename="../gamecontroller.cpp" line="1781"/>
         <source>%1 decides whether %2 gets a ticket.</source>
         <translation>%1 päättää, saako %2 lipun.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1759"/>
+        <location filename="../gamecontroller.cpp" line="1787"/>
         <source>Entrance at %1: nobody owns it, so everyone pays %2.</source>
         <translation>Pääsymaksu kohteessa %1: kukaan ei omista sitä, joten kaikki maksavat %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1760"/>
+        <location filename="../gamecontroller.cpp" line="1788"/>
         <source>Entrance at %1: everyone but the owner pays %2.</source>
         <translation>Pääsymaksu kohteessa %1: kaikki paitsi omistaja maksavat %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1763"/>
+        <location filename="../gamecontroller.cpp" line="1791"/>
         <source>%1 collects %2 of entrance money at %3.</source>
         <translation>%1 kerää %2 pääsymaksuja kohteesta %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1765"/>
+        <location filename="../gamecontroller.cpp" line="1793"/>
         <source>%1 inherits the plot.</source>
         <translation>%1 perii tontin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1767"/>
+        <location filename="../gamecontroller.cpp" line="1795"/>
         <source>%1 hands the inherited plot to %2.</source>
         <translation>%1 luovuttaa perityn tontin pelaajalle %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1770"/>
+        <location filename="../gamecontroller.cpp" line="1798"/>
         <source>%1 may do business first; a card in hand keeps them out of prison when the turn ends.</source>
         <translation>%1 saa hoitaa asiansa ensin; kädessä oleva kortti pitää hänet poissa vankilasta, kun vuoro päättyy.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1771"/>
+        <location filename="../gamecontroller.cpp" line="1799"/>
         <source>%1 may do business before going to prison.</source>
         <translation>%1 saa hoitaa asiansa ennen vankilaa.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1131"/>
-        <location filename="../gamecontroller.cpp" line="1774"/>
+        <location filename="../gamecontroller.cpp" line="1147"/>
+        <location filename="../gamecontroller.cpp" line="1802"/>
         <source>%1 shows the card and stays out of prison.</source>
         <translation>%1 näyttää kortin ja välttää vankilan.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1776"/>
+        <location filename="../gamecontroller.cpp" line="1804"/>
         <source>%1 is in prison and gets nothing from the bank.</source>
         <translation>%1 on vankilassa eikä saa pankilta mitään.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1778"/>
+        <location filename="../gamecontroller.cpp" line="1806"/>
         <source>“%1” no longer applies.</source>
         <translation>”%1” ei ole enää voimassa.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1780"/>
+        <location filename="../gamecontroller.cpp" line="1808"/>
         <source>Bad times: %1 gets no dividend.</source>
         <translation>Huonot ajat: %1 ei saa osinkoa.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1782"/>
+        <location filename="../gamecontroller.cpp" line="1810"/>
         <source>Good times: square 60 applies to every player.</source>
         <translation>Hyvät ajat: ruutu 60 koskee kaikkia pelaajia.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1784"/>
+        <location filename="../gamecontroller.cpp" line="1812"/>
         <source>%1 moves %2 steps without throwing.</source>
         <translation>%1 siirtyy %2 askelta heittämättä.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1786"/>
+        <location filename="../gamecontroller.cpp" line="1814"/>
         <source>%1 pays %2 to the bank.</source>
         <translation>%1 maksaa pankille %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1790"/>
+        <location filename="../gamecontroller.cpp" line="1818"/>
         <source>%1 owes %2 in property tax.</source>
         <translation>Pelaajan %1 on maksettava kiinteistöveroa %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1793"/>
+        <location filename="../gamecontroller.cpp" line="1821"/>
         <source>The top Börstips card goes to the bottom unread.</source>
         <translation>Päällimmäinen pörssivinkki laitetaan lukematta pohjalle.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1794"/>
+        <location filename="../gamecontroller.cpp" line="1822"/>
         <source>The top Finanstidningen card goes to the bottom unread.</source>
         <translation>Päällimmäinen Finanstidningen-kortti laitetaan lukematta pohjalle.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1796"/>
+        <location filename="../gamecontroller.cpp" line="1824"/>
         <source>%1&apos;s 30 % and 40 % shares go back to the bank without compensation.</source>
         <translation>Pelaajan %1 30 % ja 40 % osakkeet palautuvat pankkiin ilman korvausta.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1798"/>
+        <location filename="../gamecontroller.cpp" line="1826"/>
         <source>%1 loses all their shops.</source>
         <translation>%1 menettää kaikki liikkeensä.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1800"/>
+        <location filename="../gamecontroller.cpp" line="1828"/>
         <source>%1 keeps the card.</source>
         <translation>%1 pitää kortin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1802"/>
+        <location filename="../gamecontroller.cpp" line="1830"/>
         <source>The free bond goes back to the bank.</source>
         <translation>Ilmainen obligaatio palautuu pankkiin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1804"/>
+        <location filename="../gamecontroller.cpp" line="1832"/>
         <source>%1 is granted a bill of %2.</source>
         <translation>Pelaajalle %1 myönnetään vekseli: %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1806"/>
+        <location filename="../gamecontroller.cpp" line="1834"/>
         <source>%1 buys Koncernen for %2. Squares 41–43 are sold to the bank first.</source>
         <translation>%1 ostaa Konsernin hintaan %2. Ruudut 41–43 myydään ensin pankille.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1808"/>
+        <location filename="../gamecontroller.cpp" line="1836"/>
         <source>Koncernen is dissolved.</source>
         <translation>Konserni on purettu.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1810"/>
+        <location filename="../gamecontroller.cpp" line="1838"/>
         <source>%1 uses site permit %2; it goes back to the bank.</source>
         <translation>%1 käyttää paikkaluvan %2; se palautuu pankkiin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1812"/>
+        <location filename="../gamecontroller.cpp" line="1840"/>
         <source>The other players may form a cartel against %1.</source>
         <translation>Muut pelaajat voivat muodostaa kartellin pelaajaa %1 vastaan.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1814"/>
+        <location filename="../gamecontroller.cpp" line="1842"/>
         <source>Too few joined: no cartel.</source>
         <translation>Liian harva liittyi: ei kartellia.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1819"/>
+        <location filename="../gamecontroller.cpp" line="1847"/>
         <source>%1 form a cartel against %2. %3 is its director.</source>
         <translation>%1 muodostavat kartellin pelaajaa %2 vastaan. %3 on sen johtaja.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1824"/>
+        <location filename="../gamecontroller.cpp" line="1852"/>
         <source>The cartel is dissolved: each member gets %1, and %2 collects the salary of %3.</source>
         <translation>Kartelli puretaan: jokainen jäsen saa %1, ja %2 saa %3 palkkaa.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1827"/>
+        <location filename="../gamecontroller.cpp" line="1855"/>
         <source>The cartel cannot pay: all its members leave the game.</source>
         <translation>Kartelli ei pysty maksamaan: kaikki sen jäsenet poistuvat pelistä.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1829"/>
+        <location filename="../gamecontroller.cpp" line="1857"/>
         <source>%1 is bankrupt!</source>
         <translation>%1 on konkurssissa!</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1833"/>
+        <location filename="../gamecontroller.cpp" line="1861"/>
         <source>Game over! %1 owns all the shares and wins.</source>
         <translation>Peli päättyi! %1 omistaa kaikki osakkeet ja voittaa.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1834"/>
+        <location filename="../gamecontroller.cpp" line="1862"/>
         <source>Game over! %1 wins.</source>
         <translation>Peli päättyi! %1 voittaa.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1900"/>
-        <location filename="../gamecontroller.cpp" line="2142"/>
+        <location filename="../gamecontroller.cpp" line="1928"/>
+        <location filename="../gamecontroller.cpp" line="2170"/>
         <source>%1 % · dividend %2</source>
         <translation>%1 % · osinko %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1905"/>
+        <location filename="../gamecontroller.cpp" line="1933"/>
         <source>Squares 41–43; their owners must sell them to the bank</source>
         <translation>Ruudut 41–43; omistajien on myytävä ne pankille</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1911"/>
-        <location filename="../gamecontroller.cpp" line="2123"/>
+        <location filename="../gamecontroller.cpp" line="1939"/>
+        <location filename="../gamecontroller.cpp" line="2151"/>
         <source>Rent %1</source>
         <translation>Vuokra %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1915"/>
-        <location filename="../gamecontroller.cpp" line="2126"/>
+        <location filename="../gamecontroller.cpp" line="1943"/>
+        <location filename="../gamecontroller.cpp" line="2154"/>
         <source>Ticket %1</source>
         <translation>Lippu %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1917"/>
-        <location filename="../gamecontroller.cpp" line="2128"/>
+        <location filename="../gamecontroller.cpp" line="1945"/>
+        <location filename="../gamecontroller.cpp" line="2156"/>
         <source>Entrance %1</source>
         <translation>Pääsymaksu %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1920"/>
+        <location filename="../gamecontroller.cpp" line="1948"/>
         <source>Uses site permit %1</source>
         <translation>Käyttää paikkaluvan %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1962"/>
+        <location filename="../gamecontroller.cpp" line="1990"/>
         <source>with a shop</source>
         <translation>liikkeen kanssa</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1962"/>
+        <location filename="../gamecontroller.cpp" line="1990"/>
         <source>with a factory</source>
         <translation>tehtaan kanssa</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1962"/>
+        <location filename="../gamecontroller.cpp" line="1990"/>
         <source>with a house</source>
         <translation>talon kanssa</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1964"/>
+        <location filename="../gamecontroller.cpp" line="1992"/>
         <source>A shop on %1</source>
         <translation>Liike: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1964"/>
+        <location filename="../gamecontroller.cpp" line="1992"/>
         <source>A factory on %1</source>
         <translation>Tehdas: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1964"/>
+        <location filename="../gamecontroller.cpp" line="1992"/>
         <source>A house on %1</source>
         <translation>Talo: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1966"/>
+        <location filename="../gamecontroller.cpp" line="1994"/>
         <source>Rent with a shop: %1</source>
         <translation>Vuokra liikkeen kanssa: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1966"/>
+        <location filename="../gamecontroller.cpp" line="1994"/>
         <source>Rent with a factory: %1</source>
         <translation>Vuokra tehtaan kanssa: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1967"/>
+        <location filename="../gamecontroller.cpp" line="1995"/>
         <source>Rent with a house: %1</source>
         <translation>Vuokra talon kanssa: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2028"/>
+        <location filename="../gamecontroller.cpp" line="2056"/>
         <source>You are %1 short (%2 to %3).</source>
         <translation>Sinulta puuttuu %1 (%2, saaja %3).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2029"/>
+        <location filename="../gamecontroller.cpp" line="2057"/>
         <source>You are %1 short.</source>
         <translation>Sinulta puuttuu %1.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2048"/>
-        <location filename="../gamecontroller.cpp" line="2050"/>
+        <location filename="../gamecontroller.cpp" line="2076"/>
+        <location filename="../gamecontroller.cpp" line="2078"/>
         <source>Sell %1</source>
         <translation>Myy %1</translation>
     </message>
@@ -1924,244 +1924,244 @@
         <translation type="vanished">Pelaajalta %1 puuttuu %2 (%3, saaja %4).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1682"/>
+        <location filename="../gamecontroller.cpp" line="1710"/>
         <source>The bank auctions a bond; the winner picks one of numbers %1. Everyone bids, at least %2.</source>
         <translation>Pankki huutokauppaa obligaation; voittaja valitsee yhden numeroista %1. Kaikki tarjoavat, vähintään %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2187"/>
+        <location filename="../gamecontroller.cpp" line="2215"/>
         <source>Sell a ticket?</source>
         <translation>Myydäänkö lippu?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2188"/>
+        <location filename="../gamecontroller.cpp" line="2216"/>
         <source>%1 has stopped on %2. As the owner you decide whether %1 gets a ticket, for %3 to you.</source>
         <translation>%1 on pysähtynyt ruutuun: %2. Omistajana päätät, saako %1 lipun hintaan %3, joka maksetaan sinulle.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2190"/>
+        <location filename="../gamecontroller.cpp" line="2218"/>
         <source>Sell the ticket</source>
         <translation>Myy lippu</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2191"/>
+        <location filename="../gamecontroller.cpp" line="2219"/>
         <source>Don&apos;t sell</source>
         <translation>Älä myy</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2194"/>
+        <location filename="../gamecontroller.cpp" line="2222"/>
         <source>Change vehicle?</source>
         <translation>Vaihdetaanko kulkuneuvoa?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2194"/>
+        <location filename="../gamecontroller.cpp" line="2222"/>
         <source>Buy a ticket?</source>
         <translation>Ostetaanko lippu?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2197"/>
+        <location filename="../gamecontroller.cpp" line="2225"/>
         <source>You pay the difference.</source>
         <translation>Maksat erotuksen.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2198"/>
+        <location filename="../gamecontroller.cpp" line="2226"/>
         <source>Buy for %1</source>
         <translation>Osta hintaan %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2198"/>
+        <location filename="../gamecontroller.cpp" line="2226"/>
         <source>Take it, free</source>
         <translation>Ota se ilmaiseksi</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2199"/>
-        <location filename="../gamecontroller.cpp" line="2290"/>
+        <location filename="../gamecontroller.cpp" line="2227"/>
+        <location filename="../gamecontroller.cpp" line="2318"/>
         <source>No thanks</source>
         <translation>Ei kiitos</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2203"/>
+        <location filename="../gamecontroller.cpp" line="2231"/>
         <source>By boat</source>
         <translation>Veneellä</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2204"/>
+        <location filename="../gamecontroller.cpp" line="2232"/>
         <source>You threw %1. The boat goes one step further or one step shorter.</source>
         <translation>Heitit %1. Vene kulkee askeleen pidemmälle tai askeleen lyhyemmälle.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2209"/>
+        <location filename="../gamecontroller.cpp" line="2237"/>
         <source>One step further, to %1</source>
         <translation>Askel pidemmälle: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2210"/>
+        <location filename="../gamecontroller.cpp" line="2238"/>
         <source>One step shorter, to %1</source>
         <translation>Askel lyhyemmälle: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2212"/>
+        <location filename="../gamecontroller.cpp" line="2240"/>
         <source>Good times</source>
         <translation>Hyvät ajat</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2213"/>
+        <location filename="../gamecontroller.cpp" line="2241"/>
         <source>You travel by car or train: move 1–10 steps without throwing.</source>
         <translation>Matkustat autolla tai junalla: siirry 1–10 askelta heittämättä.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2219"/>
+        <location filename="../gamecontroller.cpp" line="2247"/>
         <source>The Sports cabin</source>
         <translation>Kesämökki</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2220"/>
+        <location filename="../gamecontroller.cpp" line="2248"/>
         <source>Continue to square %1? You get no gratuity.</source>
         <translation>Jatketaanko ruutuun %1? Et saa palkkiota.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2221"/>
+        <location filename="../gamecontroller.cpp" line="2249"/>
         <source>Continue to %1</source>
         <translation>Jatka: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2222"/>
-        <location filename="../gamecontroller.cpp" line="2237"/>
+        <location filename="../gamecontroller.cpp" line="2250"/>
+        <location filename="../gamecontroller.cpp" line="2265"/>
         <source>Stay</source>
         <translation>Jää</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2231"/>
+        <location filename="../gamecontroller.cpp" line="2259"/>
         <source>Move %1 steps</source>
         <translation>Siirry %1 askelta</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2233"/>
+        <location filename="../gamecontroller.cpp" line="2261"/>
         <source>Forward or back, as you please.</source>
         <translation>Eteen- tai taaksepäin, kuten haluat.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2233"/>
+        <location filename="../gamecontroller.cpp" line="2261"/>
         <source>Forward or back: you must move.</source>
         <translation>Eteen- tai taaksepäin: sinun on siirryttävä.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2234"/>
+        <location filename="../gamecontroller.cpp" line="2262"/>
         <source>Forward to %1</source>
         <translation>Eteenpäin: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2235"/>
+        <location filename="../gamecontroller.cpp" line="2263"/>
         <source>Back to %1</source>
         <translation>Taaksepäin: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2239"/>
+        <location filename="../gamecontroller.cpp" line="2267"/>
         <source>To one of your plots</source>
         <translation>Jollekin tontillesi</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2240"/>
+        <location filename="../gamecontroller.cpp" line="2268"/>
         <source>Which plot do you go to?</source>
         <translation>Mille tontille menet?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2245"/>
+        <location filename="../gamecontroller.cpp" line="2273"/>
         <source>Arrested</source>
         <translation>Pidätetty</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2246"/>
+        <location filename="../gamecontroller.cpp" line="2274"/>
         <source>Put up %1 bail and you need not go to prison. A double on your next throw brings the money back.</source>
         <translation>Aseta %1 takuu, niin sinun ei tarvitse mennä vankilaan. Jos heität seuraavalla kerralla tuplat, saat rahat takaisin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2247"/>
+        <location filename="../gamecontroller.cpp" line="2275"/>
         <source>Pay %1 bail</source>
         <translation>Maksa %1 takuu</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2248"/>
+        <location filename="../gamecontroller.cpp" line="2276"/>
         <source>Go to prison</source>
         <translation>Mene vankilaan</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2251"/>
+        <location filename="../gamecontroller.cpp" line="2279"/>
         <source>Form a cartel against %1?</source>
         <translation>Muodostetaanko kartelli pelaajaa %1 vastaan?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2252"/>
+        <location filename="../gamecontroller.cpp" line="2280"/>
         <source>%1 owns the 100 000 kr share or the industrial plots 41–43. Members hand their cash, shares and bonds to a director chosen by lot, who does all their business, and pay %2 towards the director&apos;s salary. When the director has gone two laps, the cartel sells its securities and what it bought to the bank and shares the cash equally. If it cannot pay its debts, all members leave the game.</source>
         <translation>%1 omistaa 100 000 kr:n osakkeen tai tehdastontit 41–43. Jäsenet luovuttavat käteisensä, osakkeensa ja obligaationsa arvalla valitulle johtajalle, joka hoitaa kaikki heidän asiansa, ja maksavat %2 johtajan palkkaan. Kun johtaja on kiertänyt kaksi kierrosta, kartelli myy arvopaperinsa ja ostamansa omaisuuden pankille ja jakaa rahat tasan. Jos se ei pysty maksamaan velkojaan, kaikki jäsenet poistuvat pelistä.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2257"/>
+        <location filename="../gamecontroller.cpp" line="2285"/>
         <source>Join the cartel</source>
         <translation>Liity kartelliin</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2258"/>
+        <location filename="../gamecontroller.cpp" line="2286"/>
         <source>Stay out</source>
         <translation>Jää ulkopuolelle</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2262"/>
+        <location filename="../gamecontroller.cpp" line="2290"/>
         <source>Sell site permit %1?</source>
         <translation>Myydäänkö paikkalupa %1?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2263"/>
+        <location filename="../gamecontroller.cpp" line="2291"/>
         <source>%1 bids %2 for your site permit %3.</source>
         <translation>%1 tarjoaa %2 paikkaluvastasi %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2264"/>
+        <location filename="../gamecontroller.cpp" line="2292"/>
         <source>Sell for %1</source>
         <translation>Myy hintaan %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2265"/>
+        <location filename="../gamecontroller.cpp" line="2293"/>
         <source>Keep it</source>
         <translation>Pidä se</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2270"/>
+        <location filename="../gamecontroller.cpp" line="2298"/>
         <source>The great bond draw</source>
         <translation>Suuri obligaatioarvonta</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2270"/>
+        <location filename="../gamecontroller.cpp" line="2298"/>
         <source>The small bond draw</source>
         <translation>Pieni obligaatioarvonta</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2271"/>
+        <location filename="../gamecontroller.cpp" line="2299"/>
         <source>Before the bank throws the dice you may buy one bond, for %1. The sum of the dice wins the top prize, the higher die the second and the lower die the third. Which number?</source>
         <translation>Ennen kuin pankki heittää noppia, voit ostaa yhden obligaation hintaan %1. Noppien summa voittaa päävoiton, suurempi noppa toisen ja pienempi noppa kolmannen. Mikä numero?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2275"/>
+        <location filename="../gamecontroller.cpp" line="2303"/>
         <source>Every player may buy a bond, for %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which number?</source>
         <translation>Jokainen pelaaja voi ostaa obligaation hintaan %1. Arvonnoissa noppien summa voittaa päävoiton, suurempi noppa toisen ja pienempi noppa kolmannen. Mikä numero?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2278"/>
+        <location filename="../gamecontroller.cpp" line="2306"/>
         <source>You won the bond auction</source>
         <translation>Voitit obligaatiohuutokaupan</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2279"/>
+        <location filename="../gamecontroller.cpp" line="2307"/>
         <source>You paid %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which bond do you take?</source>
         <translation>Maksoit %1. Arvonnoissa noppien summa voittaa päävoiton, suurempi noppa toisen ja pienempi noppa kolmannen. Minkä obligaation otat?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2290"/>
+        <location filename="../gamecontroller.cpp" line="2318"/>
         <source>No bond</source>
         <translation>Ei obligaatiota</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2274"/>
+        <location filename="../gamecontroller.cpp" line="2302"/>
         <source>Good times on square 60</source>
         <translation>Hyvät ajat ruudussa 60</translation>
     </message>
@@ -2170,213 +2170,213 @@
         <translation type="vanished">Jokainen pelaaja voi ostaa obligaation. Ostetaanko yksi hintaan %1?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2320"/>
+        <location filename="../gamecontroller.cpp" line="2348"/>
         <source>You have %1; %2 more is needed.</source>
         <translation>Sinulla on %1; tarvitaan vielä %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2385"/>
+        <location filename="../gamecontroller.cpp" line="2413"/>
         <source>Every time you pass square 60 you stop here, whatever the dice show, and take a Börstips card (rule x). Being sent back here from square 11 gives no card.</source>
         <translation>Aina kun ohitat ruudun 60, pysähdyt tähän, näyttivätpä nopat mitä tahansa, ja otat pörssivinkin (sääntö x). Ruudusta 11 tänne takaisin lähetetty ei saa korttia.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2388"/>
+        <location filename="../gamecontroller.cpp" line="2416"/>
         <source>Stopping here costs you your next %1 throws. While in prison you may receive money from the other players, but not from the bank (rule i).</source>
         <translation>Tähän pysähtyvä menettää %1 seuraavaa heittoaan. Vankilassa voit ottaa vastaan rahaa muilta pelaajilta, mutta et pankilta (sääntö i).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2391"/>
+        <location filename="../gamecontroller.cpp" line="2419"/>
         <source>You go to prison on square %1, but first you may do your business: buy, build, borrow (rule i).</source>
         <translation>Joudut vankilaan ruutuun %1, mutta ensin saat hoitaa asiasi: ostaa, rakentaa, ottaa lainaa (sääntö i).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2395"/>
+        <location filename="../gamecontroller.cpp" line="2423"/>
         <source>Take the top Finanstidningen card. Its headline applies to all players; some headlines stay face up until the next card is taken (rule d).</source>
         <translation>Ota Finanstidningenin päällimmäinen kortti. Sen otsikko koskee kaikkia pelaajia; jotkin otsikot jäävät kuvapuoli ylöspäin seuraavaan korttiin asti (sääntö d).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2397"/>
+        <location filename="../gamecontroller.cpp" line="2425"/>
         <source>Then go on to square %1.</source>
         <translation>Jatka sitten ruutuun %1.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2400"/>
+        <location filename="../gamecontroller.cpp" line="2428"/>
         <source>Take the top Börstips card. It applies only to you, and goes to the bottom of the pile once you have followed it (rule e).</source>
         <translation>Ota päällimmäinen pörssivinkki. Se koskee vain sinua, ja se pannaan pakan pohjalle, kun olet noudattanut sitä (sääntö e).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2403"/>
+        <location filename="../gamecontroller.cpp" line="2431"/>
         <source>Throw the dice again and move on from here.</source>
         <translation>Heitä noppia uudelleen ja jatka tästä eteenpäin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2407"/>
+        <location filename="../gamecontroller.cpp" line="2435"/>
         <source>Go back to square %1 and do what it says.</source>
         <translation>Palaa ruutuun %1 ja tee, mitä siinä sanotaan.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2408"/>
+        <location filename="../gamecontroller.cpp" line="2436"/>
         <source>Go straight on to square %1 and do what it says.</source>
         <translation>Jatka suoraan ruutuun %1 ja tee, mitä siinä sanotaan.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2411"/>
+        <location filename="../gamecontroller.cpp" line="2439"/>
         <source>The plot goes free to the first player to stop here. It may be built on whenever the owner is about to throw (rule j).</source>
         <translation>Tontti annetaan ilmaiseksi ensimmäiselle tähän pysähtyvälle pelaajalle. Sille saa rakentaa aina, kun omistaja on heittovuorossa (sääntö j).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2413"/>
+        <location filename="../gamecontroller.cpp" line="2441"/>
         <source>When the owner stops here they pay %1 in inheritance tax; anyone else pays rent.</source>
         <translation>Kun omistaja pysähtyy tähän, hän maksaa %1 perintöveroa; muut maksavat vuokraa.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2418"/>
+        <location filename="../gamecontroller.cpp" line="2446"/>
         <source>Site permit %1 goes free to the first player to stop here (rule h).</source>
         <translation>Paikkalupa %1 annetaan ilmaiseksi ensimmäiselle tähän pysähtyvälle pelaajalle (sääntö h).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2421"/>
+        <location filename="../gamecontroller.cpp" line="2449"/>
         <source>If you have at least %1 deposited in the bank, go straight on to square %2.</source>
         <translation>Jos sinulla on pankissa talletettuna vähintään %1, jatka suoraan ruutuun %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2424"/>
+        <location filename="../gamecontroller.cpp" line="2452"/>
         <source>The bank pays you the dividend on all your shares. While “Bad times” is face up the bank pays no dividends.</source>
         <translation>Pankki maksaa sinulle osingon kaikista osakkeistasi. Kun ”Huonot ajat” on kuvapuoli ylöspäin, pankki ei maksa osinkoja.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2456"/>
+        <location filename="../gamecontroller.cpp" line="2484"/>
         <source>You get %1 % interest on your deposit and the dividend on your shares, and may buy one bond (rule p). While “Good times” is face up this applies to every player.</source>
         <translation>Saat %1 %:n koron talletuksellesi ja osingot osakkeistasi, ja saat ostaa yhden obligaation (sääntö p). Kun ”Hyvät ajat” on kuvapuoli ylöspäin, tämä koskee kaikkia pelaajia.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2427"/>
+        <location filename="../gamecontroller.cpp" line="2455"/>
         <source>If you hold 30 % or 40 % shares, pay the bank %1 % of their face value.</source>
         <translation>Jos sinulla on 30 %:n tai 40 %:n osakkeita, maksa pankille %1 % niiden nimellisarvosta.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2430"/>
+        <location filename="../gamecontroller.cpp" line="2458"/>
         <source>The bank sells its lowest-numbered bond to the highest bidder. Every player bids once, unseen; a bid must be at least the bond&apos;s face value.</source>
         <translation>Pankki myy pienimmällä numerolla olevan obligaationsa eniten tarjoavalle. Jokainen pelaaja tarjoaa kerran, salaa; tarjouksen on oltava vähintään obligaation nimellisarvo.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2434"/>
+        <location filename="../gamecontroller.cpp" line="2462"/>
         <source>Pay each of the other players the dividend on their %1 % shares.</source>
         <translation>Maksa jokaiselle muulle pelaajalle osinko heidän %1 %:n osakkeistaan.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2436"/>
+        <location filename="../gamecontroller.cpp" line="2464"/>
         <source>Pay each of the other players %1 % of the face value of all their shares.</source>
         <translation>Maksa jokaiselle muulle pelaajalle %1 % kaikkien heidän osakkeidensa nimellisarvosta.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2440"/>
+        <location filename="../gamecontroller.cpp" line="2468"/>
         <source>You get the free share, worth %1 with a dividend of %2, if no other player holds it. It goes back to the bank once the bank has paid a dividend on it, and does not count towards winning.</source>
         <translation>Saat ilmaisen osakkeen, arvoltaan %1 ja osingoltaan %2, jos kenelläkään muulla ei ole sitä. Se palautuu pankkiin, kun pankki on maksanut siitä osingon, eikä se lasketa voittoon.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2445"/>
+        <location filename="../gamecontroller.cpp" line="2473"/>
         <source>You get the free bond, number %1, if no other player holds it.</source>
         <translation>Saat ilmaisen obligaation, numero %1, jos kenelläkään muulla ei ole sitä.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2451"/>
+        <location filename="../gamecontroller.cpp" line="2479"/>
         <source>You may buy one bond, and then the small bond draw is held: the prizes are %1 (rule t).</source>
         <translation>Saat ostaa yhden obligaation, ja sitten pidetään pieni obligaatioarvonta: voitot ovat %1 (sääntö t).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2452"/>
+        <location filename="../gamecontroller.cpp" line="2480"/>
         <source>The sum of the dice wins the top prize, the higher die the second and the lower die the third. A bond that wins goes back to the bank.</source>
         <translation>Noppien summa voittaa päävoiton, suurempi noppa toisen ja pienempi noppa kolmannen. Voittanut obligaatio palautuu pankkiin.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2466"/>
+        <location filename="../gamecontroller.cpp" line="2494"/>
         <source>When you stop here, the owner decides whether you buy a ticket; with it you move further, as the deed says. A vehicle goes back to its square when it reaches square %1 (rule f).</source>
         <translation>Kun pysähdyt tähän, omistaja päättää, ostatko lipun; sen avulla kuljet pidemmälle, kuten kauppakirjassa sanotaan. Kulkuneuvo palaa ruutuunsa, kun se saavuttaa ruudun %1 (sääntö f).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2469"/>
+        <location filename="../gamecontroller.cpp" line="2497"/>
         <source>When someone stops here, every player who does not own it pays entrance. The money waits on the square until the owner stops here (rule g).</source>
         <translation>Kun joku pysähtyy tähän, jokainen pelaaja, joka ei omista sitä, maksaa pääsymaksun. Rahat jäävät ruutuun, kunnes omistaja pysähtyy tähän (sääntö g).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2471"/>
+        <location filename="../gamecontroller.cpp" line="2499"/>
         <source>The first player to stop here may buy it (rule k).</source>
         <translation>Ensimmäinen tähän pysähtyvä pelaaja saa ostaa sen (sääntö k).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2473"/>
+        <location filename="../gamecontroller.cpp" line="2501"/>
         <source>It is bought from the bank while you stand on square 30 or 44–60, before you throw (rule a).</source>
         <translation>Se ostetaan pankilta, kun seisot ruudussa 30 tai 44–60, ennen kuin heität (sääntö a).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2475"/>
+        <location filename="../gamecontroller.cpp" line="2503"/>
         <source>The owner may build when they pass or stop on it, in any order (rule a).</source>
         <translation>Omistaja saa rakentaa, kun hän ohittaa sen tai pysähtyy siihen, missä järjestyksessä tahansa (sääntö a).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2477"/>
+        <location filename="../gamecontroller.cpp" line="2505"/>
         <source>A player with the %1 share and an industrial plot may buy the Group deed; then the owners of squares 41–43 must sell them to the bank (rule v).</source>
         <translation>Pelaaja, jolla on %1:n osake ja tehdastontti, saa ostaa Konsernin kauppakirjan; silloin ruutujen 41–43 omistajien on myytävä ne pankille (sääntö v).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2482"/>
+        <location filename="../gamecontroller.cpp" line="2510"/>
         <source>Before you throw here you may buy any unowned plot, traffic place, amusement place or share, and deposit or withdraw money (rules a and b).</source>
         <translation>Ennen kuin heität tässä, saat ostaa minkä tahansa vapaan tontin, liikennepaikan, huvipaikan tai osakkeen sekä tallettaa tai nostaa rahaa (säännöt a ja b).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2484"/>
+        <location filename="../gamecontroller.cpp" line="2512"/>
         <source>Passing into the bank here gives a gratuity: an extra throw, %1 per pip (rule o).</source>
         <translation>Kun tulet pankkiin tästä, saat palkkion: ylimääräisen heiton, %1 silmältä (sääntö o).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2553"/>
+        <location filename="../gamecontroller.cpp" line="2581"/>
         <source>Free bond no. %1</source>
         <translation>Ilmainen obligaatio nro %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2553"/>
+        <location filename="../gamecontroller.cpp" line="2581"/>
         <source>Bond no. %1</source>
         <translation>Obligaatio nro %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2562"/>
+        <location filename="../gamecontroller.cpp" line="2590"/>
         <source>Free share in %1</source>
         <translation>Ilmainen osake: %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2563"/>
+        <location filename="../gamecontroller.cpp" line="2591"/>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2579"/>
-        <location filename="../gamecontroller.cpp" line="2588"/>
+        <location filename="../gamecontroller.cpp" line="2607"/>
+        <location filename="../gamecontroller.cpp" line="2616"/>
         <source>square %1</source>
         <translation>ruutu %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2588"/>
+        <location filename="../gamecontroller.cpp" line="2616"/>
         <source>%1 (square %2)</source>
         <translation>%1 (ruutu %2)</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2765"/>
+        <location filename="../gamecontroller.cpp" line="2793"/>
         <source>Easy</source>
         <translation>Helppo</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2767"/>
+        <location filename="../gamecontroller.cpp" line="2795"/>
         <source>Normal</source>
         <translation>Normaali</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2769"/>
+        <location filename="../gamecontroller.cpp" line="2797"/>
         <source>Hard</source>
         <translation>Vaikea</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2771"/>
+        <location filename="../gamecontroller.cpp" line="2799"/>
         <source>Expert</source>
         <translation>Asiantuntija</translation>
     </message>
@@ -2565,7 +2565,7 @@
         <translation>Kuljettajan paikka</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="631"/>
+        <location filename="../qml/pages/GameScreen.qml" line="638"/>
         <source>Leave the game?</source>
         <translation>Poistutaanko pelistä?</translation>
     </message>
@@ -2574,12 +2574,12 @@
         <translation type="vanished">Voitit!</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="650"/>
+        <location filename="../qml/pages/GameScreen.qml" line="657"/>
         <source>%1 wins!</source>
         <translation>%1 voittaa!</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="667"/>
+        <location filename="../qml/pages/GameScreen.qml" line="674"/>
         <source>Back to menu</source>
         <translation>Valikkoon</translation>
     </message>
@@ -3451,47 +3451,52 @@
         <translation>Paikkalupa %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="244"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="239"/>
+        <source>used: back to the bank when the turn ends</source>
+        <translation>käytetty: palaa pankkiin vuoron päättyessä</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="248"/>
         <source>Bid…</source>
         <translation>Tarjoa…</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="255"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="259"/>
         <source>Ticket: %1</source>
         <translation>Lippu: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="267"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="271"/>
         <source>Card in hand: %1</source>
         <translation>Kortti kädessä: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="271"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="275"/>
         <source>Auction</source>
         <translation>Huutokauppa</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="281"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="285"/>
         <source>Bank loans</source>
         <translation>Pankkilainat</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="288"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="292"/>
         <source>Bill to the bank</source>
         <translation>Vekseli pankille</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="296"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="300"/>
         <source>Total</source>
         <translation>Yhteensä</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="303"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="307"/>
         <source>Plots and buildings at cost, shares and bonds at face value, less bank loans and bills.</source>
         <translation>Tontit ja rakennukset hankintahintaan, osakkeet ja obligaatiot nimellisarvoon, vähennettynä pankkilainoilla ja vekseleillä.</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="395"/>
+        <location filename="../qml/popups/PlayerAssetsPopup.qml" line="399"/>
         <source>None</source>
         <translation>Ei mitään</translation>
     </message>
@@ -3695,32 +3700,32 @@
 <context>
     <name>SidePanel</name>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="278"/>
+        <location filename="../qml/panel/SidePanel.qml" line="273"/>
         <source>Game over</source>
         <translation>Peli päättyi</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="279"/>
+        <location filename="../qml/panel/SidePanel.qml" line="274"/>
         <source>%1&apos;s turn</source>
         <translation>Pelaajan %1 vuoro</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="285"/>
+        <location filename="../qml/panel/SidePanel.qml" line="280"/>
         <source>Computer (%1) is thinking...</source>
         <translation>Tietokone (%1) miettii...</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="286"/>
+        <location filename="../qml/panel/SidePanel.qml" line="281"/>
         <source>Computer is thinking...</source>
         <translation>Tietokone miettii...</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="287"/>
+        <location filename="../qml/panel/SidePanel.qml" line="282"/>
         <source>Your move</source>
         <translation>Sinun siirtosi</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="287"/>
+        <location filename="../qml/panel/SidePanel.qml" line="282"/>
         <source>Waiting for another player</source>
         <translation>Odotetaan toista pelaajaa</translation>
     </message>
@@ -3739,23 +3744,23 @@
         <translation>%1 maksaa %2 ja sinulla on %3. Jos rakennat, ensin otetaan nämä lainat ja myynnit:</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="299"/>
+        <location filename="../qml/panel/SidePanel.qml" line="294"/>
         <source>Make the side panel narrow</source>
         <translation>Kavenna sivupaneeli</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="311"/>
+        <location filename="../qml/panel/SidePanel.qml" line="306"/>
         <source>Roll</source>
         <translation>Heitä</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="367"/>
-        <location filename="../qml/panel/SidePanel.qml" line="380"/>
+        <location filename="../qml/panel/SidePanel.qml" line="362"/>
+        <location filename="../qml/panel/SidePanel.qml" line="375"/>
         <source>Bank: loans and sales…</source>
         <translation>Pankki: lainat ja myynnit…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="380"/>
+        <location filename="../qml/panel/SidePanel.qml" line="375"/>
         <source>Bank: buy and deposit…</source>
         <translation>Pankki: osta ja talleta…</translation>
     </message>
@@ -3764,82 +3769,82 @@
         <translation type="vanished">Rakenna</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="401"/>
+        <location filename="../qml/panel/SidePanel.qml" line="396"/>
         <source>Build (%1)</source>
         <translation>Rakenna (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="430"/>
+        <location filename="../qml/panel/SidePanel.qml" line="425"/>
         <source>Uses site permit %1</source>
         <translation>Käyttää paikkaluvan %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="431"/>
+        <location filename="../qml/panel/SidePanel.qml" line="426"/>
         <source>Rent then %1</source>
         <translation>Vuokra on silloin %1</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="471"/>
+        <location filename="../qml/panel/SidePanel.qml" line="466"/>
         <source>Buy %1 for %2?</source>
         <translation>Ostetaanko %1 hintaan %2?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="477"/>
+        <location filename="../qml/panel/SidePanel.qml" line="472"/>
         <source>Buy</source>
         <translation>Osta</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="478"/>
+        <location filename="../qml/panel/SidePanel.qml" line="473"/>
         <source>No thanks</source>
         <translation>Ei kiitos</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="499"/>
+        <location filename="../qml/panel/SidePanel.qml" line="494"/>
         <source>Buy a bond for %1?</source>
         <translation>Ostatko obligaation hintaan %1?</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="507"/>
+        <location filename="../qml/panel/SidePanel.qml" line="502"/>
         <source>One bond, picked by its number in the bank, until the turn ends.</source>
         <translation>Yksi obligaatio, jonka valitset numeron mukaan pankissa, kunnes vuoro päättyy.</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="511"/>
+        <location filename="../qml/panel/SidePanel.qml" line="506"/>
         <source>Choose a bond…</source>
         <translation>Valitse obligaatio…</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="517"/>
+        <location filename="../qml/panel/SidePanel.qml" line="512"/>
         <source>End turn</source>
         <translation>Lopeta vuoro</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="524"/>
+        <location filename="../qml/panel/SidePanel.qml" line="519"/>
         <source>Players</source>
         <translation>Pelaajat</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="533"/>
+        <location filename="../qml/panel/SidePanel.qml" line="528"/>
         <source>cartel director</source>
         <translation>kartellin johtaja</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="534"/>
+        <location filename="../qml/panel/SidePanel.qml" line="529"/>
         <source>in the cartel</source>
         <translation>kartellissa</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="535"/>
+        <location filename="../qml/panel/SidePanel.qml" line="530"/>
         <source>in prison (%1)</source>
         <translation>vankilassa (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="536"/>
+        <location filename="../qml/panel/SidePanel.qml" line="531"/>
         <source>to prison after this turn</source>
         <translation>vankilaan tämän vuoron jälkeen</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="537"/>
+        <location filename="../qml/panel/SidePanel.qml" line="532"/>
         <source>ticket: %1</source>
         <translation>lippu: %1</translation>
     </message>
@@ -3848,7 +3853,7 @@
         <translation type="vanished">Näytä omaisuus</translation>
     </message>
     <message>
-        <location filename="../qml/panel/SidePanel.qml" line="585"/>
+        <location filename="../qml/panel/SidePanel.qml" line="580"/>
         <source>Plots %1 · Shares %2 · Bonds %3</source>
         <translation>Tontit %1 · Osakkeet %2 · Obligaatiot %3</translation>
     </message>
@@ -4065,7 +4070,12 @@
         <translation>Nyt</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="228"/>
+        <location filename="../qml/board/SquareFacts.qml" line="230"/>
+        <source>Held by %1, used this turn: back to the bank when it ends</source>
+        <translation>Haltija: %1, käytetty tällä vuorolla: palaa pankkiin vuoron päättyessä</translation>
+    </message>
+    <message>
+        <location filename="../qml/board/SquareFacts.qml" line="231"/>
         <source>Held by %1</source>
         <translation>Haltija: %1</translation>
     </message>
@@ -4079,7 +4089,7 @@
         <translation type="vanished">Sinun hallussasi</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="243"/>
+        <location filename="../qml/board/SquareFacts.qml" line="246"/>
         <source>Owner: %1</source>
         <translation>Omistaja: %1</translation>
     </message>
@@ -4088,12 +4098,12 @@
         <translation type="vanished">Omistaja: sinä</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="250"/>
+        <location filename="../qml/board/SquareFacts.qml" line="253"/>
         <source>Mortgaged for %1</source>
         <translation>Pantattu: %1</translation>
     </message>
     <message>
-        <location filename="../qml/board/SquareFacts.qml" line="250"/>
+        <location filename="../qml/board/SquareFacts.qml" line="253"/>
         <source>Mortgaged</source>
         <translation>Pantattu</translation>
     </message>
