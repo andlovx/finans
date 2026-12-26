@@ -625,7 +625,12 @@ Page {
         }
     }
 
-    SaveGameDialog { id: saveDialog }
+    // The menu's dialogs pause the game until they are closed.
+    SaveGameDialog {
+        id: saveDialog
+        onOpened: GameController.setPaused(true)
+        onClosed: GameController.setPaused(false)
+    }
     // What the views, settings and keys do.
     HelpPopup { id: helpPopup }
     Shortcut { sequence: "H"; onActivated: helpPopup.toggle() }
@@ -638,6 +643,8 @@ Page {
     ConfirmDialog {
         id: leaveDialog
         title: qsTr("Leave the game?")
+        onOpened: GameController.setPaused(true)
+        onClosed: GameController.setPaused(false)
         onAccepted: {
             GameController.leaveGame()
         }

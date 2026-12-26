@@ -264,6 +264,9 @@ public:
     // The board still shows what happened (a dialog, the dice, a walk): the
     // computer players wait on the server until it is done.
     Q_INVOKABLE void setBoardBusy(bool busy);
+    // A menu dialog is open (save, leave, quit): the server's news waits
+    // and so do the computer players, until it is closed.
+    Q_INVOKABLE void setPaused(bool paused);
 
     // Helpers for QML
     Q_INVOKABLE QString formatMoney(double amount) const;
@@ -427,6 +430,7 @@ private:
     };
     QList<Incoming> m_inbox;
     bool m_boardBusy = false;
+    bool m_paused = false;
     bool m_draining = false;
     bool m_sentBusy = false;
     // What waits for the state that follows: log lines and bank deals.

@@ -365,6 +365,7 @@ void GameController::leaveGame()
     m_inbox.clear();
     m_held.clear();
     m_boardBusy = false;
+    m_paused = false;
     m_sentBusy = false;
     m_lan = false;
     m_state = {};
@@ -651,13 +652,23 @@ void GameController::setBoardBusy(bool busy)
     sendBusyState();
 }
 
-// Busy while the board shows something or the server's news waits: the
-// computer players wait meanwhile.
+void GameController::setPaused(bool paused)
+{
+    if (paused == m_paused)
+        return;
+    m_paused = paused;
+    if (!paused)
+        QMetaObject::invokeMethod(this, &GameController::drain, Qt::QueuedConnection);
+    sendBusyState();
+}
+
+// Busy while the board shows something, the server's news waits or the
+// game is paused: the computer players wait meanwhile.
 void GameController::sendBusyState()
 {
     if (m_draining)
         return;
-    const bool busy = m_boardBusy || !m_inbox.isEmpty();
+    const bool busy = m_boardBusy || m_paused || !m_inbox.isEmpty();
     if (busy == m_sentBusy)
         return;
     m_sentBusy = busy;
@@ -679,7 +690,7 @@ void GameController::drain()
     if (m_draining)
         return;
     m_draining = true;
-    while (!m_inbox.isEmpty() && !m_boardBusy) {
+    while (!m_inbox.isEmpty() && !m_boardBusy && !m_paused) {
         if (!m_inbox.first().isState) {
             const QJsonObject ev = m_inbox.takeFirst().data;
             onEvent(ev);
@@ -694,7 +705,7 @@ void GameController::drain()
         }
     }
     // Events with no state after them yet: their lines when they are done.
-    if (m_inbox.isEmpty() && !m_boardBusy)
+    if (m_inbox.isEmpty() && !m_boardBusy && !m_paused)
         releaseHeld();
     m_draining = false;
     sendBusyState();

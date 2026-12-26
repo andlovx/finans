@@ -110,6 +110,9 @@ FinansWindow {
     ConfirmDialog {
         id: quitDialog
         title: qsTr("Quit Finans?")
+        // The game waits meanwhile.
+        onOpened: GameController.setPaused(true)
+        onClosed: GameController.setPaused(false)
         onAccepted: {
             window.quitConfirmed = true
             Qt.quit()

@@ -61,7 +61,8 @@ where the player takes a Börstips card.
   taken up only while `BoardView`'s timeline is idle (`setBoardBusy`), so what a landing
   does follows the dice and the walk. A state first has its notices told, and comes
   into view (money, ownership, a bankruptcy, the log lines of its events) once they are
-  closed. Until then the client reports itself `busy` (PROTOCOL.md).
+  closed. Until then the client reports itself `busy` (PROTOCOL.md). The game menu's
+  dialogs (save, leave, quit) pause it the same way while they are open (`setPaused`).
 - `BoardLayout` expands `board_layout.json` (rows, explicit rectangles, arc segments)
   into polygons, label boxes and marker anchor points.
 - The QML is in `src/app/qml`, one folder per purpose: `pages/` (main menu, new game,
