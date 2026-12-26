@@ -1853,22 +1853,27 @@
         <translation>Den som går in i banken här får gratifikation: ett extra kast, %1 per prick (regel o).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2570"/>
+        <location filename="../gamecontroller.cpp" line="2402"/>
+        <source>%1 (square %2)</source>
+        <translation>%1 (ruta %2)</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="2579"/>
         <source>Easy</source>
         <translation>Lätt</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2572"/>
+        <location filename="../gamecontroller.cpp" line="2581"/>
         <source>Normal</source>
         <translation>Normal</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2574"/>
+        <location filename="../gamecontroller.cpp" line="2583"/>
         <source>Hard</source>
         <translation>Svår</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2576"/>
+        <location filename="../gamecontroller.cpp" line="2585"/>
         <source>Expert</source>
         <translation>Expert</translation>
     </message>
@@ -2274,6 +2279,7 @@
     </message>
     <message>
         <location filename="../gamecontroller.cpp" line="2393"/>
+        <location filename="../gamecontroller.cpp" line="2402"/>
         <source>square %1</source>
         <translation>ruta %1</translation>
     </message>

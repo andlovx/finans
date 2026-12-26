@@ -710,4 +710,6 @@ TEXTS = {
     "Payment to you": "Betalning till dig",
     # Finanstidningen "Alla ett steg": the drawer may not stay
     "Forward or back: you must move.": "Framåt eller bakåt: du måste flytta.",
+    # A square with its number, for mortgages and moves
+    "%1 (square %2)": "%1 (ruta %2)",
 }

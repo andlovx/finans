@@ -714,4 +714,6 @@ TEXTS = {
     "Payment to you": "Maksu sinulle",
     # Finanstidningen "Alla ett steg": the drawer may not stay
     "Forward or back: you must move.": "Eteen- tai taaksepäin: sinun on siirryttävä.",
+    # A square with its number, for mortgages and moves
+    "%1 (square %2)": "%1 (ruutu %2)",
 }

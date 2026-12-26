@@ -2143,26 +2143,32 @@
     </message>
     <message>
         <location filename="../gamecontroller.cpp" line="2393"/>
+        <location filename="../gamecontroller.cpp" line="2402"/>
         <source>square %1</source>
         <translation>Feld %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2570"/>
+        <location filename="../gamecontroller.cpp" line="2402"/>
+        <source>%1 (square %2)</source>
+        <translation>%1 (Feld %2)</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="2579"/>
         <source>Easy</source>
         <translation>Leicht</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2572"/>
+        <location filename="../gamecontroller.cpp" line="2581"/>
         <source>Normal</source>
         <translation>Normal</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2574"/>
+        <location filename="../gamecontroller.cpp" line="2583"/>
         <source>Hard</source>
         <translation>Schwer</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2576"/>
+        <location filename="../gamecontroller.cpp" line="2585"/>
         <source>Expert</source>
         <translation>Experte</translation>
     </message>

@@ -1150,9 +1150,9 @@ void GameController::reportBankDeal(const QJsonObject &ev)
     else if (type == QLatin1StringView("bondBought"))
         emit bankDeal(player, tr("Bought %1").arg(bondName(ev.value(QStringLiteral("bond")).toString())), -value("price"));
     else if (type == QLatin1StringView("mortgaged"))
-        emit bankDeal(player, tr("Loan on %1").arg(squareName(sq)), value("amount"));
+        emit bankDeal(player, tr("Loan on %1").arg(squareLabel(sq)), value("amount"));
     else if (type == QLatin1StringView("redeemed"))
-        emit bankDeal(player, tr("Repaid the loan on %1").arg(squareName(sq)), -value("amount"));
+        emit bankDeal(player, tr("Repaid the loan on %1").arg(squareLabel(sq)), -value("amount"));
     else if (type == QLatin1StringView("soldToBank"))
         emit bankDeal(player, tr("Sold %1").arg(stock.isEmpty() ? squareName(sq) : stockName(stock)), value("amount"));
     else if (type == QLatin1StringView("deposited"))
@@ -1248,9 +1248,9 @@ QString GameController::describeCommand(const QJsonObject &cmd) const
     else if (type == QLatin1StringView("withdraw"))
         what = tr("withdraw %1").arg(money("amount"));
     else if (type == QLatin1StringView("mortgage"))
-        what = tr("mortgage %1").arg(squareName(square));
+        what = tr("mortgage %1").arg(squareLabel(square));
     else if (type == QLatin1StringView("redeem"))
-        what = tr("redeem %1").arg(squareName(square));
+        what = tr("redeem %1").arg(squareLabel(square));
     else if (type == QLatin1StringView("sellToBank"))
         what = tr("sell %1 to the bank").arg(sale());
     else if (type == QLatin1StringView("buyBond"))
@@ -1425,7 +1425,7 @@ QString GameController::describeEvent(const QJsonObject &ev) const
         return tr("%1 rolled %2.").arg(who, d.join(QStringLiteral(" + ")));
     }
     if (type == QLatin1StringView("moved"))
-        return tr("%1 moved to %2.").arg(who, squareName(ev.value(QStringLiteral("to")).toInt()));
+        return tr("%1 moved to %2.").arg(who, squareLabel(ev.value(QStringLiteral("to")).toInt()));
     if (type == QLatin1StringView("lapCompleted"))
         return tr("%1 completed lap %2.").arg(who).arg(ev.value(QStringLiteral("laps")).toInt());
     if (type == QLatin1StringView("buyOffered"))
@@ -1469,15 +1469,15 @@ QString GameController::describeEvent(const QJsonObject &ev) const
         return tr("%1 enters the bank and throws %2 for the gratuity.").arg(who, d.join(QStringLiteral(" + ")));
     }
     if (type == QLatin1StringView("mortgaged"))
-        return tr("%1 mortgaged %2 for %3.").arg(who, squareName(sq), money("amount"));
+        return tr("%1 mortgaged %2 for %3.").arg(who, squareLabel(sq), money("amount"));
     if (type == QLatin1StringView("inDebt"))
         return tr("%1 is %2 short and has to take loans or sell to the bank.").arg(who, money("short"));
     if (type == QLatin1StringView("debtSettled"))
         return tr("%1 has raised the money.").arg(who);
     if (type == QLatin1StringView("redeemed"))
-        return tr("%1 redeemed %2 for %3.").arg(who, squareName(sq), money("amount"));
+        return tr("%1 redeemed %2 for %3.").arg(who, squareLabel(sq), money("amount"));
     if (type == QLatin1StringView("noRentMortgaged"))
-        return tr("%1 is mortgaged: no rent.").arg(squareName(sq));
+        return tr("%1 is mortgaged: no rent.").arg(squareLabel(sq));
     if (type == QLatin1StringView("bondBought"))
         return tr("%1 bought %2.").arg(who, bondName(ev.value(QStringLiteral("bond")).toString()));
     if (type == QLatin1StringView("bondDraw")) {
@@ -1857,7 +1857,7 @@ QVariantList GameController::planList(const QList<Offer> &plan, Money *total) co
     for (const Offer &o : plan) {
         QString text;
         if (o.kind == QLatin1StringView("mortgage"))
-            text = tr("Loan on %1").arg(squareName(o.square));
+            text = tr("Loan on %1").arg(squareLabel(o.square));
         else if (o.kind == QLatin1StringView("sellStock"))
             text = tr("Sell %1").arg(stockName(o.stock));
         else
@@ -2020,8 +2020,8 @@ QVariantMap GameController::choiceTexts(const Choice &c) const
         const QList<int> shorter = m_board.forwardPath(p->position, steps - step, true);
         const int furtherTo = further.isEmpty() ? p->position : further.last();
         const int shorterTo = shorter.isEmpty() ? p->position : shorter.last();
-        option(QStringLiteral("plus"), tr("One step further, to %1").arg(squareName(furtherTo)), furtherTo);
-        option(QStringLiteral("minus"), tr("One step shorter, to %1").arg(squareName(shorterTo)), shorterTo);
+        option(QStringLiteral("plus"), tr("One step further, to %1").arg(squareLabel(furtherTo)), furtherTo);
+        option(QStringLiteral("minus"), tr("One step shorter, to %1").arg(squareLabel(shorterTo)), shorterTo);
     } else if (c.kind == QLatin1StringView("freeSteps")) {
         title = tr("Good times");
         text = tr("You travel by car or train: move 1–10 steps without throwing.");
@@ -2045,15 +2045,15 @@ QVariantMap GameController::choiceTexts(const Choice &c) const
         title = tr("Move %1 steps").arg(steps);
         const bool mayStay = c.options.contains(QStringLiteral("stay"));
         text = mayStay ? tr("Forward or back, as you please.") : tr("Forward or back: you must move.");
-        option(QStringLiteral("forward"), tr("Forward to %1").arg(squareName(forward)), forward);
-        option(QStringLiteral("back"), tr("Back to %1").arg(squareName(back)), back);
+        option(QStringLiteral("forward"), tr("Forward to %1").arg(squareLabel(forward)), forward);
+        option(QStringLiteral("back"), tr("Back to %1").arg(squareLabel(back)), back);
         if (mayStay)
             option(QStringLiteral("stay"), tr("Stay"));
     } else if (c.kind == QLatin1StringView("ownPlot")) {
         title = tr("To one of your plots");
         text = tr("Which plot do you go to?");
         for (const QString &o : c.options)
-            option(o, squareName(o.toInt()), o.toInt());
+            option(o, squareLabel(o.toInt()), o.toInt());
     } else if (c.kind == QLatin1StringView("bail")) {
         const QString bail = finans::formatMoney(d.value(QStringLiteral("bail")).toInteger());
         title = tr("Arrested");
@@ -2391,6 +2391,15 @@ QString GameController::squareName(int number) const
     const Square &s = m_board.square(number);
     const QString name = s.name.in(m_language);
     return name.isEmpty() ? tr("square %1").arg(number) : name;
+}
+
+// The name with the number, for mortgages and moves: "Järnverk (square 12)".
+QString GameController::squareLabel(int number) const
+{
+    if (number < 1 || number > m_board.size())
+        return {};
+    const QString name = m_board.square(number).name.in(m_language);
+    return name.isEmpty() ? tr("square %1").arg(number) : tr("%1 (square %2)").arg(name).arg(number);
 }
 
 QVariantMap GameController::square(int number) const

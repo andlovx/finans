@@ -713,4 +713,6 @@ TEXTS = {
     "Payment to you": "Paiement pour toi",
     # Finanstidningen "Alla ett steg": the drawer may not stay
     "Forward or back: you must move.": "En avant ou en arrière\u00a0: tu dois avancer ou reculer.",
+    # A square with its number, for mortgages and moves
+    "%1 (square %2)": "%1 (case %2)",
 }

@@ -2143,26 +2143,32 @@
     </message>
     <message>
         <location filename="../gamecontroller.cpp" line="2393"/>
+        <location filename="../gamecontroller.cpp" line="2402"/>
         <source>square %1</source>
         <translation>ruutu %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2570"/>
+        <location filename="../gamecontroller.cpp" line="2402"/>
+        <source>%1 (square %2)</source>
+        <translation>%1 (ruutu %2)</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="2579"/>
         <source>Easy</source>
         <translation>Helppo</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2572"/>
+        <location filename="../gamecontroller.cpp" line="2581"/>
         <source>Normal</source>
         <translation>Normaali</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2574"/>
+        <location filename="../gamecontroller.cpp" line="2583"/>
         <source>Hard</source>
         <translation>Vaikea</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2576"/>
+        <location filename="../gamecontroller.cpp" line="2585"/>
         <source>Expert</source>
         <translation>Asiantuntija</translation>
     </message>
