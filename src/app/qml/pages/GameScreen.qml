@@ -116,7 +116,7 @@ Page {
             bottomInset: screen.statusRoom
             diceRolling: sidePanel.compact ? compactPanel.dice.busy : sidePanel.dice.busy
             pointedSquare: sidePanel.pointedSquare
-            dimmed: cardPopup.visible || drawPopup.visible || gratuityPopup.visible || paymentPopup.visible || sidePanel.assetsShown || sidePanel.bankShown || sidePanel.questionShown || GameController.phase === "gameOver"
+            dimmed: cardPopup.visible || drawPopup.visible || gratuityPopup.visible || noticePopup.visible || sidePanel.assetsShown || sidePanel.bankShown || sidePanel.questionShown || GameController.phase === "gameOver"
 
             // The small side panel, over the board's top right corner.
             CompactPanel {
@@ -582,10 +582,11 @@ Page {
         id: gratuityPopup
         onClosed: boardView.stepDone("gratuity")
     }
-    // A payment that concerns a person here, and why, likewise.
-    PaymentPopup {
-        id: paymentPopup
-        onClosed: boardView.stepDone("payment")
+    // What happened to a player, and why, likewise: it waits for a person
+    // here to close it.
+    NoticePopup {
+        id: noticePopup
+        onClosed: boardView.stepDone("notice")
     }
     Connections {
         target: boardView
@@ -601,8 +602,9 @@ Page {
             gratuityPopup.confirm = screen.humanHere(gratuity.player)
             gratuityPopup.showGratuity(gratuity)
         }
-        function onPaymentShown(payment) {
-            paymentPopup.showPayment(payment)
+        function onNoticeShown(notice) {
+            noticePopup.confirm = notice.you === true
+            noticePopup.showNotice(notice)
         }
         // More to show: a card or draw already seen for a while makes way.
         function onWaitingChanged() {

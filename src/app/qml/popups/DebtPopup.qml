@@ -9,7 +9,7 @@ import Finans
 // A player at this computer could not pay (rent, a tax on 51–53, a card,
 // ...): the payment is made and the game waits until loans or sales to the
 // bank bring the cash back above zero. It tells why the payment was made,
-// as the payment dialog (PaymentPopup) does, then suggests the loans and sales,
+// as the notice dialog (NoticePopup) does, then suggests the loans and sales,
 // smallest first, as the computer would take them: accept them, or go to
 // the bank and choose. Back from the bank still short, it shows again.
 FinansDialog {

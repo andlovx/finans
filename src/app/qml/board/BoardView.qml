@@ -544,9 +544,9 @@ Item {
     // A gratuity on entering the bank: {player, dice, amount, bonus,
     // lowestDieOnly}; shown likewise, until stepDone("gratuity").
     signal gratuityShown(var gratuity)
-    // A payment that concerns a person here: {player, cause, intro, lines,
-    // total, received}; shown likewise, until stepDone("payment").
-    signal paymentShown(var payment)
+    // What happened to a player: {player, kind, you, title, cause, intro,
+    // lines, total}; shown likewise, until stepDone("notice").
+    signal noticeShown(var notice)
 
     function tell(step) {
         timeline = timeline.concat([step])
@@ -596,9 +596,9 @@ Item {
                 gratuityShown(step.gratuity)
                 return
             }
-            if (step.kind === "payment") {
-                telling = "payment"
-                paymentShown(step.payment)
+            if (step.kind === "notice") {
+                telling = "notice"
+                noticeShown(step.notice)
                 return
             }
             const m = markerFor(step.playerId)
@@ -644,9 +644,9 @@ Item {
             view.tell({kind: "gratuity", gratuity: {player: playerId, dice: dice, amount: amount,
                                                     bonus: bonus, lowestDieOnly: lowestDieOnly}})
         }
-        function onPaymentDue(playerId, cause, intro, lines, total, received) {
-            view.tell({kind: "payment", payment: {player: playerId, cause: cause, intro: intro, lines: lines,
-                                                  total: total, received: received}})
+        function onNoticeDue(playerId, kind, you, title, cause, intro, lines, total) {
+            view.tell({kind: "notice", notice: {player: playerId, kind: kind, you: you, title: title, cause: cause,
+                                                intro: intro, lines: lines, total: total}})
         }
         function onSoundCue(name) { view.tell({kind: "sound", name: name}) }
         function onDiceRolled(playerId, dice) { Sounds.play("dice") }

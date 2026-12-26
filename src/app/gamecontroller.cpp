@@ -757,7 +757,7 @@ void GameController::onState(const QJsonObject &state)
         m_players.append(player(p.id));
     if (oldCount != m_players.size())
         emit playerCountChanged();
-    flushDuePayments();
+    flushNotices();
     emit stateChanged();
     setInGame(m_state.phase != Phase::Lobby);
 }
@@ -996,6 +996,7 @@ void GameController::onEvent(const QJsonObject &ev)
                           ev.value(QStringLiteral("lowestDieOnly")).toBool());
     }
     reportBankDeal(ev);
+    noteEvent(ev);
     const QString line = describeEvent(ev);
     if (line.isEmpty())
         return;
@@ -1006,42 +1007,111 @@ void GameController::onEvent(const QJsonObject &ev)
         QStringLiteral("buyOffered"), QStringLiteral("bidPlaced"), QStringLiteral("choiceOffered"),
     };
     appendLog(line, !routine.contains(type));
+}
 
-    // A payment a square or a card made a person here pay, for the
-    // payment dialog. Those they chose (a ticket, bail) are left out.
+// What happened to a player that they did not choose, for the notice
+// dialog: told when the state it leads to comes (flushNotices).
+void GameController::noteEvent(const QJsonObject &ev)
+{
+    const QString type = ev.value(QStringLiteral("type")).toString();
+    const auto is = [&type](const char *t) { return type == QLatin1StringView(t); };
+    const int player = ev.value(QStringLiteral("player")).toInt(NoPlayer);
+    const int sq = ev.value(QStringLiteral("square")).toInt();
+    // The cause of what follows, for the events that do not name it.
+    if (is("turnStarted")) {
+        m_cause.clear();
+        m_causeByCard = false;
+    } else if (is("landed")) {
+        m_cause = squareName(sq);
+        m_causeByCard = false;
+    } else if (is("cardDrawn")) {
+        m_cause = tr("A card from %1").arg(ev.value(QStringLiteral("deck")).toString() == QLatin1StringView("borstips")
+                                               ? tr("Börstips") : tr("Finanstidningen"));
+        m_causeByCard = true;
+    }
+    QString cause = m_cause;
+    bool byCard = m_causeByCard;
+    if (ev.contains(QStringLiteral("deck"))) {
+        cause = tr("A card from %1").arg(ev.value(QStringLiteral("deck")).toString() == QLatin1StringView("borstips")
+                                              ? tr("Börstips") : tr("Finanstidningen"));
+        byCard = true;
+    } else if (sq > 0 && (is("cashTransferred") || is("cashChanged") || is("poolCollected"))) {
+        cause = squareName(sq);
+        byCard = false;
+    }
+    const int actor = m_state.currentPlayerId();
+    const auto note = [&](int who, const char *kind, const QString &item, Money amount = 0) {
+        if (m_state.findPlayer(who))
+            m_notices.append({who, QString::fromLatin1(kind), cause, item, static_cast<double>(amount), actor, byCard});
+    };
+
+    // Money: what a square or a card made a player pay (not what they
+    // chose, such as a ticket or bail), and what they were paid, by another
+    // player or by the bank. The gratuity and the prizes of a bond draw
+    // have dialogs of their own.
     static const QStringList compulsory = {
         QStringLiteral("rent"), QStringLiteral("entrance"), QStringLiteral("bill"), QStringLiteral("levy"),
         QStringLiteral("inheritanceTax"), QStringLiteral("propertyTax"), QStringLiteral("repairs"),
         QStringLiteral("stockLosses"), QStringLiteral("freeBond"), QStringLiteral("dividend"), QStringLiteral("card"),
     };
+    static const QStringList fromBank = {
+        QStringLiteral("dividend"), QStringLiteral("interest"), QStringLiteral("card"), QStringLiteral("bill"),
+        QStringLiteral("bail"),
+    };
     const QString reason = ev.value(QStringLiteral("reason")).toString();
-    PlayerId payer = NoPlayer;
-    Money paid = 0;
-    if (type == QLatin1StringView("cashTransferred")) {
-        payer = ev.value(QStringLiteral("from")).toInt(NoPlayer);
-        paid = ev.value(QStringLiteral("amount")).toInteger();
-    } else if (type == QLatin1StringView("cashChanged") && ev.value(QStringLiteral("delta")).toInteger() < 0) {
-        payer = player;
-        paid = -ev.value(QStringLiteral("delta")).toInteger();
+    if (is("cashTransferred")) {
+        const int from = ev.value(QStringLiteral("from")).toInt(NoPlayer);
+        const int to = ev.value(QStringLiteral("to")).toInt(NoPlayer);
+        const Money paid = ev.value(QStringLiteral("amount")).toInteger();
+        if (paid > 0 && compulsory.contains(reason))
+            note(from, "paid", paymentItem(ev, false), paid);
+        if (paid > 0 && to != NoPlayer && to != from)
+            note(to, "received", paymentItem(ev, true), paid);
+    } else if (is("cashChanged")) {
+        const Money delta = ev.value(QStringLiteral("delta")).toInteger();
+        if (delta < 0 && compulsory.contains(reason))
+            note(player, "paid", paymentItem(ev, false), -delta);
+        else if (delta > 0 && (fromBank.contains(reason) || (reason == QLatin1StringView("bondPrize") && ev.contains(QStringLiteral("deck")))))
+            note(player, "received", paymentItem(ev, true), delta);
+    } else if (is("poolCollected")) {
+        note(player, "received", tr("Entrance money waiting at %1").arg(squareLabel(sq)), ev.value(QStringLiteral("amount")).toInteger());
     }
-    const Player *p = m_state.findPlayer(payer);
-    const PlayerId payee = type == QLatin1StringView("cashTransferred") ? ev.value(QStringLiteral("to")).toInt(NoPlayer) : NoPlayer;
-    // Paid by a person here because they had to; or paid to them by another.
-    const bool paidHere = compulsory.contains(reason) && personHere(payer);
-    const bool receivedHere = payee != payer && personHere(payee);
-    if (paid > 0 && p && (paidHere || receivedHere)) {
-        QString cause;
-        if (ev.contains(QStringLiteral("deck")))
-            cause = tr("A card from %1").arg(ev.value(QStringLiteral("deck")).toString() == QLatin1StringView("borstips")
-                                                  ? tr("Börstips") : tr("Finanstidningen"));
-        else
-            cause = squareName(ev.value(QStringLiteral("square")).toInt());
-        const int actor = m_state.currentPlayerId();
-        const bool byCard = ev.contains(QStringLiteral("deck"));
-        if (paidHere)
-            m_duePayments.append({payer, false, cause, paymentItem(ev, false), static_cast<double>(paid), actor, byCard});
-        if (receivedHere)
-            m_duePayments.append({payee, true, cause, paymentItem(ev, true), static_cast<double>(paid), actor, byCard});
+    // Securities, permits and plots that come or go.
+    else if (is("stockReceived")) {
+        note(player, "gained", stockName(ev.value(QStringLiteral("stock")).toString()));
+    } else if (is("bondReceived")) {
+        note(player, "gained", bondName(ev.value(QStringLiteral("bond")).toString()));
+    } else if (is("permitGranted")) {
+        note(player, "gained", tr("Site permit %1").arg(ev.value(QStringLiteral("permit")).toString()));
+    } else if (is("inheritedLotReceived")) {
+        note(player, "gained", tr("The inherited plot, %1").arg(squareLabel(sq)));
+    } else if (is("inheritedLotPassed")) {
+        const int to = ev.value(QStringLiteral("to")).toInt(NoPlayer);
+        note(player, "lost", tr("The inherited plot, %1, to %2").arg(squareLabel(sq), playerName(to)));
+        note(to, "gained", tr("The inherited plot, %1, from %2").arg(squareLabel(sq), playerName(player)));
+    } else if (is("permitUsed")) {
+        note(player, "returned", tr("Site permit %1, used").arg(ev.value(QStringLiteral("permit")).toString()));
+    } else if (is("stockReturned")) {
+        note(player, "returned", stockName(ev.value(QStringLiteral("stock")).toString()));
+    } else if (is("stocksForfeited")) {
+        for (const QJsonValue &v : ev.value(QStringLiteral("stocks")).toArray())
+            note(player, "lost", tr("%1, without compensation").arg(stockName(v.toString())));
+    } else if (is("buildingsLost")) {
+        for (const QJsonValue &v : ev.value(QStringLiteral("squares")).toArray()) {
+            const Deed *d = deedAt(v.toInt());
+            note(player, "lost", buildingPhrase(d ? d->building : QString(), BuildingPhrase::On, squareLabel(v.toInt())));
+        }
+    } else if (is("groupDissolved")) {
+        note(player, "lost", tr("Koncernen, dissolved"));
+    }
+    // Prison.
+    else if (is("imprisoned")) {
+        const int turns = ev.value(QStringLiteral("turns")).toInt();
+        note(player, "prison", personHere(player) ? tr("You go to prison and miss %1 throws.").arg(turns)
+                                                  : tr("%1 goes to prison and misses %2 throws.").arg(playerName(player)).arg(turns));
+    } else if (is("prisonAvoided")) {
+        note(player, "prison", personHere(player) ? tr("You show the card and stay out of prison.")
+                                                  : tr("%1 shows the card and stays out of prison.").arg(playerName(player)));
     }
 }
 
@@ -1051,7 +1121,7 @@ bool GameController::personHere(int id) const
     return p && !p->ai && clientFor(id);
 }
 
-void GameController::flushDuePayments()
+void GameController::flushNotices()
 {
     for (auto it = m_debtCauses.begin(); it != m_debtCauses.end();) {
         if (m_state.debtOf(it.key()))
@@ -1059,47 +1129,67 @@ void GameController::flushDuePayments()
         else
             it = m_debtCauses.erase(it);
     }
-    // One dialog for each payer, with all they paid, and each payee; or,
-    // in debt, the debt dialog tells it.
-    while (!m_duePayments.isEmpty()) {
-        const int actor = m_duePayments.first().actor;
-        const bool byCard = m_duePayments.first().byCard;
-        const int payer = m_duePayments.first().player;
-        const bool received = m_duePayments.first().received;
-        const QString cause = m_duePayments.first().cause;
+    // One dialog for each player and kind, with all of that kind; or, a
+    // person here in debt, the debt dialog tells what they paid.
+    while (!m_notices.isEmpty()) {
+        const Notice first = m_notices.first();
+        const int who = first.player;
+        const QString &kind = first.kind;
+        QStringList items;
         QVariantList lines;
         double total = 0;
-        for (qsizetype i = 0; i < m_duePayments.size();) {
-            if (m_duePayments.at(i).player == payer && m_duePayments.at(i).received == received) {
-                lines << QVariantMap{{QStringLiteral("text"), m_duePayments.at(i).item},
-                                     {QStringLiteral("amount"), m_duePayments.at(i).amount}};
-                total += m_duePayments.at(i).amount;
-                m_duePayments.removeAt(i);
+        for (qsizetype i = 0; i < m_notices.size();) {
+            const Notice &n = m_notices.at(i);
+            if (n.player == who && n.kind == kind) {
+                items << n.item;
+                lines << QVariantMap{{QStringLiteral("text"), n.item}, {QStringLiteral("amount"), n.amount}};
+                total += n.amount;
+                m_notices.removeAt(i);
             } else {
                 ++i;
             }
         }
-        // Told to the person: that it is they who pay, and on another
-        // player's turn what that player did to make them.
+        // Told to a person here as "you"; on another player's turn, with
+        // what that player did to make it happen.
+        const bool you = personHere(who);
+        const QString name = playerName(who);
         const QString amount = formatMoney(static_cast<Money>(total));
+        const auto is = [&kind](const char *k) { return kind == QLatin1StringView(k); };
         QString intro;
-        if (received)
-            intro = tr("You receive %1.").arg(amount);
-        else if (actor == payer)
-            intro = tr("You must pay %1.").arg(amount);
-        else if (byCard)
-            intro = tr("%1 drew a card, so you must pay %2.").arg(playerName(actor), amount);
-        else
-            intro = tr("%1 landed on %2, so you must pay %3.").arg(playerName(actor), cause, amount);
-        if (!received && m_state.debtOf(payer)) {
-            DebtCause &d = m_debtCauses[payer];
+        QString title = tr("Event");
+        if (is("received")) {
+            title = you ? tr("Payment to you") : tr("Payment to %1").arg(name);
+            intro = you ? tr("You receive %1.").arg(amount) : tr("%1 receives %2.").arg(name, amount);
+        } else if (is("paid")) {
+            title = tr("Payment");
+            if (first.actor == who || first.actor == NoPlayer)
+                intro = you ? tr("You must pay %1.").arg(amount) : tr("%1 must pay %2.").arg(name, amount);
+            else if (first.byCard)
+                intro = you ? tr("%1 drew a card, so you must pay %2.").arg(playerName(first.actor), amount)
+                            : tr("%1 drew a card, so %2 must pay %3.").arg(playerName(first.actor), name, amount);
+            else
+                intro = you ? tr("%1 landed on %2, so you must pay %3.").arg(playerName(first.actor), first.cause, amount)
+                            : tr("%1 landed on %2, so %3 must pay %4.").arg(playerName(first.actor), first.cause, name, amount);
+        } else if (is("gained")) {
+            intro = you ? tr("You get:") : tr("%1 gets:").arg(name);
+        } else if (is("returned")) {
+            intro = you ? tr("You give back to the bank:") : tr("%1 gives back to the bank:").arg(name);
+        } else if (is("lost")) {
+            intro = you ? tr("You lose:") : tr("%1 loses:").arg(name);
+        } else {
+            // "prison": the sentences themselves.
+            intro = items.takeFirst();
+            lines.removeFirst();
+        }
+        if (is("paid") && you && m_state.debtOf(who)) {
+            DebtCause &d = m_debtCauses[who];
             if (d.cause.isEmpty()) {
-                d.cause = cause;
+                d.cause = first.cause;
                 d.intro = intro;
             }
             d.lines << lines;
         } else {
-            emit paymentDue(payer, cause, intro, lines, total, received);
+            emit noticeDue(who, kind, you, title, first.cause, intro, lines, total);
         }
     }
 }
@@ -1281,7 +1371,7 @@ QString GameController::describeCommand(const QJsonObject &cmd) const
     return tr("%1: %2").arg(playerName(cmd.value(QStringLiteral("player")).toInt(NoPlayer)), what);
 }
 
-// What a payment was for, told to the person who paid (or, `received`,
+// What a payment was for, told to the player who paid (or, `received`,
 // was paid) without naming them: "Rent to Bertil for Strandvägen".
 QString GameController::paymentItem(const QJsonObject &ev, bool received) const
 {
@@ -1293,6 +1383,20 @@ QString GameController::paymentItem(const QJsonObject &ev, bool received) const
     const QString to = playerName(toId);
     const QString from = playerName(transfer ? ev.value(QStringLiteral("from")).toInt(NoPlayer)
                                              : ev.value(QStringLiteral("player")).toInt(NoPlayer));
+    if (received && !transfer) {
+        // From the bank.
+        if (is("dividend"))
+            return tr("Dividend on the shares, from the bank");
+        if (is("interest"))
+            return tr("Interest on the deposit, from the bank");
+        if (is("bill"))
+            return tr("A bill from the bank");
+        if (is("bail"))
+            return tr("The bail back, for a double");
+        if (is("bondPrize"))
+            return tr("The prize for the free bond");
+        return tr("From the bank");
+    }
     if (received) {
         if (is("rent"))
             return tr("Rent from %1 for %2").arg(from, squareName(sq));
@@ -1846,7 +1950,7 @@ QVariantMap GameController::debt() const
                                      : tr("You are %1 short.").arg(formatMoney(owed))},
         {QStringLiteral("plan"), plan},
         {QStringLiteral("planTotal"), static_cast<double>(total)},
-        // The payments behind it, as the payment dialog tells them.
+        // The payments behind it, as the notice dialog tells them.
         {QStringLiteral("cause"), m_debtCauses.value(id).cause},
         {QStringLiteral("intro"), m_debtCauses.value(id).intro},
         {QStringLiteral("lines"), m_debtCauses.value(id).lines},

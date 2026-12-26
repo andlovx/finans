@@ -1,0 +1,102 @@
+// SPDX-FileCopyrightText: 2026 The Finans contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Finans
+
+// What happened to a player that they did not choose, and why, in its turn on
+// the board after the walk or the card that led to it: what a square or a
+// card made them pay (rent, a tax on 44 or 51–53, the bill on 50, ...), also
+// on another player's turn; what they were paid, by another player or the
+// bank (dividends, interest); what they got (a share, a site permit, a bond,
+// the inherited plot), gave back to the bank or lost; prison. Payments a
+// player chose, such as a ticket, are not shown, nor one that left a person
+// here short of cash: the debt dialog (DebtPopup) tells that. It first tells
+// what happens, then each part. For a person at this computer (`confirm`) it
+// stays until they close it; for anyone else it closes by itself.
+FinansDialog {
+    id: popup
+    // {player, kind, you, title, cause, intro, lines: [{text, amount}], total}
+    property var notice: ({})
+    property bool confirm: false
+    readonly property string kind: notice.kind || ""
+    readonly property bool good: kind === "received" || kind === "gained"
+    readonly property bool bad: kind === "paid" || kind === "lost" || kind === "prison"
+    readonly property var p: GameController.players[notice.player] || ({})
+
+    function showNotice(n) {
+        notice = n
+        open()
+        if (!confirm)
+            closeTimer.restart()
+    }
+    Timer { id: closeTimer; interval: 2000; onTriggered: popup.close() }
+    onClosed: closeTimer.stop()
+
+    modal: false
+    closable: true
+    closePolicy: popup.confirm ? Popup.CloseOnEscape : Popup.CloseOnPressOutside | Popup.CloseOnEscape
+    width: 420
+    title: popup.notice.title || ""
+    subtitle: popup.notice.cause || ""
+    icon: popup.p.marker ? GameController.markerSource(popup.p.marker) : ""
+    accent: popup.p.color || Theme.surfaceBorder
+
+    // What happens to the player.
+    Text {
+        Layout.fillWidth: true
+        text: popup.notice.intro || ""
+        wrapMode: Text.WordWrap
+        color: popup.good ? "#8fd6a8" : popup.bad ? Theme.surfaceNegative : Theme.surfaceText
+        font.pixelSize: 16
+        font.bold: true
+    }
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.topMargin: 2
+        implicitHeight: 1
+        color: Theme.surfaceBorder
+        visible: (popup.notice.lines || []).length > 0
+    }
+    // Each part: what a payment was for, or what came or went.
+    Repeater {
+        model: popup.notice.lines || []
+        RowLayout {
+            required property var modelData
+            Layout.fillWidth: true
+            spacing: 12
+            Text {
+                Layout.fillWidth: true
+                text: modelData.text
+                wrapMode: Text.WordWrap
+                color: Theme.surfaceText
+                font.pixelSize: 14
+            }
+            Text {
+                Layout.alignment: Qt.AlignTop
+                visible: modelData.amount > 0
+                text: GameController.formatMoney(modelData.amount)
+                color: Theme.surfaceText
+                font.pixelSize: 14
+            }
+        }
+    }
+    Text {
+        Layout.fillWidth: true
+        Layout.topMargin: 4
+        visible: popup.kind === "paid"
+        text: qsTr("Cash left: %1").arg(GameController.formatMoney(popup.p.cash || 0))
+        color: Theme.surfaceTextDim
+        font.pixelSize: 13
+    }
+
+    FinansButton {
+        Layout.alignment: Qt.AlignRight
+        Layout.topMargin: 14
+        visible: popup.confirm
+        text: qsTr("OK")
+        onClicked: popup.close()
+    }
+}
