@@ -754,4 +754,7 @@ TEXTS = {
     # A site permit used this turn
     "used: back to the bank when the turn ends": "brukt: tilbake til banken når turen slutter",
     "Held by %1, used this turn: back to the bank when it ends": "Eies av %1, brukt denne turen: tilbake til banken når den slutter",
+    # Asked before a building uses a site permit
+    "Use site permit %1?": "Bruke plassbevis %1?",
+    "Do you want to use site permit %1 to build on %2? It goes back to the bank when your turn ends, and until then it covers every building.": "Vil du bruke plassbevis %1 for å bygge på %2? Det leveres tilbake til banken når turen er over, og fram til da gjelder det for alle byggene.",
 }

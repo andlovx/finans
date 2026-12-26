@@ -309,7 +309,7 @@ public:
     Q_INVOKABLE QString buildingSource(const QString &kind, double heading, bool top) const;
     Q_INVOKABLE QColor markerColor(const QString &marker) const;
     Q_INVOKABLE QString squareName(int number) const;
-    QString squareLabel(int number) const;
+    Q_INVOKABLE QString squareLabel(int number) const;
 
 signals:
     void statusChanged();

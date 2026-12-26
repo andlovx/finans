@@ -759,4 +759,7 @@ TEXTS = {
     # A site permit used this turn
     "used: back to the bank when the turn ends": "käytetty: palaa pankkiin vuoron päättyessä",
     "Held by %1, used this turn: back to the bank when it ends": "Haltija: %1, käytetty tällä vuorolla: palaa pankkiin vuoron päättyessä",
+    # Asked before a building uses a site permit
+    "Use site permit %1?": "Käytetäänkö paikkalupaa %1?",
+    "Do you want to use site permit %1 to build on %2? It goes back to the bank when your turn ends, and until then it covers every building.": "Haluatko käyttää paikkalupaa %1 rakentaaksesi tontille %2? Se palautuu pankille, kun vuorosi päättyy, ja siihen asti se kattaa kaikki rakennukset.",
 }

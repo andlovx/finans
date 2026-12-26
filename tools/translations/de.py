@@ -754,4 +754,7 @@ TEXTS = {
     # A site permit used this turn
     "used: back to the bank when the turn ends": "benutzt: geht zurück an die Bank, wenn der Zug endet",
     "Held by %1, used this turn: back to the bank when it ends": "Im Besitz von %1, in diesem Zug benutzt: geht zurück an die Bank, wenn er endet",
+    # Asked before a building uses a site permit
+    "Use site permit %1?": "Platzschein %1 nutzen?",
+    "Do you want to use site permit %1 to build on %2? It goes back to the bank when your turn ends, and until then it covers every building.": "Möchtest du Platzschein %1 nutzen, um auf %2 zu bauen? Er geht am Ende deines Zuges an die Bank zurück und gilt bis dahin für jedes Gebäude.",
 }

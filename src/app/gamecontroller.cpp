@@ -2042,6 +2042,8 @@ QVariantList GameController::builds() const
             {QStringLiteral("price"), static_cast<double>(o.price)},
             {QStringLiteral("rent"), static_cast<double>(d && d->rent ? d->rent->built.value_or(0) : 0)},
             {QStringLiteral("permit"), o.permit},
+            // Already used this turn: it covers this building too, unasked.
+            {QStringLiteral("permitInUse"), p && !o.permit.isEmpty() && p->permitsInUse.contains(o.permit)},
             {QStringLiteral("affordable"), cash >= o.price},
             // Too little cash: the loans and sales that would pay for it.
             {QStringLiteral("plan"), plan},

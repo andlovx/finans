@@ -151,6 +151,42 @@ Rectangle {
         bankPopup.x = at.bank.x
         bankPopup.y = at.bank.y
     }
+    // A building: asked first when it uses a site permit not yet used this
+    // turn (rule h), then when loans and sales must pay for it (rule b).
+    function startBuild(o) {
+        if (o.permit && !o.permitInUse)
+            permitConfirm.ask(o)
+        else
+            finishBuild(o)
+    }
+    function finishBuild(o) {
+        if (o.affordable)
+            GameController.build(o.square)
+        else
+            buildConfirm.ask(o)
+    }
+    ConfirmDialog {
+        id: permitConfirm
+        property var offer: ({})
+        function ask(o) {
+            offer = o
+            open()
+        }
+        parent: Overlay.overlay
+        width: Math.min(460, parent ? parent.width - 40 : 460)
+        title: qsTr("Use site permit %1?").arg(permitConfirm.offer.permit || "")
+        contentItem: Text {
+            leftPadding: Theme.dialogPadding
+            rightPadding: Theme.dialogPadding
+            wrapMode: Text.WordWrap
+            text: qsTr("Do you want to use site permit %1 to build on %2? It goes back to the bank when your turn ends, and until then it covers every building.")
+                  .arg(permitConfirm.offer.permit || "")
+                  .arg(GameController.squareLabel(permitConfirm.offer.square || 0))
+            font.pixelSize: 14
+            color: Theme.surfaceText
+        }
+        onAccepted: panel.finishBuild(offer)
+    }
     // A building the cash does not pay for: the loans and sales that would,
     // taken first if the player agrees (rule b).
     ConfirmDialog {
@@ -429,6 +465,25 @@ Rectangle {
                                         color: Theme.surfaceTextDim
                                     }
                                 }
+                                // Built with a site permit: its letter, in the
+                                // red of the permit squares.
+                                Rectangle {
+                                    visible: !!modelData.permit
+                                    Layout.preferredWidth: 26
+                                    Layout.preferredHeight: 26
+                                    radius: 4
+                                    color: Theme.bankRed
+                                    border.color: "#fff6e8"
+                                    border.width: modelData.permitInUse ? 0 : 1
+                                    opacity: modelData.permitInUse ? 0.6 : 1
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: modelData.permit || ""
+                                        font.pixelSize: 15
+                                        font.bold: true
+                                        color: "#fff6e8"
+                                    }
+                                }
                                 FinansButton {
                                     text: GameController.formatMoney(modelData.price)
                                     font.pixelSize: 13
@@ -440,8 +495,7 @@ Rectangle {
                                     disabledColor: Theme.buttonNeutral
                                     Layout.preferredWidth: 92
                                     enabled: modelData.affordable || modelData.covered
-                                    onClicked: modelData.affordable ? GameController.build(modelData.square)
-                                                                    : buildConfirm.ask(modelData)
+                                    onClicked: panel.startBuild(modelData)
                                 }
                             }
                         }
