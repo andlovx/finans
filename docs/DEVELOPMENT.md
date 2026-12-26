@@ -268,6 +268,12 @@ unless the variable is set already). Qt 6.12's PipeWire backend, the default whe
 PipeWire server runs, hung the game while the sounds played, with the terminal filling with
 "QSocketNotifier: Invalid socket ... disabling". PipeWire serves PulseAudio clients too.
 
+Sound that goes wrong is turned off for the rest of the run, so that it cannot hold up
+the game (`Sounds`): a sound that fails to load or play, a warning from Qt Multimedia
+(`qt.multimedia.*`), or a "QSocketNotifier: Invalid socket" line, of which only the first
+is printed. The terminal says why ("Sounds are off for the rest of this run: ..."), and
+the sound item leaves the game menu. The next run tries again.
+
 ## Dialogs
 
 Decided 2026-12-08: every dialog and panel has one look, that of the player's assets
