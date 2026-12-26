@@ -762,4 +762,6 @@ TEXTS = {
     # Asked before a building uses a site permit
     "Use site permit %1?": "Käytetäänkö paikkalupaa %1?",
     "Do you want to use site permit %1 to build on %2? It goes back to the bank when your turn ends, and until then it covers every building.": "Haluatko käyttää paikkalupaa %1 rakentaaksesi tontille %2? Se palautuu pankille, kun vuorosi päättyy, ja siihen asti se kattaa kaikki rakennukset.",
+    # Asked before a purchase uses a site permit
+    "Do you want to use site permit %1 to buy %2? It goes back to the bank when your turn ends, and until then it covers every purchase.": "Haluatko käyttää paikkalupaa %1 ostaaksesi kohteen %2? Se palautuu pankille, kun vuorosi päättyy, ja siihen asti se kattaa kaikki ostot.",
 }

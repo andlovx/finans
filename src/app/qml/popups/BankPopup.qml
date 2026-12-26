@@ -34,6 +34,44 @@ FinansDialog {
     // Short of cash after a payment (DebtPopup): loans and sales only.
     readonly property bool inDebt: GameController.debt.player !== undefined
 
+    // A purchase: asked first when it uses a site permit not yet used this
+    // turn (rule h).
+    function startBuy(o) {
+        if (o.permit && !o.permitInUse)
+            permitConfirm.ask(o)
+        else
+            finishBuy(o)
+    }
+    function finishBuy(o) {
+        if (o.kind === "stock")
+            GameController.buyStock(o.stock)
+        else
+            GameController.buyProperty(o.square)
+    }
+    ConfirmDialog {
+        id: permitConfirm
+        property var offer: ({})
+        function ask(o) {
+            offer = o
+            open()
+        }
+        parent: Overlay.overlay
+        width: Math.min(460, parent ? parent.width - 40 : 460)
+        title: qsTr("Use site permit %1?").arg(permitConfirm.offer.permit || "")
+        contentItem: Text {
+            leftPadding: Theme.dialogPadding
+            rightPadding: Theme.dialogPadding
+            wrapMode: Text.WordWrap
+            text: qsTr("Do you want to use site permit %1 to buy %2? It goes back to the bank when your turn ends, and until then it covers every purchase.")
+                  .arg(permitConfirm.offer.permit || "")
+                  .arg(permitConfirm.offer.kind === "stock" ? (permitConfirm.offer.name || "")
+                                                            : GameController.squareLabel(permitConfirm.offer.square || 0))
+            font.pixelSize: 14
+            color: Theme.surfaceText
+        }
+        onAccepted: popup.finishBuy(offer)
+    }
+
     // A plot, share or bond clicked: show its card (BoardView.showDetails()).
     signal detailsRequested(string kind, var key)
     readonly property bool canBank: GameController.canDeposit || GameController.canWithdraw
@@ -195,7 +233,7 @@ FinansDialog {
                     permitInUse: modelData.permitInUse === true
                     infoKind: "square"
                     infoKey: modelData.square
-                    onTriggered: GameController.buyProperty(modelData.square)
+                    onTriggered: popup.startBuy(modelData)
                 }
             }
             Heading { text: qsTr("Shares"); visible: popup.shares.length > 0 }
@@ -212,7 +250,7 @@ FinansDialog {
                     permitInUse: modelData.permitInUse === true
                     infoKind: "share"
                     infoKey: modelData.stock
-                    onTriggered: GameController.buyStock(modelData.stock)
+                    onTriggered: popup.startBuy(modelData)
                 }
             }
             Heading { text: qsTr("Bonds (one)"); visible: popup.bonds.length > 0 }

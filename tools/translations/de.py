@@ -757,4 +757,6 @@ TEXTS = {
     # Asked before a building uses a site permit
     "Use site permit %1?": "Platzschein %1 nutzen?",
     "Do you want to use site permit %1 to build on %2? It goes back to the bank when your turn ends, and until then it covers every building.": "Möchtest du Platzschein %1 nutzen, um auf %2 zu bauen? Er geht am Ende deines Zuges an die Bank zurück und gilt bis dahin für jedes Gebäude.",
+    # Asked before a purchase uses a site permit
+    "Do you want to use site permit %1 to buy %2? It goes back to the bank when your turn ends, and until then it covers every purchase.": "Möchtest du Platzschein %1 nutzen, um %2 zu kaufen? Er geht am Ende deines Zuges an die Bank zurück und gilt bis dahin für jeden Kauf.",
 }

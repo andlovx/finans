@@ -757,4 +757,6 @@ TEXTS = {
     # Asked before a building uses a site permit
     "Use site permit %1?": "¿Usar la licencia %1?",
     "Do you want to use site permit %1 to build on %2? It goes back to the bank when your turn ends, and until then it covers every building.": "¿Quieres usar la licencia %1 para construir en %2? Vuelve al banco cuando termine tu turno y, hasta entonces, sirve para todas las construcciones.",
+    # Asked before a purchase uses a site permit
+    "Do you want to use site permit %1 to buy %2? It goes back to the bank when your turn ends, and until then it covers every purchase.": "¿Quieres usar la licencia %1 para comprar %2? Vuelve al banco cuando termine tu turno y, hasta entonces, sirve para todas las compras.",
 }
