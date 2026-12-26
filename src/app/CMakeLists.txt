@@ -90,6 +90,7 @@ qt_add_qml_module(finans
         qml/popups/BondInfoPopup.qml
         qml/popups/DeckInfoPopup.qml
         qml/controls/FinansButton.qml
+        qml/controls/PermitBadge.qml
         qml/controls/FieldBackground.qml
         qml/controls/FinansTextField.qml
         qml/controls/FinansComboBox.qml

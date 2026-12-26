@@ -2015,8 +2015,11 @@ QVariantList GameController::purchases() const
             else if (d && d->entrance && d->entrance->built)
                 m.insert(QStringLiteral("detail"), tr("Entrance %1").arg(finans::formatMoney(*d->entrance->built)));
         }
-        if (!o.permit.isEmpty())
+        if (!o.permit.isEmpty()) {
             m.insert(QStringLiteral("detail"), tr("Uses site permit %1").arg(o.permit));
+            m.insert(QStringLiteral("permit"), o.permit);
+            m.insert(QStringLiteral("permitInUse"), p && p->permitsInUse.contains(o.permit));
+        }
         l.append(m);
     }
     return l;

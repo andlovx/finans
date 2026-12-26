@@ -465,24 +465,10 @@ Rectangle {
                                         color: Theme.surfaceTextDim
                                     }
                                 }
-                                // Built with a site permit: its letter, in the
-                                // red of the permit squares.
-                                Rectangle {
-                                    visible: !!modelData.permit
-                                    Layout.preferredWidth: 26
-                                    Layout.preferredHeight: 26
-                                    radius: 4
-                                    color: Theme.bankRed
-                                    border.color: "#fff6e8"
-                                    border.width: modelData.permitInUse ? 0 : 1
-                                    opacity: modelData.permitInUse ? 0.6 : 1
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: modelData.permit || ""
-                                        font.pixelSize: 15
-                                        font.bold: true
-                                        color: "#fff6e8"
-                                    }
+                                // Built with a site permit: its letter.
+                                PermitBadge {
+                                    permit: modelData.permit || ""
+                                    inUse: modelData.permitInUse === true
                                 }
                                 FinansButton {
                                     text: GameController.formatMoney(modelData.price)

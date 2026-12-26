@@ -191,6 +191,8 @@ FinansDialog {
                     price: modelData.price
                     available: modelData.affordable
                     action: qsTr("Buy")
+                    permit: modelData.permit || ""
+                    permitInUse: modelData.permitInUse === true
                     infoKind: "square"
                     infoKey: modelData.square
                     onTriggered: GameController.buyProperty(modelData.square)
@@ -206,6 +208,8 @@ FinansDialog {
                     price: modelData.price
                     available: modelData.affordable
                     action: qsTr("Buy")
+                    permit: modelData.permit || ""
+                    permitInUse: modelData.permitInUse === true
                     infoKind: "share"
                     infoKey: modelData.stock
                     onTriggered: GameController.buyStock(modelData.stock)
@@ -445,6 +449,9 @@ FinansDialog {
         property double price
         property string action
         property bool available: true
+        // The site permit it uses, if any (rule h).
+        property string permit
+        property bool permitInUse: false
         property string infoKind // see BoardView.showDetails()
         property var infoKey
         signal triggered()
@@ -488,7 +495,14 @@ FinansDialog {
                 }
             }
         }
+        PermitBadge {
+            permit: row.permit
+            inUse: row.permitInUse
+        }
         Text {
+            // A fixed width, so that the permits line up.
+            Layout.preferredWidth: 96
+            horizontalAlignment: Text.AlignRight
             text: GameController.formatMoney(row.price)
             font.pixelSize: 14
             font.bold: true
