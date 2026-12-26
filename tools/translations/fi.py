@@ -683,7 +683,6 @@ TEXTS = {
     "A card from %1": "Kortti pakasta %1",
     "Payment": "Maksu",
     "Cash left: %1": "Käteistä jäljellä: %1",
-    "Payment to %1": "Maksu pelaajalle %1",
     "You receive %1.": "Saat %1.",
     "You must pay %1.": "Sinun on maksettava %1.",
     "%1 drew a card, so you must pay %2.": "%1 nosti kortin, joten sinun on maksettava %2.",
@@ -710,4 +709,7 @@ TEXTS = {
     "You are %1 short.": "Sinulta puuttuu %1.",
     "You enter the bank": "Tulet pankkiin",
     "You receive": "Saat",
+    "You draw a card": "Nostat kortin",
+    "You": "Sinä",
+    "Payment to you": "Maksu sinulle",
 }

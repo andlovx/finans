@@ -30,7 +30,7 @@ FinansDialog {
     closable: true
     closePolicy: Popup.CloseOnEscape
     width: 420
-    title: received ? qsTr("Payment to %1").arg(popup.p.name || "") : qsTr("Payment")
+    title: received ? qsTr("Payment to you") : qsTr("Payment")
     subtitle: popup.payment.cause || ""
     icon: popup.p.marker ? GameController.markerSource(popup.p.marker) : ""
     accent: popup.p.color || Theme.surfaceBorder

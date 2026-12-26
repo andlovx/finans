@@ -293,12 +293,17 @@
         <translation>Nr %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BondDrawPopup.qml" line="96"/>
+        <location filename="../qml/popups/BondDrawPopup.qml" line="97"/>
         <source>No one holds it</source>
         <translation>Ingen har den</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BondDrawPopup.qml" line="112"/>
+        <location filename="../qml/popups/BondDrawPopup.qml" line="98"/>
+        <source>You</source>
+        <translation>Du</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/BondDrawPopup.qml" line="114"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
@@ -352,12 +357,17 @@
         <translation>Finanstidningen</translation>
     </message>
     <message>
-        <location filename="../qml/popups/CardPopup.qml" line="63"/>
+        <location filename="../qml/popups/CardPopup.qml" line="64"/>
         <source>%1 draws a card</source>
         <translation>%1 tar ett kort</translation>
     </message>
     <message>
-        <location filename="../qml/popups/CardPopup.qml" line="120"/>
+        <location filename="../qml/popups/CardPopup.qml" line="64"/>
+        <source>You draw a card</source>
+        <translation>Du drar ett kort</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/CardPopup.qml" line="121"/>
         <source>Continue</source>
         <translation>Fortsätt</translation>
     </message>
@@ -2496,6 +2506,10 @@
         <translation>Lämna spelet?</translation>
     </message>
     <message>
+        <source>You win!</source>
+        <translation type="vanished">Du vinner!</translation>
+    </message>
+    <message>
         <source>Quit Finans?</source>
         <translation type="vanished">Avsluta Finans?</translation>
     </message>
@@ -3198,9 +3212,8 @@
         <translation>Betalning</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PaymentPopup.qml" line="33"/>
         <source>Payment to %1</source>
-        <translation>Betalning till %1</translation>
+        <translation type="vanished">Betalning till %1</translation>
     </message>
     <message>
         <source>%1 pays</source>
@@ -3209,6 +3222,11 @@
     <message>
         <source>%1 receives</source>
         <translation type="vanished">%1 får</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/PaymentPopup.qml" line="33"/>
+        <source>Payment to you</source>
+        <translation>Betalning till dig</translation>
     </message>
     <message>
         <location filename="../qml/popups/PaymentPopup.qml" line="79"/>
@@ -4036,9 +4054,17 @@
         <translation>Hos banken, gratis till nästa spelare som stannar här</translation>
     </message>
     <message>
+        <source>Held by you</source>
+        <translation type="vanished">Innehas av dig</translation>
+    </message>
+    <message>
         <location filename="../qml/board/SquareFacts.qml" line="243"/>
         <source>Owner: %1</source>
         <translation>Ägare: %1</translation>
+    </message>
+    <message>
+        <source>Owner: you</source>
+        <translation type="vanished">Ägare: du</translation>
     </message>
     <message>
         <location filename="../qml/board/SquareFacts.qml" line="250"/>

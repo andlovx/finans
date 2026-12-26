@@ -93,7 +93,9 @@ FinansDialog {
                 }
                 Text {
                     Layout.fillWidth: true
-                    text: row.holder ? row.holder.name : qsTr("No one holds it")
+                    // A person here: "you".
+                    text: !row.holder ? qsTr("No one holds it")
+                          : row.holder.local === true && !row.holder.ai ? qsTr("You") : row.holder.name
                     color: row.holder ? Theme.surfaceText : Theme.surfaceTextDim
                     font.pixelSize: 15
                     elide: Text.ElideRight

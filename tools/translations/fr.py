@@ -682,7 +682,6 @@ TEXTS = {
     "A card from %1": "Carte de %1",
     "Payment": "Paiement",
     "Cash left: %1": "Argent restant\u00a0: %1",
-    "Payment to %1": "Paiement à %1",
     "You receive %1.": "Tu reçois %1.",
     "You must pay %1.": "Tu dois payer %1.",
     "%1 drew a card, so you must pay %2.": "%1 a tiré une carte, tu dois donc payer %2.",
@@ -709,4 +708,7 @@ TEXTS = {
     "You are %1 short.": "Il te manque %1.",
     "You enter the bank": "Tu entres dans la banque",
     "You receive": "Tu reçois",
+    "You draw a card": "Tu tires une carte",
+    "You": "Toi",
+    "Payment to you": "Paiement pour toi",
 }

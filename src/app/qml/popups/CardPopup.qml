@@ -60,7 +60,8 @@ FinansDialog {
     closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
     width: 420
     title: tips ? qsTr("Börstips") : qsTr("Finanstidningen")
-    subtitle: drawn ? qsTr("%1 draws a card").arg(popup.p.name || "") : ""
+    // To a person here (`confirm`): "you".
+    subtitle: !drawn ? "" : popup.confirm ? qsTr("You draw a card") : qsTr("%1 draws a card").arg(popup.p.name || "")
     icon: popup.p.marker ? GameController.markerSource(popup.p.marker) : ""
     accent: tips ? Theme.tipsPink : Theme.tidningOrange
     accentFrame: false

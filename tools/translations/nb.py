@@ -678,7 +678,6 @@ TEXTS = {
     "A card from %1": "Kort fra %1",
     "Payment": "Betaling",
     "Cash left: %1": "Kontanter igjen: %1",
-    "Payment to %1": "Betaling til %1",
     "You receive %1.": "Du får %1.",
     "You must pay %1.": "Du må betale %1.",
     "%1 drew a card, so you must pay %2.": "%1 trakk et kort, så du må betale %2.",
@@ -705,4 +704,7 @@ TEXTS = {
     "You are %1 short.": "Du mangler %1.",
     "You enter the bank": "Du går inn i banken",
     "You receive": "Du får",
+    "You draw a card": "Du trekker et kort",
+    "You": "Du",
+    "Payment to you": "Betaling til deg",
 }

@@ -250,12 +250,17 @@
         <translation>N.º %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BondDrawPopup.qml" line="96"/>
+        <location filename="../qml/popups/BondDrawPopup.qml" line="97"/>
         <source>No one holds it</source>
         <translation>Nadie la tiene</translation>
     </message>
     <message>
-        <location filename="../qml/popups/BondDrawPopup.qml" line="112"/>
+        <location filename="../qml/popups/BondDrawPopup.qml" line="98"/>
+        <source>You</source>
+        <translation>Tú</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/BondDrawPopup.qml" line="114"/>
         <source>OK</source>
         <translation>Aceptar</translation>
     </message>
@@ -309,12 +314,17 @@
         <translation>Finanstidningen</translation>
     </message>
     <message>
-        <location filename="../qml/popups/CardPopup.qml" line="63"/>
+        <location filename="../qml/popups/CardPopup.qml" line="64"/>
         <source>%1 draws a card</source>
         <translation>%1 roba una carta</translation>
     </message>
     <message>
-        <location filename="../qml/popups/CardPopup.qml" line="120"/>
+        <location filename="../qml/popups/CardPopup.qml" line="64"/>
+        <source>You draw a card</source>
+        <translation>Sacas una carta</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/CardPopup.qml" line="121"/>
         <source>Continue</source>
         <translation>Continuar</translation>
     </message>
@@ -2341,6 +2351,10 @@
         <translation>¿Salir de la partida?</translation>
     </message>
     <message>
+        <source>You win!</source>
+        <translation type="vanished">¡Has ganado!</translation>
+    </message>
+    <message>
         <location filename="../qml/pages/GameScreen.qml" line="648"/>
         <source>%1 wins!</source>
         <translation>¡%1 gana!</translation>
@@ -3039,9 +3053,8 @@
         <translation>Pago</translation>
     </message>
     <message>
-        <location filename="../qml/popups/PaymentPopup.qml" line="33"/>
         <source>Payment to %1</source>
-        <translation>Pago a %1</translation>
+        <translation type="vanished">Pago a %1</translation>
     </message>
     <message>
         <source>%1 pays</source>
@@ -3050,6 +3063,11 @@
     <message>
         <source>%1 receives</source>
         <translation type="vanished">%1 recibe</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/PaymentPopup.qml" line="33"/>
+        <source>Payment to you</source>
+        <translation>Pago para ti</translation>
     </message>
     <message>
         <location filename="../qml/popups/PaymentPopup.qml" line="79"/>
@@ -3829,9 +3847,17 @@
         <translation>En el banco, gratis para el próximo jugador que se detenga aquí</translation>
     </message>
     <message>
+        <source>Held by you</source>
+        <translation type="vanished">Lo tienes tú</translation>
+    </message>
+    <message>
         <location filename="../qml/board/SquareFacts.qml" line="243"/>
         <source>Owner: %1</source>
         <translation>Dueño: %1</translation>
+    </message>
+    <message>
+        <source>Owner: you</source>
+        <translation type="vanished">Propietario: tú</translation>
     </message>
     <message>
         <location filename="../qml/board/SquareFacts.qml" line="250"/>
