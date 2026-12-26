@@ -214,10 +214,14 @@ ColumnLayout {
         visible: facts.detailed && (facts.owner !== undefined || !!facts.sq.permit)
         text: qsTr("Now")
     }
+    // Long texts wrap: unwrapped, they would widen the dialog past its frame.
     RowLayout {
+        Layout.fillWidth: true
         visible: facts.detailed && !!facts.sq.permit
         spacing: 6
         Rectangle {
+            Layout.alignment: Qt.AlignTop
+            Layout.topMargin: 5
             visible: facts.permitHolder !== undefined
             implicitWidth: 10
             implicitHeight: 10
@@ -225,6 +229,8 @@ ColumnLayout {
             color: facts.permitHolder ? GameController.markerColor(facts.permitHolder.marker) : Theme.surfaceBorder
         }
         Text {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
             text: !facts.permitHolder ? qsTr("In the bank, free to the next player to stop here")
                   : (facts.permitHolder.permitsInUse || "").split(", ").includes(facts.sq.permit)
                     ? qsTr("Held by %1, used this turn: back to the bank when it ends").arg(facts.permitHolder.name)
@@ -234,15 +240,20 @@ ColumnLayout {
         }
     }
     RowLayout {
+        Layout.fillWidth: true
         visible: facts.owner !== undefined
         spacing: 6
         Rectangle {
+            Layout.alignment: Qt.AlignTop
+            Layout.topMargin: 5
             implicitWidth: 10
             implicitHeight: 10
             radius: 5
             color: facts.owner && facts.owner.marker ? GameController.markerColor(facts.owner.marker) : Theme.surfaceBorder
         }
         Text {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
             text: facts.owner ? qsTr("Owner: %1").arg(facts.owner.name) : ""
             color: Theme.surfaceText
             font.pixelSize: 14
