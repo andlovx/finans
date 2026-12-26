@@ -744,4 +744,15 @@ TEXTS = {
     "The bail back, for a double": "La caution rendue, pour un double",
     "The prize for the free bond": "Le gain de l'obligation gratuite",
     "From the bank": "De la banque",
+    # The notice dialog: what a computer player buys and builds
+    "Koncernen": "Le Groupe",
+    "A bond at the auction": "Une obligation aux enchères",
+    "Purchase": "Achat",
+    "%1 buys for %2:": "%1 achète pour %2\u00a0:",
+    "Building": "Construction",
+    "%1 builds for %2:": "%1 construit pour %2\u00a0:",
+    # The notice dialog: one player pays another
+    "You pay %1 %2.": "Tu paies %2 à %1.",
+    "%1 pays you %2.": "%1 te paie %2.",
+    "%1 pays %2 %3.": "%1 paie %3 à %2.",
 }

@@ -346,11 +346,13 @@ signals:
     // the "Goda tider" bonus in that, and whether "Dåliga tider" counts the
     // lowest die only.
     void gratuityPaid(int player, const QVariantList &dice, double amount, double bonus, bool lowestDieOnly);
-    // What happened to a player that they did not choose, and why: what a
+    // What happened to a player that they did not choose, and why (for a
+    // player not at this computer, only on their own turn): what a
     // square or a card made them pay (not a payment they chose, such as a
     // ticket), what they were paid, what they got or lost (a share, a site
-    // permit, ...), prison. One for each player and `kind` ("paid",
-    // "received", "gained", "returned", "lost", "prison") per command: the
+    // permit, ...), prison; and what a player not here bought or built.
+    // One for each player and `kind` ("paid", "received", "gained",
+    // "returned", "lost", "prison", "bought", "built") per command: the
     // cause (a square or a deck); `intro`, told to the player, "you" when
     // `you`, a person at this computer ("Bertil landed on Kapplöpningsbana,
     // so you must pay 300 kr."); what each was for, without naming the
@@ -475,6 +477,10 @@ private:
         double amount; // 0: not money
         int actor; // whose turn it was
         bool byCard; // a card's, not a square's
+        // Between two players ("pays", "gets"): the other, and the item as
+        // they see it.
+        int other;
+        QString otherItem;
     };
     QList<Notice> m_notices;
     void noteEvent(const QJsonObject &ev);

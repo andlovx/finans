@@ -11,11 +11,13 @@ import Finans
 // card made them pay (rent, a tax on 44 or 51–53, the bill on 50, ...), also
 // on another player's turn; what they were paid, by another player or the
 // bank (dividends, interest); what they got (a share, a site permit, a bond,
-// the inherited plot), gave back to the bank or lost; prison. Payments a
+// the inherited plot), gave back to the bank or lost; prison; and what a
+// computer player, or a person elsewhere, bought and built. Payments a
 // player chose, such as a ticket, are not shown, nor one that left a person
 // here short of cash: the debt dialog (DebtPopup) tells that. It first tells
 // what happens, then each part. For a person at this computer (`confirm`) it
-// stays until they close it; for anyone else it closes by itself.
+// stays until they close it; for anyone else, only told on their own turn,
+// it closes by itself.
 FinansDialog {
     id: popup
     // {player, kind, you, title, cause, intro, lines: [{text, amount}], total}

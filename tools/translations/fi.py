@@ -745,4 +745,15 @@ TEXTS = {
     "The bail back, for a double": "Takuu takaisin, tuplasta",
     "The prize for the free bond": "Ilmaisen obligaation voitto",
     "From the bank": "Pankilta",
+    # The notice dialog: what a computer player buys and builds
+    "Koncernen": "Konserni",
+    "A bond at the auction": "Obligaatio huutokaupasta",
+    "Purchase": "Osto",
+    "%1 buys for %2:": "%1 ostaa hintaan %2:",
+    "Building": "Rakentaminen",
+    "%1 builds for %2:": "%1 rakentaa hintaan %2:",
+    # The notice dialog: one player pays another
+    "You pay %1 %2.": "Maksat pelaajalle %1 %2.",
+    "%1 pays you %2.": "%1 maksaa sinulle %2.",
+    "%1 pays %2 %3.": "%1 maksaa pelaajalle %2 %3.",
 }

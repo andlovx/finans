@@ -1040,9 +1040,11 @@ void GameController::noteEvent(const QJsonObject &ev)
         byCard = false;
     }
     const int actor = m_state.currentPlayerId();
+    // For a person here, all; for anyone else, only on their own turn: not
+    // the entrance every other player pays when one lands on 21–23.
     const auto note = [&](int who, const char *kind, const QString &item, Money amount = 0) {
-        if (m_state.findPlayer(who))
-            m_notices.append({who, QString::fromLatin1(kind), cause, item, static_cast<double>(amount), actor, byCard});
+        if (m_state.findPlayer(who) && (who == actor || personHere(who)))
+            m_notices.append({who, QString::fromLatin1(kind), cause, item, static_cast<double>(amount), actor, byCard, NoPlayer, {}});
     };
 
     // Money: what a square or a card made a player pay (not what they
@@ -1063,10 +1065,25 @@ void GameController::noteEvent(const QJsonObject &ev)
         const int from = ev.value(QStringLiteral("from")).toInt(NoPlayer);
         const int to = ev.value(QStringLiteral("to")).toInt(NoPlayer);
         const Money paid = ev.value(QStringLiteral("amount")).toInteger();
-        if (paid > 0 && compulsory.contains(reason))
+        if (paid > 0 && to != NoPlayer && to != from) {
+            // Between two players: one notice for both ("Adam pays Bertil"),
+            // told from a person here, else from the player whose turn it
+            // is, who may pay or be paid by several ("pays", "gets"). Not
+            // what a person here chose to pay another player (a ticket).
+            const bool chosenHere = !compulsory.contains(reason) && personHere(from) && !personHere(to);
+            const bool shown = from == actor || to == actor || personHere(from) || personHere(to);
+            if (!chosenHere && shown && m_state.findPlayer(from) && m_state.findPlayer(to)) {
+                const int hub = personHere(from) ? from : personHere(to) ? to : to == actor ? to : from;
+                const QString out = paymentItem(ev, false);
+                const QString in = paymentItem(ev, true);
+                if (hub == from)
+                    m_notices.append({from, QStringLiteral("pays"), cause, out, static_cast<double>(paid), actor, byCard, to, in});
+                else
+                    m_notices.append({to, QStringLiteral("gets"), cause, in, static_cast<double>(paid), actor, byCard, from, out});
+            }
+        } else if (paid > 0 && compulsory.contains(reason)) {
             note(from, "paid", paymentItem(ev, false), paid);
-        if (paid > 0 && to != NoPlayer && to != from)
-            note(to, "received", paymentItem(ev, true), paid);
+        }
     } else if (is("cashChanged")) {
         const Money delta = ev.value(QStringLiteral("delta")).toInteger();
         if (delta < 0 && compulsory.contains(reason))
@@ -1113,6 +1130,24 @@ void GameController::noteEvent(const QJsonObject &ev)
         note(player, "prison", personHere(player) ? tr("You show the card and stay out of prison.")
                                                   : tr("%1 shows the card and stays out of prison.").arg(playerName(player)));
     }
+    // What a computer player, or a person elsewhere, buys and builds: a
+    // person here knows what they chose.
+    else if (!personHere(player)) {
+        const Money price = ev.value(QStringLiteral("price")).toInteger();
+        cause.clear();
+        if (is("propertyBought"))
+            note(player, "bought", squareLabel(sq), price);
+        else if (is("groupBought"))
+            note(player, "bought", tr("Koncernen"), price);
+        else if (is("stockBought"))
+            note(player, "bought", stockName(ev.value(QStringLiteral("stock")).toString()), price);
+        else if (is("bondBought"))
+            note(player, "bought", bondName(ev.value(QStringLiteral("bond")).toString()), price);
+        else if (is("auctionWon"))
+            note(player, "bought", tr("A bond at the auction"), ev.value(QStringLiteral("amount")).toInteger());
+        else if (is("built"))
+            note(player, "built", buildingPhrase(ev.value(QStringLiteral("building")).toString(), BuildingPhrase::On, squareLabel(sq)), price);
+    }
 }
 
 bool GameController::personHere(int id) const
@@ -1134,13 +1169,12 @@ void GameController::flushNotices()
     while (!m_notices.isEmpty()) {
         const Notice first = m_notices.first();
         const int who = first.player;
-        const QString &kind = first.kind;
         QStringList items;
         QVariantList lines;
         double total = 0;
         for (qsizetype i = 0; i < m_notices.size();) {
             const Notice &n = m_notices.at(i);
-            if (n.player == who && n.kind == kind) {
+            if (n.player == who && n.kind == first.kind) {
                 items << n.item;
                 lines << QVariantMap{{QStringLiteral("text"), n.item}, {QStringLiteral("amount"), n.amount}};
                 total += n.amount;
@@ -1151,13 +1185,52 @@ void GameController::flushNotices()
         }
         // Told to a person here as "you"; on another player's turn, with
         // what that player did to make it happen.
-        const bool you = personHere(who);
+        bool you = personHere(who);
         const QString name = playerName(who);
         const QString amount = formatMoney(static_cast<Money>(total));
-        const auto is = [&kind](const char *k) { return kind == QLatin1StringView(k); };
+        // Between two players, one payment: who pays whom, told once.
+        // Several (a card that has every player pay one): as paid or received.
+        QString kind = first.kind;
         QString intro;
         QString title = tr("Event");
-        if (is("received")) {
+        if ((kind == QLatin1StringView("pays") || kind == QLatin1StringView("gets")) && lines.size() == 1) {
+            const bool pays = kind == QLatin1StringView("pays");
+            const int from = pays ? who : first.other;
+            const int to = pays ? first.other : who;
+            const bool payerHere = personHere(from);
+            const bool payeeHere = personHere(to);
+            // The line as the payee sees it when here ("Rent from Adam for
+            // ..."), else as the payer does ("Rent to Bertil for ...").
+            const QString payerItem = pays ? first.item : first.otherItem;
+            const QString payeeItem = pays ? first.otherItem : first.item;
+            lines = {QVariantMap{{QStringLiteral("text"), payeeHere && !payerHere ? payeeItem : payerItem},
+                                 {QStringLiteral("amount"), total}}};
+            you = payerHere || payeeHere;
+            title = payeeHere && !payerHere ? tr("Payment to you") : tr("Payment");
+            if (payerHere && !payeeHere) {
+                kind = QStringLiteral("paid");
+                if (first.actor == from || first.actor == NoPlayer || first.actor == to)
+                    intro = tr("You pay %1 %2.").arg(playerName(to), amount);
+                else if (first.byCard)
+                    intro = tr("%1 drew a card, so you must pay %2.").arg(playerName(first.actor), amount);
+                else
+                    intro = tr("%1 landed on %2, so you must pay %3.").arg(playerName(first.actor), first.cause, amount);
+            } else if (payeeHere && !payerHere) {
+                kind = QStringLiteral("received");
+                intro = tr("%1 pays you %2.").arg(playerName(from), amount);
+            } else {
+                kind = QStringLiteral("transfer");
+                intro = tr("%1 pays %2 %3.").arg(playerName(from), playerName(to), amount);
+            }
+        } else if (kind == QLatin1StringView("pays")) {
+            kind = QStringLiteral("paid");
+        } else if (kind == QLatin1StringView("gets")) {
+            kind = QStringLiteral("received");
+        }
+        const auto is = [&kind](const char *k) { return kind == QLatin1StringView(k); };
+        if (!intro.isEmpty()) {
+            // Told above.
+        } else if (is("received")) {
             title = you ? tr("Payment to you") : tr("Payment to %1").arg(name);
             intro = you ? tr("You receive %1.").arg(amount) : tr("%1 receives %2.").arg(name, amount);
         } else if (is("paid")) {
@@ -1176,6 +1249,12 @@ void GameController::flushNotices()
             intro = you ? tr("You give back to the bank:") : tr("%1 gives back to the bank:").arg(name);
         } else if (is("lost")) {
             intro = you ? tr("You lose:") : tr("%1 loses:").arg(name);
+        } else if (is("bought")) {
+            title = tr("Purchase");
+            intro = tr("%1 buys for %2:").arg(name, amount);
+        } else if (is("built")) {
+            title = tr("Building");
+            intro = tr("%1 builds for %2:").arg(name, amount);
         } else {
             // "prison": the sentences themselves.
             intro = items.takeFirst();

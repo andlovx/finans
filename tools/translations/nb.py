@@ -740,4 +740,15 @@ TEXTS = {
     "The bail back, for a double": "Kausjonen tilbake, for en dobbel",
     "The prize for the free bond": "Gevinsten for gratisobligasjonen",
     "From the bank": "Fra banken",
+    # The notice dialog: what a computer player buys and builds
+    "Koncernen": "Konsernet",
+    "A bond at the auction": "En obligasjon på auksjonen",
+    "Purchase": "Kjøp",
+    "%1 buys for %2:": "%1 kjøper for %2:",
+    "Building": "Bygging",
+    "%1 builds for %2:": "%1 bygger for %2:",
+    # The notice dialog: one player pays another
+    "You pay %1 %2.": "Du betaler %2 til %1.",
+    "%1 pays you %2.": "%1 betaler %2 til deg.",
+    "%1 pays %2 %3.": "%1 betaler %3 til %2.",
 }

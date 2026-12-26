@@ -740,4 +740,15 @@ TEXTS = {
     "The bail back, for a double": "La fianza de vuelta, por un doble",
     "The prize for the free bond": "El premio de la obligación gratuita",
     "From the bank": "Del banco",
+    # The notice dialog: what a computer player buys and builds
+    "Koncernen": "El Grupo",
+    "A bond at the auction": "Una obligación en la subasta",
+    "Purchase": "Compra",
+    "%1 buys for %2:": "%1 compra por %2:",
+    "Building": "Construcción",
+    "%1 builds for %2:": "%1 construye por %2:",
+    # The notice dialog: one player pays another
+    "You pay %1 %2.": "Pagas %2 a %1.",
+    "%1 pays you %2.": "%1 te paga %2.",
+    "%1 pays %2 %3.": "%1 paga %3 a %2.",
 }
