@@ -263,6 +263,11 @@ dice are heard as they roll. The sounds:
 
 On the offscreen platform (tests, screenshots) nothing plays.
 
+On Linux the game asks Qt Multimedia for its PulseAudio backend (`QT_AUDIO_BACKEND=pulseaudio`,
+unless the variable is set already). Qt 6.12's PipeWire backend, the default where a
+PipeWire server runs, hung the game while the sounds played, with the terminal filling with
+"QSocketNotifier: Invalid socket ... disabling". PipeWire serves PulseAudio clients too.
+
 ## Dialogs
 
 Decided 2026-12-08: every dialog and panel has one look, that of the player's assets

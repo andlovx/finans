@@ -18,6 +18,15 @@
 
 int main(int argc, char *argv[])
 {
+#ifdef Q_OS_LINUX
+    // Qt Multimedia's PipeWire backend (the default since Qt 6.10 where a
+    // PipeWire server runs) can hang the game while the sounds play: the
+    // terminal fills with "QSocketNotifier: Invalid socket ... disabling".
+    // PulseAudio's, which PipeWire also serves, plays them without; an
+    // explicit QT_AUDIO_BACKEND still wins.
+    if (!qEnvironmentVariableIsSet("QT_AUDIO_BACKEND"))
+        qputenv("QT_AUDIO_BACKEND", "pulseaudio");
+#endif
     QGuiApplication app(argc, argv);
     // The OpenGL version and depth buffer the 3D pieces need (where OpenGL is
     // used), and multisampling for anti-aliased board shapes on every platform.
