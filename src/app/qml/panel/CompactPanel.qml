@@ -34,11 +34,6 @@ Rectangle {
     color: Theme.surface
     border.color: Theme.surfaceBorder
 
-    Connections {
-        target: GameController
-        function onDiceRolled(playerId, values) { diceView.roll(values) }
-    }
-
     ColumnLayout {
         id: column
         anchors.left: parent.left

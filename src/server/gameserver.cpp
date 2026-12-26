@@ -15,6 +15,8 @@
 #include <QSysInfo>
 #include <QtEndian>
 
+#include <algorithm>
+
 namespace finans::server {
 
 using namespace finans::protocol;
@@ -257,6 +259,7 @@ void GameServer::onDisconnected(int clientId)
     const bool wasHost = it->host;
     m_clients.erase(it);
     emit logMessage(QStringLiteral("Client %1 disconnected").arg(clientId));
+    updateAiWaiting();
 
     if (resuming()) {
         // A saved game's seat waits for its player again.
@@ -294,6 +297,14 @@ void GameServer::onDisconnected(int clientId)
     startWhenSeeded();
 }
 
+void GameServer::updateAiWaiting()
+{
+    if (!m_ai)
+        return;
+    const bool busy = std::any_of(m_clients.cbegin(), m_clients.cend(), [](const ClientInfo &c) { return c.busy; });
+    m_ai->setWaiting(busy);
+}
+
 void GameServer::onMessage(int clientId, const QJsonObject &msg)
 {
     auto it = m_clients.find(clientId);
@@ -324,6 +335,10 @@ void GameServer::onMessage(int clientId, const QJsonObject &msg)
         handleSave(c, msg);
     else if (type == SeedMsg)
         handleSeed(c, msg);
+    else if (type == Busy) {
+        c.busy = msg.value(QStringLiteral("busy")).toBool();
+        updateAiWaiting();
+    }
     else
         sendError(c, QStringLiteral("Unknown message type '%1'").arg(type));
 }
@@ -713,6 +728,7 @@ void GameServer::startGame(ClientInfo &c)
     m_ai->setStepDelay(m_aiStepMs);
     m_ai->setStepping(m_aiStepping);
     connect(m_ai.get(), &ai::AiDirector::stepReady, this, &GameServer::aiStepReady);
+    updateAiWaiting();
     if (!resumed) {
         for (const Seat &s : std::as_const(m_seats))
             m_engine->addPlayer(s.name, s.marker, s.ai);

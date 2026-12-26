@@ -527,8 +527,9 @@ Item {
 
     // What happens on the board is told in order, one step at a time: the
     // dice, the walk, then a card drawn there, then a move the card makes.
-    // Steps: {kind: "move", playerId, squares}, {kind: "card", deck,
-    // title, text, who, playerId} and {kind: "sound", name}, heard as its
+    // Steps: {kind: "dice", playerId, dice}, {kind: "move", playerId,
+    // squares}, {kind: "card", deck, title, text, who, playerId} and
+    // {kind: "sound", name}, heard as its
     // turn comes (Sounds). A card is shown by whoever listens to cardShown,
     // who calls stepDone() when it has been read.
     property var timeline: []
@@ -547,6 +548,9 @@ Item {
     // What happened to a player: {player, kind, you, title, cause, intro,
     // lines, total}; shown likewise, until stepDone("notice").
     signal noticeShown(var notice)
+    // A throw of the dice, rolled in the side panel when its turn comes:
+    // after the dialogs before it have closed.
+    signal diceShown(int playerId, var values)
 
     function tell(step) {
         timeline = timeline.concat([step])
@@ -579,6 +583,12 @@ Item {
             timeline = timeline.slice(1)
             if (step.kind === "sound") {
                 Sounds.play(step.name)
+                continue
+            }
+            // The dice roll (diceRolling) and hold the walk that follows.
+            if (step.kind === "dice") {
+                Sounds.play("dice")
+                diceShown(step.playerId, step.dice)
                 continue
             }
             if (step.kind === "card") {
@@ -649,7 +659,7 @@ Item {
                                                 intro: intro, lines: lines, total: total}})
         }
         function onSoundCue(name) { view.tell({kind: "sound", name: name}) }
-        function onDiceRolled(playerId, dice) { Sounds.play("dice") }
+        function onDiceRolled(playerId, dice) { view.tell({kind: "dice", playerId: playerId, dice: dice}) }
         function onCardDrawn(playerId, deck, title, text) {
             const p = GameController.players[playerId]
             view.tell({kind: "card", deck: deck, title: title, text: text, who: p ? p.name : "", playerId: playerId})

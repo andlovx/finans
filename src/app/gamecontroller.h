@@ -260,6 +260,9 @@ public:
     Q_INVOKABLE void endTurn();
     // To everyone when `to` is empty, else to those players only.
     Q_INVOKABLE void sendChat(const QString &text, const QVariantList &to = {});
+    // The board still shows what happened (a dialog, the dice, a walk): the
+    // computer players wait on the server until it is done.
+    Q_INVOKABLE void setBoardBusy(bool busy);
 
     // Helpers for QML
     Q_INVOKABLE QString formatMoney(double amount) const;
@@ -484,7 +487,9 @@ private:
     };
     QList<Notice> m_notices;
     void noteEvent(const QJsonObject &ev);
-    void flushNotices();
+    // `midway`: before a card, draw or gratuity, ahead of the state.
+    void flushNotices(bool midway = false);
+    QSet<int> m_newDebtors; // in debt by an event since the last state
     // What the latest square landed on or card drawn makes happen, for an
     // event that does not say: {cause, byCard}.
     QString m_cause;

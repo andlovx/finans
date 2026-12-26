@@ -227,11 +227,6 @@ Rectangle {
     // The square a choice's option leads to, while the pointer is on it.
     property int pointedSquare: 0
 
-    Connections {
-        target: GameController
-        function onDiceRolled(playerId, values) { diceView.roll(values) }
-    }
-
     ColumnLayout {
         id: sideColumn
         anchors.fill: parent

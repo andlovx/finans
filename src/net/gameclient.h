@@ -48,6 +48,8 @@ public:
     void sendCommand(const Command &cmd);
     // To everyone when `to` is empty, else to those players only.
     void sendChat(const QString &text, const QList<PlayerId> &to = {});
+    // The screen still shows what happened, or no longer.
+    void sendBusy(bool busy);
     // Host only: asks the server for a save file of the game, see saved().
     void requestSave(const QString &name);
 

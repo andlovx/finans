@@ -637,6 +637,12 @@ int GameController::chatSender() const
     return c && !c->players().isEmpty() ? c->players().constFirst() : NoPlayer;
 }
 
+void GameController::setBoardBusy(bool busy)
+{
+    if (!m_clients.empty() && m_clients.front())
+        m_clients.front()->sendBusy(busy);
+}
+
 void GameController::sendChat(const QString &text, const QVariantList &to)
 {
     QList<PlayerId> ids;
@@ -758,6 +764,7 @@ void GameController::onState(const QJsonObject &state)
     if (oldCount != m_players.size())
         emit playerCountChanged();
     flushNotices();
+    m_newDebtors.clear();
     emit stateChanged();
     setInGame(m_state.phase != Phase::Lobby);
 }
@@ -974,6 +981,12 @@ void GameController::onEvent(const QJsonObject &ev)
 {
     const QString type = ev.value(QStringLiteral("type")).toString();
     const int player = ev.value(QStringLiteral("player")).toInt(NoPlayer);
+    // What happened before a card, a draw or a gratuity is told before it:
+    // the bond bought on square 59 before its draw.
+    if (type == QLatin1StringView("cardDrawn") || type == QLatin1StringView("bondDraw") || type == QLatin1StringView("gratuity"))
+        flushNotices(true);
+    if (type == QLatin1StringView("inDebt"))
+        m_newDebtors.insert(player);
     // Before the card or draw it belongs to, so that it is heard as that shows.
     if (const QString sound = soundFor(ev); !sound.isEmpty())
         emit soundCue(sound);
@@ -1156,9 +1169,12 @@ bool GameController::personHere(int id) const
     return p && !p->ai && clientFor(id);
 }
 
-void GameController::flushNotices()
+void GameController::flushNotices(bool midway)
 {
-    for (auto it = m_debtCauses.begin(); it != m_debtCauses.end();) {
+    // Midway through the events the state is not yet the one they lead to:
+    // a debt is known by its event.
+    const auto inDebt = [this](int id) { return m_state.debtOf(id) || m_newDebtors.contains(id); };
+    for (auto it = m_debtCauses.begin(); !midway && it != m_debtCauses.end();) {
         if (m_state.debtOf(it.key()))
             ++it;
         else
@@ -1260,7 +1276,7 @@ void GameController::flushNotices()
             intro = items.takeFirst();
             lines.removeFirst();
         }
-        if (is("paid") && you && m_state.debtOf(who)) {
+        if (is("paid") && you && inDebt(who)) {
             DebtCause &d = m_debtCauses[who];
             if (d.cause.isEmpty()) {
                 d.cause = first.cause;

@@ -97,6 +97,12 @@ void GameClient::sendCommand(const Command &cmd)
         m_connection->send(protocol::makeMessage(protocol::CommandMsg, cmd.toJson()));
 }
 
+void GameClient::sendBusy(bool busy)
+{
+    if (m_connection)
+        m_connection->send(protocol::makeMessage(protocol::Busy, {{QStringLiteral("busy"), busy}}));
+}
+
 void GameClient::sendChat(const QString &text, const QList<PlayerId> &to)
 {
     QJsonArray recipients;

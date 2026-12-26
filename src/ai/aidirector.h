@@ -40,6 +40,10 @@ public:
     // Re-evaluates whether an AI should act now.
     void poke();
 
+    // While a screen still shows what happened (a dialog, a walk), the
+    // computer players wait; then they go on after the thinking delay.
+    void setWaiting(bool on);
+
 signals:
     // A command decided and waiting for step() (stepping only).
     void stepReady(const QJsonObject &command);
@@ -56,6 +60,7 @@ private:
     int m_stepMs = 250;
     int m_pendingSteps = 0;
     bool m_stepping = false;
+    bool m_waiting = false;
     std::optional<Command> m_held; // decided, waiting for step()
 };
 

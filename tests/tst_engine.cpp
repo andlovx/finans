@@ -4,6 +4,7 @@
 #include "ai/features.h"
 #include "ai/levels.h"
 #include "ai/network.h"
+#include "ai/aidirector.h"
 #include "ai/strategies/basicai.h"
 #include "ai/strategies/neuralai.h"
 #include "core/engine.h"
@@ -702,6 +703,24 @@ private slots:
         QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
         QVERIFY(e->apply(choose(0, QStringLiteral("skip"))).ok);
         QCOMPARE(e->state().players[1].cash, Money(13750 + 3000));
+    }
+
+    void computerPlayersWaitWhileAScreenIsBusy()
+    {
+        // The board still shows what happened: the computer does not throw
+        // until it is done.
+        auto e = makeEngine({{1, 2}});
+        e->start();
+        ai::AiDirector director(e.get());
+        director.setThinkDelay(0);
+        director.setStepDelay(0);
+        director.setWaiting(true);
+        director.control(0, std::make_shared<ai::BasicAi>());
+        QTest::qWait(50);
+        QVERIFY(e->state().phase == Phase::AwaitRoll);
+        QCOMPARE(e->state().players[0].position, 1);
+        director.setWaiting(false);
+        QTRY_VERIFY(e->state().players[0].position != 1);
     }
 
     void computerBidsByTheBondsWorth()

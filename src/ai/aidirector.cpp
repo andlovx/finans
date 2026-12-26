@@ -58,9 +58,21 @@ PlayerId AiDirector::nextActor() const
     return m_strategies.contains(s.currentPlayerId()) ? s.currentPlayerId() : NoPlayer;
 }
 
+void AiDirector::setWaiting(bool on)
+{
+    if (m_waiting == on)
+        return;
+    m_waiting = on;
+    if (!on) {
+        // The screens have shown the walks: no extra time for them.
+        m_pendingSteps = 0;
+        poke();
+    }
+}
+
 void AiDirector::poke()
 {
-    if (m_scheduled || m_held || nextActor() == NoPlayer)
+    if (m_waiting || m_scheduled || m_held || nextActor() == NoPlayer)
         return;
     m_scheduled = true;
     const int delay = m_delayMs + m_pendingSteps * m_stepMs;
@@ -71,6 +83,9 @@ void AiDirector::poke()
 void AiDirector::act()
 {
     m_scheduled = false;
+    // A screen began to show something meanwhile: on when it is done.
+    if (m_waiting)
+        return;
     const PlayerId id = nextActor();
     auto it = m_strategies.constFind(id);
     if (it == m_strategies.constEnd())

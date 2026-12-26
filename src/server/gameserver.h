@@ -123,6 +123,7 @@ private:
         bool host = false;
         QString commit;          // of its contribution to the dice, from join
         QByteArray contribution; // shown at the start
+        bool busy = false;       // its screen still shows what happened
     };
     struct Seat {
         QString name;
@@ -136,6 +137,8 @@ private:
 
     void onNewConnection();
     void onMessage(int clientId, const QJsonObject &msg);
+    // Computer players wait while any screen is busy.
+    void updateAiWaiting();
     void onDisconnected(int clientId);
 
     void handleHello(ClientInfo &c, const QJsonObject &msg);

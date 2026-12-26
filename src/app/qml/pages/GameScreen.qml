@@ -602,6 +602,13 @@ Page {
             gratuityPopup.confirm = screen.humanHere(gratuity.player)
             gratuityPopup.showGratuity(gratuity)
         }
+        // While the board shows what happened, the computer players wait.
+        function onSettledChanged() { GameController.setBoardBusy(!boardView.settled) }
+        // The dice, in their turn on the board.
+        function onDiceShown(playerId, values) {
+            sidePanel.dice.roll(values)
+            compactPanel.dice.roll(values)
+        }
         function onNoticeShown(notice) {
             noticePopup.confirm = notice.you === true
             noticePopup.showNotice(notice)

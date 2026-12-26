@@ -11,7 +11,7 @@
 
 namespace finans::protocol {
 
-inline constexpr int Version = 3;
+inline constexpr int Version = 4;
 inline constexpr quint16 DefaultTcpPort = 45454;
 inline constexpr quint16 DiscoveryPort = 45455;
 inline const QByteArray DiscoveryQuery = QByteArrayLiteral("FINANS_DISCOVER_V1");
@@ -25,6 +25,7 @@ inline const QString CommandMsg = QStringLiteral("command"); // {command, player
 inline const QString Chat = QStringLiteral("chat");          // {text, to:[playerId...]}  (no or empty "to": everyone)
 inline const QString Save = QStringLiteral("save");          // {name}          (host only, while the game is on)
 inline const QString SeedMsg = QStringLiteral("seed");       // {value}  (reply to seedRequest: the contribution committed to in join)
+inline const QString Busy = QStringLiteral("busy");          // {busy}  (the screen still shows what happened: computer players wait)
 inline constexpr int MaxChatLength = 500;
 
 // Server -> client
