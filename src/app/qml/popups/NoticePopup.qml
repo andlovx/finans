@@ -27,6 +27,12 @@ FinansDialog {
     readonly property bool good: kind === "received" || kind === "gained"
     readonly property bool bad: kind === "paid" || kind === "lost" || kind === "prison"
     readonly property var p: GameController.players[notice.player] || ({})
+    // A list of things (bought, built, got, given back, lost): the things
+    // are what matters, after a short lead-in ("Dator 2 buys:"); several
+    // with prices end in their total. Otherwise the sentence tells what
+    // happened (a payment and why, prison) and the lines are its parts.
+    readonly property bool list: ["bought", "built", "gained", "returned", "lost"].includes(kind)
+    readonly property var lines: notice.lines || []
 
     function showNotice(n) {
         notice = n
@@ -46,25 +52,26 @@ FinansDialog {
     icon: popup.p.marker ? GameController.markerSource(popup.p.marker) : ""
     accent: popup.p.color || Theme.surfaceBorder
 
-    // What happens to the player.
+    // What happens to the player, or the lead-in to the list.
     Text {
         Layout.fillWidth: true
         text: popup.notice.intro || ""
         wrapMode: Text.WordWrap
-        color: popup.good ? "#8fd6a8" : popup.bad ? Theme.surfaceNegative : Theme.surfaceText
-        font.pixelSize: 16
-        font.bold: true
+        color: popup.list ? Theme.surfaceTextDim
+                          : popup.good ? "#8fd6a8" : popup.bad ? Theme.surfaceNegative : Theme.surfaceText
+        font.pixelSize: popup.list ? 14 : 16
+        font.bold: !popup.list
     }
     Rectangle {
         Layout.fillWidth: true
         Layout.topMargin: 2
         implicitHeight: 1
         color: Theme.surfaceBorder
-        visible: (popup.notice.lines || []).length > 0
+        visible: !popup.list && popup.lines.length > 0
     }
     // Each part: what a payment was for, or what came or went.
     Repeater {
-        model: popup.notice.lines || []
+        model: popup.lines
         RowLayout {
             required property var modelData
             Layout.fillWidth: true
@@ -73,16 +80,44 @@ FinansDialog {
                 Layout.fillWidth: true
                 text: modelData.text
                 wrapMode: Text.WordWrap
-                color: Theme.surfaceText
-                font.pixelSize: 14
+                color: !popup.list ? Theme.surfaceText
+                                   : popup.good ? "#8fd6a8" : popup.bad ? Theme.surfaceNegative : Theme.surfaceText
+                font.pixelSize: popup.list ? 16 : 14
+                font.bold: popup.list
             }
             Text {
                 Layout.alignment: Qt.AlignTop
                 visible: modelData.amount > 0
                 text: GameController.formatMoney(modelData.amount)
                 color: Theme.surfaceText
-                font.pixelSize: 14
+                font.pixelSize: popup.list ? 16 : 14
+                font.bold: popup.list
             }
+        }
+    }
+    // Several things with prices: what they cost together.
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.topMargin: 2
+        implicitHeight: 1
+        color: Theme.surfaceBorder
+        visible: total.visible
+    }
+    RowLayout {
+        id: total
+        Layout.fillWidth: true
+        visible: popup.list && popup.lines.length > 1 && (popup.notice.total || 0) > 0
+        Text {
+            Layout.fillWidth: true
+            text: qsTr("Total")
+            color: Theme.surfaceText
+            font.pixelSize: 14
+        }
+        Text {
+            text: GameController.formatMoney(popup.notice.total || 0)
+            color: Theme.surfaceText
+            font.pixelSize: 14
+            font.bold: true
         }
     }
     Text {

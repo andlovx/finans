@@ -1350,10 +1350,10 @@ void GameController::flushNotices(bool midway, const GameState *next)
             intro = you ? tr("You lose:") : tr("%1 loses:").arg(name);
         } else if (is("bought")) {
             title = tr("Purchase");
-            intro = tr("%1 buys for %2:").arg(name, amount);
+            intro = tr("%1 buys:").arg(name);
         } else if (is("built")) {
             title = tr("Building");
-            intro = tr("%1 builds for %2:").arg(name, amount);
+            intro = tr("%1 builds:").arg(name);
         } else {
             // "prison": the sentences themselves.
             intro = items.takeFirst();

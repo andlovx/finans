@@ -881,9 +881,8 @@
         <translation>Osto</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1353"/>
         <source>%1 buys for %2:</source>
-        <translation>%1 ostaa hintaan %2:</translation>
+        <translation type="vanished">%1 ostaa hintaan %2:</translation>
     </message>
     <message>
         <location filename="../gamecontroller.cpp" line="1355"/>
@@ -891,9 +890,8 @@
         <translation>Rakentaminen</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="1356"/>
         <source>%1 builds for %2:</source>
-        <translation>%1 rakentaa hintaan %2:</translation>
+        <translation type="vanished">%1 rakentaa hintaan %2:</translation>
     </message>
     <message>
         <location filename="../gamecontroller.cpp" line="1415"/>
@@ -1708,6 +1706,16 @@
         <location filename="../gamecontroller.cpp" line="1873"/>
         <source>%1 shows the card and stays out of prison.</source>
         <translation>%1 näyttää kortin ja välttää vankilan.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1353"/>
+        <source>%1 buys:</source>
+        <translation>%1 ostaa:</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="1356"/>
+        <source>%1 builds:</source>
+        <translation>%1 rakentaa:</translation>
     </message>
     <message>
         <location filename="../gamecontroller.cpp" line="1875"/>
@@ -3277,12 +3285,17 @@
 <context>
     <name>NoticePopup</name>
     <message>
-        <location filename="../qml/popups/NoticePopup.qml" line="92"/>
+        <location filename="../qml/popups/NoticePopup.qml" line="112"/>
+        <source>Total</source>
+        <translation>Yhteensä</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/NoticePopup.qml" line="127"/>
         <source>Cash left: %1</source>
         <translation>Käteistä jäljellä: %1</translation>
     </message>
     <message>
-        <location filename="../qml/popups/NoticePopup.qml" line="101"/>
+        <location filename="../qml/popups/NoticePopup.qml" line="136"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>

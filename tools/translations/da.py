@@ -744,9 +744,9 @@ TEXTS = {
     "Koncernen": "Koncernen",
     "A bond at the auction": "En obligation på auktionen",
     "Purchase": "Køb",
-    "%1 buys for %2:": "%1 køber for %2:",
+    "%1 buys:": "%1 køber:",
     "Building": "Byggeri",
-    "%1 builds for %2:": "%1 bygger for %2:",
+    "%1 builds:": "%1 bygger:",
     # The notice dialog: one player pays another
     "You pay %1 %2.": "Du betaler %2 til %1.",
     "%1 pays you %2.": "%1 betaler %2 til dig.",
