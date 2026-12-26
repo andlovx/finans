@@ -57,6 +57,11 @@ where the player takes a Börstips card.
   (`players`, `owners`, `phase`, ...) and signals (`playerMoved`, `diceRolled`,
   `cardDrawn`). Only the primary connection feeds the UI. The other local connections
   are used only to send commands for their own players.
+- What the server sends waits its turn in `GameController`'s inbox. An event or state is
+  taken up only while `BoardView`'s timeline is idle (`setBoardBusy`), so what a landing
+  does follows the dice and the walk. A state first has its notices told, and comes
+  into view (money, ownership, a bankruptcy, the log lines of its events) once they are
+  closed. Until then the client reports itself `busy` (PROTOCOL.md).
 - `BoardLayout` expands `board_layout.json` (rows, explicit rectangles, arc segments)
   into polygons, label boxes and marker anchor points.
 - The QML is in `src/app/qml`, one folder per purpose: `pages/` (main menu, new game,

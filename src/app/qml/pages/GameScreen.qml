@@ -39,6 +39,8 @@ Page {
         property real freeY: 500
         property real freeZoom: 1
     }
+    // Gone, it holds back nothing the server sends.
+    Component.onDestruction: GameController.setBoardBusy(false)
     Component.onCompleted: {
         if (!remember)
             return

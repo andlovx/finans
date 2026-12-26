@@ -21,6 +21,7 @@
 #include <QTranslator>
 #include <QVariantList>
 
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -415,6 +416,25 @@ private:
     void onAudit(const QJsonObject &audit);
     void onState(const QJsonObject &state);
     void onEvent(const QJsonObject &event);
+    // What the server sends waits its turn: an event or state is taken up
+    // only while the board shows nothing, so that what a landing does
+    // comes after the throw and the walk, and the state it leads to (the
+    // money, a bankruptcy) after its notices have been seen.
+    struct Incoming {
+        bool isState = false;
+        bool flushed = false; // a state whose notices have been told
+        QJsonObject data;
+    };
+    QList<Incoming> m_inbox;
+    bool m_boardBusy = false;
+    bool m_draining = false;
+    bool m_sentBusy = false;
+    // What waits for the state that follows: log lines and bank deals.
+    QList<std::function<void()>> m_held;
+    void receive(bool isState, const QJsonObject &data);
+    void drain();
+    void releaseHeld();
+    void sendBusyState();
     void appendLog(const QString &line, bool forStatus = true);
     QString describeEvent(const QJsonObject &event) const;
     QString paymentText(const QJsonObject &event) const;
@@ -488,7 +508,8 @@ private:
     QList<Notice> m_notices;
     void noteEvent(const QJsonObject &ev);
     // `midway`: before a card, draw or gratuity, ahead of the state.
-    void flushNotices(bool midway = false);
+    // `next`: the state they lead to, if not yet the one shown.
+    void flushNotices(bool midway = false, const finans::GameState *next = nullptr);
     QSet<int> m_newDebtors; // in debt by an event since the last state
     // What the latest square landed on or card drawn makes happen, for an
     // event that does not say: {cause, byCard}.

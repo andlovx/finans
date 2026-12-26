@@ -627,10 +627,10 @@ Item {
             m.walk(step.squares.map((n, i) => i === last ? anchorFor(n, step.playerId, shownSquares)
                                                          : passPoint(n, step.playerId)))
         }
-        if (telling === "")
-            catchUp()
     }
-    // With nothing left to tell, every piece stands where the server says.
+    // With nothing left to tell, every piece stands where the server says:
+    // as the state comes into view, which waits for the board (the game
+    // controller's inbox).
     function catchUp() {
         for (let i = 0; i < walkers.count; ++i) {
             const m = walkers.itemAt(i)

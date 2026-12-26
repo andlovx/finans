@@ -224,8 +224,8 @@ void GameController::connectClient(net::GameClient *client, bool isPrimary)
     });
     // The host can change when the first one leaves.
     connect(client, &net::GameClient::welcomed, this, &GameController::stateChanged);
-    connect(client, &net::GameClient::stateReceived, this, &GameController::onState);
-    connect(client, &net::GameClient::eventReceived, this, &GameController::onEvent);
+    connect(client, &net::GameClient::stateReceived, this, [this](const QJsonObject &state) { receive(true, state); });
+    connect(client, &net::GameClient::eventReceived, this, [this](const QJsonObject &ev) { receive(false, ev); });
 }
 
 void GameController::startLocalGame(const QVariantList &seats, bool lan, int port)
@@ -362,6 +362,10 @@ void GameController::leaveGame()
     }
     m_pendingLocal.clear();
     m_pendingAi.clear();
+    m_inbox.clear();
+    m_held.clear();
+    m_boardBusy = false;
+    m_sentBusy = false;
     m_lan = false;
     m_state = {};
     m_players.clear();
@@ -639,8 +643,68 @@ int GameController::chatSender() const
 
 void GameController::setBoardBusy(bool busy)
 {
+    m_boardBusy = busy;
+    // Not from within the board's own change: what the news does to the
+    // board (a new step) would not be seen there.
+    if (!busy)
+        QMetaObject::invokeMethod(this, &GameController::drain, Qt::QueuedConnection);
+    sendBusyState();
+}
+
+// Busy while the board shows something or the server's news waits: the
+// computer players wait meanwhile.
+void GameController::sendBusyState()
+{
+    if (m_draining)
+        return;
+    const bool busy = m_boardBusy || !m_inbox.isEmpty();
+    if (busy == m_sentBusy)
+        return;
+    m_sentBusy = busy;
     if (!m_clients.empty() && m_clients.front())
         m_clients.front()->sendBusy(busy);
+}
+
+void GameController::receive(bool isState, const QJsonObject &data)
+{
+    m_inbox.append({isState, false, data});
+    drain();
+}
+
+// Takes up what the server sent, in order, until the board has something
+// to show: the dice, a walk, a card, a notice. A state first has its
+// notices told, and comes into view once they have been seen.
+void GameController::drain()
+{
+    if (m_draining)
+        return;
+    m_draining = true;
+    while (!m_inbox.isEmpty() && !m_boardBusy) {
+        if (!m_inbox.first().isState) {
+            const QJsonObject ev = m_inbox.takeFirst().data;
+            onEvent(ev);
+        } else if (!m_inbox.first().flushed) {
+            m_inbox.first().flushed = true;
+            const GameState next = GameState::fromJson(m_inbox.first().data);
+            flushNotices(false, &next);
+            m_newDebtors.clear();
+        } else {
+            const QJsonObject state = m_inbox.takeFirst().data;
+            onState(state);
+        }
+    }
+    // Events with no state after them yet: their lines when they are done.
+    if (m_inbox.isEmpty() && !m_boardBusy)
+        releaseHeld();
+    m_draining = false;
+    sendBusyState();
+}
+
+void GameController::releaseHeld()
+{
+    const QList<std::function<void()>> held = std::exchange(m_held, {});
+    for (const auto &f : held)
+        f();
 }
 
 void GameController::sendChat(const QString &text, const QVariantList &to)
@@ -763,8 +827,8 @@ void GameController::onState(const QJsonObject &state)
         m_players.append(player(p.id));
     if (oldCount != m_players.size())
         emit playerCountChanged();
-    flushNotices();
-    m_newDebtors.clear();
+    // Its notices were told (drain); what it says in the log comes with it.
+    releaseHeld();
     emit stateChanged();
     setInGame(m_state.phase != Phase::Lobby);
 }
@@ -991,8 +1055,13 @@ void GameController::onEvent(const QJsonObject &ev)
     if (type == QLatin1StringView("inDebt"))
         m_newDebtors.insert(player);
     // Before the card or draw it belongs to, so that it is heard as that shows.
-    if (const QString sound = soundFor(ev); !sound.isEmpty())
-        emit soundCue(sound);
+    // A bankruptcy or the end of the game is heard as it comes into view.
+    if (const QString sound = soundFor(ev); !sound.isEmpty()) {
+        if (type == QLatin1StringView("bankrupt") || type == QLatin1StringView("gameOver"))
+            m_held.append([this, sound] { emit soundCue(sound); });
+        else
+            emit soundCue(sound);
+    }
     if (type == QLatin1StringView("moved")) {
         emit playerMoved(player, toVariantList(ev.value(QStringLiteral("path")).toArray()),
                          ev.value(QStringLiteral("reason")).toString());
@@ -1011,7 +1080,7 @@ void GameController::onEvent(const QJsonObject &ev)
                           ev.value(QStringLiteral("amount")).toDouble(), ev.value(QStringLiteral("bonus")).toDouble(),
                           ev.value(QStringLiteral("lowestDieOnly")).toBool());
     }
-    reportBankDeal(ev);
+    m_held.append([this, ev] { reportBankDeal(ev); });
     noteEvent(ev);
     const QString line = describeEvent(ev);
     if (line.isEmpty())
@@ -1022,7 +1091,8 @@ void GameController::onEvent(const QJsonObject &ev)
         QStringLiteral("turnStarted"), QStringLiteral("diceRolled"), QStringLiteral("moved"),
         QStringLiteral("buyOffered"), QStringLiteral("bidPlaced"), QStringLiteral("choiceOffered"),
     };
-    appendLog(line, !routine.contains(type));
+    const bool forStatus = !routine.contains(type);
+    m_held.append([this, line, forStatus] { appendLog(line, forStatus); });
 }
 
 // What happened to a player that they did not choose, for the notice
@@ -1172,13 +1242,14 @@ bool GameController::personHere(int id) const
     return p && !p->ai && clientFor(id);
 }
 
-void GameController::flushNotices(bool midway)
+void GameController::flushNotices(bool midway, const GameState *next)
 {
     // Midway through the events the state is not yet the one they lead to:
     // a debt is known by its event.
-    const auto inDebt = [this](int id) { return m_state.debtOf(id) || m_newDebtors.contains(id); };
+    const GameState &after = next ? *next : m_state;
+    const auto inDebt = [this, &after](int id) { return after.debtOf(id) || m_newDebtors.contains(id); };
     for (auto it = m_debtCauses.begin(); !midway && it != m_debtCauses.end();) {
-        if (m_state.debtOf(it.key()))
+        if (after.debtOf(it.key()))
             ++it;
         else
             it = m_debtCauses.erase(it);
