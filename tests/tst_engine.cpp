@@ -1054,12 +1054,14 @@ private slots:
         QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
         QCOMPARE(e->state().pools.value(22), Money(400));
         QCOMPARE(e->state().players[1].cash, Money(13750 - 200));
-        // Bertil buys it and lands there: he collects.
+        // Bertil buys it and lands there: "då någon stannar", so Anna pays
+        // the owned entrance, 2 000 kr, and he collects it all.
         e->stateForTesting().owners.insert(22, 1);
         QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
         place(*e, 1, 16);
         QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
-        QCOMPARE(e->state().players[1].cash, Money(13750 - 200 + 400));
+        QCOMPARE(e->state().players[0].cash, Money(13750 - 200 - 2000));
+        QCOMPARE(e->state().players[1].cash, Money(13750 - 200 + 400 + 2000));
         QVERIFY(!e->state().pools.contains(22));
     }
 

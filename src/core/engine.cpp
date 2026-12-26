@@ -1268,16 +1268,16 @@ void GameEngine::giveTicket(Player &p, const QJsonObject &data)
 
 void GameEngine::landOnAmusement(Player &p, const Deed &d, PlayerId owner)
 {
-    // Rule g: every player except the owner pays entrance; the money waits on
-    // the place until the owner stops there.
+    // Rule g: when anyone stops there, the owner too ("då någon stannar"),
+    // every player except the owner pays entrance; the money waits on the
+    // place until the owner stops there, and takes it all then.
     const int square = d.square();
-    if (owner == p.id) {
-        collectPool(p, square);
+    const Money fee = d.entrance ? (owner == NoPlayer ? d.entrance->plain : d.entrance->built).value_or(0) : 0;
+    if (fee <= 0) {
+        if (owner == p.id)
+            collectPool(p, square);
         return;
     }
-    const Money fee = d.entrance ? (owner == NoPlayer ? d.entrance->plain : d.entrance->built).value_or(0) : 0;
-    if (fee <= 0)
-        return;
     emitEvent(QStringLiteral("entranceCharged"),
               {{QStringLiteral("player"), p.id}, {QStringLiteral("square"), square}, {QStringLiteral("fee"), fee}});
     for (Player &o : m_state.players) {
@@ -1289,6 +1289,8 @@ void GameEngine::landOnAmusement(Player &p, const Deed &d, PlayerId owner)
         if (m_state.phase == Phase::GameOver)
             return;
     }
+    if (owner == p.id)
+        collectPool(p, square);
 }
 
 void GameEngine::collectPool(Player &p, int square)
