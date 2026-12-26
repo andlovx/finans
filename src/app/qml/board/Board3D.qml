@@ -523,9 +523,14 @@ View3D {
                             : Qt.vector3d(0, 0, 0)
             scale: Qt.vector3d(0.5, 0.5, 0.5)
 
-            // The ring round the piece whose turn it is, on the board.
+            // The ring round the piece whose turn it is, on the board: it
+            // pulses a few times as the turn comes, then stands still.
             Model {
-                visible: piece.known && piece.marker.active
+                readonly property bool active: piece.known && piece.marker.active
+                onActiveChanged: if (active) ringPulse3D.restart()
+                Component.onCompleted: if (active) ringPulse3D.restart()
+                opacity: 0.9
+                visible: active
                 source: "#Rectangle"
                 y: 0.4
                 eulerRotation.x: -90
@@ -545,8 +550,9 @@ View3D {
                     }
                 }
                 SequentialAnimation on opacity {
-                    running: piece.known && piece.marker.active
-                    loops: Animation.Infinite
+                    id: ringPulse3D
+                    running: false
+                    loops: 3
                     NumberAnimation { from: 0.9; to: 0.2; duration: 700 }
                     NumberAnimation { from: 0.2; to: 0.9; duration: 700 }
                 }

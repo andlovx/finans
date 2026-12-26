@@ -49,8 +49,14 @@ Item {
         opacity: 0.35 - marker.hop * 0.15
     }
 
-    // Pulsing ring for the player whose turn it is.
+    // The ring for the player whose turn it is: it pulses a few times as
+    // the turn comes, then stands still (an endless pulse would have the
+    // whole window drawn again every frame).
     Rectangle {
+        readonly property bool active: marker.walker.active
+        onActiveChanged: if (active) ringPulse.restart()
+        Component.onCompleted: if (active) ringPulse.restart()
+        opacity: 0.9
         anchors.centerIn: parent
         width: parent.width * 1.35
         height: width
@@ -60,8 +66,9 @@ Item {
         border.color: GameController.markerColor(marker.markerId)
         visible: marker.walker.active
         SequentialAnimation on opacity {
-            running: marker.walker.active
-            loops: Animation.Infinite
+            id: ringPulse
+            running: false
+            loops: 3
             NumberAnimation { from: 0.9; to: 0.2; duration: 700 }
             NumberAnimation { from: 0.2; to: 0.9; duration: 700 }
         }
