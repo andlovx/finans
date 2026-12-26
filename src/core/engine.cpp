@@ -1568,7 +1568,8 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
         emitEvent(QStringLiteral("cardDiscarded"), {{QStringLiteral("player"), p.id}, {QStringLiteral("deck"), toString(which)}});
     } else if (is("shuffleStep")) {
         // "Alla ett steg": the opponents move one step each, in turn, then the
-        // drawer may move three steps either way. No Finanstidningen for anyone.
+        // drawer moves three steps either way: they must move, not stay
+        // (decided by the owner of the game). No Finanstidningen for anyone.
         const bool noPaper = e.value(QStringLiteral("noFinanstidningen")).toBool();
         for (int i = 1; i < n && m_state.phase != Phase::GameOver; ++i) {
             Player &o = m_state.players[static_cast<std::size_t>(m_state.playerAt(self + i))];
@@ -1578,9 +1579,10 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
             walk(o, e.value(QStringLiteral("othersSteps")).toInt(1), depth + 1, false, reason);
             m_noFinanstidningen = false;
         }
-        pushMoveDirection(p, e.value(QStringLiteral("selfSteps")).toInt(3), noPaper, depth);
+        pushMoveDirection(p, e.value(QStringLiteral("selfSteps")).toInt(3), noPaper, false, depth);
     } else if (is("moveSteps")) {
-        pushMoveDirection(p, e.value(QStringLiteral("steps")).toInt(2), false, depth);
+        // Börstips "Två steg": "vilket Ni behagar", so staying is allowed.
+        pushMoveDirection(p, e.value(QStringLiteral("steps")).toInt(2), false, true, depth);
     } else if (is("dividend")) {
         const int only = e.value(QStringLiteral("onlyOnSquare")).toInt();
         if (only == 0 || p.position == only)
@@ -1725,12 +1727,14 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
     }
 }
 
-void GameEngine::pushMoveDirection(Player &p, int steps, bool noFinanstidningen, int depth)
+void GameEngine::pushMoveDirection(Player &p, int steps, bool noFinanstidningen, bool mayStay, int depth)
 {
     Choice c;
     c.kind = QStringLiteral("moveDirection");
     c.player = p.id;
-    c.options = {QStringLiteral("forward"), QStringLiteral("back"), QStringLiteral("stay")};
+    c.options = {QStringLiteral("forward"), QStringLiteral("back")};
+    if (mayStay)
+        c.options.append(QStringLiteral("stay"));
     c.data = {{QStringLiteral("steps"), steps},
               {QStringLiteral("noFinanstidningen"), noFinanstidningen},
               {QStringLiteral("depth"), depth}};

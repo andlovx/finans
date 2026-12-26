@@ -2043,10 +2043,12 @@ QVariantMap GameController::choiceTexts(const Choice &c) const
             back = m_board.previous(back);
         }
         title = tr("Move %1 steps").arg(steps);
-        text = tr("Forward or back, as you please.");
+        const bool mayStay = c.options.contains(QStringLiteral("stay"));
+        text = mayStay ? tr("Forward or back, as you please.") : tr("Forward or back: you must move.");
         option(QStringLiteral("forward"), tr("Forward to %1").arg(squareName(forward)), forward);
         option(QStringLiteral("back"), tr("Back to %1").arg(squareName(back)), back);
-        option(QStringLiteral("stay"), tr("Stay"));
+        if (mayStay)
+            option(QStringLiteral("stay"), tr("Stay"));
     } else if (c.kind == QLatin1StringView("ownPlot")) {
         title = tr("To one of your plots");
         text = tr("Which plot do you go to?");

@@ -712,4 +712,6 @@ TEXTS = {
     "You draw a card": "Nostat kortin",
     "You": "Sinä",
     "Payment to you": "Maksu sinulle",
+    # Finanstidningen "Alla ett steg": the drawer may not stay
+    "Forward or back: you must move.": "Eteen- tai taaksepäin: sinun on siirryttävä.",
 }

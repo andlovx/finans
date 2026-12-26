@@ -707,4 +707,6 @@ TEXTS = {
     "You draw a card": "Du trekker et kort",
     "You": "Du",
     "Payment to you": "Betaling til deg",
+    # Finanstidningen "Alla ett steg": the drawer may not stay
+    "Forward or back: you must move.": "Fremover eller bakover: du må flytte.",
 }

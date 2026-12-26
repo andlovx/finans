@@ -1767,7 +1767,7 @@
     </message>
     <message>
         <location filename="../gamecontroller.cpp" line="2013"/>
-        <location filename="../gamecontroller.cpp" line="2102"/>
+        <location filename="../gamecontroller.cpp" line="2104"/>
         <source>No thanks</source>
         <translation>Nej tak</translation>
     </message>
@@ -1818,7 +1818,7 @@
     </message>
     <message>
         <location filename="../gamecontroller.cpp" line="2036"/>
-        <location filename="../gamecontroller.cpp" line="2049"/>
+        <location filename="../gamecontroller.cpp" line="2051"/>
         <source>Stay</source>
         <translation>Bliv</translation>
     </message>
@@ -1828,127 +1828,132 @@
         <translation>Ryk %1 felter</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2046"/>
+        <location filename="../gamecontroller.cpp" line="2047"/>
         <source>Forward or back, as you please.</source>
         <translation>Frem eller tilbage, som du vil.</translation>
     </message>
     <message>
         <location filename="../gamecontroller.cpp" line="2047"/>
+        <source>Forward or back: you must move.</source>
+        <translation>Frem eller tilbage: du skal flytte.</translation>
+    </message>
+    <message>
+        <location filename="../gamecontroller.cpp" line="2048"/>
         <source>Forward to %1</source>
         <translation>Frem til %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2048"/>
+        <location filename="../gamecontroller.cpp" line="2049"/>
         <source>Back to %1</source>
         <translation>Tilbage til %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2051"/>
+        <location filename="../gamecontroller.cpp" line="2053"/>
         <source>To one of your plots</source>
         <translation>Til en af dine grunde</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2052"/>
+        <location filename="../gamecontroller.cpp" line="2054"/>
         <source>Which plot do you go to?</source>
         <translation>Hvilken grund går du til?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2057"/>
+        <location filename="../gamecontroller.cpp" line="2059"/>
         <source>Arrested</source>
         <translation>Anholdt</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2058"/>
+        <location filename="../gamecontroller.cpp" line="2060"/>
         <source>Put up %1 bail and you need not go to prison. A double on your next throw brings the money back.</source>
         <translation>Stil %1 i kaution, så slipper du for fængsel. Slår du to ens næste gang, får du pengene tilbage.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2059"/>
+        <location filename="../gamecontroller.cpp" line="2061"/>
         <source>Pay %1 bail</source>
         <translation>Betal %1 i kaution</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2060"/>
+        <location filename="../gamecontroller.cpp" line="2062"/>
         <source>Go to prison</source>
         <translation>Gå i fængsel</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2063"/>
+        <location filename="../gamecontroller.cpp" line="2065"/>
         <source>Form a cartel against %1?</source>
         <translation>Danne et kartel mod %1?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2064"/>
+        <location filename="../gamecontroller.cpp" line="2066"/>
         <source>%1 owns the 100 000 kr share or the industrial plots 41–43. Members hand their cash, shares and bonds to a director chosen by lot, who does all their business, and pay %2 towards the director&apos;s salary. When the director has gone two laps, the cartel sells its securities and what it bought to the bank and shares the cash equally. If it cannot pay its debts, all members leave the game.</source>
         <translation>%1 ejer aktien på 100.000 kr eller industrigrundene 41–43. Medlemmerne afleverer deres kontanter, aktier og obligationer til en direktør, der vælges ved lodtrækning og klarer alle deres forretninger, og betaler %2 til direktørens løn. Når direktøren har gået to runder, sælger kartellet sine værdipapirer og det, det har købt, til banken og deler pengene ligeligt. Kan det ikke betale sin gæld, forlader alle medlemmerne spillet.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2069"/>
+        <location filename="../gamecontroller.cpp" line="2071"/>
         <source>Join the cartel</source>
         <translation>Gå med i kartellet</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2070"/>
+        <location filename="../gamecontroller.cpp" line="2072"/>
         <source>Stay out</source>
         <translation>Stå udenfor</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2074"/>
+        <location filename="../gamecontroller.cpp" line="2076"/>
         <source>Sell site permit %1?</source>
         <translation>Sælge pladsbevis %1?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2075"/>
+        <location filename="../gamecontroller.cpp" line="2077"/>
         <source>%1 bids %2 for your site permit %3.</source>
         <translation>%1 byder %2 for dit pladsbevis %3.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2076"/>
+        <location filename="../gamecontroller.cpp" line="2078"/>
         <source>Sell for %1</source>
         <translation>Sælg for %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2077"/>
+        <location filename="../gamecontroller.cpp" line="2079"/>
         <source>Keep it</source>
         <translation>Behold det</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2082"/>
+        <location filename="../gamecontroller.cpp" line="2084"/>
         <source>The great bond draw</source>
         <translation>Den store obligationstrækning</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2082"/>
+        <location filename="../gamecontroller.cpp" line="2084"/>
         <source>The small bond draw</source>
         <translation>Den lille obligationstrækning</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2083"/>
+        <location filename="../gamecontroller.cpp" line="2085"/>
         <source>Before the bank throws the dice you may buy one bond, for %1. The sum of the dice wins the top prize, the higher die the second and the lower die the third. Which number?</source>
         <translation>Før banken slår med terningerne, må du købe én obligation for %1. Terningernes sum vinder den højeste gevinst, den terning, der viser mest, den næsthøjeste og den, der viser mindst, den laveste. Hvilket nummer?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2087"/>
+        <location filename="../gamecontroller.cpp" line="2089"/>
         <source>Every player may buy a bond, for %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which number?</source>
         <translation>Hver spiller må købe en obligation for %1. I trækningerne vinder terningernes sum den højeste gevinst, den terning, der viser mest, den næsthøjeste og den, der viser mindst, den laveste. Hvilket nummer?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2090"/>
+        <location filename="../gamecontroller.cpp" line="2092"/>
         <source>You won the bond auction</source>
         <translation>Du vandt obligationsauktionen</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2091"/>
+        <location filename="../gamecontroller.cpp" line="2093"/>
         <source>You paid %1. In the draws the sum of the dice wins the top prize, the higher die the second and the lower die the third. Which bond do you take?</source>
         <translation>Du har betalt %1. I trækningerne vinder terningernes sum den højeste gevinst, den terning, der viser mest, den næsthøjeste og den, der viser mindst, den laveste. Hvilken obligation tager du?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2102"/>
+        <location filename="../gamecontroller.cpp" line="2104"/>
         <source>No bond</source>
         <translation>Ingen obligation</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2086"/>
+        <location filename="../gamecontroller.cpp" line="2088"/>
         <source>Good times on square 60</source>
         <translation>Gode tider på felt 60</translation>
     </message>
@@ -1957,207 +1962,207 @@
         <translation type="vanished">Hver spiller må købe en obligation. Købe en for %1?</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2132"/>
+        <location filename="../gamecontroller.cpp" line="2134"/>
         <source>You have %1; %2 more is needed.</source>
         <translation>Du har %1; der mangler %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2197"/>
+        <location filename="../gamecontroller.cpp" line="2199"/>
         <source>Every time you pass square 60 you stop here, whatever the dice show, and take a Börstips card (rule x). Being sent back here from square 11 gives no card.</source>
         <translation>Hver gang du passerer felt 60, stopper du her, uanset hvad terningerne viser, og tager et børstips (regel x). Den, der sendes tilbage hertil fra felt 11, får intet kort.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2200"/>
+        <location filename="../gamecontroller.cpp" line="2202"/>
         <source>Stopping here costs you your next %1 throws. While in prison you may receive money from the other players, but not from the bank (rule i).</source>
         <translation>Den, der stopper her, står over sine %1 næste kast. I fængslet må du modtage penge fra de andre spillere, men ikke fra banken (regel i).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2203"/>
+        <location filename="../gamecontroller.cpp" line="2205"/>
         <source>You go to prison on square %1, but first you may do your business: buy, build, borrow (rule i).</source>
         <translation>Du går i fængsel på felt %1, men først må du gøre dine forretninger: købe, bygge, belåne (regel i).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2207"/>
+        <location filename="../gamecontroller.cpp" line="2209"/>
         <source>Take the top Finanstidningen card. Its headline applies to all players; some headlines stay face up until the next card is taken (rule d).</source>
         <translation>Tag det øverste kort i Finanstidningen. Overskriften gælder alle spillere; nogle overskrifter bliver liggende med forsiden opad, til næste kort tages (regel d).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2209"/>
+        <location filename="../gamecontroller.cpp" line="2211"/>
         <source>Then go on to square %1.</source>
         <translation>Gå så videre til felt %1.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2212"/>
+        <location filename="../gamecontroller.cpp" line="2214"/>
         <source>Take the top Börstips card. It applies only to you, and goes to the bottom of the pile once you have followed it (rule e).</source>
         <translation>Tag det øverste børstips. Det gælder kun dig og lægges nederst i bunken, når du har fulgt det (regel e).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2215"/>
+        <location filename="../gamecontroller.cpp" line="2217"/>
         <source>Throw the dice again and move on from here.</source>
         <translation>Slå med terningerne igen, og gå videre herfra.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2219"/>
+        <location filename="../gamecontroller.cpp" line="2221"/>
         <source>Go back to square %1 and do what it says.</source>
         <translation>Gå tilbage til felt %1, og gør, hvad det siger.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2220"/>
+        <location filename="../gamecontroller.cpp" line="2222"/>
         <source>Go straight on to square %1 and do what it says.</source>
         <translation>Gå direkte videre til felt %1, og gør, hvad det siger.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2223"/>
+        <location filename="../gamecontroller.cpp" line="2225"/>
         <source>The plot goes free to the first player to stop here. It may be built on whenever the owner is about to throw (rule j).</source>
         <translation>Grunden tilfalder gratis den første spiller, der stopper her. Den må bebygges, når ejeren står for tur til at kaste (regel j).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2225"/>
+        <location filename="../gamecontroller.cpp" line="2227"/>
         <source>When the owner stops here they pay %1 in inheritance tax; anyone else pays rent.</source>
         <translation>Når ejeren stopper her, betaler ejeren %1 i arveafgift; alle andre betaler leje.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2230"/>
+        <location filename="../gamecontroller.cpp" line="2232"/>
         <source>Site permit %1 goes free to the first player to stop here (rule h).</source>
         <translation>Pladsbevis %1 tilfalder gratis den første spiller, der stopper her (regel h).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2233"/>
+        <location filename="../gamecontroller.cpp" line="2235"/>
         <source>If you have at least %1 deposited in the bank, go straight on to square %2.</source>
         <translation>Har du mindst %1 indsat i banken, går du direkte videre til felt %2.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2236"/>
+        <location filename="../gamecontroller.cpp" line="2238"/>
         <source>The bank pays you the dividend on all your shares. While “Bad times” is face up the bank pays no dividends.</source>
         <translation>Banken betaler dig udbytte på alle dine aktier. Mens »Dårlige tider« ligger med forsiden opad, betaler banken intet udbytte.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2268"/>
+        <location filename="../gamecontroller.cpp" line="2270"/>
         <source>You get %1 % interest on your deposit and the dividend on your shares, and may buy one bond (rule p). While “Good times” is face up this applies to every player.</source>
         <translation>Du får %1 % rente af dit indskud og udbytte på dine aktier, og må købe én obligation (regel p). Mens »Gode tider« ligger med forsiden opad, gælder dette alle spillere.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2239"/>
+        <location filename="../gamecontroller.cpp" line="2241"/>
         <source>If you hold 30 % or 40 % shares, pay the bank %1 % of their face value.</source>
         <translation>Har du 30 %- eller 40 %-aktier, betaler du banken %1 % af deres pålydende værdi.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2242"/>
+        <location filename="../gamecontroller.cpp" line="2244"/>
         <source>The bank sells its lowest-numbered bond to the highest bidder. Every player bids once, unseen; a bid must be at least the bond&apos;s face value.</source>
         <translation>Banken sælger sin obligation med det laveste nummer til højestbydende. Hver spiller byder én gang, skjult; buddet skal være mindst obligationens pålydende værdi.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2246"/>
+        <location filename="../gamecontroller.cpp" line="2248"/>
         <source>Pay each of the other players the dividend on their %1 % shares.</source>
         <translation>Betal hver af de andre spillere udbyttet på deres %1 %-aktier.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2248"/>
+        <location filename="../gamecontroller.cpp" line="2250"/>
         <source>Pay each of the other players %1 % of the face value of all their shares.</source>
         <translation>Betal hver af de andre spillere %1 % af den pålydende værdi af alle deres aktier.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2252"/>
+        <location filename="../gamecontroller.cpp" line="2254"/>
         <source>You get the free share, worth %1 with a dividend of %2, if no other player holds it. It goes back to the bank once the bank has paid a dividend on it, and does not count towards winning.</source>
         <translation>Du får gratisaktien, værd %1 med et udbytte på %2, hvis ingen anden spiller har den. Den går tilbage til banken, når banken har betalt udbytte på den, og tæller ikke med for at vinde.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2257"/>
+        <location filename="../gamecontroller.cpp" line="2259"/>
         <source>You get the free bond, number %1, if no other player holds it.</source>
         <translation>Du får gratisobligationen, nummer %1, hvis ingen anden spiller har den.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2263"/>
+        <location filename="../gamecontroller.cpp" line="2265"/>
         <source>You may buy one bond, and then the small bond draw is held: the prizes are %1 (rule t).</source>
         <translation>Du må købe én obligation, og så holdes den lille obligationstrækning: gevinsterne er %1 (regel t).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2264"/>
+        <location filename="../gamecontroller.cpp" line="2266"/>
         <source>The sum of the dice wins the top prize, the higher die the second and the lower die the third. A bond that wins goes back to the bank.</source>
         <translation>Terningernes sum vinder den højeste gevinst, den højeste terning den anden og den laveste terning den tredje. En obligation, der vinder, går tilbage til banken.</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2278"/>
+        <location filename="../gamecontroller.cpp" line="2280"/>
         <source>When you stop here, the owner decides whether you buy a ticket; with it you move further, as the deed says. A vehicle goes back to its square when it reaches square %1 (rule f).</source>
         <translation>Når du stopper her, bestemmer ejeren, om du skal købe en billet; med den kommer du længere, som skødet siger. Et køretøj går tilbage til sit felt, når det når felt %1 (regel f).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2281"/>
+        <location filename="../gamecontroller.cpp" line="2283"/>
         <source>When someone stops here, every player who does not own it pays entrance. The money waits on the square until the owner stops here (rule g).</source>
         <translation>Når nogen stopper her, betaler hver spiller, der ikke ejer den, entré. Pengene bliver liggende på feltet, til ejeren stopper her (regel g).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2283"/>
+        <location filename="../gamecontroller.cpp" line="2285"/>
         <source>The first player to stop here may buy it (rule k).</source>
         <translation>Den første spiller, der stopper her, må købe den (regel k).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2285"/>
+        <location filename="../gamecontroller.cpp" line="2287"/>
         <source>It is bought from the bank while you stand on square 30 or 44–60, before you throw (rule a).</source>
         <translation>Den købes af banken, mens du står på felt 30 eller 44–60, før du kaster (regel a).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2287"/>
+        <location filename="../gamecontroller.cpp" line="2289"/>
         <source>The owner may build when they pass or stop on it, in any order (rule a).</source>
         <translation>Ejeren må bygge, når den passerer eller stopper på den, i vilkårlig rækkefølge (regel a).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2289"/>
+        <location filename="../gamecontroller.cpp" line="2291"/>
         <source>A player with the %1 share and an industrial plot may buy the Group deed; then the owners of squares 41–43 must sell them to the bank (rule v).</source>
         <translation>En spiller med %1-aktien og en industrigrund må købe Koncernens skøde; så skal ejerne af felt 41–43 sælge dem til banken (regel v).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2294"/>
+        <location filename="../gamecontroller.cpp" line="2296"/>
         <source>Before you throw here you may buy any unowned plot, traffic place, amusement place or share, and deposit or withdraw money (rules a and b).</source>
         <translation>Før du kaster her, må du købe enhver ledig grund, trafikplads, forlystelse eller aktie, og indsætte eller hæve penge (regel a og b).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2296"/>
+        <location filename="../gamecontroller.cpp" line="2298"/>
         <source>Passing into the bank here gives a gratuity: an extra throw, %1 per pip (rule o).</source>
         <translation>Den, der går ind i banken her, får gratiale: et ekstra kast, %1 pr. øje (regel o).</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2365"/>
+        <location filename="../gamecontroller.cpp" line="2367"/>
         <source>Free bond no. %1</source>
         <translation>Gratisobligation nr. %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2365"/>
+        <location filename="../gamecontroller.cpp" line="2367"/>
         <source>Bond no. %1</source>
         <translation>Obligation nr. %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2374"/>
+        <location filename="../gamecontroller.cpp" line="2376"/>
         <source>Free share in %1</source>
         <translation>Gratisaktie i %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2375"/>
+        <location filename="../gamecontroller.cpp" line="2377"/>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2391"/>
+        <location filename="../gamecontroller.cpp" line="2393"/>
         <source>square %1</source>
         <translation>felt %1</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2568"/>
+        <location filename="../gamecontroller.cpp" line="2570"/>
         <source>Easy</source>
         <translation>Let</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2570"/>
+        <location filename="../gamecontroller.cpp" line="2572"/>
         <source>Normal</source>
         <translation>Normal</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2572"/>
+        <location filename="../gamecontroller.cpp" line="2574"/>
         <source>Hard</source>
         <translation>Svær</translation>
     </message>
     <message>
-        <location filename="../gamecontroller.cpp" line="2574"/>
+        <location filename="../gamecontroller.cpp" line="2576"/>
         <source>Expert</source>
         <translation>Ekspert</translation>
     </message>

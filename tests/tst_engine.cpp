@@ -1217,6 +1217,28 @@ private slots:
             QVERIFY(ev.first().toJsonObject().value(QStringLiteral("type")).toString() != QStringLiteral("gratuity"));
     }
 
+    void allOneStepMakesTheDrawerMove()
+    {
+        // Finanstidningen "Alla ett steg": the drawer must go three steps
+        // forward or back, not stay; Börstips "Två steg" may stay.
+        auto e = makeEngine({{1, 1}});
+        e->start();
+        e->putCardOnTopForTesting(DeckType::Finanstidningen, QStringLiteral("alla-ett-steg"));
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok); // square 3
+        QCOMPARE(e->state().choices.first().kind, QStringLiteral("moveDirection"));
+        QCOMPARE(e->state().choices.first().options, QStringList({QStringLiteral("forward"), QStringLiteral("back")}));
+        QVERIFY(!e->apply(choose(0, QStringLiteral("stay"))).ok);
+        QVERIFY(e->apply(choose(0, QStringLiteral("forward"))).ok);
+        QCOMPARE(e->state().players[0].position, 6);
+
+        auto t = makeEngine({{1, 1}});
+        t->start();
+        place(*t, 0, 59);
+        t->putCardOnTopForTesting(DeckType::Borstips, QStringLiteral("tva-steg"));
+        QVERIFY(t->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(t->state().choices.first().options.contains(QStringLiteral("stay")));
+    }
+
     void goodTimesAddFiveAndRaiseTheGratuity()
     {
         auto e = makeEngine({{1, 1}, {1, 1}, {2, 2}, {1, 1}});

@@ -156,7 +156,8 @@ private:
     bool useImmunity(Player &p);
     void drawCard(Player &p, DeckType deck, int depth);
     void applyCardEffect(Player &p, const Card &card, int depth);
-    void pushMoveDirection(Player &p, int steps, bool noFinanstidningen, int depth);
+    // Forward or back; with `mayStay` the player may also stay.
+    void pushMoveDirection(Player &p, int steps, bool noFinanstidningen, bool mayStay, int depth);
     QMap<QString, int> buildingsOf(const Player &p) const;
     Money buildingCharge(const Player &p, const QJsonObject &effect) const;
     bool exempt(const Player &p, const QJsonObject &effect) const;
