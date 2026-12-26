@@ -504,6 +504,35 @@ private slots:
         QVERIFY(drawn(past));
     }
 
+    void bankBranchSendsOnThroughTheBank()
+    {
+        // Square 30 "Har Ni 10.000:- insatt i banken fortsätt till ruta 1":
+        // on, like the other "Fortsätt" squares, through the bank (gratuity,
+        // the vehicle back, rule f) to square 1 and its Börstips (rule x).
+        auto has = [](const QSignalSpy &spy, const char *type) {
+            for (const QList<QVariant> &args : spy) {
+                if (args.first().toJsonObject().value(QStringLiteral("type")).toString() == QLatin1StringView(type))
+                    return true;
+            }
+            return false;
+        };
+        auto e = makeEngine({{1, 3}, {2, 2}});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.players[0].deposit = 10000;
+        s.players[0].vehicle = QStringLiteral("taxi");
+        s.players[0].ticketPrice = 100;
+        const int laps = s.players[0].laps;
+        place(*e, 0, 24); // 4 + 2 for the taxi: square 30
+        QSignalSpy spy(e.get(), &GameEngine::eventOccurred);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 1);
+        QVERIFY(e->state().players[0].vehicle.isEmpty());
+        QCOMPARE(e->state().players[0].laps, laps + 1);
+        QVERIFY(has(spy, "gratuity"));
+        QVERIFY(has(spy, "cardDrawn"));
+    }
+
     void cashCallOnTheThirtyAndFortyPercentShares()
     {
         // Square 44: holders of 30 % and 40 % shares pay 10 % of their face

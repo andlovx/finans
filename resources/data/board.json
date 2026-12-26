@@ -31,7 +31,7 @@
     { "n": 27, "type": "property", "kind": "residential", "group": "res-5000", "price": 5000 },
     { "n": 28, "type": "property", "kind": "residential", "group": "res-5000", "price": 5000 },
     { "n": 29, "type": "property", "kind": "residential", "group": "res-5000", "price": 5000 },
-    { "n": 30, "type": "depositCheck", "threshold": 10000, "target": 1, "direction": "jump" },
+    { "n": 30, "type": "depositCheck", "threshold": 10000, "target": 1, "direction": "forward" },
     { "n": 31, "type": "property", "kind": "enterprise", "group": "transport", "price": 6000 },
     { "n": 32, "type": "finanstidningen", "thenMoveTo": 50, "direction": "forward" },
     { "n": 33, "type": "stockDividendAll" },
