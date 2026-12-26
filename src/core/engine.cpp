@@ -1800,9 +1800,17 @@ Money GameEngine::transfer(Player &from, Player *to, Money amount, const QString
     Player *payee = to ? &purse(*to) : nullptr;
     if (payee == &payer)
         return amount;
-    // Rule u: a creditor gets what the debtor has, no more.
-    const Money paid = collect(payer, amount, reason, to ? to->id : NoPlayer);
+    // Rule u: a creditor gets what the debtor has, no more; a debtor who
+    // cannot pay goes bankrupt, and the deposit, which could not be taken
+    // out here (rule b), goes to the creditor with the rest.
+    Money paid = collect(payer, amount, reason, to ? to->id : NoPlayer);
     payer.cash -= paid;
+    const bool short_ = paid < amount;
+    if (short_) {
+        const Money fromDeposit = qMin(payer.deposit, amount - paid);
+        payer.deposit -= fromDeposit;
+        paid += fromDeposit;
+    }
     if (payee)
         payee->cash += paid;
     QJsonObject ev = context;
@@ -1810,10 +1818,10 @@ Money GameEngine::transfer(Player &from, Player *to, Money amount, const QString
     ev.insert(QStringLiteral("to"), to ? to->id : NoPlayer);
     ev.insert(QStringLiteral("amount"), paid);
     ev.insert(QStringLiteral("reason"), reason);
-    if (paid < amount)
+    if (short_)
         ev.insert(QStringLiteral("owed"), amount);
     emitEvent(QStringLiteral("cashTransferred"), ev);
-    if (paid < amount)
+    if (short_)
         declareBankrupt(payer);
     return paid;
 }
@@ -1857,11 +1865,18 @@ void GameEngine::useReserves(Player &p, Money amount)
         m_state.cartel.salary -= use;
         p.cash += use;
     }
-    // Use bank deposits first.
-    if (p.deposit > 0) {
+    // The deposit first, but only where it may be withdrawn (rule b): in
+    // the bank or the branch, on the player's own turn, a lap after it was
+    // made. All of it taken out brings the interest (rule m).
+    const bool mayWithdraw = p.deposit > 0 && p.id == m_state.currentPlayerId() && !m_state.cartel.has(p.id)
+        && m_rules.isBuySquare(p.position) && (p.depositLap < 0 || p.laps > p.depositLap);
+    if (mayWithdraw && p.cash < amount) {
         const Money use = qMin(p.deposit, amount - p.cash);
+        const Money interest = use == p.deposit ? use * m_rules.interestPercent / 100 : 0;
         p.deposit -= use;
-        p.cash += use;
+        p.cash += use + interest;
+        emitEvent(QStringLiteral("withdrew"),
+                  {{QStringLiteral("player"), p.id}, {QStringLiteral("amount"), use}, {QStringLiteral("interest"), interest}});
     }
 }
 

@@ -1045,6 +1045,44 @@ private slots:
         QCOMPARE(s.players[0].position, 44);
     }
 
+    void aDebtTakesTheDepositOnlyWhereItMayBeWithdrawn()
+    {
+        // Rule b: on square 50, a lap after the deposit, the bill due is
+        // paid from the deposit; all of it taken out brings the interest.
+        auto e = makeEngine({{1, 2}});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.players[0].cash = 1000;
+        s.players[0].deposit = 20000;
+        s.players[0].depositLap = 0;
+        s.players[0].laps = 1;
+        s.players[0].billDue = 10000;
+        place(*e, 0, 47);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 50);
+        QCOMPARE(e->state().players[0].deposit, Money(20000 - 9000));
+        QVERIFY(!e->state().players[0].bankrupt);
+    }
+
+    void aDebtElsewhereLeavesTheDepositUntilBankruptcy()
+    {
+        // Not in the bank: the deposit may not be taken out (rule b). With
+        // nothing else to pay with Anna goes bankrupt, and Bertil gets the
+        // rent from her deposit (rule u).
+        auto e = makeEngine({{3, 4}});
+        e->start();
+        GameState &s = e->stateForTesting();
+        s.players[0].cash = 0;
+        s.players[0].deposit = 20000;
+        s.players[0].depositLap = -1;
+        s.players[0].laps = 2;
+        s.owners.insert(8, 1);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 8);
+        QVERIFY(e->state().players[0].bankrupt);
+        QVERIFY(e->state().players[1].cash > 13750);
+    }
+
     void entranceMoneyWaitsForTheOwner()
     {
         // Rule g: Tivoli (22) is the bank's: everyone pays 200 kr into its pool.
