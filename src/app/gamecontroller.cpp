@@ -1751,6 +1751,9 @@ QVariantList GameController::builds() const
         const Deed *d = deedAt(o.square);
         Money planTotal = 0;
         const QVariantList plan = planList(m_state.buildPlans.value(o.square), &planTotal);
+        // Left out when neither the cash nor loans and sales would pay for it.
+        if (cash < o.price && cash + planTotal < o.price)
+            continue;
         l.append(QVariantMap{
             {QStringLiteral("square"), o.square},
             {QStringLiteral("label"), buildingPhrase(o.building, BuildingPhrase::On, squareName(o.square))},

@@ -439,8 +439,8 @@ Rectangle {
                                     font.pixelSize: 13
                                     padding: 6
                                     // Green when the cash pays; grey when loans and
-                                    // sales must (rule b), asked first; off when
-                                    // nothing would.
+                                    // sales must (rule b), asked first. What neither
+                                    // would pay for is not listed.
                                     tint: modelData.affordable ? Theme.arrowGreen : Theme.buttonNeutral
                                     disabledColor: Theme.buttonNeutral
                                     Layout.preferredWidth: 92
