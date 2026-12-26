@@ -120,13 +120,13 @@ std::shared_ptr<AiStrategy> createAi(Level level, quint32 seed)
     case Level::Hard:
         // The network improves on the rule-based player's moves.
         if (auto network = levelNetwork(Level::Hard))
-            return std::make_shared<NeuralAi>(network, NeuralAi::Options{}, seed, std::make_shared<BasicAi>());
+            return std::make_shared<NeuralAi>(network, NeuralAi::Options{}, seed, std::make_shared<BasicAi>(3000, 0.6));
         break;
     case Level::Expert:
         if (auto network = levelNetwork(Level::Expert)) {
             NeuralAi::Options o;
             o.lookahead = 8;
-            return std::make_shared<NeuralAi>(network, o, seed, std::make_shared<BasicAi>());
+            return std::make_shared<NeuralAi>(network, o, seed, std::make_shared<BasicAi>(3000, 0.7));
         }
         break;
     case Level::Normal:

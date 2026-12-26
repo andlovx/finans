@@ -6,6 +6,7 @@
 #include "core/rules.h"
 #include "core/securities.h"
 
+#include <QHash>
 #include <QJsonArray>
 
 namespace finans::ai {
@@ -25,6 +26,32 @@ const Offer *bestAffordable(const QList<Offer> &offers, Money cash, Money reserv
 }
 } // namespace
 
+Money BasicAi::bid(const GameState &state, PlayerId self) const
+{
+    const Player *me = state.findPlayer(self);
+    if (!me)
+        return 0;
+    const Money spare = me->cash - m_reserve;
+    // A card for sale (Fängelsefri): a modest bid if there is money to spare.
+    if (state.auctionBonds.isEmpty())
+        return spare >= state.auctionMinimum ? qMin<Money>(spare, 2000) : 0;
+    // The winner picks the bond, so the best one for sale counts: what it is
+    // expected to win in a small draw, twice, for the draws still to come
+    // (a winning bond goes back to the bank). Bond ids are "bond-<number>".
+    double worth = 0;
+    for (const QString &id : state.auctionBonds) {
+        const int number = QStringView(id).mid(id.lastIndexOf(QLatin1Char('-')) + 1).toInt();
+        worth = qMax(worth, 2 * expectedBondPrize(number, Rules().smallDrawPrizes));
+    }
+    // Give or take a fifth, the same for this player throughout the auction,
+    // so that the bid cannot be told in advance and a game replays alike.
+    const quint32 h = static_cast<quint32>(qHash(state.auctionBonds.join(QLatin1Char(',')), static_cast<size_t>(state.turn * 31 + self)));
+    const double spread = 0.8 + 0.4 * static_cast<double>(h % 1001) / 1000.0;
+    Money amount = static_cast<Money>(worth * m_bidShare * spread) / 100 * 100;
+    amount = qMin(amount, spare);
+    return amount >= state.auctionMinimum && amount > 0 ? amount : 0;
+}
+
 std::optional<Command> BasicAi::decide(const GameState &state, const Board &board, PlayerId self)
 {
     const Player *me = state.findPlayer(self);
@@ -34,13 +61,12 @@ std::optional<Command> BasicAi::decide(const GameState &state, const Board &boar
     Command cmd;
     cmd.player = self;
 
-    // The bond auction: a modest sealed bid if there is money to spare.
+    // The bond auction: a sealed bid by what the bond is worth.
     if (state.phase == Phase::AwaitBids) {
         if (!state.auctionBidders.contains(self))
             return std::nullopt;
-        const Money spare = me->cash - m_reserve;
         cmd.type = CommandType::PlaceBid;
-        cmd.args.insert(QStringLiteral("amount"), spare >= state.auctionMinimum ? qMin<Money>(spare, 2000) : 0);
+        cmd.args.insert(QStringLiteral("amount"), bid(state, self));
         return cmd;
     }
     // Choices: simple, safe answers.

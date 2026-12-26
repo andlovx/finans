@@ -704,6 +704,32 @@ private slots:
         QCOMPARE(e->state().players[1].cash, Money(13750 + 3000));
     }
 
+    void computerBidsByTheBondsWorth()
+    {
+        // 40 -> 46: the bank auctions bonds 2-12, and the computer bids by
+        // the best one's worth in the draws and by its level, not a fixed sum.
+        auto e = makeEngine({{3, 3}, {1, 1}});
+        e->start();
+        e->stateForTesting().players[0].position = 40;
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->state().phase == Phase::AwaitBids);
+        const double worth = 2 * expectedBondPrize(6, Rules().smallDrawPrizes);
+        const Money normal = ai::BasicAi().bid(e->state(), 1);
+        const Money expert = ai::BasicAi(3000, 0.7).bid(e->state(), 1);
+        QVERIFY(normal >= worth * 0.5 * 0.8 - 100 && normal <= worth * 0.5 * 1.2);
+        QVERIFY(expert > normal);
+        QCOMPARE(normal % 100, Money(0));
+        // Only bond 2 left: worth less, so a lower bid.
+        e->stateForTesting().auctionBonds = {QStringLiteral("bond-2")};
+        QVERIFY(ai::BasicAi().bid(e->state(), 1) < normal);
+        // Never below the reserve: with 3 500 kr cash it bids at most 500 kr.
+        e->stateForTesting().auctionBonds = {QStringLiteral("bond-6")};
+        e->stateForTesting().players[1].cash = 3500;
+        QCOMPARE(ai::BasicAi().bid(e->state(), 1), Money(500));
+        e->stateForTesting().players[1].cash = 3000;
+        QCOMPARE(ai::BasicAi().bid(e->state(), 1), Money(0));
+    }
+
     void bondAuctionGoesToTheHighestSealedBid()
     {
         // 40 -> 46: gratuity throw 1 + 1, then everyone bids.
