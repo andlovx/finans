@@ -1505,6 +1505,43 @@ private slots:
         QCOMPARE(e->state().players[0].permits.size(), 2);
     }
 
+    void buildingThroughByggstoppUsesSitePermitA()
+    {
+        // Byggstopp spares the holder of site permit A, who then uses it:
+        // it goes back to the bank when the turn ends, as on any other use.
+        auto e = makeEngine({{4, 4}});
+        e->start();
+        e->stateForTesting().headline = QStringLiteral("byggstopp");
+        e->stateForTesting().players[0].permits = {QStringLiteral("A")};
+        e->stateForTesting().owners.insert(14, 0);
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        while (e->state().phase == Phase::AwaitChoice)
+            QVERIFY(e->apply(choose(e->state().choices.first().player, e->state().choices.first().options.first())).ok);
+        QVERIFY(hasOffer(e->state().builds, QStringLiteral("build"), 14));
+        Command b = cmd(CommandType::Build, 0);
+        b.args.insert(QStringLiteral("square"), 14);
+        QVERIFY(e->apply(b).ok);
+        QCOMPARE(e->state().players[0].permitsInUse, QStringList{QStringLiteral("A")});
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->state().players[0].permits.isEmpty());
+    }
+
+    void buyingThroughKopstoppUsesTheSitePermit()
+    {
+        // On a bank square in Köpstopp, a plot bought with only site permit B
+        // uses B; the same with no stop uses no permit.
+        auto e = makeEngine({{1, 2}});
+        e->start();
+        e->stateForTesting().players[0].permits = {QStringLiteral("B")};
+        place(*e, 0, 50);
+        QVERIFY(e->apply(buy(0, 8)).ok);
+        QVERIFY(e->state().players[0].permitsInUse.isEmpty());
+        e->stateForTesting().headline = QStringLiteral("kopstopp");
+        e->refreshOffers();
+        QVERIFY(e->apply(buy(0, 14)).ok);
+        QCOMPARE(e->state().players[0].permitsInUse, QStringList{QStringLiteral("B")});
+    }
+
     void koncernenForcesTheSaleOfTheIndustrialPlots()
     {
         // Rule v: Anna has the 100 000 kr share and the Sawmill (41); Bertil

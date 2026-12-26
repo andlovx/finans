@@ -2874,7 +2874,14 @@ QList<Offer> GameEngine::computePurchases(const Player &p) const
         return offers;
     const QJsonObject head = headlineEffect();
     // "Köpstopp" (rule d), except for holders of the site permits it names.
-    const bool stopped = head.value(QStringLiteral("type")).toString() == QLatin1StringView("buyStop") && !exempt(p, head);
+    // Buying past it, even on a bank square, uses the permit (rule h).
+    const bool buyStop = head.value(QStringLiteral("type")).toString() == QLatin1StringView("buyStop");
+    const bool stopped = buyStop && !exempt(p, head);
+    const auto bankPermit = [&](const QString &mine, const QString &other) {
+        if (!buyStop)
+            return QString();
+        return p.permits.contains(mine) ? mine : other;
+    };
     // Rule a: on the bank squares, and only before throwing; rule h: anywhere
     // with a site permit (A: plots and places, B: shares), any number of them
     // on the turn it is used, but also only before throwing: the permit lifts the place,
@@ -2901,7 +2908,7 @@ QList<Offer> GameEngine::computePurchases(const Player &p) const
             o.kind = QStringLiteral("plot");
             o.square = d.square();
             o.price = *d.price;
-            o.permit = bank ? QString() : QStringLiteral("A");
+            o.permit = bank ? bankPermit(QStringLiteral("A"), QStringLiteral("B")) : QStringLiteral("A");
             offers.append(o);
         }
         // Rule v: Koncernen, for a player with its share and an industrial plot.
@@ -2911,7 +2918,7 @@ QList<Offer> GameEngine::computePurchases(const Player &p) const
             o.kind = QStringLiteral("group");
             o.square = g->square();
             o.price = *g->price;
-            o.permit = bank ? QString() : QStringLiteral("A");
+            o.permit = bank ? bankPermit(QStringLiteral("A"), QStringLiteral("B")) : QStringLiteral("A");
             offers.append(o);
         }
     }
@@ -2923,7 +2930,7 @@ QList<Offer> GameEngine::computePurchases(const Player &p) const
             o.kind = QStringLiteral("stock");
             o.stock = st.id;
             o.price = stockPrice(st);
-            o.permit = bank ? QString() : QStringLiteral("B");
+            o.permit = bank ? bankPermit(QStringLiteral("B"), QStringLiteral("A")) : QStringLiteral("B");
             offers.append(o);
         }
     }
@@ -3032,9 +3039,11 @@ QList<Offer> GameEngine::computeBuilds(const Player &p) const
     QList<Offer> offers;
     if (!inTurn(p))
         return offers;
-    // "Byggstopp" (rule d), except for the holder of site permit A.
+    // "Byggstopp" (rule d), except for the holder of site permit A, who
+    // then uses it for every building, also on plots passed (rule h).
     const QJsonObject head = headlineEffect();
-    if (head.value(QStringLiteral("type")).toString() == QLatin1StringView("buildStop") && !exempt(p, head))
+    const bool buildStop = head.value(QStringLiteral("type")).toString() == QLatin1StringView("buildStop");
+    if (buildStop && !exempt(p, head))
         return offers;
     static const QStringList kinds{QStringLiteral("residential"), QStringLiteral("commercial"),
                                    QStringLiteral("industrial"), QStringLiteral("group"),
@@ -3053,7 +3062,7 @@ QList<Offer> GameEngine::computeBuilds(const Player &p) const
         o.square = square;
         o.building = d->building;
         o.price = d->buildCost;
-        o.permit = permit;
+        o.permit = buildStop ? QStringLiteral("A") : permit;
         offers.append(o);
     };
     // Rule a: on your own plot when you pass or stop on it, one building each.
