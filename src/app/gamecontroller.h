@@ -346,6 +346,17 @@ signals:
     // the "Goda tider" bonus in that, and whether "Dåliga tider" counts the
     // lowest die only.
     void gratuityPaid(int player, const QVariantList &dice, double amount, double bonus, bool lowestDieOnly);
+    // What a person at this computer had to pay, and why: a square or a
+    // card made them (not a payment they chose, such as a ticket); or, with
+    // `received`, what another player paid them. One for each command's
+    // payments: the cause (a square or a deck); `intro`, told to the
+    // person ("Bertil landed on Kapplöpningsbana, so you must pay 300 kr.");
+    // what each payment was for, without naming the person ({text, amount};
+    // "Rent to Bertil for Strandvägen"); and their total. A payment that
+    // leaves a person here in debt is told by the debt dialog instead
+    // (debt: cause, intro, lines).
+    void paymentDue(int player, const QString &cause, const QString &intro, const QVariantList &lines, double total,
+                    bool received);
     void notify(const QString &text);
     // `error` is empty when the game is saved.
     void saveFinished(const QString &error);
@@ -399,6 +410,8 @@ private:
     void onEvent(const QJsonObject &event);
     void appendLog(const QString &line, bool forStatus = true);
     QString describeEvent(const QJsonObject &event) const;
+    QString paymentText(const QJsonObject &event) const;
+    QString paymentItem(const QJsonObject &event, bool received) const;
     QString soundFor(const QJsonObject &event) const;
     void reportBankDeal(const QJsonObject &event);
     // A command in words, for the step button: "AI 2: buy Kyrkogatan".
@@ -450,6 +463,29 @@ private:
     finans::GameState m_state;
     QVariantList m_players;
     QStringList m_log;
+    // Payments a person here had to make, told by paymentDue once the
+    // state they lead to comes.
+    struct DuePayment {
+        int player; // who paid, or with `received` who was paid
+        bool received;
+        QString cause;
+        QString item; // what it was for (paymentItem)
+        double amount;
+        int actor; // whose turn it was
+        bool byCard; // a card's, not a square's
+    };
+    QList<DuePayment> m_duePayments;
+    void flushDuePayments();
+    // A person playing at this computer (not the computer).
+    bool personHere(int id) const;
+    // Why a person here is in debt: the payments that led to it, shown in
+    // the debt dialog in place of the payment dialog, by player.
+    struct DebtCause {
+        QString cause;
+        QString intro;
+        QVariantList lines;
+    };
+    QHash<int, DebtCause> m_debtCauses;
     QVariantList m_chat;
     QSet<int> m_chatIds; // copies of a message reach every local player's connection
 };

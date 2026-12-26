@@ -200,13 +200,15 @@ private:
     void runBondDraw(const QList<Money> &prizes, const QString &kind);
     void payGratuity(Player &p);
     void payBankDividends(Player &p, const QList<int> &exceptPercents = {}, bool returnFreeShare = true);
-    void payDividendToOthers(Player &p, int stockPercent, int percent);
+    void payDividendToOthers(Player &p, int stockPercent, int percent, const QJsonObject &context);
     void sellToBank(Player &p, int square, const QString &stock, Money amount, bool compulsory = false);
-    void changeCash(Player &p, Money delta, const QString &reason);
+    // `context` goes into the event as it is, to tell why: the square
+    // ("square") or the card's deck ("deck").
+    void changeCash(Player &p, Money delta, const QString &reason, const QJsonObject &context = {});
     // Income from the bank; false (and nothing paid) in prison (rule i).
-    bool bankPays(Player &p, Money amount, const QString &reason);
+    bool bankPays(Player &p, Money amount, const QString &reason, const QJsonObject &context = {});
     // Returns what was paid.
-    Money transfer(Player &from, Player *to, Money amount, const QString &reason);
+    Money transfer(Player &from, Player *to, Money amount, const QString &reason, const QJsonObject &context = {});
     // How much of `amount` the player can pay, after selling to the bank if needed.
     // What `p` (a purse) pays of `amount`: the cash, raised first from the
     // deposit, loans and sales. For a player who settles their own debts,

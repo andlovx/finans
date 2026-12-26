@@ -69,8 +69,10 @@ before the state they lead to.
 `diceRolled{player, dice}`, `moved{player, from, to, path, reason}`,
 `lapCompleted{player, laps}`, `landed{player, square}`,
 `buyOffered{player, square, price}`, `propertyBought{…}`, `propertyDeclined{…}`,
-`cannotAfford{…}`, `cashChanged{player, delta, cash, reason}`,
-`cashTransferred{from, to, amount, reason}` (`to` = -1 means the bank),
+`cannotAfford{…}`, `cashChanged{player, delta, cash, reason, square?, deck?}`,
+`cashTransferred{from, to, amount, reason, square?, deck?}` (`to` = -1 means the bank;
+`square` is the square the payment is for, such as the plot of a rent or square 50 for a
+bill, and `deck` the deck of the card behind it, so that clients can tell why it is made),
 `cardDrawn{player, deck, card, titleSv, titleEn, textSv, textEn}` (clients show the card
 `card` from their own data in their language; the Swedish and English texts are for a card
 they do not know), `cardSkipped{…}`,

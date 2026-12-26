@@ -73,6 +73,7 @@ qt_add_qml_module(finans
         qml/popups/CardPopup.qml
         qml/popups/BondDrawPopup.qml
         qml/popups/GratuityPopup.qml
+        qml/popups/PaymentPopup.qml
         qml/popups/SaveGameDialog.qml
         qml/popups/ChoicePopup.qml
         qml/popups/DebtPopup.qml

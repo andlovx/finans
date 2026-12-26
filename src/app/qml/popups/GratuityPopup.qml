@@ -48,7 +48,8 @@ FinansDialog {
     closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
     width: 380
     title: qsTr("Gratuity")
-    subtitle: qsTr("%1 enters the bank").arg(popup.p.name || "")
+    // To a person here (`confirm`): "you".
+    subtitle: popup.confirm ? qsTr("You enter the bank") : qsTr("%1 enters the bank").arg(popup.p.name || "")
     icon: popup.p.marker ? GameController.markerSource(popup.p.marker) : ""
     accent: popup.p.color || Theme.surfaceBorder
 
@@ -114,7 +115,7 @@ FinansDialog {
             Layout.fillWidth: true
             Text {
                 Layout.fillWidth: true
-                text: qsTr("%1 receives").arg(popup.p.name || "")
+                text: popup.confirm ? qsTr("You receive") : qsTr("%1 receives").arg(popup.p.name || "")
                 color: Theme.surfaceText
                 font.pixelSize: 16
                 font.bold: true

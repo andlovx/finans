@@ -1020,7 +1020,7 @@ void GameEngine::resolveLanding(Player &p, int depth)
     if (sq.number == m_billSquare && p.billDue > 0) {
         const Money due = p.billDue;
         p.billDue = 0;
-        transfer(p, nullptr, due, QStringLiteral("bill"));
+        transfer(p, nullptr, due, QStringLiteral("bill"), {{QStringLiteral("square"), sq.number}});
         if (p.bankrupt)
             return;
     }
@@ -1096,11 +1096,11 @@ void GameEngine::resolveLanding(Player &p, int depth)
                 levy += st->face * sq.percent / 100;
         }
         if (levy > 0)
-            transfer(p, nullptr, levy, QStringLiteral("levy"));
+            transfer(p, nullptr, levy, QStringLiteral("levy"), {{QStringLiteral("square"), sq.number}});
         break;
     }
     case SquareType::PayDividendToOthers:
-        payDividendToOthers(p, sq.stockPercent, sq.percent);
+        payDividendToOthers(p, sq.stockPercent, sq.percent, {{QStringLiteral("square"), sq.number}});
         break;
     case SquareType::FreeStock:
         // There is one free share ("Gratisaktie i Finanstidningen"); nothing
@@ -1195,7 +1195,7 @@ void GameEngine::chargeRent(Player &p, int square, PlayerId owner)
                {QStringLiteral("square"), square},
                {QStringLiteral("rent"), rent},
                {QStringLiteral("discountPercent"), discount}});
-    transfer(p, m_state.findPlayer(owner), rent, QStringLiteral("rent"));
+    transfer(p, m_state.findPlayer(owner), rent, QStringLiteral("rent"), {{QStringLiteral("square"), square}});
 }
 
 void GameEngine::landOnTraffic(Player &p, const Deed &d, PlayerId owner, int depth)
@@ -1250,7 +1250,7 @@ void GameEngine::giveTicket(Player &p, const QJsonObject &data)
     const PlayerId owner = data.value(QStringLiteral("owner")).toInt(NoPlayer);
     Player *seller = owner != p.id ? m_state.findPlayer(owner) : nullptr;
     if (price > 0)
-        transfer(p, seller && !seller->bankrupt ? seller : nullptr, price, QStringLiteral("ticket"));
+        transfer(p, seller && !seller->bankrupt ? seller : nullptr, price, QStringLiteral("ticket"), {{QStringLiteral("square"), square}});
     if (p.bankrupt)
         return;
     emitEvent(QStringLiteral("ticketBought"),
@@ -1283,7 +1283,7 @@ void GameEngine::landOnAmusement(Player &p, const Deed &d, PlayerId owner)
     for (Player &o : m_state.players) {
         if (o.bankrupt || o.id == owner)
             continue;
-        const Money paid = transfer(o, nullptr, fee, QStringLiteral("entrance"));
+        const Money paid = transfer(o, nullptr, fee, QStringLiteral("entrance"), {{QStringLiteral("square"), square}});
         if (paid > 0)
             m_state.pools[square] += paid;
         if (m_state.phase == Phase::GameOver)
@@ -1311,7 +1311,7 @@ void GameEngine::landOnInheritedLot(Player &p, const Square &sq)
         emitEvent(QStringLiteral("inheritedLotReceived"), {{QStringLiteral("player"), p.id}, {QStringLiteral("square"), sq.number}});
     } else if (owner == p.id) {
         if (d && d->inheritanceTax > 0)
-            transfer(p, nullptr, d->inheritanceTax, QStringLiteral("inheritanceTax"));
+            transfer(p, nullptr, d->inheritanceTax, QStringLiteral("inheritanceTax"), {{QStringLiteral("square"), sq.number}});
     } else {
         chargeRent(p, sq.number, owner);
     }
@@ -1485,6 +1485,7 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
     const QString type = e.value(QStringLiteral("type")).toString();
     const Money amount = e.value(QStringLiteral("amount")).toInteger();
     const QString reason = QStringLiteral("card");
+    const QJsonObject cardContext{{QStringLiteral("deck"), toString(card.deck)}};
     const bool isCurrent = p.id == m_state.currentPlayerId();
     const int n = static_cast<int>(m_state.players.size());
     // Where the drawer sits in the order of play.
@@ -1492,21 +1493,21 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
     auto is = [&type](const char *t) { return type == QLatin1StringView(t); };
 
     if (is("cash")) {
-        changeCash(p, amount, reason);
+        changeCash(p, amount, reason, cardContext);
     } else if (is("cashAll")) {
         for (Player &o : m_state.players) {
             if (!o.bankrupt)
-                changeCash(o, amount, reason);
+                changeCash(o, amount, reason, cardContext);
         }
     } else if (is("collectFromEach")) {
         for (Player &o : m_state.players) {
             if (o.id != p.id && !o.bankrupt)
-                transfer(o, &p, amount, reason);
+                transfer(o, &p, amount, reason, cardContext);
         }
     } else if (is("payEach")) {
         for (Player &o : m_state.players) {
             if (o.id != p.id && !o.bankrupt)
-                transfer(p, &o, amount, reason);
+                transfer(p, &o, amount, reason, cardContext);
         }
     } else if (is("moveTo")) {
         moveTo(p, e.value(QStringLiteral("target")).toInt(1),
@@ -1551,7 +1552,7 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
             if (target > 0 && !inPrison(o) && o.position != target)
                 movePlayer(o, {target}, QStringLiteral("jump"));
             emitEvent(QStringLiteral("propertyTax"), {{QStringLiteral("player"), o.id}, {QStringLiteral("amount"), tax}});
-            transfer(o, nullptr, tax, QStringLiteral("propertyTax"));
+            transfer(o, nullptr, tax, QStringLiteral("propertyTax"), cardContext);
         }
     } else if (is("discardTop")) {
         const DeckType which = deckTypeFromString(e.value(QStringLiteral("deck")).toString());
@@ -1586,7 +1587,7 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
             payBankDividends(p, intList(e.value(QStringLiteral("exceptPercents"))),
                              e.value(QStringLiteral("returnFreeShare")).toBool());
     } else if (is("payDividendToOthers")) {
-        payDividendToOthers(p, e.value(QStringLiteral("stockPercent")).toInt(), e.value(QStringLiteral("percent")).toInt());
+        payDividendToOthers(p, e.value(QStringLiteral("stockPercent")).toInt(), e.value(QStringLiteral("percent")).toInt(), cardContext);
     } else if (is("payPerStock")) {
         const QJsonObject byPercent = e.value(QStringLiteral("byPercent")).toObject();
         Money total = 0;
@@ -1596,7 +1597,7 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
                 total += byPercent.value(QString::number(st->percent)).toInteger();
         }
         if (total > 0)
-            transfer(p, nullptr, total, QStringLiteral("stockLosses"));
+            transfer(p, nullptr, total, QStringLiteral("stockLosses"), cardContext);
     } else if (is("forfeitStocks")) {
         const QList<int> percents = intList(e.value(QStringLiteral("percents")));
         QJsonArray lost;
@@ -1696,7 +1697,7 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
             emitEvent(QStringLiteral("buildingsLost"), {{QStringLiteral("player"), p.id}, {QStringLiteral("squares"), lost}});
     } else if (is("repairs")) {
         if (const Money cost = buildingCharge(p, e); cost > 0)
-            transfer(p, nullptr, cost, QStringLiteral("repairs"));
+            transfer(p, nullptr, cost, QStringLiteral("repairs"), cardContext);
     } else if (is("freeBondWins")) {
         // Börstips "Gratisobligationen": a win for the drawer if theirs,
         // otherwise the drawer pays its owner. The bond goes back to the bank.
@@ -1711,13 +1712,13 @@ void GameEngine::applyCardEffect(Player &p, const Card &card, int depth)
         holder->bonds.removeOne(bond);
         emitEvent(QStringLiteral("freeBondWon"), {{QStringLiteral("player"), p.id}, {QStringLiteral("holder"), holder->id}, {QStringLiteral("bond"), bond}});
         if (holder == &purse(p))
-            bankPays(p, e.value(QStringLiteral("prize")).toInteger(), QStringLiteral("bondPrize"));
+            bankPays(p, e.value(QStringLiteral("prize")).toInteger(), QStringLiteral("bondPrize"), cardContext);
         else
-            transfer(p, holder, e.value(QStringLiteral("otherwisePayOwner")).toInteger(), QStringLiteral("freeBond"));
+            transfer(p, holder, e.value(QStringLiteral("otherwisePayOwner")).toInteger(), QStringLiteral("freeBond"), cardContext);
     } else if (is("bill")) {
         p.bill += amount;
         emitEvent(QStringLiteral("billGranted"), {{QStringLiteral("player"), p.id}, {QStringLiteral("amount"), amount}});
-        changeCash(p, amount, QStringLiteral("bill"));
+        changeCash(p, amount, QStringLiteral("bill"), cardContext);
     } else if (!type.isEmpty() && type != QLatin1StringView("none")) {
         emitEvent(QStringLiteral("ruleNotImplemented"),
                   {{QStringLiteral("player"), p.id}, {QStringLiteral("card"), card.id}, {QStringLiteral("rule"), type}});
@@ -1747,7 +1748,7 @@ bool GameEngine::securityHeld(const QString &id) const
 
 // --- Money -----------------------------------------------------------------
 
-void GameEngine::changeCash(Player &p, Money delta, const QString &reason)
+void GameEngine::changeCash(Player &p, Money delta, const QString &reason, const QJsonObject &context)
 {
     if (delta == 0 || p.bankrupt)
         return;
@@ -1760,16 +1761,17 @@ void GameEngine::changeCash(Player &p, Money delta, const QString &reason)
     } else {
         w.cash += delta;
     }
-    emitEvent(QStringLiteral("cashChanged"),
-              {{QStringLiteral("player"), p.id},
-               {QStringLiteral("delta"), delta < 0 ? -paid : delta},
-               {QStringLiteral("cash"), w.cash},
-               {QStringLiteral("reason"), reason}});
+    QJsonObject ev = context;
+    ev.insert(QStringLiteral("player"), p.id);
+    ev.insert(QStringLiteral("delta"), delta < 0 ? -paid : delta);
+    ev.insert(QStringLiteral("cash"), w.cash);
+    ev.insert(QStringLiteral("reason"), reason);
+    emitEvent(QStringLiteral("cashChanged"), ev);
     if (delta < 0 && paid < -delta)
         declareBankrupt(w);
 }
 
-bool GameEngine::bankPays(Player &p, Money amount, const QString &reason)
+bool GameEngine::bankPays(Player &p, Money amount, const QString &reason, const QJsonObject &context)
 {
     if (amount <= 0 || p.bankrupt)
         return false;
@@ -1779,11 +1781,11 @@ bool GameEngine::bankPays(Player &p, Money amount, const QString &reason)
                   {{QStringLiteral("player"), p.id}, {QStringLiteral("amount"), amount}, {QStringLiteral("reason"), reason}});
         return false;
     }
-    changeCash(p, amount, reason);
+    changeCash(p, amount, reason, context);
     return true;
 }
 
-Money GameEngine::transfer(Player &from, Player *to, Money amount, const QString &reason)
+Money GameEngine::transfer(Player &from, Player *to, Money amount, const QString &reason, const QJsonObject &context)
 {
     if (amount <= 0 || from.bankrupt)
         return 0;
@@ -1797,10 +1799,11 @@ Money GameEngine::transfer(Player &from, Player *to, Money amount, const QString
     payer.cash -= paid;
     if (payee)
         payee->cash += paid;
-    QJsonObject ev{{QStringLiteral("from"), from.id},
-                   {QStringLiteral("to"), to ? to->id : NoPlayer},
-                   {QStringLiteral("amount"), paid},
-                   {QStringLiteral("reason"), reason}};
+    QJsonObject ev = context;
+    ev.insert(QStringLiteral("from"), from.id);
+    ev.insert(QStringLiteral("to"), to ? to->id : NoPlayer);
+    ev.insert(QStringLiteral("amount"), paid);
+    ev.insert(QStringLiteral("reason"), reason);
     if (paid < amount)
         ev.insert(QStringLiteral("owed"), amount);
     emitEvent(QStringLiteral("cashTransferred"), ev);
@@ -2079,14 +2082,14 @@ void GameEngine::payBankDividends(Player &p, const QList<int> &exceptPercents, b
         emitEvent(QStringLiteral("stockReturned"), {{QStringLiteral("player"), p.id}, {QStringLiteral("stock"), free->id}});
 }
 
-void GameEngine::payDividendToOthers(Player &p, int stockPercent, int percent)
+void GameEngine::payDividendToOthers(Player &p, int stockPercent, int percent, const QJsonObject &context)
 {
     for (Player &other : m_state.players) {
         if (other.id == p.id || other.bankrupt)
             continue;
         const Money amount = stockDividend(other, stockPercent, percent);
         if (amount > 0)
-            transfer(p, &other, amount, QStringLiteral("dividend"));
+            transfer(p, &other, amount, QStringLiteral("dividend"), context);
         if (p.bankrupt)
             return;
     }

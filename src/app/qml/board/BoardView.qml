@@ -544,6 +544,9 @@ Item {
     // A gratuity on entering the bank: {player, dice, amount, bonus,
     // lowestDieOnly}; shown likewise, until stepDone("gratuity").
     signal gratuityShown(var gratuity)
+    // A payment that concerns a person here: {player, cause, intro, lines,
+    // total, received}; shown likewise, until stepDone("payment").
+    signal paymentShown(var payment)
 
     function tell(step) {
         timeline = timeline.concat([step])
@@ -593,6 +596,11 @@ Item {
                 gratuityShown(step.gratuity)
                 return
             }
+            if (step.kind === "payment") {
+                telling = "payment"
+                paymentShown(step.payment)
+                return
+            }
             const m = markerFor(step.playerId)
             if (!m)
                 continue
@@ -635,6 +643,10 @@ Item {
         function onGratuityPaid(playerId, dice, amount, bonus, lowestDieOnly) {
             view.tell({kind: "gratuity", gratuity: {player: playerId, dice: dice, amount: amount,
                                                     bonus: bonus, lowestDieOnly: lowestDieOnly}})
+        }
+        function onPaymentDue(playerId, cause, intro, lines, total, received) {
+            view.tell({kind: "payment", payment: {player: playerId, cause: cause, intro: intro, lines: lines,
+                                                  total: total, received: received}})
         }
         function onSoundCue(name) { view.tell({kind: "sound", name: name}) }
         function onDiceRolled(playerId, dice) { Sounds.play("dice") }

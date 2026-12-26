@@ -1498,10 +1498,20 @@ private slots:
         QVERIFY(e->apply(cmd(CommandType::EndTurn, 1)).ok);
         const Money before = e->state().players[0].cash;
         place(*e, 0, 46);
+        QSignalSpy events(e.get(), &GameEngine::eventOccurred);
         QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
         QCOMPARE(e->state().players[0].position, 50);
         QCOMPARE(e->state().players[0].cash, before - 10000);
         QCOMPARE(e->state().players[0].billDue, Money(0));
+        // The payment tells the square it is for, so that clients can say why.
+        bool told = false;
+        for (const QList<QVariant> &args : events) {
+            const QJsonObject ev = args.first().toJsonObject();
+            if (ev.value(QStringLiteral("type")).toString() == QLatin1StringView("cashTransferred")
+                && ev.value(QStringLiteral("reason")).toString() == QLatin1StringView("bill"))
+                told = ev.value(QStringLiteral("square")).toInt() == 50 && ev.value(QStringLiteral("amount")).toInteger() == 10000;
+        }
+        QVERIFY(told);
     }
 
     void propertyTaxSendsOwnersToFifty()
