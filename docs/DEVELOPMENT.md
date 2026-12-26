@@ -304,7 +304,7 @@ panels of the start pages (main menu, new game, join, lobby).
 - **Behind a dialog:** a modal dialog darkens the whole window (`Overlay.modal: Shade {}`).
   One that leaves the game usable darkens only the board (`BoardView.dimmed`): the bank, the assets, the auction, a choice and a debt, so that the side panel, the assets and the squares can be looked at while deciding.
 - **Exception:** things that show a piece of the original game keep its printed colours.
-  That means the banknotes and the board itself. The drawn Finanstidningen and Börstips
+  That means the board itself. The drawn Finanstidningen and Börstips
   cards are dialogs like the others (since 2026-12-21), with the deck's colour (the
   newspaper's orange, the tips' pink) as the accent, as in the deck browser; so is the
   headline in the side panel.

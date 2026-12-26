@@ -2651,10 +2651,3 @@ QString GameController::formatMoney(double amount) const
     return finans::formatMoney(static_cast<Money>(amount));
 }
 
-QVariantList GameController::banknotes(double amount) const
-{
-    QVariantList l;
-    for (const auto &[note, count] : denominate(static_cast<Money>(amount)))
-        l.append(QVariantMap{{QStringLiteral("value"), note}, {QStringLiteral("count"), count}});
-    return l;
-}

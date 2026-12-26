@@ -263,7 +263,6 @@ public:
 
     // Helpers for QML
     Q_INVOKABLE QString formatMoney(double amount) const;
-    Q_INVOKABLE QVariantList banknotes(double amount) const;
     Q_INVOKABLE QVariantMap square(int number) const;
     // Rule s: the percent off the rent with a building on `square` that
     // `playerId` gets for the shares in it they own (a cartel member: the

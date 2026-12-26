@@ -618,31 +618,6 @@ Rectangle {
                         }
                     }
                 }
-
-                // Banknotes of the player at this computer whose turn it is
-                Flow {
-                    Layout.fillWidth: true
-                    spacing: 4
-                    visible: panel.myTurn
-                    Repeater {
-                        model: GameController.banknotes(panel.current.cash || 0)
-                        Rectangle {
-                            required property var modelData
-                            width: 62
-                            height: 30
-                            radius: 3
-                            color: ({ 10000: "#c9d3ec", 2000: "#d6d6cf", 1000: "#f1c3b8", 500: "#e6dcc0", 200: "#e8cfae", 50: "#eaa58a" })[modelData.value]
-                            border.color: "#6b5b47"
-                            Text {
-                                anchors.centerIn: parent
-                                text: modelData.value + " ×" + modelData.count
-                                font.pixelSize: 11
-                                font.bold: true
-                                color: Theme.ink
-                            }
-                        }
-                    }
-                }
             }
         }
 
