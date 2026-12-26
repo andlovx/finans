@@ -1180,6 +1180,15 @@ void GameController::flushNotices(bool midway)
         else
             it = m_debtCauses.erase(it);
     }
+    // A person here who must pay for something sees their own payment, not
+    // what the others pay for the same (the entrance everyone pays).
+    const auto paying = [](const Notice &n) { return n.kind == QLatin1StringView("paid") || n.kind == QLatin1StringView("pays"); };
+    QSet<QString> paidHere;
+    for (const Notice &n : std::as_const(m_notices)) {
+        if (paying(n) && personHere(n.player))
+            paidHere.insert(n.cause);
+    }
+    m_notices.removeIf([&](const Notice &n) { return paying(n) && !personHere(n.player) && paidHere.contains(n.cause); });
     // One dialog for each player and kind, with all of that kind; or, a
     // person here in debt, the debt dialog tells what they paid.
     while (!m_notices.isEmpty()) {
