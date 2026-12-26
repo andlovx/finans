@@ -70,6 +70,7 @@ qt_add_qml_module(finans
         qml/panel/StatusBar.qml
         qml/panel/DiceView.qml
         qml/panel/CompactPanel.qml
+        qml/panel/BuildList.qml
         qml/popups/CardPopup.qml
         qml/popups/BondDrawPopup.qml
         qml/popups/GratuityPopup.qml
@@ -80,6 +81,7 @@ qt_add_qml_module(finans
         qml/popups/AuctionPopup.qml
         qml/popups/PermitBidDialog.qml
         qml/popups/BankPopup.qml
+        qml/popups/BuildPopup.qml
         qml/popups/PlayerAssetsPopup.qml
         qml/popups/HelpPopup.qml
         qml/popups/RulesPopup.qml

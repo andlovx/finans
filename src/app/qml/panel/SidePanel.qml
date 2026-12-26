@@ -25,9 +25,11 @@ Rectangle {
     property bool buildsFolded: false
     function showAssets(id) { assetsPopup.toggle(id) }
     function showBank() { bankPopup.show() }
+    function showBuild() { buildPopup.show() }
     function closePopups() {
         assetsPopup.close()
         bankPopup.close()
+        buildPopup.close()
     }
     // Roll or End turn was clicked: the open dialogs close (GameScreen).
     signal turnActed()
@@ -62,6 +64,15 @@ Rectangle {
     readonly property bool assetsShown: assetsPopup.visible
     BankPopup { id: bankPopup; onDetailsRequested: (kind, key) => panel.detailsRequested(kind, key) }
     readonly property bool bankShown: bankPopup.visible
+    // The build list beside the narrow panel (CompactPanel); the full panel
+    // has its own.
+    onCompactChanged: if (!compact) buildPopup.close()
+    BuildPopup {
+        id: buildPopup
+        onBuildRequested: (o) => panel.startBuild(o)
+        onSquarePointed: (square) => panel.pointedSquare = square
+        onDetailsRequested: (square) => panel.detailsRequested("square", square)
+    }
     // Dialogs that leave the game usable: they dim only the board.
     readonly property bool questionShown: auctionPopup.visible || debtPopup.visible || choicePopup.visible
 
@@ -439,65 +450,12 @@ Rectangle {
                                 onClicked: panel.buildsFolded = !panel.buildsFolded
                             }
                         }
-                        Repeater {
-                            model: panel.buildsFolded ? [] : GameController.builds
-                            RowLayout {
-                                required property var modelData
-                                Layout.fillWidth: true
-                                spacing: 8
-                                Component.onDestruction: if (panel.pointedSquare === modelData.square) panel.pointedSquare = 0
-                                // The plot: marked on the board while the pointer
-                                // is on it, its details shown; a click shows them too.
-                                ColumnLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 0
-                                    HoverHandler {
-                                        cursorShape: Qt.PointingHandCursor
-                                        onHoveredChanged: {
-                                            panel.pointedSquare = hovered ? modelData.square : 0
-                                            if (hovered)
-                                                panel.detailsRequested("square", modelData.square)
-                                        }
-                                    }
-                                    TapHandler {
-                                        onTapped: panel.detailsRequested("square", modelData.square)
-                                    }
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: modelData.label
-                                        elide: Text.ElideRight
-                                        font.pixelSize: 14
-                                        font.bold: true
-                                        color: Theme.surfaceText
-                                    }
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: modelData.permit ? qsTr("Uses site permit %1").arg(modelData.permit)
-                                                               : qsTr("Rent then %1").arg(GameController.formatMoney(modelData.rent))
-                                        elide: Text.ElideRight
-                                        font.pixelSize: 12
-                                        color: Theme.surfaceTextDim
-                                    }
-                                }
-                                // Built with a site permit: its letter.
-                                PermitBadge {
-                                    permit: modelData.permit || ""
-                                    inUse: modelData.permitInUse === true
-                                }
-                                FinansButton {
-                                    text: GameController.formatMoney(modelData.price)
-                                    font.pixelSize: 13
-                                    padding: 6
-                                    // Green when the cash pays; grey when loans and
-                                    // sales must (rule b), asked first. What neither
-                                    // would pay for is not listed.
-                                    tint: modelData.affordable ? Theme.arrowGreen : Theme.buttonNeutral
-                                    disabledColor: Theme.buttonNeutral
-                                    Layout.preferredWidth: 92
-                                    enabled: modelData.affordable || modelData.covered
-                                    onClicked: panel.startBuild(modelData)
-                                }
-                            }
+                        BuildList {
+                            Layout.fillWidth: true
+                            visible: !panel.buildsFolded
+                            onBuildRequested: (o) => panel.startBuild(o)
+                            onSquarePointed: (square) => panel.pointedSquare = square
+                            onDetailsRequested: (square) => panel.detailsRequested("square", square)
                         }
                     }
                 }

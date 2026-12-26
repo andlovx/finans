@@ -135,6 +135,7 @@ Page {
                 onExpand: sidePanel.compact = false
                 onShowAssets: (id) => sidePanel.showAssets(id)
                 onShowBank: sidePanel.showBank()
+                onShowBuild: sidePanel.showBuild()
                 onTurnActed: screen.closeDialogs()
                 onShowHeadline: headlinePopup.showHeadline(GameController.headline.title || "", GameController.headline.text || "")
             }

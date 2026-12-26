@@ -10,7 +10,8 @@ import Finans
 // board's top right corner, as tall as its content, with the dice, the
 // moves of the player at this computer, and every player's marker and
 // total, whose turn it is marked among them. The chat and the event log
-// are left out; anything more opens the full panel.
+// are left out; the list of what to build opens in a dialog of its own
+// (BuildPopup), anything more opens the full panel.
 Rectangle {
     id: compact
     property alias dice: diceView
@@ -24,6 +25,7 @@ Rectangle {
     signal expand()
     signal showAssets(int playerId)
     signal showBank()
+    signal showBuild()
     signal showHeadline()
     // Roll or End turn was clicked: the open dialogs close (GameScreen).
     signal turnActed()
@@ -84,7 +86,7 @@ Rectangle {
             visible: compact.myTurn && GameController.builds.length > 0
             // Green when the cash pays for one of them, grey otherwise.
             tint: GameController.builds.some(o => o.affordable) ? Theme.arrowGreen : Theme.buttonNeutral
-            onClicked: compact.expand()
+            onClicked: compact.showBuild()
         }
         // Buying the square stopped on.
         ColumnLayout {
