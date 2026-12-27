@@ -1627,13 +1627,20 @@ private slots:
         e->refreshOffers();
         QCOMPARE(offerPrice(e->state().purchases, QStringLiteral("stock"), QStringLiteral("jarnverket-20000-1")), Money(15000));
         QCOMPARE(offerPrice(e->state().sales, QStringLiteral("sellStock"), QStringLiteral("jarnverket-10000")), Money(3000));
-        // Köpstopp: nothing to buy, unless the player has a site permit.
+        // Köpstopp: nothing to buy, unless the player has a site permit, and
+        // then what it buys: B shares, A plots and places.
         e->stateForTesting().headline = QStringLiteral("kopstopp");
         e->refreshOffers();
         QVERIFY(!hasOffer(e->state().purchases, QStringLiteral("plot"), 8));
+        QVERIFY(!hasStock(e->state().purchases, QStringLiteral("jarnverket-20000-1")));
         e->stateForTesting().players[1].permits = {QStringLiteral("B")};
         e->refreshOffers();
+        QVERIFY(!hasOffer(e->state().purchases, QStringLiteral("plot"), 8));
+        QVERIFY(hasStock(e->state().purchases, QStringLiteral("jarnverket-20000-1")));
+        e->stateForTesting().players[1].permits = {QStringLiteral("A")};
+        e->refreshOffers();
         QVERIFY(hasOffer(e->state().purchases, QStringLiteral("plot"), 8));
+        QVERIFY(!hasStock(e->state().purchases, QStringLiteral("jarnverket-20000-1")));
     }
 
     void sitePermitABuysAwayFromTheBank()
@@ -1740,17 +1747,21 @@ private slots:
 
     void buyingThroughKopstoppUsesTheSitePermit()
     {
-        // On a bank square in Köpstopp, a plot bought with only site permit B
-        // uses B; the same with no stop uses no permit.
+        // On a bank square in Köpstopp, a share bought with site permit B
+        // uses B, and a plot cannot be bought with it; the same with no stop
+        // uses no permit.
         auto e = makeEngine({{1, 2}});
         e->start();
+        e->stateForTesting().players[0].cash = 30000;
         e->stateForTesting().players[0].permits = {QStringLiteral("B")};
         place(*e, 0, 50);
         QVERIFY(e->apply(buy(0, 8)).ok);
         QVERIFY(e->state().players[0].permitsInUse.isEmpty());
         e->stateForTesting().headline = QStringLiteral("kopstopp");
         e->refreshOffers();
-        QVERIFY(e->apply(buy(0, 14)).ok);
+        QVERIFY(!e->apply(buy(0, 14)).ok);
+        QVERIFY(e->state().players[0].permitsInUse.isEmpty());
+        QVERIFY(e->apply(buyStock(0, QStringLiteral("jarnverket-10000"))).ok);
         QCOMPARE(e->state().players[0].permitsInUse, QStringList{QStringLiteral("B")});
     }
 

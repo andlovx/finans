@@ -2987,14 +2987,13 @@ QList<Offer> GameEngine::computePurchases(const Player &p) const
     if (!canDoBusiness(p))
         return offers;
     const QJsonObject head = headlineEffect();
-    // "Köpstopp" (rule d), except for holders of the site permits it names.
-    // Buying past it, even on a bank square, uses the permit (rule h).
+    // "Köpstopp" (rule d), except for holders of the site permits it names,
+    // each for what it buys (decided by the owner of the game): A plots and
+    // places, B shares. Buying past it, even on a bank square, uses that
+    // permit (rule h).
     const bool buyStop = head.value(QStringLiteral("type")).toString() == QLatin1StringView("buyStop");
-    const bool stopped = buyStop && !exempt(p, head);
-    const auto bankPermit = [&](const QString &mine, const QString &other) {
-        if (!buyStop)
-            return QString();
-        return p.permits.contains(mine) ? mine : other;
+    const auto passes = [&](const QString &permit) {
+        return !buyStop || (p.permits.contains(permit) && head.value(QStringLiteral("exemptPermits")).toArray().contains(permit));
     };
     // Rule a: on the bank squares, and only before throwing; rule h: anywhere
     // with a site permit (A: plots and places, B: shares), any number of them
@@ -3003,8 +3002,8 @@ QList<Offer> GameEngine::computePurchases(const Player &p) const
     // Rule i: on square 45 the player does business before going to prison.
     const bool beforeThrow = m_state.phase == Phase::AwaitRoll || p.prisonPending;
     const bool bank = m_rules.isBuySquare(p.position) && beforeThrow;
-    const bool plots = !stopped && (bank || (beforeThrow && p.permits.contains(QStringLiteral("A"))));
-    const bool shares = !stopped && (bank || (beforeThrow && p.permits.contains(QStringLiteral("B"))));
+    const bool plots = passes(QStringLiteral("A")) && (bank || (beforeThrow && p.permits.contains(QStringLiteral("A"))));
+    const bool shares = passes(QStringLiteral("B")) && (bank || (beforeThrow && p.permits.contains(QStringLiteral("B"))));
     if (plots) {
         // Any unowned plot, traffic or amusement place. The Sports cabin, the
         // inherited plot and the site permits are not sold; 41–43 not while
@@ -3022,7 +3021,7 @@ QList<Offer> GameEngine::computePurchases(const Player &p) const
             o.kind = QStringLiteral("plot");
             o.square = d.square();
             o.price = *d.price;
-            o.permit = bank ? bankPermit(QStringLiteral("A"), QStringLiteral("B")) : QStringLiteral("A");
+            o.permit = bank && !buyStop ? QString() : QStringLiteral("A");
             offers.append(o);
         }
         // Rule v: Koncernen, for a player with its share and an industrial plot.
@@ -3032,7 +3031,7 @@ QList<Offer> GameEngine::computePurchases(const Player &p) const
             o.kind = QStringLiteral("group");
             o.square = g->square();
             o.price = *g->price;
-            o.permit = bank ? bankPermit(QStringLiteral("A"), QStringLiteral("B")) : QStringLiteral("A");
+            o.permit = bank && !buyStop ? QString() : QStringLiteral("A");
             offers.append(o);
         }
     }
@@ -3044,7 +3043,7 @@ QList<Offer> GameEngine::computePurchases(const Player &p) const
             o.kind = QStringLiteral("stock");
             o.stock = st.id;
             o.price = stockPrice(st);
-            o.permit = bank ? bankPermit(QStringLiteral("B"), QStringLiteral("A")) : QStringLiteral("B");
+            o.permit = bank && !buyStop ? QString() : QStringLiteral("B");
             offers.append(o);
         }
     }
