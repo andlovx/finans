@@ -1,0 +1,142 @@
+# SPDX-FileCopyrightText: 2026 The Finans contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# The installers (docs/DEVELOPMENT.md, "Releases"). A version tag (v0.1.0)
+# builds them on Linux, Windows and macOS, tries each one and puts them on a
+# draft GitHub Release, to be published by hand. Run by hand (Actions, "Run
+# workflow"), it builds and tries them and keeps them as workflow artifacts
+# only.
+
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        # The same runners as build.yml, for the same reasons. Linux: the
+        # installer needs the glibc of Ubuntu 24.04 (2.39) or newer.
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag against the version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(sed -n 's/^ *VERSION \([0-9.]*\)$/\1/p' CMakeLists.txt | head -n 1)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, but CMakeLists.txt has version $version"
+            exit 1
+          fi
+
+      - name: Install Qt and Qt Installer Framework
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.12.1'
+          # With Multimedia, for the sounds.
+          modules: 'qtquick3d qtshadertools qtmultimedia'
+          tools: 'tools_ifw'
+          cache: true
+          # As in build.yml: aqtinstall 3.3.0 cannot install Qt 6.11+ on
+          # Windows.
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        # The X11 libraries are for Qt's deploy script, which looks up what
+        # the xcb platform plugin needs.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
+            libxcb-shape0 libxcb-xinerama0 libegl1
+
+      - name: Configure
+        # The package preset finds IFW beside Qt, in Qt's Tools folder.
+        run: cmake --preset package
+
+      - name: Build
+        run: cmake --build build/package --config Release --parallel 4
+
+      - name: Make the installer
+        working-directory: build/package
+        run: |
+          cpack -C Release
+          ls -l Finans-*
+
+      - name: Try the installer
+        # Install both components without a window, run the server, remove
+        # everything again. On Linux without a window system: QPA minimal.
+        run: |
+          tmp="$RUNNER_TEMP"
+          if [ "$RUNNER_OS" = Windows ]; then tmp=$(cygpath -u "$tmp"); fi
+          root="$tmp/finans-test"
+          target="$root"
+          case "$RUNNER_OS" in
+            Linux)
+              installer=$(ls build/package/Finans-*-linux.run)
+              chmod +x "$installer"
+              export QT_QPA_PLATFORM=minimal
+              ;;
+            Windows)
+              installer=$(ls build/package/Finans-*-windows.exe)
+              target=$(cygpath -w "$root")
+              ;;
+            macOS)
+              dmg=$(ls build/package/Finans-*-macos.dmg)
+              hdiutil attach -nobrowse -mountpoint "$tmp/dmg" "$dmg"
+              installer=$(ls -d "$tmp"/dmg/*.app/Contents/MacOS/* | head -n 1)
+              ;;
+          esac
+          "$installer" --root "$target" --accept-licenses --default-answer \
+            --confirm-command install game server
+          ls "$root" "$root"/*
+          case "$RUNNER_OS" in
+            Linux)   "$root/bin/finans-server" --help ;;
+            Windows) "$root/bin/finans-server.exe" --help ;;
+            macOS)   "$root/finans.app/Contents/MacOS/finans-server" --help ;;
+          esac
+          case "$RUNNER_OS" in
+            Linux)   maintenance="$root/FinansMaintenanceTool" ;;
+            Windows) maintenance="$root/FinansMaintenanceTool.exe" ;;
+            macOS)   maintenance="$root/FinansMaintenanceTool.app/Contents/MacOS/FinansMaintenanceTool" ;;
+          esac
+          "$maintenance" --default-answer --confirm-command purge
+          if [ "$RUNNER_OS" = macOS ]; then hdiutil detach "$tmp/dmg"; fi
+
+      - name: Keep the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ runner.os }}
+          path: build/package/Finans-*.*
+          if-no-files-found: error
+
+  release:
+    needs: installer
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+
+      - name: Make a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l installers
+          gh release create "$GITHUB_REF_NAME" installers/* \
+            --repo "$GITHUB_REPOSITORY" --draft --generate-notes \
+            --title "Finans ${GITHUB_REF_NAME#v}"

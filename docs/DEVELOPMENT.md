@@ -8,8 +8,8 @@ Requirements: CMake ≥ 3.21, a C++20 compiler, and Qt ≥ 6.12 with the modules
 Core, Network, Gui, Qml, Quick, QuickControls2, Quick3D, Svg, LinguistTools (and Test for the
 tests). Quick3D is an add-on module; it needs ShaderTools as well. Multimedia (an add-on
 module too) is optional: with it the game has sounds, without it the game builds and plays
-silently, and CMake says so. The CI workflow does not install it yet; add `qtmultimedia` to
-its modules for sound in the CI builds.
+silently, and CMake says so. The build workflow does without it; the release workflow
+installs it, so the installers have sounds.
 
 ```sh
 cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/<platform>
@@ -95,6 +95,27 @@ QT_QPA_PLATFORM=minimal /tmp/finans-test/FinansMaintenanceTool --default-answer 
 
 On Linux the deployed game has the X11 platform plugin (`xcb`) only; under Wayland it runs
 through XWayland.
+
+### Releases
+
+The installers for all three platforms are built by
+[.github/workflows/release.yml](../.github/workflows/release.yml), apart from the build
+workflow. A version tag starts it:
+
+```sh
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+The tag must match `VERSION` in `CMakeLists.txt`, or the workflow stops. It builds the
+`package` preset with Qt Multimedia (so with sounds) and IFW from the Qt online repository,
+makes each installer, and tries it: installs both components without a window, runs
+`finans-server --help` and removes everything again. Then it puts the three installers on a
+**draft** GitHub Release with generated notes; publish it on GitHub when it looks right.
+
+Started by hand instead (Actions, "release", "Run workflow"), it builds and tries the
+installers and keeps them as the run's artifacts, without a release.
+
+The Linux installer is built on Ubuntu 24.04, so it needs glibc 2.39 or newer.
 
 ## Development aids
 
@@ -399,6 +420,7 @@ src/train    finans-train: trains the networks of Hard and Expert by self-play
 src/app      QML client: GameController bridge, board layout, QML UI
 resources    board/cards/rules data (JSON), pictures of the pieces (PNG), building artwork (SVG), sounds (WAV), the AI networks, the icon
 cmake        the installers (CPack and Qt Installer Framework)
+.github      the workflows: build and test on every push, the installers on a version tag
 tests        Qt Test unit and integration tests
 tools        generators for the house SVGs, the sounds and the icon, and the translations of the screen text
 docs         development, architecture, protocol, glossary and rules transcription status
