@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The Finans contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The installer's page "who is it for" (game.qs fills in the folders). -->
+<ui version="4.0">
+ <class>ScopePage</class>
+ <widget class="QWidget" name="ScopePage">
+  <property name="windowTitle">
+   <string>Install for</string>
+  </property>
+  <layout class="QVBoxLayout" name="layout">
+   <item>
+    <widget class="QLabel" name="question">
+     <property name="text">
+      <string>Who should be able to play Finans on this computer?</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QRadioButton" name="allUsers">
+     <property name="text">
+      <string>All users (needs administrator rights; the installer asks for them)</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="allUsersFolder">
+     <property name="indent">
+      <number>24</number>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QRadioButton" name="onlyMe">
+     <property name="text">
+      <string>Only me</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="onlyMeFolder">
+     <property name="indent">
+      <number>24</number>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <spacer name="spacer">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+    </spacer>
+   </item>
+  </layout>
+ </widget>
+</ui>

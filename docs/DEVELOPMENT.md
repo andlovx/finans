@@ -60,15 +60,29 @@ cmake --build build/package -j
 
 The `package` preset is a release build without the tests. CPack finds IFW through
 `CPACK_IFW_ROOT` or `QTIFWDIR`, or else takes the newest `Tools/QtInstallerFramework/<version>`
-beside the Qt in use, where the Qt online installer puts it. The installer puts the game in
-`~/Finans` on Linux (no root needed) and in Program Files or Applications on Windows and
-macOS, with `FinansMaintenanceTool` to remove it.
+beside the Qt in use, where the Qt online installer puts it.
+
+The installer first asks who the game is for (a page of its own,
+[cmake/installer/scope.ui](../cmake/installer/scope.ui)). The choice sets the default folder
+and where the menu entry goes:
+
+| | All users | Only me |
+|---|---|---|
+| Linux | `/opt/Finans`, entry in `/usr/local/share/applications` | `~/Finans`, entry in `~/.local/share/applications` |
+| Windows | Program Files, shortcut in the shared Start menu | `%LOCALAPPDATA%\Programs`, shortcut in the user's Start menu |
+| macOS | `/Applications/Finans` | `~/Applications/Finans` |
+
+All users needs administrator rights: in the window the installer asks for them (UAC, or a
+password) when the folder or the shared menu needs them. It is the default when the installer
+runs as administrator or root, otherwise only me. On Windows all users also registers the
+uninstaller for the whole machine (IFW's `AllUsers`). `FinansMaintenanceTool`, in the folder,
+removes the game again, and asks for the same rights.
 
 It has two components:
 
 - `game`, always: the game and the Qt it needs. Its script
-  ([cmake/installer/game.qs](../cmake/installer/game.qs)) adds a shortcut to the Start menu
-  on Windows and a menu entry (`~/.local/share/applications/se.finans.game.desktop`) on Linux;
+  ([cmake/installer/game.qs](../cmake/installer/game.qs)) makes the choice above and adds
+  the Start menu shortcut on Windows and the menu entry (`se.finans.game.desktop`) on Linux;
   the maintenance tool removes them again. On macOS the app in Applications is enough.
 - `server`, if chosen (off by default): `finans-server` for LAN games, which uses the game's
   Qt. On macOS it goes inside the app bundle (`finans.app/Contents/MacOS`), where that Qt is.
@@ -85,13 +99,18 @@ window, the Linux menu and the installer's window), `finans.ico` (the Windows pr
 installer, through [src/app/finans.rc](../src/app/finans.rc)) and `finans.icns` (the macOS
 bundle and installer). Run it again after changing the drawing.
 
-The installer can also run without a window, which is how it was tried:
+The installer can also run without a window, which is how it is tried. There the choice is
+`AllUsers=true` or `AllUsers=false` (left out: all users as root or administrator), and
+all users needs the installer started as root or administrator, since it cannot ask:
 
 ```sh
-QT_QPA_PLATFORM=minimal ./Finans-0.1.0-linux.run --root /tmp/finans-test \
-    --accept-licenses --default-answer --confirm-command install   # add "game server" for both
-QT_QPA_PLATFORM=minimal /tmp/finans-test/FinansMaintenanceTool --default-answer --confirm-command purge
+QT_QPA_PLATFORM=minimal ./Finans-0.1.0-linux.run --accept-licenses --default-answer \
+    --confirm-command install game server AllUsers=false   # leave out "server" for the game only
+QT_QPA_PLATFORM=minimal ~/Finans/FinansMaintenanceTool --default-answer --confirm-command purge
 ```
+
+`--root <folder>` installs elsewhere. The window's pages can be clicked through by a
+controller script (`--script`, see the IFW documentation), which also runs with QPA minimal.
 
 On Linux the deployed game has the X11 platform plugin (`xcb`) only; under Wayland it runs
 through XWayland.
@@ -108,7 +127,8 @@ git tag v0.1.0 && git push origin v0.1.0
 
 The tag must match `VERSION` in `CMakeLists.txt`, or the workflow stops. It builds the
 `package` preset with Qt Multimedia (so with sounds) and IFW from the Qt online repository,
-makes each installer, and tries it: installs both components without a window, runs
+makes each installer, and tries it twice, for only the runner's user and for all users:
+installs both components without a window, checks the menu entry or shortcut, runs
 `finans-server --help` and removes everything again. Then it puts the three installers on a
 **draft** GitHub Release with generated notes; publish it on GitHub when it looks right.
 

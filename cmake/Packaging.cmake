@@ -25,7 +25,6 @@ set(CPACK_IFW_PACKAGE_NAME "Finans")
 set(CPACK_IFW_PACKAGE_TITLE "Finans")
 set(CPACK_IFW_PACKAGE_PUBLISHER "The Finans contributors")
 set(CPACK_IFW_PRODUCT_URL "https://github.com/andlovx/finans")
-set(CPACK_IFW_PACKAGE_START_MENU_DIRECTORY "Finans")
 set(CPACK_IFW_PACKAGE_MAINTENANCE_TOOL_NAME "FinansMaintenanceTool")
 set(CPACK_IFW_PACKAGE_WIZARD_STYLE "Modern")
 # The icon (tools/make_icon.py): of the installer and the maintenance tool,
@@ -38,10 +37,12 @@ endif()
 set(CPACK_IFW_PACKAGE_WINDOW_ICON "${PROJECT_SOURCE_DIR}/resources/icon/finans.png")
 # Only the game and the server: nothing else is installed.
 set(CPACK_COMPONENTS_ALL game server)
-# Linux: in the home folder, so that no root is needed. Windows: Program
-# Files; macOS: Applications.
-if(WIN32 OR APPLE)
-    set(CPACK_IFW_TARGET_DIRECTORY "@ApplicationsDir@/Finans")
+# Only for the one installing, by default; the game's script
+# (installer/game.qs) changes it with the choice of all users or only them.
+if(WIN32)
+    set(CPACK_IFW_TARGET_DIRECTORY "@HomeDir@/AppData/Local/Programs/Finans")
+elseif(APPLE)
+    set(CPACK_IFW_TARGET_DIRECTORY "@HomeDir@/Applications/Finans")
 else()
     set(CPACK_IFW_TARGET_DIRECTORY "@HomeDir@/Finans")
 endif()
@@ -76,6 +77,7 @@ cpack_ifw_configure_component(game
     DISPLAY_NAME "Finans" sv "Finans"
     DESCRIPTION "The game" sv "Spelet"
     SCRIPT "${CMAKE_CURRENT_LIST_DIR}/installer/game.qs"
+    USER_INTERFACES "${CMAKE_CURRENT_LIST_DIR}/installer/scope.ui"
     LICENSES "GPL-3.0-or-later" "${PROJECT_SOURCE_DIR}/LICENSE"
     SORTING_PRIORITY 2)
 cpack_ifw_configure_component(server

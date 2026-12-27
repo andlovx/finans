@@ -74,43 +74,76 @@ jobs:
           ls -l Finans-*
 
       - name: Try the installer
-        # Install both components without a window, run the server, remove
-        # everything again. On Linux without a window system: QPA minimal.
+        # Without a window, for only the runner's user and then for all users
+        # (as root on Linux and macOS; the Windows runner is an
+        # administrator): install both components into the default folder,
+        # check the menu entry or shortcut, run the server, remove everything
+        # again. On Linux without a window system: QPA minimal.
         run: |
           tmp="$RUNNER_TEMP"
           if [ "$RUNNER_OS" = Windows ]; then tmp=$(cygpath -u "$tmp"); fi
-          root="$tmp/finans-test"
-          target="$root"
+          admin=""
           case "$RUNNER_OS" in
             Linux)
               installer=$(ls build/package/Finans-*-linux.run)
               chmod +x "$installer"
               export QT_QPA_PLATFORM=minimal
+              admin="sudo env QT_QPA_PLATFORM=minimal"
               ;;
             Windows)
               installer=$(ls build/package/Finans-*-windows.exe)
-              target=$(cygpath -w "$root")
               ;;
             macOS)
               dmg=$(ls build/package/Finans-*-macos.dmg)
               hdiutil attach -nobrowse -mountpoint "$tmp/dmg" "$dmg"
               installer=$(ls -d "$tmp"/dmg/*.app/Contents/MacOS/* | head -n 1)
+              admin="sudo"
               ;;
           esac
-          "$installer" --root "$target" --accept-licenses --default-answer \
-            --confirm-command install game server
-          ls "$root" "$root"/*
-          case "$RUNNER_OS" in
-            Linux)   "$root/bin/finans-server" --help ;;
-            Windows) "$root/bin/finans-server.exe" --help ;;
-            macOS)   "$root/finans.app/Contents/MacOS/finans-server" --help ;;
-          esac
-          case "$RUNNER_OS" in
-            Linux)   maintenance="$root/FinansMaintenanceTool" ;;
-            Windows) maintenance="$root/FinansMaintenanceTool.exe" ;;
-            macOS)   maintenance="$root/FinansMaintenanceTool.app/Contents/MacOS/FinansMaintenanceTool" ;;
-          esac
-          "$maintenance" --default-answer --confirm-command purge
+
+          try() {
+            all=$1
+            as=""
+            if [ "$all" = true ]; then as="$admin"; fi
+            echo "::group::AllUsers=$all"
+            $as "$installer" --accept-licenses --default-answer \
+              --confirm-command install game server AllUsers=$all
+            case "$RUNNER_OS/$all" in
+              Linux/true)
+                root=/opt/Finans
+                entry=/usr/local/share/applications/se.finans.game.desktop ;;
+              Linux/false)
+                root="$HOME/Finans"
+                entry="$HOME/.local/share/applications/se.finans.game.desktop" ;;
+              Windows/true)
+                root="$(cygpath -u "$PROGRAMFILES")/Finans"
+                entry="$(cygpath -u "$PROGRAMDATA")/Microsoft/Windows/Start Menu/Programs/Finans.lnk" ;;
+              Windows/false)
+                root="$(cygpath -u "$LOCALAPPDATA")/Programs/Finans"
+                entry="$(cygpath -u "$APPDATA")/Microsoft/Windows/Start Menu/Programs/Finans.lnk" ;;
+              macOS/true)
+                root=/Applications/Finans
+                entry="$root/finans.app" ;;
+              macOS/false)
+                root="$HOME/Applications/Finans"
+                entry="$root/finans.app" ;;
+            esac
+            ls "$root"
+            test -e "$entry"
+            case "$RUNNER_OS" in
+              Linux)   "$root/bin/finans-server" --help
+                       maintenance="$root/FinansMaintenanceTool" ;;
+              Windows) "$root/bin/finans-server.exe" --help
+                       maintenance="$root/FinansMaintenanceTool.exe" ;;
+              macOS)   "$root/finans.app/Contents/MacOS/finans-server" --help
+                       maintenance="$root/FinansMaintenanceTool.app/Contents/MacOS/FinansMaintenanceTool" ;;
+            esac
+            $as "$maintenance" --default-answer --confirm-command purge
+            test ! -e "$entry"
+            echo "::endgroup::"
+          }
+          try false
+          try true
           if [ "$RUNNER_OS" = macOS ]; then hdiutil detach "$tmp/dmg"; fi
 
       - name: Keep the installer
