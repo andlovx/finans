@@ -139,6 +139,37 @@ installers and keeps them as the run's artifacts, without a release.
 
 The Linux installer is built on Ubuntu 24.04, so it needs glibc 2.39 or newer.
 
+#### Downloading and trying a release
+
+The installers are `Finans-<version>-linux.run`, `Finans-<version>-windows.exe` and
+`Finans-<version>-macos.dmg`. They are found in two places on GitHub:
+
+- **The draft release** (a tag): under Releases, the draft "Finans 0.1.0" has them as its
+  assets. Only those with write access to the repository see a draft. Once they look right,
+  edit the release and choose "Publish release"; then anyone can download them.
+- **The run's artifacts** (any run, also one started by hand): under Actions, "release", the
+  run's page lists `installer-Linux`, `installer-Windows` and `installer-macOS` under
+  Artifacts, each a zip with the installer. GitHub keeps them for 90 days.
+
+The installers are not signed yet, so each system warns first:
+
+- **Linux**: make it executable and run it:
+  `chmod +x Finans-0.1.0-linux.run && ./Finans-0.1.0-linux.run`.
+- **Windows**: SmartScreen says "Windows protected your PC": choose "More info", then
+  "Run anyway".
+- **macOS**: Gatekeeper stops the installer the first time: in System Settings, Privacy &
+  Security, choose "Open Anyway". Or take away the quarantine before opening the disk image:
+  `xattr -dr com.apple.quarantine Finans-0.1.0-macos.dmg`.
+
+What to try:
+
+- Install both for all users (it asks for administrator rights) and for only me.
+- Install with and without the server.
+- Start the game from the menu (the Start menu on Windows, Applications on macOS), and check
+  that the sounds play.
+- Remove it with `FinansMaintenanceTool` in the installed folder, or on Windows under
+  installed apps, and check that the folder and the menu entry are gone.
+
 ## Development aids
 
 ```sh
