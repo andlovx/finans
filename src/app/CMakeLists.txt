@@ -134,6 +134,7 @@ qt_add_resources(finans "finans_assets"
     BASE "${PROJECT_SOURCE_DIR}/resources"
     FILES
         "${PROJECT_SOURCE_DIR}/resources/data/board_layout.json"
+        "${PROJECT_SOURCE_DIR}/resources/icon/finans.png"
         "${PROJECT_SOURCE_DIR}/resources/markers/car_blue/side.png"
         "${PROJECT_SOURCE_DIR}/resources/markers/car_blue/top.png"
         "${PROJECT_SOURCE_DIR}/resources/markers/car_blue/e.png"
@@ -245,12 +246,35 @@ set_target_properties(finans PROPERTIES
     MACOSX_BUNDLE_GUI_IDENTIFIER se.finans.game
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
+    MACOSX_BUNDLE_ICON_FILE finans.icns
 )
 
+# The icon (tools/make_icon.py): in the program file on Windows, in the app
+# bundle on macOS; the window takes it from the resources (main.cpp).
+if(WIN32)
+    target_sources(finans PRIVATE finans.rc)
+elseif(APPLE)
+    set(finans_icns "${PROJECT_SOURCE_DIR}/resources/icon/finans.icns")
+    target_sources(finans PRIVATE "${finans_icns}")
+    set_source_files_properties("${finans_icns}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+endif()
+
+# The game's part of the install ("game"; the server is "server", see
+# cmake/Packaging.cmake).
 install(TARGETS finans
-    BUNDLE DESTINATION .
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    BUNDLE DESTINATION . COMPONENT game
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT game
 )
+# On Linux the menu entry and its icon, in the usual places under the
+# prefix (the installer adds an entry of its own, see
+# cmake/installer/game.qs).
+if(UNIX AND NOT APPLE)
+    install(FILES se.finans.game.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications COMPONENT game)
+    install(FILES "${PROJECT_SOURCE_DIR}/resources/icon/finans.png"
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/512x512/apps
+        RENAME se.finans.game.png
+        COMPONENT game)
+endif()
 
 # Bundles Qt libraries and QML imports on install (windeployqt / macdeployqt / Linux).
 qt_generate_deploy_qml_app_script(
@@ -260,4 +284,4 @@ qt_generate_deploy_qml_app_script(
     # The game's texts are in its own resources; Qt's own are not used.
     NO_TRANSLATIONS
 )
-install(SCRIPT ${finans_deploy_script})
+install(SCRIPT ${finans_deploy_script} COMPONENT game)

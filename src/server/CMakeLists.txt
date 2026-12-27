@@ -11,5 +11,11 @@ if(FINANS_BUILD_SERVER)
     qt_add_executable(finans-server main.cpp)
     target_link_libraries(finans-server PRIVATE finans_serverlib)
     target_compile_definitions(finans-server PRIVATE FINANS_VERSION="${PROJECT_VERSION}")
-    install(TARGETS finans-server RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    # The "server" part of the install (cmake/Packaging.cmake). On macOS
+    # beside the game in its app bundle, which has the Qt it needs.
+    if(APPLE AND FINANS_BUILD_CLIENT)
+        install(TARGETS finans-server RUNTIME DESTINATION finans.app/Contents/MacOS COMPONENT server)
+    else()
+        install(TARGETS finans-server RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT server)
+    endif()
 endif()

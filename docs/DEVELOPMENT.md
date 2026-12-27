@@ -64,11 +64,32 @@ beside the Qt in use, where the Qt online installer puts it. The installer puts 
 `~/Finans` on Linux (no root needed) and in Program Files or Applications on Windows and
 macOS, with `FinansMaintenanceTool` to remove it.
 
+It has two components:
+
+- `game`, always: the game and the Qt it needs. Its script
+  ([cmake/installer/game.qs](../cmake/installer/game.qs)) adds a shortcut to the Start menu
+  on Windows and a menu entry (`~/.local/share/applications/se.finans.game.desktop`) on Linux;
+  the maintenance tool removes them again. On macOS the app in Applications is enough.
+- `server`, if chosen (off by default): `finans-server` for LAN games, which uses the game's
+  Qt. On macOS it goes inside the app bundle (`finans.app/Contents/MacOS`), where that Qt is.
+
+A component left out can only be added by running the installer again: an offline installer
+has no repository for the maintenance tool to fetch it from.
+
+A plain `cmake --install` on Linux also puts the menu entry
+([src/app/se.finans.game.desktop](../src/app/se.finans.game.desktop)) and the icon in
+`share/applications` and `share/icons/hicolor` under the prefix.
+
+The icon is drawn by `tools/make_icon.py` (Pillow) into `resources/icon`: `finans.png` (the
+window, the Linux menu and the installer's window), `finans.ico` (the Windows program and
+installer, through [src/app/finans.rc](../src/app/finans.rc)) and `finans.icns` (the macOS
+bundle and installer). Run it again after changing the drawing.
+
 The installer can also run without a window, which is how it was tried:
 
 ```sh
 QT_QPA_PLATFORM=minimal ./Finans-0.1.0-linux.run --root /tmp/finans-test \
-    --accept-licenses --default-answer --confirm-command install
+    --accept-licenses --default-answer --confirm-command install   # add "game server" for both
 QT_QPA_PLATFORM=minimal /tmp/finans-test/FinansMaintenanceTool --default-answer --confirm-command purge
 ```
 
@@ -376,9 +397,10 @@ src/server   GameServer (used in-process by the app and by finans-server)
 src/arena    finans-arena: plays computer levels against each other
 src/train    finans-train: trains the networks of Hard and Expert by self-play
 src/app      QML client: GameController bridge, board layout, QML UI
-resources    board/cards/rules data (JSON), pictures of the pieces (PNG), building artwork (SVG), sounds (WAV), the AI networks
+resources    board/cards/rules data (JSON), pictures of the pieces (PNG), building artwork (SVG), sounds (WAV), the AI networks, the icon
+cmake        the installers (CPack and Qt Installer Framework)
 tests        Qt Test unit and integration tests
-tools        generators for the house SVGs and the sounds, and the translations of the screen text
+tools        generators for the house SVGs, the sounds and the icon, and the translations of the screen text
 docs         development, architecture, protocol, glossary and rules transcription status
 images       photos of the original game (not in git, it is large)
 ```

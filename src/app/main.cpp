@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
@@ -28,6 +29,9 @@ int main(int argc, char *argv[])
         qputenv("QT_AUDIO_BACKEND", "pulseaudio");
 #endif
     QGuiApplication app(argc, argv);
+    // The window's icon, and the menu entry it belongs to (Linux).
+    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/finans/icon/finans.png")));
+    QGuiApplication::setDesktopFileName(QStringLiteral("se.finans.game"));
     // The OpenGL version and depth buffer the 3D pieces need (where OpenGL is
     // used), and multisampling for anti-aliased board shapes on every platform.
     // Asks the driver, so only once the application exists; before any window.

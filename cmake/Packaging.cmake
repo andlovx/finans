@@ -28,6 +28,16 @@ set(CPACK_IFW_PRODUCT_URL "https://github.com/")
 set(CPACK_IFW_PACKAGE_START_MENU_DIRECTORY "Finans")
 set(CPACK_IFW_PACKAGE_MAINTENANCE_TOOL_NAME "FinansMaintenanceTool")
 set(CPACK_IFW_PACKAGE_WIZARD_STYLE "Modern")
+# The icon (tools/make_icon.py): of the installer and the maintenance tool,
+# and of its window.
+if(WIN32)
+    set(CPACK_IFW_PACKAGE_ICON "${PROJECT_SOURCE_DIR}/resources/icon/finans.ico")
+elseif(APPLE)
+    set(CPACK_IFW_PACKAGE_ICON "${PROJECT_SOURCE_DIR}/resources/icon/finans.icns")
+endif()
+set(CPACK_IFW_PACKAGE_WINDOW_ICON "${PROJECT_SOURCE_DIR}/resources/icon/finans.png")
+# Only the game and the server: nothing else is installed.
+set(CPACK_COMPONENTS_ALL game server)
 # Linux: in the home folder, so that no root is needed. Windows: Program
 # Files; macOS: Applications.
 if(WIN32 OR APPLE)
@@ -50,3 +60,26 @@ endif()
 
 include(CPack)
 include(CPackIFW)
+
+# The game, always; the server for LAN games (finans-server), if chosen. The
+# server uses the game's Qt.
+cpack_add_component(game
+    DISPLAY_NAME "Finans"
+    DESCRIPTION "The game"
+    REQUIRED)
+cpack_add_component(server
+    DISPLAY_NAME "LAN server"
+    DESCRIPTION "finans-server: a game server without a window, for games on the local network"
+    DISABLED
+    DEPENDS game)
+cpack_ifw_configure_component(game
+    DISPLAY_NAME "Finans" sv "Finans"
+    DESCRIPTION "The game" sv "Spelet"
+    SCRIPT "${CMAKE_CURRENT_LIST_DIR}/installer/game.qs"
+    LICENSES "GPL-3.0-or-later" "${PROJECT_SOURCE_DIR}/LICENSE"
+    SORTING_PRIORITY 2)
+cpack_ifw_configure_component(server
+    DISPLAY_NAME "LAN server" sv "LAN-server"
+    DESCRIPTION "finans-server: a game server without a window, for games on the local network"
+                sv "finans-server: en spelserver utan fönster, för spel i det lokala nätverket"
+    SORTING_PRIORITY 1)

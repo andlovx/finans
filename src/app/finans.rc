@@ -1,0 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Finans contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// The icon of finans.exe (tools/make_icon.py).
+IDI_ICON1 ICON "../../resources/icon/finans.ico"

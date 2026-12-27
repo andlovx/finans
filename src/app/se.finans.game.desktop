@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The Finans contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[Desktop Entry]
+Type=Application
+Name=Finans
+Comment=A classic Swedish board game about plots, stocks and bonds
+Comment[sv]=Ett klassiskt svenskt brädspel om tomter, aktier och obligationer
+Exec=finans
+Icon=se.finans.game
+Terminal=false
+Categories=Game;BoardGame;
+StartupWMClass=finans
