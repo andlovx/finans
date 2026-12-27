@@ -770,4 +770,12 @@ TEXTS = {
     "Ticket": "Bilhete",
     "%1 sells you a ticket at %2, so you must pay %3.": "%1 vende-te um bilhete em %2, por isso tens de pagar %3.",
     "A ticket at %1, sold by %2": "Um bilhete em %1, vendido por %2",
+    # The result of an auction for those who did not win it
+    "%1 won the bond auction: %2 for %3.": "%1 ganhou o leilão da obrigação: %2 por %3.",
+    "%1 won the auction for the card %2, for %3.": "%1 ganhou o leilão da carta %2, por %3.",
+    "Nobody bid, so the bond stays in the bank.": "Ninguém licitou, por isso a obrigação fica no banco.",
+    "Nobody bid for the card %1, so %2 keeps it.": "Ninguém licitou a carta %1, por isso %2 fica com ela.",
+    "Your bid was as high, but the winner came first in turn order.": "A tua licitação era igual, mas quem ganhou vinha antes na ordem de jogo.",
+    "Your bid": "A tua licitação",
+    "You passed": "Passaste",
 }

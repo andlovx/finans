@@ -775,4 +775,12 @@ TEXTS = {
     "Ticket": "Lippu",
     "%1 sells you a ticket at %2, so you must pay %3.": "%1 myy sinulle lipun kohteessa %2, joten sinun on maksettava %3.",
     "A ticket at %1, sold by %2": "Lippu kohteessa %1, myyjä %2",
+    # The result of an auction for those who did not win it
+    "%1 won the bond auction: %2 for %3.": "%1 voitti obligaatiohuutokaupan: %2 hintaan %3.",
+    "%1 won the auction for the card %2, for %3.": "%1 voitti kortin %2 huutokaupan hintaan %3.",
+    "Nobody bid, so the bond stays in the bank.": "Kukaan ei tarjonnut, joten obligaatio jää pankkiin.",
+    "Nobody bid for the card %1, so %2 keeps it.": "Kukaan ei tarjonnut kortista %1, joten %2 pitää sen.",
+    "Your bid was as high, but the winner came first in turn order.": "Tarjouksesi oli yhtä suuri, mutta voittaja oli ennen sinua vuorojärjestyksessä.",
+    "Your bid": "Tarjouksesi",
+    "You passed": "Jätit väliin",
 }

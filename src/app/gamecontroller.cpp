@@ -618,6 +618,8 @@ void GameController::bidForPermit(const QString &permit, int seller, double pric
 void GameController::auctionCard(const QString &card) { sendFor(CommandType::AuctionCard, {{QStringLiteral("card"), card}}); }
 void GameController::placeBid(int playerId, double amount)
 {
+    if (personHere(playerId))
+        m_myBids.insert(playerId, static_cast<Money>(amount));
     sendAs(playerId, CommandType::PlaceBid, {{QStringLiteral("amount"), static_cast<qint64>(amount)}});
 }
 void GameController::choose(const QString &option, bool raise)
@@ -1238,6 +1240,34 @@ void GameController::noteEvent(const QJsonObject &ev)
     } else if (is("prisonAvoided")) {
         note(player, "prison", personHere(player) ? tr("You show the card and stay out of prison.")
                                                   : tr("%1 shows the card and stays out of prison.").arg(playerName(player)));
+    } else if (is("auctionStarted") || is("cardAuctionStarted")) {
+        m_myBids.clear();
+    } else if (is("auctionWon") || is("auctionUnsold") || is("cardSold") || is("cardUnsold")) {
+        // An auction's result, for a person here who bid and did not win:
+        // who did, and for how much; their own bid alongside.
+        const bool sold = is("auctionWon") || is("cardSold");
+        const Money amount = ev.value(QStringLiteral("amount")).toInteger();
+        const QString card = ev.value(QStringLiteral("card")).toString();
+        QString sentence;
+        if (is("auctionWon"))
+            sentence = tr("%1 won the bond auction: %2 for %3.")
+                           .arg(playerName(player), bondName(ev.value(QStringLiteral("bond")).toString()), formatMoney(amount));
+        else if (is("cardSold"))
+            sentence = tr("%1 won the auction for the card %2, for %3.").arg(playerName(player), cardTitle(card), formatMoney(amount));
+        else if (is("auctionUnsold"))
+            sentence = tr("Nobody bid, so the bond stays in the bank.");
+        else
+            sentence = tr("Nobody bid for the card %1, so %2 keeps it.").arg(cardTitle(card), playerName(player));
+        for (auto it = m_myBids.cbegin(); it != m_myBids.cend(); ++it) {
+            if ((sold && it.key() == player) || !personHere(it.key()) || !m_state.findPlayer(it.key()))
+                continue;
+            // The tie goes to the bidder nearest in turn order.
+            const QString line = sold && it.value() == amount ? sentence + u' ' + tr("Your bid was as high, but the winner came first in turn order.")
+                                                                : sentence;
+            m_notices.append({it.key(), QStringLiteral("auction"), cause, line, static_cast<double>(it.value()), actor, false,
+                              NoPlayer, {}});
+        }
+        m_myBids.clear();
     }
     // What a computer player, or a person elsewhere, buys and builds: a
     // person here knows what they chose.
@@ -1380,6 +1410,12 @@ void GameController::flushNotices(bool midway, const GameState *next)
         } else if (is("built")) {
             title = tr("Building");
             intro = tr("%1 builds:").arg(name);
+        } else if (is("auction")) {
+            // The result, and what the person here bid.
+            title = tr("Auction");
+            intro = items.first();
+            lines = {QVariantMap{{QStringLiteral("text"), first.amount > 0 ? tr("Your bid") : tr("You passed")},
+                                 {QStringLiteral("amount"), first.amount}}};
         } else {
             // "prison": the sentences themselves.
             intro = items.takeFirst();
