@@ -764,4 +764,8 @@ TEXTS = {
     "Do you want to use site permit %1 to build on %2? It goes back to the bank when your turn ends, and until then it covers every building.": "Haluatko käyttää paikkalupaa %1 rakentaaksesi tontille %2? Se palautuu pankille, kun vuorosi päättyy, ja siihen asti se kattaa kaikki rakennukset.",
     # Asked before a purchase uses a site permit
     "Do you want to use site permit %1 to buy %2? It goes back to the bank when your turn ends, and until then it covers every purchase.": "Haluatko käyttää paikkalupaa %1 ostaaksesi kohteen %2? Se palautuu pankille, kun vuorosi päättyy, ja siihen asti se kattaa kaikki ostot.",
+    # The bank's receipt: a purchase undone (house rule)
+    "Undo": "Peru",
+    "↶ %1 (undone)": "↶ %1 (peruttu)",
+    "%1 undid buying %2 and got %3 back.": "%1 perui ostoksen %2 ja sai takaisin %3.",
 }

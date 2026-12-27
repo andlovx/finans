@@ -760,4 +760,8 @@ TEXTS = {
     "Do you want to use site permit %1 to build on %2? It goes back to the bank when your turn ends, and until then it covers every building.": "Vill du använda platsbevis %1 för att bebygga %2? Det lämnas tillbaka till banken när turen slutar, och fram till dess gäller det för alla byggen.",
     # Asked before a purchase uses a site permit
     "Do you want to use site permit %1 to buy %2? It goes back to the bank when your turn ends, and until then it covers every purchase.": "Vill du använda platsbevis %1 för att köpa %2? Det lämnas tillbaka till banken när turen slutar, och fram till dess gäller det för alla köp.",
+    # The bank's receipt: a purchase undone (house rule)
+    "Undo": "Ångra",
+    "↶ %1 (undone)": "↶ %1 (ångrat)",
+    "%1 undid buying %2 and got %3 back.": "%1 ångrade köpet av %2 och fick tillbaka %3.",
 }

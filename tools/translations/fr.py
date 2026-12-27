@@ -763,4 +763,8 @@ TEXTS = {
     "Do you want to use site permit %1 to build on %2? It goes back to the bank when your turn ends, and until then it covers every building.": "Veux-tu utiliser le permis %1 pour construire sur %2 ? Il retourne à la banque à la fin de ton tour et, d’ici là, il vaut pour toutes les constructions.",
     # Asked before a purchase uses a site permit
     "Do you want to use site permit %1 to buy %2? It goes back to the bank when your turn ends, and until then it covers every purchase.": "Veux-tu utiliser le permis %1 pour acheter %2 ? Il retourne à la banque à la fin de ton tour et, d’ici là, il vaut pour tous les achats.",
+    # The bank's receipt: a purchase undone (house rule)
+    "Undo": "Annuler",
+    "↶ %1 (undone)": "↶ %1 (annulé)",
+    "%1 undid buying %2 and got %3 back.": "%1 a annulé l’achat de %2 et a récupéré %3.",
 }

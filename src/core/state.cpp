@@ -106,6 +106,35 @@ Offer Offer::fromJson(const QJsonObject &o)
     return f;
 }
 
+QJsonObject BankPurchase::toJson() const
+{
+    QJsonObject o{{QStringLiteral("kind"), kind}, {QStringLiteral("price"), price}};
+    if (square)
+        o.insert(QStringLiteral("square"), square);
+    if (!id.isEmpty())
+        o.insert(QStringLiteral("id"), id);
+    if (!permit.isEmpty())
+        o.insert(QStringLiteral("permit"), permit);
+    if (startedPermit)
+        o.insert(QStringLiteral("startedPermit"), true);
+    if (cartelPlot)
+        o.insert(QStringLiteral("cartelPlot"), true);
+    return o;
+}
+
+BankPurchase BankPurchase::fromJson(const QJsonObject &o)
+{
+    BankPurchase b;
+    b.kind = o.value(QStringLiteral("kind")).toString();
+    b.square = o.value(QStringLiteral("square")).toInt();
+    b.id = o.value(QStringLiteral("id")).toString();
+    b.price = o.value(QStringLiteral("price")).toInteger();
+    b.permit = o.value(QStringLiteral("permit")).toString();
+    b.startedPermit = o.value(QStringLiteral("startedPermit")).toBool();
+    b.cartelPlot = o.value(QStringLiteral("cartelPlot")).toBool();
+    return b;
+}
+
 QJsonObject Choice::toJson() const
 {
     QJsonObject o{
@@ -355,6 +384,9 @@ QJsonObject GameState::toJson() const
     QJsonArray builtNow;
     for (int n : builtThisTurn)
         builtNow.append(n);
+    QJsonArray undoList;
+    for (const BankPurchase &b : undoable)
+        undoList.append(b.toJson());
     QJsonObject mort;
     for (auto it = mortgages.cbegin(); it != mortgages.cend(); ++it)
         mort.insert(QString::number(it.key()), it.value());
@@ -394,6 +426,7 @@ QJsonObject GameState::toJson() const
         {QStringLiteral("turnSquares"), passed},
         {QStringLiteral("boughtThisTurn"), bought},
         {QStringLiteral("builtThisTurn"), builtNow},
+        {QStringLiteral("undoable"), undoList},
         {QStringLiteral("purchases"), toArray(purchases)},
         {QStringLiteral("builds"), toArray(builds)},
         {QStringLiteral("loans"), toArray(loans)},
@@ -447,6 +480,8 @@ GameState GameState::fromJson(const QJsonObject &o)
         s.boughtThisTurn.append(v.toInt());
     for (const QJsonValue &v : o.value(QStringLiteral("builtThisTurn")).toArray())
         s.builtThisTurn.append(v.toInt());
+    for (const QJsonValue &v : o.value(QStringLiteral("undoable")).toArray())
+        s.undoable.append(BankPurchase::fromJson(v.toObject()));
     s.purchases = toOffers(o.value(QStringLiteral("purchases")));
     s.builds = toOffers(o.value(QStringLiteral("builds")));
     s.loans = toOffers(o.value(QStringLiteral("loans")));

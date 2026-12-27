@@ -25,10 +25,12 @@ namespace finans {
 // plan (rule b).
 // SettleDebt: no args; a player in debt takes the loans and sales the engine
 // suggests (GameState::debts).
+// UndoPurchase: args.square, args.stock or args.bond, one of this turn's bank
+// purchases (GameState::undoable): the bank takes it back for what it cost.
 enum class CommandType {
     RollDice, BuyProperty, DeclineProperty, EndTurn, BuyStock, Build,
     Deposit, Withdraw, Mortgage, Redeem, SellToBank, BuyBond, PlaceBid, Choose,
-    BidForPermit, AuctionCard, SettleDebt,
+    BidForPermit, AuctionCard, SettleDebt, UndoPurchase,
 };
 
 QString toString(CommandType t);

@@ -139,6 +139,25 @@ struct Cartel {
     static Cartel fromJson(const QJsonObject &o);
 };
 
+// House rule: a purchase from the bank this turn, which the buyer may undo
+// for what it cost (GameEngine, CommandType::UndoPurchase) until the throw,
+// while nothing depends on it. kind: plot, stock or bond; id: the share or
+// bond. startedPermit: it was the first use of `permit` this turn, which
+// then ends again with the last such purchase undone. cartelPlot: it put the
+// plot in the cartel's list.
+struct BankPurchase {
+    QString kind;
+    int square = 0;
+    QString id;
+    Money price = 0;
+    QString permit;
+    bool startedPermit = false;
+    bool cartelPlot = false;
+
+    QJsonObject toJson() const;
+    static BankPurchase fromJson(const QJsonObject &o);
+};
+
 struct GameState {
     // std::vector rather than QList: the engine hands out references while it
     // emits signals, and implicit sharing could otherwise invalidate them.
@@ -159,6 +178,8 @@ struct GameState {
     // mortgaged (see GameEngine::loanValue).
     QList<int> boughtThisTurn;
     QList<int> builtThisTurn;
+    // The current player's bank purchases that may still be undone.
+    QList<BankPurchase> undoable;
     QList<Offer> purchases; // what the current player may buy from the bank now
     QList<Offer> builds;    // where the current player may build now
     // By square, for a building the cash does not pay for: the loans and

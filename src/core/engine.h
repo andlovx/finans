@@ -169,6 +169,10 @@ private:
     void buyGroup(Player &p, Money price);
     void checkGroup();
     void usePermit(Player &p, const QString &permit);
+    // House rule: this turn's bank purchases may be undone (UndoPurchase).
+    void noteBankPurchase(const Player &p, BankPurchase b, bool permitWasInUse);
+    bool undoStillPossible(const Player &p, const BankPurchase &b) const;
+    Result undoPurchase(Player &p, const Command &cmd);
     void returnPermits(Player &p);
     const Deed *vehicleDeed(const Player &p) const;
     bool canDoBusiness(const Player &p) const;

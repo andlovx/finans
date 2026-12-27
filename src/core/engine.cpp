@@ -377,6 +377,7 @@ void GameEngine::beginTurn(bool advance)
     m_state.turnSquares.clear();
     m_state.boughtThisTurn.clear();
     m_state.builtThisTurn.clear();
+    m_state.undoable.clear();
     m_state.bondPurchase = false;
     setPhase(Phase::AwaitRoll);
     emitEvent(QStringLiteral("turnStarted"),
@@ -442,8 +443,9 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
         if (m_state.phase != Phase::AwaitRoll)
             return Result::fail(QStringLiteral("You cannot roll now"));
         // Rule a: building only on the squares of the latest throw; an extra
-        // throw starts afresh.
+        // throw starts afresh. House rule: purchases are undone before it.
         m_state.turnSquares.clear();
+        m_state.undoable.clear();
         // "Goda tider": car and train passengers move 1–10 steps without throwing.
         const QJsonObject free = headlineEffect().value(QStringLiteral("vehicleStepsWithoutDice")).toObject();
         if (!p.vehicle.isEmpty() && free.value(QStringLiteral("vehicles")).toArray().contains(p.vehicle)) {
@@ -511,15 +513,24 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
         const Offer offer = *o;
         if (offer.kind == QLatin1StringView("group")) {
             buyGroup(p, offer.price);
+            usePermit(p, offer.permit);
         } else {
+            BankPurchase b;
+            b.kind = QStringLiteral("plot");
+            b.square = requested;
+            b.price = offer.price;
+            b.permit = offer.permit;
+            b.cartelPlot = m_state.cartel.has(p.id) && !m_state.cartel.plots.contains(requested);
+            const bool permitWasInUse = p.permitsInUse.contains(offer.permit);
             p.cash -= offer.price;
             m_state.owners.insert(requested, p.id);
             m_state.boughtThisTurn.append(requested);
             noteCartelPlot(p, requested);
             emitEvent(QStringLiteral("propertyBought"),
                       {{QStringLiteral("player"), p.id}, {QStringLiteral("square"), requested}, {QStringLiteral("price"), offer.price}});
+            usePermit(p, offer.permit);
+            noteBankPurchase(p, b, permitWasInUse);
         }
-        usePermit(p, offer.permit);
         break;
     }
     case CommandType::BuyStock: {
@@ -531,11 +542,13 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
         if (p.cash < o->price)
             return Result::fail(QStringLiteral("Not enough cash"));
         const Offer offer = *o;
+        const bool permitWasInUse = p.permitsInUse.contains(offer.permit);
         p.cash -= offer.price;
         p.stocks.append(id);
         emitEvent(QStringLiteral("stockBought"),
                   {{QStringLiteral("player"), p.id}, {QStringLiteral("stock"), id}, {QStringLiteral("price"), offer.price}});
         usePermit(p, offer.permit);
+        noteBankPurchase(p, {QStringLiteral("stock"), 0, id, offer.price, offer.permit}, permitWasInUse);
         checkShareVictory(p);
         break;
     }
@@ -633,12 +646,19 @@ GameEngine::Result GameEngine::applyCommand(const Command &cmd)
         m_state.bondPurchase = false; // one bond (rule a)
         emitEvent(QStringLiteral("bondBought"),
                   {{QStringLiteral("player"), p.id}, {QStringLiteral("bond"), id}, {QStringLiteral("price"), price}});
+        noteBankPurchase(p, {QStringLiteral("bond"), 0, id, price, {}}, true);
         break;
     }
     case CommandType::BidForPermit:
         break; // handled above (bidForPermit)
     case CommandType::SettleDebt:
         break; // handled above (settleDebt)
+    case CommandType::UndoPurchase: {
+        Result r = undoPurchase(p, cmd);
+        if (!r.ok)
+            return r;
+        break;
+    }
     case CommandType::AuctionCard: {
         // Börstips "Fängelsefri": "keep it or sell it to the highest bidder".
         const QString card = cmd.args.value(QStringLiteral("card")).toString();
@@ -2748,6 +2768,74 @@ void GameEngine::usePermit(Player &p, const QString &permit)
     p.permitsInUse.append(permit);
 }
 
+void GameEngine::noteBankPurchase(const Player &p, BankPurchase b, bool permitWasInUse)
+{
+    if (m_state.phase == Phase::GameOver)
+        return;
+    b.startedPermit = !b.permit.isEmpty() && !permitWasInUse && p.permitsInUse.contains(b.permit);
+    m_state.undoable.append(b);
+}
+
+bool GameEngine::undoStillPossible(const Player &p, const BankPurchase &b) const
+{
+    // Not once it was sold, mortgaged or built on, or the share or bond has
+    // gone; the plot must be as bought.
+    if (b.kind == QLatin1StringView("plot"))
+        return m_state.ownerOf(b.square) == p.id && !m_state.buildings.contains(b.square)
+            && !m_state.mortgages.contains(b.square);
+    if (b.kind == QLatin1StringView("stock"))
+        return p.stocks.contains(b.id);
+    if (b.kind == QLatin1StringView("bond"))
+        return p.bonds.contains(b.id);
+    return false;
+}
+
+GameEngine::Result GameEngine::undoPurchase(Player &p, const Command &cmd)
+{
+    const int square = cmd.args.value(QStringLiteral("square")).toInt(0);
+    const QString stock = cmd.args.value(QStringLiteral("stock")).toString();
+    const QString bond = cmd.args.value(QStringLiteral("bond")).toString();
+    qsizetype at = -1;
+    for (qsizetype i = 0; i < m_state.undoable.size() && at < 0; ++i) {
+        const BankPurchase &b = m_state.undoable.at(i);
+        if ((square && b.kind == QLatin1StringView("plot") && b.square == square)
+            || (!stock.isEmpty() && b.kind == QLatin1StringView("stock") && b.id == stock)
+            || (!bond.isEmpty() && b.kind == QLatin1StringView("bond") && b.id == bond))
+            at = i;
+    }
+    if (at < 0 || !undoStillPossible(p, m_state.undoable.at(at)))
+        return Result::fail(QStringLiteral("You cannot undo that now"));
+    const BankPurchase b = m_state.undoable.takeAt(at);
+    p.cash += b.price;
+    QJsonObject ev{{QStringLiteral("player"), p.id}, {QStringLiteral("kind"), b.kind}, {QStringLiteral("price"), b.price}};
+    if (b.kind == QLatin1StringView("plot")) {
+        m_state.owners.remove(b.square);
+        m_state.boughtThisTurn.removeOne(b.square);
+        if (b.cartelPlot)
+            m_state.cartel.plots.removeOne(b.square);
+        ev.insert(QStringLiteral("square"), b.square);
+    } else if (b.kind == QLatin1StringView("stock")) {
+        p.stocks.removeOne(b.id);
+        ev.insert(QStringLiteral("stock"), b.id);
+    } else {
+        p.bonds.removeOne(b.id);
+        m_state.bondPurchase = true; // the one bond may be bought again (rule a)
+        ev.insert(QStringLiteral("bond"), b.id);
+    }
+    // Rule h: the site permit is not used after all when nothing else bought
+    // or built with it this turn; else a later purchase now started its use.
+    if (b.startedPermit) {
+        auto next = std::find_if(m_state.undoable.begin(), m_state.undoable.end(),
+                                 [&b](const BankPurchase &o) { return o.permit == b.permit; });
+        if (next != m_state.undoable.end())
+            next->startedPermit = true;
+        else if (m_state.builtThisTurn.isEmpty())
+            p.permitsInUse.removeOne(b.permit);
+    }
+    emitEvent(QStringLiteral("purchaseUndone"), ev);
+    return {};
+}
+
 void GameEngine::returnPermits(Player &p)
 {
     for (const QString &permit : std::as_const(p.permitsInUse)) {
@@ -3102,6 +3190,11 @@ QList<Offer> GameEngine::computeBuilds(const Player &p) const
 void GameEngine::refreshOffers()
 {
     const Player *p = m_state.currentPlayer();
+    // House rule: an undo only while the turn is the buyer's alone, and
+    // while nothing has been done with what was bought.
+    if (!p || (m_state.phase != Phase::AwaitRoll && m_state.phase != Phase::AwaitEndTurn))
+        m_state.undoable.clear();
+    m_state.undoable.removeIf([this, p](const BankPurchase &b) { return !undoStillPossible(*p, b); });
     m_state.purchases = p ? computePurchases(*p) : QList<Offer>();
     m_state.builds = p ? computeBuilds(*p) : QList<Offer>();
     // A building that costs more than the cash: what would pay for it.

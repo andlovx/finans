@@ -76,6 +76,10 @@ class GameController : public QObject
     Q_PROPERTY(QVariantMap mortgages READ mortgages NOTIFY stateChanged)
     // What the current player may buy from the bank, and where they may build.
     Q_PROPERTY(QVariantList purchases READ purchases NOTIFY stateChanged)
+    // House rule: this turn's bank purchases the current player at this
+    // computer may still undo, by key ("plot:17", "stock:<id>", "bond:<id>",
+    // as bankDeal gives them).
+    Q_PROPERTY(QStringList undoable READ undoable NOTIFY stateChanged)
     Q_PROPERTY(QVariantList builds READ builds NOTIFY stateChanged)
     Q_PROPERTY(QVariantList loans READ loans NOTIFY stateChanged)
     // A player at this computer who could not pay (GameState::debts), or
@@ -162,6 +166,7 @@ public:
     QVariantMap buildings() const;
     QVariantMap mortgages() const;
     QVariantList purchases() const;
+    QStringList undoable() const;
     QVariantList builds() const;
     QVariantList loans() const;
     QVariantList sales() const;
@@ -246,6 +251,8 @@ public:
     Q_INVOKABLE void redeem(int square);
     Q_INVOKABLE void sellPlot(int square);
     Q_INVOKABLE void sellStock(const QString &stock);
+    // House rule: the bank takes back a purchase made this turn (undoable).
+    Q_INVOKABLE void undoPurchase(const QString &key);
     // Bids come from any player, not only the one whose turn it is.
     Q_INVOKABLE void placeBid(int playerId, double amount);
     // Site permits may be sold to another player (rule h): the player at this
@@ -329,8 +336,11 @@ signals:
     void logAppended(const QString &line);
     // A deal with the bank (a purchase, loan, repayment, sale, deposit or
     // withdrawal): what it was, for the bank's receipt, and how much the
-    // player's cash changed by.
-    void bankDeal(int playerId, const QString &what, double change);
+    // player's cash changed by. key: a purchase's key (see undoable), else
+    // empty.
+    void bankDeal(int playerId, const QString &what, double change, const QString &key);
+    // A purchase undone (undoPurchase): its key and the money back.
+    void purchaseUndone(int playerId, const QString &key, double refund);
     void steppingChanged();
     void nextStepChanged();
     void chatChanged();

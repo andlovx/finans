@@ -84,6 +84,15 @@ Where the rule sheet leaves a hole, the game plays by a house rule instead of th
   turn it was built (the plot under it can be, if it was bought earlier). From the next turn on
   they can. A plot already owned can always pay for another. Redeeming a mortgage is unchanged:
   before throwing, on your own turn.
+- **A purchase from the bank can be undone until the throw** (decided 2026-12-27). The sheet
+  says nothing about changing one's mind; at a real bank window a wrong card would simply be
+  handed back. So a plot, place, share or bond bought from the bank can be given back for
+  exactly what it cost, in any order, until the player throws (or, on square 45, ends the turn),
+  as long as nothing was done with it: not built on, mortgaged or sold, and nobody else has been
+  asked anything since (a choice, an auction or a bid). A site permit used only for what was
+  given back is unused again (rule h), unless something was built this turn; the one bond of
+  rule a may be bought again. Koncernen, the Sports cabin and tickets are not bank purchases
+  and cannot be undone.
 
 ## The cartel
 

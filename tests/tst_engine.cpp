@@ -55,6 +55,13 @@ Command buyStock(PlayerId p, const QString &stock)
     return c;
 }
 
+Command undo(PlayerId p, const QString &key, const QJsonValue &value)
+{
+    Command c = cmd(CommandType::UndoPurchase, p);
+    c.args.insert(key, value);
+    return c;
+}
+
 bool hasOffer(const QList<Offer> &offers, const QString &kind, int square)
 {
     return std::any_of(offers.cbegin(), offers.cend(),
@@ -236,6 +243,94 @@ private slots:
         QVERIFY(e->apply(c).ok);
         QCOMPARE(e->state().players[0].stocks, QStringList{QStringLiteral("jarnverket-10000")});
         QVERIFY(!hasStock(e->state().purchases, QStringLiteral("jarnverket-10000")));
+    }
+
+    void undoesBankPurchasesUntilTheThrow()
+    {
+        // House rule: the bank takes back this turn's purchases for what they
+        // cost, in any order, until the throw; only the buyer may ask.
+        auto e = makeEngine({{1, 1}});
+        e->start();
+        e->stateForTesting().players[0].cash = 20000;
+        place(*e, 0, 44);
+        QVERIFY(e->apply(buy(0, 8)).ok);
+        QVERIFY(e->apply(buy(0, 9)).ok);
+        QVERIFY(e->apply(buyStock(0, QStringLiteral("jarnverket-10000"))).ok);
+        QCOMPARE(e->state().undoable.size(), 3);
+        QCOMPARE(e->state().players[0].cash, Money(20000 - 4000 - 10000));
+
+        QVERIFY(!e->apply(undo(1, QStringLiteral("square"), 8)).ok); // not Bertil's
+        QVERIFY(!e->apply(undo(0, QStringLiteral("square"), 10)).ok); // not bought
+        QVERIFY(e->apply(undo(0, QStringLiteral("square"), 8)).ok);
+        QCOMPARE(e->state().ownerOf(8), NoPlayer);
+        QVERIFY(!e->state().boughtThisTurn.contains(8));
+        QVERIFY(hasOffer(e->state().purchases, QStringLiteral("plot"), 8));
+        QCOMPARE(e->state().players[0].cash, Money(20000 - 2000 - 10000));
+        QVERIFY(e->apply(undo(0, QStringLiteral("stock"), QStringLiteral("jarnverket-10000"))).ok);
+        QVERIFY(e->state().players[0].stocks.isEmpty());
+        QCOMPARE(e->state().players[0].cash, Money(20000 - 2000));
+        QVERIFY(!e->apply(undo(0, QStringLiteral("square"), 8)).ok); // only once
+
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QVERIFY(e->state().undoable.isEmpty());
+        QVERIFY(!e->apply(undo(0, QStringLiteral("square"), 9)).ok);
+        QCOMPARE(e->state().ownerOf(9), 0);
+    }
+
+    void noUndoOnceSomethingWasDoneWithIt()
+    {
+        // Built on with site permit A: the plot stays bought.
+        auto e = makeEngine({});
+        e->start();
+        e->stateForTesting().players[0].permits = {QStringLiteral("A")};
+        place(*e, 0, 44);
+        QVERIFY(e->apply(buy(0, 8)).ok);
+        Command b = cmd(CommandType::Build, 0);
+        b.args.insert(QStringLiteral("square"), 8);
+        QVERIFY(e->apply(b).ok);
+        QVERIFY(e->state().undoable.isEmpty());
+        QVERIFY(!e->apply(undo(0, QStringLiteral("square"), 8)).ok);
+        QCOMPARE(e->state().ownerOf(8), 0);
+    }
+
+    void undoingThePermitPurchasesFreesThePermit()
+    {
+        // Rule h: bought away from the bank with site permit A, which stays in
+        // use while one such purchase stands, and is unused again after.
+        auto e = makeEngine({});
+        e->start();
+        e->stateForTesting().players[0].permits = {QStringLiteral("A")};
+        e->refreshOffers();
+        QVERIFY(e->apply(buy(0, 8)).ok);
+        QVERIFY(e->apply(buy(0, 9)).ok);
+        QCOMPARE(e->state().players[0].permitsInUse, QStringList{QStringLiteral("A")});
+        QVERIFY(e->apply(undo(0, QStringLiteral("square"), 8)).ok);
+        QCOMPARE(e->state().players[0].permitsInUse, QStringList{QStringLiteral("A")});
+        QVERIFY(e->apply(undo(0, QStringLiteral("square"), 9)).ok);
+        QVERIFY(e->state().players[0].permitsInUse.isEmpty());
+        QCOMPARE(e->state().players[0].permits, QStringList{QStringLiteral("A")});
+    }
+
+    void undoesTheBondAndMayBuyAnother()
+    {
+        // Square 60 sells one bond (rule a): undone, another may be bought.
+        auto e = makeEngine({{1, 1}, {4, 4}});
+        e->start();
+        e->stateForTesting().players[0].position = 55;
+        QVERIFY(e->apply(cmd(CommandType::RollDice, 0)).ok);
+        QCOMPARE(e->state().players[0].position, 60);
+        const Money cash = e->state().players[0].cash;
+        Command bb = cmd(CommandType::BuyBond, 0);
+        bb.args.insert(QStringLiteral("bond"), QStringLiteral("bond-7"));
+        QVERIFY(e->apply(bb).ok);
+        QVERIFY(e->apply(undo(0, QStringLiteral("bond"), QStringLiteral("bond-7"))).ok);
+        QVERIFY(e->state().players[0].bonds.isEmpty());
+        QCOMPARE(e->state().players[0].cash, cash);
+        QVERIFY(e->state().bondPurchase);
+        bb.args.insert(QStringLiteral("bond"), QStringLiteral("bond-8"));
+        QVERIFY(e->apply(bb).ok);
+        QVERIFY(e->apply(cmd(CommandType::EndTurn, 0)).ok);
+        QVERIFY(e->state().undoable.isEmpty());
     }
 
     void rentComesFromTheDeed()

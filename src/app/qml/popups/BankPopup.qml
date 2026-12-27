@@ -18,7 +18,9 @@ import Finans
 //   throwing or on square 45 before prison (rules b, c, i, n).
 // - Sell: what the bank buys back, at the deed prices, at any time (rule b).
 // Each deal shows in a receipt at the bottom, newest first, with what it
-// did to the cash, which shows the change beside it for a moment too.
+// did to the cash, which shows the change beside it for a moment too. A
+// purchase there can be undone until the throw, while nothing was done with
+// it (house rule, see docs/RULES.md): the bank pays back what it cost.
 // Not modal, and can be dragged by its header, like a player's assets
 // (PlayerAssetsPopup): the two open side by side (SidePanel).
 FinansDialog {
@@ -102,16 +104,28 @@ FinansDialog {
         function onHeightChanged() { popup.keepInside() }
     }
 
-    ListModel { id: receipt } // this visit's deals: {what, change}
+    // This visit's deals: {what, change, key (a purchase's), undone}.
+    ListModel { id: receipt }
 
     Connections {
         target: GameController
         enabled: popup.visible
-        function onBankDeal(playerId, what, change) {
+        function onBankDeal(playerId, what, change, key) {
             if (playerId !== GameController.bankPlayer)
                 return
-            receipt.insert(0, {what: what, change: change})
+            receipt.insert(0, {what: what, change: change, key: key, undone: false})
             cashChange.show(change)
+        }
+        function onPurchaseUndone(playerId, key, refund) {
+            if (playerId !== GameController.bankPlayer)
+                return
+            for (let i = 0; i < receipt.count; ++i) {
+                if (receipt.get(i).key === key && !receipt.get(i).undone) {
+                    receipt.setProperty(i, "undone", true)
+                    break
+                }
+            }
+            cashChange.show(refund)
         }
     }
 
@@ -417,25 +431,45 @@ FinansDialog {
                 id: line
                 required property string what
                 required property double change
+                required property string key
+                required property bool undone
                 required property int index
+                readonly property bool canUndo: !undone && key !== "" && GameController.undoable.indexOf(key) >= 0
                 // The newest three; the rest are in the game's events.
                 visible: index < 3
                 Layout.fillWidth: true
                 spacing: 8
                 Text {
                     Layout.fillWidth: true
-                    text: "✓ " + line.what
+                    text: line.undone ? qsTr("↶ %1 (undone)").arg(line.what) : "✓ " + line.what
                     elide: Text.ElideRight
                     font.pixelSize: 13
-                    font.bold: line.index === 0
-                    color: line.index === 0 ? Theme.surfaceText : Theme.surfaceTextDim
+                    font.bold: line.index === 0 && !line.undone
+                    font.strikeout: line.undone
+                    color: line.index === 0 && !line.undone ? Theme.surfaceText : Theme.surfaceTextDim
                 }
                 Text {
                     text: (line.change > 0 ? "+" : "−") + GameController.formatMoney(Math.abs(line.change))
                     font.pixelSize: 13
                     font.bold: true
-                    color: line.change > 0 ? popup.gainColour : Theme.surfaceNegative
-                    opacity: line.index === 0 ? 1 : 0.7
+                    font.strikeout: line.undone
+                    color: line.undone ? Theme.surfaceTextDim : line.change > 0 ? popup.gainColour : Theme.surfaceNegative
+                    opacity: line.index === 0 || line.undone ? 1 : 0.7
+                }
+                // Small and quiet, at the end of the row: kept in its place
+                // (hidden, not removed) so that the amounts stay in a column.
+                FinansButton {
+                    opacity: line.canUndo ? 1 : 0
+                    enabled: line.canUndo
+                    text: qsTr("Undo")
+                    font.pixelSize: 12
+                    font.bold: false
+                    padding: 2
+                    tint: Theme.surfaceRaised
+                    hoverTint: Theme.surfaceHover
+                    Layout.preferredHeight: 24
+                    Layout.preferredWidth: contentItem.implicitWidth + 20
+                    onClicked: GameController.undoPurchase(line.key)
                 }
             }
         }
