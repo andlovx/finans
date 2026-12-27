@@ -109,7 +109,9 @@ QT_QPA_PLATFORM=minimal ./Finans-0.1.0-linux.run --accept-licenses --default-ans
 QT_QPA_PLATFORM=minimal ~/Finans/FinansMaintenanceTool --default-answer --confirm-command purge
 ```
 
-`--root <folder>` installs elsewhere. The window's pages can be clicked through by a
+`--root <folder>` installs elsewhere. Without a window IFW checks the folder for only me
+before the choice is made, so with `AllUsers=true` it refuses while an install for only me
+is there; give `--root` then. The window's pages can be clicked through by a
 controller script (`--script`, see the IFW documentation), which also runs with QPA minimal.
 
 On Linux the deployed game has the X11 platform plugin (`xcb`) only; under Wayland it runs
@@ -127,7 +129,7 @@ git tag v0.1.0 && git push origin v0.1.0
 
 The tag must match `VERSION` in `CMakeLists.txt`, or the workflow stops. It builds the
 `package` preset with Qt Multimedia (so with sounds) and IFW from the Qt online repository,
-makes each installer, and tries it twice, for only the runner's user and for all users:
+makes each installer, and tries it twice, for all users and for only the runner's user:
 installs both components without a window, checks the menu entry or shortcut, runs
 `finans-server --help` and removes everything again. Then it puts the three installers on a
 **draft** GitHub Release with generated notes; publish it on GitHub when it looks right.

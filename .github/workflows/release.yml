@@ -74,11 +74,14 @@ jobs:
           ls -l Finans-*
 
       - name: Try the installer
-        # Without a window, for only the runner's user and then for all users
-        # (as root on Linux and macOS; the Windows runner is an
-        # administrator): install both components into the default folder,
-        # check the menu entry or shortcut, run the server, remove everything
-        # again. On Linux without a window system: QPA minimal.
+        # Without a window, for all users (as root on Linux and macOS; the
+        # Windows runner is an administrator) and then for only the runner's
+        # user: install both components into the default folder, check the
+        # menu entry or shortcut, run the server, remove everything again.
+        # All users first: IFW checks the default folder, the one for only
+        # the user, before the script picks the folder, so that one must not
+        # be left from an earlier try. On Linux without a window system: QPA
+        # minimal.
         run: |
           tmp="$RUNNER_TEMP"
           if [ "$RUNNER_OS" = Windows ]; then tmp=$(cygpath -u "$tmp"); fi
@@ -140,10 +143,20 @@ jobs:
             esac
             $as "$maintenance" --default-answer --confirm-command purge
             test ! -e "$entry"
+            # Windows removes the maintenance tool and its folder only after
+            # it has quit.
+            for i in $(seq 60); do
+              if [ ! -e "$root" ]; then break; fi
+              sleep 1
+            done
+            if [ -e "$root" ]; then
+              echo "::warning::$root is still there after the removal"
+              find "$root" -maxdepth 2
+            fi
             echo "::endgroup::"
           }
-          try false
           try true
+          try false
           if [ "$RUNNER_OS" = macOS ]; then hdiutil detach "$tmp/dmg"; fi
 
       - name: Keep the installer
