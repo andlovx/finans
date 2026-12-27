@@ -763,4 +763,7 @@ TEXTS = {
     "Undo": "Fortryd",
     "↶ %1 (undone)": "↶ %1 (fortrudt)",
     "%1 undid buying %2 and got %3 back.": "%1 fortrød købet af %2 og fik %3 tilbage.",
+    # A bond draw won by a player in prison (rule i)
+    "%1 holds the winning bond no. %3 but is in prison: no %2 from the bank, and the bond is kept.": "%1 har den vindende obligation nr. %3, men sidder i fængsel: ingen gevinst på %2 fra banken, og obligationen beholdes.",
+    "%1, in prison: no prize": "%1, i fængsel: ingen gevinst",
 }

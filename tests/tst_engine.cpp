@@ -1323,9 +1323,17 @@ private slots:
         place(*e, 1, 55);
         QVERIFY(e->apply(cmd(CommandType::RollDice, 1)).ok);
         QCOMPARE(e->state().players[1].position, 59);
+        QSignalSpy events(e.get(), &GameEngine::eventOccurred);
         QVERIFY(e->apply(choose(1, QStringLiteral("skip"))).ok);
         QCOMPARE(e->state().players[0].cash, Money(13750));
         QCOMPARE(e->state().players[0].bonds, QStringList{QStringLiteral("bond-2")});
+        // The screens are told it was not paid: with the draw and the win,
+        // and no separate "nothing from the bank".
+        const QJsonObject draw = firstEvent(events, QStringLiteral("bondDraw"));
+        QCOMPARE(draw.value(QStringLiteral("winners")).toArray().at(0).toInt(), 0);
+        QVERIFY(draw.value(QStringLiteral("inPrison")).toArray().at(0).toBool());
+        QVERIFY(firstEvent(events, QStringLiteral("bondWon")).value(QStringLiteral("inPrison")).toBool());
+        QVERIFY(firstEvent(events, QStringLiteral("noBankIncome")).isEmpty());
     }
 
     void bondNumbersAreWorthWhatTheDrawsPay()

@@ -763,4 +763,7 @@ TEXTS = {
     "Undo": "Desfazer",
     "↶ %1 (undone)": "↶ %1 (desfeito)",
     "%1 undid buying %2 and got %3 back.": "%1 desfez a compra de %2 e recebeu %3 de volta.",
+    # A bond draw won by a player in prison (rule i)
+    "%1 holds the winning bond no. %3 but is in prison: no %2 from the bank, and the bond is kept.": "%1 tem a obrigação vencedora n.º %3, mas está na prisão: não recebe %2 do banco e fica com a obrigação.",
+    "%1, in prison: no prize": "%1, na prisão: sem prémio",
 }

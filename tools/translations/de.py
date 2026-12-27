@@ -763,4 +763,7 @@ TEXTS = {
     "Undo": "Rückgängig",
     "↶ %1 (undone)": "↶ %1 (rückgängig gemacht)",
     "%1 undid buying %2 and got %3 back.": "%1 hat den Kauf von %2 rückgängig gemacht und %3 zurückbekommen.",
+    # A bond draw won by a player in prison (rule i)
+    "%1 holds the winning bond no. %3 but is in prison: no %2 from the bank, and the bond is kept.": "%1 hat die Gewinnanleihe Nr. %3, sitzt aber im Gefängnis: kein Gewinn von %2 von der Bank, die Anleihe wird behalten.",
+    "%1, in prison: no prize": "%1, im Gefängnis: kein Gewinn",
 }

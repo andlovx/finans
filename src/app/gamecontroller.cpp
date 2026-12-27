@@ -1094,7 +1094,8 @@ void GameController::onEvent(const QJsonObject &ev)
         emit bondDrawn(ev.value(QStringLiteral("kind")).toString(), toVariantList(ev.value(QStringLiteral("dice")).toArray()),
                        toVariantList(ev.value(QStringLiteral("numbers")).toArray()),
                        toVariantList(ev.value(QStringLiteral("prizes")).toArray()),
-                       toVariantList(ev.value(QStringLiteral("winners")).toArray()));
+                       toVariantList(ev.value(QStringLiteral("winners")).toArray()),
+                       toVariantList(ev.value(QStringLiteral("inPrison")).toArray()));
     } else if (type == QLatin1StringView("gratuity")) {
         emit gratuityPaid(player, toVariantList(ev.value(QStringLiteral("dice")).toArray()),
                           ev.value(QStringLiteral("amount")).toDouble(), ev.value(QStringLiteral("bonus")).toDouble(),
@@ -1415,7 +1416,8 @@ QString GameController::soundFor(const QJsonObject &ev) const
         return QStringLiteral("prison");
     if (is("prisonAvoided"))
         return QStringLiteral("free");
-    if (is("auctionWon") || is("bondWon") || is("freeBondWon") || is("cardSold"))
+    if (is("auctionWon") || (is("bondWon") && !ev.value(QStringLiteral("inPrison")).toBool()) || is("freeBondWon")
+        || is("cardSold"))
         return QStringLiteral("prize");
     if (is("bankrupt"))
         return QStringLiteral("bankrupt");
@@ -1805,8 +1807,13 @@ QString GameController::describeEvent(const QJsonObject &ev) const
         return great ? tr("The great bond draw: numbers %1 win.").arg(n.join(QStringLiteral(", ")))
                      : tr("The small bond draw: numbers %1 win.").arg(n.join(QStringLiteral(", ")));
     }
-    if (type == QLatin1StringView("bondWon"))
+    if (type == QLatin1StringView("bondWon")) {
+        if (ev.value(QStringLiteral("inPrison")).toBool())
+            return tr("%1 holds the winning bond no. %3 but is in prison: no %2 from the bank, and the bond is kept.")
+                .arg(who, money("prize"))
+                .arg(ev.value(QStringLiteral("number")).toInt());
         return tr("%1 wins %2 with bond no. %3.").arg(who, money("prize")).arg(ev.value(QStringLiteral("number")).toInt());
+    }
     if (type == QLatin1StringView("auctionStarted")) {
         QStringList numbers;
         for (const QJsonValue &v : ev.value(QStringLiteral("bonds")).toArray()) {

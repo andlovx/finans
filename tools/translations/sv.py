@@ -764,4 +764,7 @@ TEXTS = {
     "Undo": "Ångra",
     "↶ %1 (undone)": "↶ %1 (ångrat)",
     "%1 undid buying %2 and got %3 back.": "%1 ångrade köpet av %2 och fick tillbaka %3.",
+    # A bond draw won by a player in prison (rule i)
+    "%1 holds the winning bond no. %3 but is in prison: no %2 from the bank, and the bond is kept.": "%1 har den vinnande obligationen nr %3 men sitter i fängelse: ingen vinst på %2 från banken, och obligationen behålls.",
+    "%1, in prison: no prize": "%1, i fängelse: ingen vinst",
 }

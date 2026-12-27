@@ -768,4 +768,7 @@ TEXTS = {
     "Undo": "Peru",
     "↶ %1 (undone)": "↶ %1 (peruttu)",
     "%1 undid buying %2 and got %3 back.": "%1 perui ostoksen %2 ja sai takaisin %3.",
+    # A bond draw won by a player in prison (rule i)
+    "%1 holds the winning bond no. %3 but is in prison: no %2 from the bank, and the bond is kept.": "%1 omistaa voittavan obligaation nro %3, mutta on vankilassa: ei %2 voittoa pankilta, ja obligaatio jää hänelle.",
+    "%1, in prison: no prize": "%1, vankilassa: ei voittoa",
 }

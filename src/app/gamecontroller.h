@@ -356,9 +356,10 @@ signals:
     void diceRolled(int playerId, const QVariantList &dice);
     void cardDrawn(int playerId, const QString &deck, const QString &title, const QString &text);
     // A bond draw (rule t): "great" or "small", the dice, the three winning
-    // numbers, their prizes and who holds each (-1: no one).
+    // numbers, their prizes, who holds each (-1: no one) and whether that
+    // holder is in prison, and so gets no prize (rule i).
     void bondDrawn(const QString &kind, const QVariantList &dice, const QVariantList &numbers,
-                   const QVariantList &prizes, const QVariantList &winners);
+                   const QVariantList &prizes, const QVariantList &winners, const QVariantList &inPrison);
     // The gratuity on entering the bank (rule o): the throw, what it pays,
     // the "Goda tider" bonus in that, and whether "Dåliga tider" counts the
     // lowest die only.

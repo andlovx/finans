@@ -2182,24 +2182,30 @@ void GameEngine::runBondDraw(const QList<Money> &prizes, const QString &kind)
         low = a == 1 ? 12 : a - 1;
     const QList<int> numbers{a + b, high, low};
     // Who holds the winning bonds, for the screens to show with the draw.
+    // And whether they are in prison, where the bank pays no prize (rule i).
     QJsonArray prizeList;
     QJsonArray winners;
+    QJsonArray jailed;
     for (int i = 0; i < numbers.size() && i < prizes.size(); ++i) {
         prizeList.append(prizes.at(i));
         PlayerId holderId = NoPlayer;
+        bool holderJailed = false;
         for (const BondType &bt : m_securities.bonds) {
             if (bt.number != numbers.at(i))
                 continue;
             for (const Player &holder : m_state.players) {
-                if (!holder.bankrupt && holder.bonds.contains(bt.id))
+                if (!holder.bankrupt && holder.bonds.contains(bt.id)) {
                     holderId = holder.id;
+                    holderJailed = inPrison(holder);
+                }
             }
         }
         winners.append(holderId);
+        jailed.append(holderJailed);
     }
     emitEvent(QStringLiteral("bondDraw"),
               {{QStringLiteral("kind"), kind}, {QStringLiteral("dice"), toJsonArray(dice)}, {QStringLiteral("numbers"), toJsonArray(numbers)},
-               {QStringLiteral("prizes"), prizeList}, {QStringLiteral("winners"), winners}});
+               {QStringLiteral("prizes"), prizeList}, {QStringLiteral("winners"), winners}, {QStringLiteral("inPrison"), jailed}});
     for (int i = 0; i < numbers.size() && i < prizes.size(); ++i) {
         for (const BondType &bt : m_securities.bonds) {
             if (bt.number != numbers.at(i))
@@ -2207,14 +2213,17 @@ void GameEngine::runBondDraw(const QList<Money> &prizes, const QString &kind)
             for (Player &holder : m_state.players) {
                 if (holder.bankrupt || !holder.bonds.contains(bt.id))
                     continue;
-                emitEvent(QStringLiteral("bondWon"),
-                          {{QStringLiteral("player"), holder.id},
-                           {QStringLiteral("bond"), bt.id},
-                           {QStringLiteral("number"), bt.number},
-                           {QStringLiteral("prize"), prizes.at(i)}});
                 // A winning bond goes back to the bank; in prison (rule i)
                 // the prize is not paid and the bond is kept.
-                if (bankPays(holder, prizes.at(i), QStringLiteral("bondPrize")))
+                const bool jailed = inPrison(holder);
+                QJsonObject won{{QStringLiteral("player"), holder.id},
+                                {QStringLiteral("bond"), bt.id},
+                                {QStringLiteral("number"), bt.number},
+                                {QStringLiteral("prize"), prizes.at(i)}};
+                if (jailed)
+                    won.insert(QStringLiteral("inPrison"), true);
+                emitEvent(QStringLiteral("bondWon"), won);
+                if (!jailed && bankPays(holder, prizes.at(i), QStringLiteral("bondPrize")))
                     holder.bonds.removeOne(bt.id);
             }
         }

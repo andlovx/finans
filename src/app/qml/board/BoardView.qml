@@ -646,9 +646,9 @@ Item {
             // sends the player elsewhere moves the marker there in one go.
             view.tell({kind: "move", playerId: playerId, squares: reason === "dice" ? path : path.slice(-1)})
         }
-        function onBondDrawn(kind, dice, numbers, prizes, winners) {
+        function onBondDrawn(kind, dice, numbers, prizes, winners, inPrison) {
             view.tell({kind: "draw", draw: {kind: kind, dice: dice, numbers: numbers, prizes: prizes, winners: winners,
-                                            player: GameController.currentPlayerId}})
+                                            inPrison: inPrison, player: GameController.currentPlayerId}})
         }
         function onGratuityPaid(playerId, dice, amount, bonus, lowestDieOnly) {
             view.tell({kind: "gratuity", gratuity: {player: playerId, dice: dice, amount: amount,

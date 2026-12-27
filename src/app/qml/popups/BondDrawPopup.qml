@@ -8,7 +8,8 @@ import Finans
 
 // A bond draw (rule t), in its turn on the board like a drawn card: the
 // bank's two dice roll, then the three winning numbers, their prizes and
-// who holds each. Closes by itself after a while, or, when it concerns a
+// who holds each; a holder in prison gets no prize (rule i), which the row
+// says. Closes by itself after a while, or, when it concerns a
 // person at this computer (`confirm`), when OK is pressed; or when clicked away.
 FinansDialog {
     id: popup
@@ -18,7 +19,8 @@ FinansDialog {
         const r = []
         const n = draw.numbers || []
         for (let i = 0; i < n.length; ++i)
-            r.push({ number: n[i], prize: (draw.prizes || [])[i] || 0, winner: (draw.winners || [])[i] })
+            r.push({ number: n[i], prize: (draw.prizes || [])[i] || 0, winner: (draw.winners || [])[i],
+                     inPrison: (draw.inPrison || [])[i] === true })
         return r
     }
 
@@ -74,9 +76,10 @@ FinansDialog {
                 Text {
                     Layout.preferredWidth: 90
                     text: GameController.formatMoney(row.modelData.prize)
-                    color: Theme.surfaceText
+                    color: row.modelData.inPrison ? Theme.surfaceTextDim : Theme.surfaceText
                     font.pixelSize: 15
                     font.bold: true
+                    font.strikeout: row.modelData.inPrison
                 }
                 Text {
                     Layout.preferredWidth: 60
@@ -94,10 +97,14 @@ FinansDialog {
                 Text {
                     Layout.fillWidth: true
                     // A person here: "you".
-                    text: !row.holder ? qsTr("No one holds it")
+                    readonly property string name: !row.holder ? qsTr("No one holds it")
                           : row.holder.local === true && !row.holder.ai ? qsTr("You") : row.holder.name
-                    color: row.holder ? Theme.surfaceText : Theme.surfaceTextDim
+                    text: row.modelData.inPrison ? qsTr("%1, in prison: no prize").arg(name) : name
+                    color: row.holder && !row.modelData.inPrison ? Theme.surfaceText : Theme.surfaceTextDim
                     font.pixelSize: 15
+                    // "in prison: no prize" may need a second line.
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 2
                     elide: Text.ElideRight
                 }
             }
