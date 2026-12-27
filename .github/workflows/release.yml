@@ -104,6 +104,11 @@ jobs:
               ;;
           esac
 
+          # A Windows folder from its environment variable, as a bash path. Through
+          # cmd: Windows keeps them as ProgramFiles, ProgramData and so on, and
+          # bash would need that exact case.
+          winvar() { cygpath -u "$(cmd //c "echo %$1%" | tr -d '\r')"; }
+
           try() {
             all=$1
             as=""
@@ -119,11 +124,11 @@ jobs:
                 root="$HOME/Finans"
                 entry="$HOME/.local/share/applications/se.finans.game.desktop" ;;
               Windows/true)
-                root="$(cygpath -u "$PROGRAMFILES")/Finans"
-                entry="$(cygpath -u "$PROGRAMDATA")/Microsoft/Windows/Start Menu/Programs/Finans.lnk" ;;
+                root="$(winvar ProgramFiles)/Finans"
+                entry="$(winvar ProgramData)/Microsoft/Windows/Start Menu/Programs/Finans.lnk" ;;
               Windows/false)
-                root="$(cygpath -u "$LOCALAPPDATA")/Programs/Finans"
-                entry="$(cygpath -u "$APPDATA")/Microsoft/Windows/Start Menu/Programs/Finans.lnk" ;;
+                root="$(winvar LOCALAPPDATA)/Programs/Finans"
+                entry="$(winvar APPDATA)/Microsoft/Windows/Start Menu/Programs/Finans.lnk" ;;
               macOS/true)
                 root=/Applications/Finans
                 entry="$root/finans.app" ;;
