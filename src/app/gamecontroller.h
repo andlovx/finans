@@ -377,8 +377,10 @@ signals:
     // player ({text, amount}, amount 0 when not money: "Rent to Bertil for
     // Strandvägen"); and the total. A payment that leaves a person here in
     // debt is told by the debt dialog instead (debt: cause, intro, lines).
+    // cashLeft: the player's cash once it is all done, -1 when not yet known
+    // (told before a card or draw); the screen may still show the cash before.
     void noticeDue(int player, const QString &kind, bool you, const QString &title, const QString &cause,
-                   const QString &intro, const QVariantList &lines, double total);
+                   const QString &intro, const QVariantList &lines, double total, double cashLeft);
     void notify(const QString &text);
     // `error` is empty when the game is saved.
     void saveFinished(const QString &error);
@@ -519,6 +521,9 @@ private:
         // they see it.
         int other;
         QString otherItem;
+        // A ticket the owner sold to the player on the square, who had no
+        // choice (rule f).
+        bool forcedTicket = false;
     };
     QList<Notice> m_notices;
     void noteEvent(const QJsonObject &ev);

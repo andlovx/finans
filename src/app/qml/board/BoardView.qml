@@ -654,9 +654,9 @@ Item {
             view.tell({kind: "gratuity", gratuity: {player: playerId, dice: dice, amount: amount,
                                                     bonus: bonus, lowestDieOnly: lowestDieOnly}})
         }
-        function onNoticeDue(playerId, kind, you, title, cause, intro, lines, total) {
+        function onNoticeDue(playerId, kind, you, title, cause, intro, lines, total, cashLeft) {
             view.tell({kind: "notice", notice: {player: playerId, kind: kind, you: you, title: title, cause: cause,
-                                                intro: intro, lines: lines, total: total}})
+                                                intro: intro, lines: lines, total: total, cashLeft: cashLeft}})
         }
         function onSoundCue(name) { view.tell({kind: "sound", name: name}) }
         function onDiceRolled(playerId, dice) { view.tell({kind: "dice", playerId: playerId, dice: dice}) }

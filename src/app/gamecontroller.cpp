@@ -1176,17 +1176,19 @@ void GameController::noteEvent(const QJsonObject &ev)
             // Between two players: one notice for both ("Adam pays Bertil"),
             // told from a person here, else from the player whose turn it
             // is, who may pay or be paid by several ("pays", "gets"). Not
-            // what a person here chose to pay another player (a ticket).
-            const bool chosenHere = !compulsory.contains(reason) && personHere(from) && !personHere(to);
+            // what a person here chose to pay another player (a ticket),
+            // but a ticket the owner chose to sell them, which they must buy.
+            const bool forced = ev.value(QStringLiteral("forced")).toBool();
+            const bool chosenHere = !compulsory.contains(reason) && !forced && personHere(from) && !personHere(to);
             const bool shown = from == actor || to == actor || personHere(from) || personHere(to);
             if (!chosenHere && shown && m_state.findPlayer(from) && m_state.findPlayer(to)) {
                 const int hub = personHere(from) ? from : personHere(to) ? to : to == actor ? to : from;
                 const QString out = paymentItem(ev, false);
                 const QString in = paymentItem(ev, true);
                 if (hub == from)
-                    m_notices.append({from, QStringLiteral("pays"), cause, out, static_cast<double>(paid), actor, byCard, to, in});
+                    m_notices.append({from, QStringLiteral("pays"), cause, out, static_cast<double>(paid), actor, byCard, to, in, forced});
                 else
-                    m_notices.append({to, QStringLiteral("gets"), cause, in, static_cast<double>(paid), actor, byCard, from, out});
+                    m_notices.append({to, QStringLiteral("gets"), cause, in, static_cast<double>(paid), actor, byCard, from, out, forced});
             }
         } else if (paid > 0 && compulsory.contains(reason)) {
             note(from, "paid", paymentItem(ev, false), paid);
@@ -1329,7 +1331,10 @@ void GameController::flushNotices(bool midway, const GameState *next)
             title = payeeHere && !payerHere ? tr("Payment to you") : tr("Payment");
             if (payerHere && !payeeHere) {
                 kind = QStringLiteral("paid");
-                if (first.actor == from || first.actor == NoPlayer || first.actor == to)
+                if (first.forcedTicket) {
+                    title = tr("Ticket");
+                    intro = tr("%1 sells you a ticket at %2, so you must pay %3.").arg(playerName(to), first.cause, amount);
+                } else if (first.actor == from || first.actor == NoPlayer || first.actor == to)
                     intro = tr("You pay %1 %2.").arg(playerName(to), amount);
                 else if (first.byCard)
                     intro = tr("%1 drew a card, so you must pay %2.").arg(playerName(first.actor), amount);
@@ -1388,7 +1393,9 @@ void GameController::flushNotices(bool midway, const GameState *next)
             }
             d.lines << lines;
         } else {
-            emit noticeDue(who, kind, you, title, first.cause, intro, lines, total);
+            const Player *after_ = midway ? nullptr : after.findPlayer(who);
+            emit noticeDue(who, kind, you, title, first.cause, intro, lines, total,
+                           after_ ? static_cast<double>(after_->cash) : -1.0);
         }
     }
 }
@@ -1618,6 +1625,8 @@ QString GameController::paymentItem(const QJsonObject &ev, bool received) const
     }
     if (is("rent"))
         return tr("Rent to %1 for %2").arg(to, squareName(sq));
+    if (is("ticket") && toId != NoPlayer)
+        return tr("A ticket at %1, sold by %2").arg(squareName(sq), to);
     if (is("entrance"))
         return tr("Entrance at %1; the money stays on the square").arg(squareName(sq));
     if (is("bill"))

@@ -20,7 +20,8 @@ import Finans
 // it closes by itself.
 FinansDialog {
     id: popup
-    // {player, kind, you, title, cause, intro, lines: [{text, amount}], total}
+    // {player, kind, you, title, cause, intro, lines: [{text, amount}], total,
+    // cashLeft (-1: not known, then the cash shown now)}
     property var notice: ({})
     property bool confirm: false
     readonly property string kind: notice.kind || ""
@@ -124,7 +125,10 @@ FinansDialog {
         Layout.fillWidth: true
         Layout.topMargin: 4
         visible: popup.kind === "paid"
-        text: qsTr("Cash left: %1").arg(GameController.formatMoney(popup.p.cash || 0))
+        // Shown before the board catches up: the cash after the payment.
+        text: qsTr("Cash left: %1").arg(GameController.formatMoney(
+                  popup.notice.cashLeft !== undefined && popup.notice.cashLeft >= 0 ? popup.notice.cashLeft
+                                                                                     : (popup.p.cash || 0)))
         color: Theme.surfaceTextDim
         font.pixelSize: 13
     }

@@ -942,7 +942,12 @@ private slots:
         QCOMPARE(e->state().choices.first().kind, QStringLiteral("sellTicket"));
         QCOMPARE(e->state().choices.first().player, 1);
         QVERIFY(!e->apply(choose(0, QStringLiteral("sell"))).ok);
+        QSignalSpy events(e.get(), &GameEngine::eventOccurred);
         QVERIFY(e->apply(choose(1, QStringLiteral("sell"))).ok);
+        // Anna had no say: the payment tells the screens so.
+        const QJsonObject paid = firstEvent(events, QStringLiteral("cashTransferred"));
+        QCOMPARE(paid.value(QStringLiteral("reason")).toString(), QStringLiteral("ticket"));
+        QVERIFY(paid.value(QStringLiteral("forced")).toBool());
         QCOMPARE(e->state().players[0].vehicle, QStringLiteral("centralstation"));
         QCOMPARE(e->state().players[0].cash, Money(13750 - 2000));
         QCOMPARE(e->state().players[1].cash, Money(13750 + 2000));

@@ -142,7 +142,9 @@ private:
     void resolveLanding(Player &p, int depth);
     void landOnProperty(Player &p, const Square &sq, int depth);
     void landOnTraffic(Player &p, const Deed &d, PlayerId owner, int depth);
-    void giveTicket(Player &p, const QJsonObject &data);
+    // `forced`: the owner chose to sell, and the player on the square must
+    // buy (rule f); the payment says so.
+    void giveTicket(Player &p, const QJsonObject &data, bool forced = false);
     void landOnAmusement(Player &p, const Deed &d, PlayerId owner);
     void collectPool(Player &p, int square);
     void landOnInheritedLot(Player &p, const Square &sq);

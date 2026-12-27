@@ -771,4 +771,8 @@ TEXTS = {
     # A bond draw won by a player in prison (rule i)
     "%1 holds the winning bond no. %3 but is in prison: no %2 from the bank, and the bond is kept.": "%1 omistaa voittavan obligaation nro %3, mutta on vankilassa: ei %2 voittoa pankilta, ja obligaatio jää hänelle.",
     "%1, in prison: no prize": "%1, vankilassa: ei voittoa",
+    # A ticket the owner sells to the player on the square (rule f)
+    "Ticket": "Lippu",
+    "%1 sells you a ticket at %2, so you must pay %3.": "%1 myy sinulle lipun kohteessa %2, joten sinun on maksettava %3.",
+    "A ticket at %1, sold by %2": "Lippu kohteessa %1, myyjä %2",
 }

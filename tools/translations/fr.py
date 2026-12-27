@@ -770,4 +770,8 @@ TEXTS = {
     # A bond draw won by a player in prison (rule i)
     "%1 holds the winning bond no. %3 but is in prison: no %2 from the bank, and the bond is kept.": "%1 détient l’obligation gagnante n°\u00a0%3 mais est en prison\u00a0: pas de gain de %2 de la banque, et l’obligation est conservée.",
     "%1, in prison: no prize": "%1, en prison\u00a0: pas de gain",
+    # A ticket the owner sells to the player on the square (rule f)
+    "Ticket": "Billet",
+    "%1 sells you a ticket at %2, so you must pay %3.": "%1 te vend un billet à %2, tu dois donc payer %3.",
+    "A ticket at %1, sold by %2": "Un billet à %1, vendu par %2",
 }

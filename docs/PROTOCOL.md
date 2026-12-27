@@ -72,7 +72,7 @@ before the state they lead to.
 `buyOffered{player, square, price}`, `propertyBought{…}`, `propertyDeclined{…}`,
 `purchaseUndone{player, kind, square?, stock?, bond?, price}`,
 `cannotAfford{…}`, `cashChanged{player, delta, cash, reason, square?, deck?}`,
-`cashTransferred{from, to, amount, reason, square?, deck?}` (`to` = -1 means the bank;
+`cashTransferred{from, to, amount, reason, square?, deck?, forced?}` (`to` = -1 means the bank; `forced`: a ticket the owner chose to sell, which the player on the square had to buy;
 `square` is the square the payment is for, such as the plot of a rent or square 50 for a
 bill, and `deck` the deck of the card behind it, so that clients can tell why it is made),
 `cardDrawn{player, deck, card, titleSv, titleEn, textSv, textEn}` (clients show the card

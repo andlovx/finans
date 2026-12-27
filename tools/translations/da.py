@@ -766,4 +766,8 @@ TEXTS = {
     # A bond draw won by a player in prison (rule i)
     "%1 holds the winning bond no. %3 but is in prison: no %2 from the bank, and the bond is kept.": "%1 har den vindende obligation nr. %3, men sidder i fængsel: ingen gevinst på %2 fra banken, og obligationen beholdes.",
     "%1, in prison: no prize": "%1, i fængsel: ingen gevinst",
+    # A ticket the owner sells to the player on the square (rule f)
+    "Ticket": "Billet",
+    "%1 sells you a ticket at %2, so you must pay %3.": "%1 sælger dig en billet på %2, så du skal betale %3.",
+    "A ticket at %1, sold by %2": "En billet på %1, solgt af %2",
 }

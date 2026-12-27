@@ -774,7 +774,7 @@ void GameEngine::resolveChoice(const Choice &c, const QString &option)
         if (!buyer || buyer->bankrupt)
             return;
         if (option == QLatin1StringView("sell"))
-            giveTicket(*buyer, d);
+            giveTicket(*buyer, d, true);
         else
             emitEvent(QStringLiteral("ticketRefused"),
                       {{QStringLiteral("player"), buyer->id}, {QStringLiteral("owner"), p->id}, {QStringLiteral("square"), d.value(QStringLiteral("square"))}});
@@ -1260,7 +1260,7 @@ void GameEngine::landOnTraffic(Player &p, const Deed &d, PlayerId owner, int dep
     pushChoice(c);
 }
 
-void GameEngine::giveTicket(Player &p, const QJsonObject &data)
+void GameEngine::giveTicket(Player &p, const QJsonObject &data, bool forced)
 {
     const int square = data.value(QStringLiteral("square")).toInt();
     const Deed *d = deedAt(square);
@@ -1269,8 +1269,12 @@ void GameEngine::giveTicket(Player &p, const QJsonObject &data)
     const Money price = data.value(QStringLiteral("price")).toInteger();
     const PlayerId owner = data.value(QStringLiteral("owner")).toInt(NoPlayer);
     Player *seller = owner != p.id ? m_state.findPlayer(owner) : nullptr;
-    if (price > 0)
-        transfer(p, seller && !seller->bankrupt ? seller : nullptr, price, QStringLiteral("ticket"), {{QStringLiteral("square"), square}});
+    if (price > 0) {
+        QJsonObject context{{QStringLiteral("square"), square}};
+        if (forced)
+            context.insert(QStringLiteral("forced"), true);
+        transfer(p, seller && !seller->bankrupt ? seller : nullptr, price, QStringLiteral("ticket"), context);
+    }
     if (p.bankrupt)
         return;
     emitEvent(QStringLiteral("ticketBought"),
