@@ -46,6 +46,7 @@ add_subdirectory(src/arena)
 add_subdirectory(src/train)
 if(FINANS_BUILD_CLIENT)
     add_subdirectory(src/app)
+    include(cmake/Packaging.cmake)
 endif()
 
 if(FINANS_BUILD_TESTS)

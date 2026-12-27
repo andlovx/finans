@@ -257,5 +257,7 @@ qt_generate_deploy_qml_app_script(
     TARGET finans
     OUTPUT_SCRIPT finans_deploy_script
     NO_UNSUPPORTED_PLATFORM_ERROR
+    # The game's texts are in its own resources; Qt's own are not used.
+    NO_TRANSLATIONS
 )
 install(SCRIPT ${finans_deploy_script})

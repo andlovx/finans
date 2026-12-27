@@ -40,8 +40,40 @@ Server-only builds (`-DFINANS_BUILD_CLIENT=OFF`) need only Qt Core and Network.
 
 ## Packaging
 
-`cmake --install build/release --prefix dist` installs the game together with Qt's
-libraries and QML imports, using Qt's deploy script (windeployqt / macdeployqt on those platforms).
+`cmake --install build/package --prefix dist` installs the game and `finans-server` together
+with Qt's libraries, plugins and QML imports, using Qt's deploy script (windeployqt /
+macdeployqt on those platforms). Qt's own translations are left out: the game's texts are in
+its resources.
+
+### Installers
+
+The installers are made with Qt Installer Framework (IFW) through CPack
+([cmake/Packaging.cmake](../cmake/Packaging.cmake)), the same installer on Linux, Windows and
+macOS. They are unsigned for now: Windows SmartScreen warns, and macOS Gatekeeper blocks the
+app until it is allowed in System Settings.
+
+```sh
+cmake --preset package -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/<platform>
+cmake --build build/package -j
+(cd build/package && cpack)   # Finans-<version>-<linux|windows|macos>.<run|exe|dmg>
+```
+
+The `package` preset is a release build without the tests. CPack finds IFW through
+`CPACK_IFW_ROOT` or `QTIFWDIR`, or else takes the newest `Tools/QtInstallerFramework/<version>`
+beside the Qt in use, where the Qt online installer puts it. The installer puts the game in
+`~/Finans` on Linux (no root needed) and in Program Files or Applications on Windows and
+macOS, with `FinansMaintenanceTool` to remove it.
+
+The installer can also run without a window, which is how it was tried:
+
+```sh
+QT_QPA_PLATFORM=minimal ./Finans-0.1.0-linux.run --root /tmp/finans-test \
+    --accept-licenses --default-answer --confirm-command install
+QT_QPA_PLATFORM=minimal /tmp/finans-test/FinansMaintenanceTool --default-answer --confirm-command purge
+```
+
+On Linux the deployed game has the X11 platform plugin (`xcb`) only; under Wayland it runs
+through XWayland.
 
 ## Development aids
 
