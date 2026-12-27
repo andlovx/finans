@@ -778,4 +778,13 @@ TEXTS = {
     "Your bid was as high, but the winner came first in turn order.": "A tua licitação era igual, mas quem ganhou vinha antes na ordem de jogo.",
     "Your bid": "A tua licitação",
     "You passed": "Passaste",
+    # A payment larger than all the payer has (rule u)
+    "Paid": "Pago",
+    "You cannot pay the full rent of %1.": "Não consegues pagar a renda toda de %1.",
+    "You cannot pay the full %1.": "Não consegues pagar os %1 todos.",
+    "%1 gets %2, all you have, and you go bankrupt.": "%1 recebe %2, tudo o que tens, e vais à falência.",
+    "%1 cannot pay the full rent of %2.": "%1 não consegue pagar a renda toda de %2.",
+    "%1 cannot pay the full %2.": "%1 não consegue pagar os %2 todos.",
+    "You get %1, all %2 has, and %2 goes bankrupt.": "Recebes %1, tudo o que %2 tem, e %2 vai à falência.",
+    "%1 gets %2, all %3 has, and %3 goes bankrupt.": "%1 recebe %2, tudo o que %3 tem, e %3 vai à falência.",
 }

@@ -783,4 +783,13 @@ TEXTS = {
     "Your bid was as high, but the winner came first in turn order.": "Tarjouksesi oli yhtä suuri, mutta voittaja oli ennen sinua vuorojärjestyksessä.",
     "Your bid": "Tarjouksesi",
     "You passed": "Jätit väliin",
+    # A payment larger than all the payer has (rule u)
+    "Paid": "Maksettu",
+    "You cannot pay the full rent of %1.": "Et pysty maksamaan koko %1 vuokraa.",
+    "You cannot pay the full %1.": "Et pysty maksamaan koko summaa %1.",
+    "%1 gets %2, all you have, and you go bankrupt.": "%1 saa %2, kaiken mitä sinulla on, ja teet konkurssin.",
+    "%1 cannot pay the full rent of %2.": "%1 ei pysty maksamaan koko %2 vuokraa.",
+    "%1 cannot pay the full %2.": "%1 ei pysty maksamaan koko summaa %2.",
+    "You get %1, all %2 has, and %2 goes bankrupt.": "Saat %1, kaiken mitä pelaajalla %2 on, ja %2 tekee konkurssin.",
+    "%1 gets %2, all %3 has, and %3 goes bankrupt.": "%1 saa %2, kaiken mitä pelaajalla %3 on, ja %3 tekee konkurssin.",
 }

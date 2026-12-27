@@ -1187,10 +1187,12 @@ void GameController::noteEvent(const QJsonObject &ev)
                 const int hub = personHere(from) ? from : personHere(to) ? to : to == actor ? to : from;
                 const QString out = paymentItem(ev, false);
                 const QString in = paymentItem(ev, true);
+                const double owed = static_cast<double>(ev.value(QStringLiteral("owed")).toInteger());
+                const bool rent = reason == QLatin1StringView("rent");
                 if (hub == from)
-                    m_notices.append({from, QStringLiteral("pays"), cause, out, static_cast<double>(paid), actor, byCard, to, in, forced});
+                    m_notices.append({from, QStringLiteral("pays"), cause, out, static_cast<double>(paid), actor, byCard, to, in, forced, owed, rent});
                 else
-                    m_notices.append({to, QStringLiteral("gets"), cause, in, static_cast<double>(paid), actor, byCard, from, out, forced});
+                    m_notices.append({to, QStringLiteral("gets"), cause, in, static_cast<double>(paid), actor, byCard, from, out, forced, owed, rent});
             }
         } else if (paid > 0 && compulsory.contains(reason)) {
             note(from, "paid", paymentItem(ev, false), paid);
@@ -1359,7 +1361,30 @@ void GameController::flushNotices(bool midway, const GameState *next)
                                  {QStringLiteral("amount"), total}}};
             you = payerHere || payeeHere;
             title = payeeHere && !payerHere ? tr("Payment to you") : tr("Payment");
-            if (payerHere && !payeeHere) {
+            if (first.owed > total) {
+                // Rule u: all the payer had, and then bankrupt; the full sum
+                // owed and what was paid of it.
+                const QString owed = formatMoney(static_cast<Money>(first.owed));
+                lines = {QVariantMap{{QStringLiteral("text"), lines.first().toMap().value(QStringLiteral("text"))},
+                                     {QStringLiteral("amount"), first.owed}},
+                         QVariantMap{{QStringLiteral("text"), tr("Paid")}, {QStringLiteral("amount"), total}}};
+                if (payerHere && !payeeHere) {
+                    kind = QStringLiteral("paid");
+                    intro = (first.rent ? tr("You cannot pay the full rent of %1.").arg(owed)
+                                        : tr("You cannot pay the full %1.").arg(owed))
+                        + QLatin1Char(' ') + tr("%1 gets %2, all you have, and you go bankrupt.").arg(playerName(to), amount);
+                } else if (payeeHere && !payerHere) {
+                    kind = QStringLiteral("received");
+                    intro = (first.rent ? tr("%1 cannot pay the full rent of %2.").arg(playerName(from), owed)
+                                        : tr("%1 cannot pay the full %2.").arg(playerName(from), owed))
+                        + QLatin1Char(' ') + tr("You get %1, all %2 has, and %2 goes bankrupt.").arg(amount, playerName(from));
+                } else {
+                    kind = QStringLiteral("transfer");
+                    intro = (first.rent ? tr("%1 cannot pay the full rent of %2.").arg(playerName(from), owed)
+                                        : tr("%1 cannot pay the full %2.").arg(playerName(from), owed))
+                        + QLatin1Char(' ') + tr("%1 gets %2, all %3 has, and %3 goes bankrupt.").arg(playerName(to), amount, playerName(from));
+                }
+            } else if (payerHere && !payeeHere) {
                 kind = QStringLiteral("paid");
                 if (first.forcedTicket) {
                     title = tr("Ticket");

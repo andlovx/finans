@@ -524,6 +524,9 @@ private:
         // A ticket the owner sold to the player on the square, who had no
         // choice (rule f).
         bool forcedTicket = false;
+        // More than the payer had (rule u): what was owed, then bankrupt.
+        double owed = 0;
+        bool rent = false;
     };
     QList<Notice> m_notices;
     void noteEvent(const QJsonObject &ev);

@@ -779,4 +779,13 @@ TEXTS = {
     "Your bid was as high, but the winner came first in turn order.": "Ditt bud var lika högt, men vinnaren kom före i turordningen.",
     "Your bid": "Ditt bud",
     "You passed": "Du avstod",
+    # A payment larger than all the payer has (rule u)
+    "Paid": "Betalt",
+    "You cannot pay the full rent of %1.": "Du kan inte betala hela hyran på %1.",
+    "You cannot pay the full %1.": "Du kan inte betala hela beloppet på %1.",
+    "%1 gets %2, all you have, and you go bankrupt.": "%1 får %2, allt du har, och du går i konkurs.",
+    "%1 cannot pay the full rent of %2.": "%1 kan inte betala hela hyran på %2.",
+    "%1 cannot pay the full %2.": "%1 kan inte betala hela beloppet på %2.",
+    "You get %1, all %2 has, and %2 goes bankrupt.": "Du får %1, allt %2 har, och %2 går i konkurs.",
+    "%1 gets %2, all %3 has, and %3 goes bankrupt.": "%1 får %2, allt %3 har, och %3 går i konkurs.",
 }
