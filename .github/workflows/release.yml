@@ -52,12 +52,12 @@ jobs:
 
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
-        # The X11 libraries are for Qt's deploy script, which looks up what
-        # the xcb platform plugin needs.
+        # libva: Qt Multimedia links to it. The X11 libraries are for Qt's
+        # deploy script, which looks up what the xcb platform plugin needs.
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 \
-            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
+          sudo apt-get install -y libgl1-mesa-dev libxkbcommon-dev libva2 libva-drm2 \
+            libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
             libxcb-shape0 libxcb-xinerama0 libegl1
 
       - name: Configure
