@@ -792,4 +792,6 @@ TEXTS = {
     "%1 cannot pay the full %2.": "%1 ei pysty maksamaan koko summaa %2.",
     "You get %1, all %2 has, and %2 goes bankrupt.": "Saat %1, kaiken mitä pelaajalla %2 on, ja %2 tekee konkurssin.",
     "%1 gets %2, all %3 has, and %3 goes bankrupt.": "%1 saa %2, kaiken mitä pelaajalla %3 on, ja %3 tekee konkurssin.",
+    # Rent with a discount for the payer's shares (rule s)
+    "Share discount, %1 %": "Osakealennus, %1 %",
 }

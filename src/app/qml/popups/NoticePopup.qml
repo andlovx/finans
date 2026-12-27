@@ -88,7 +88,7 @@ FinansDialog {
             }
             Text {
                 Layout.alignment: Qt.AlignTop
-                visible: modelData.amount > 0
+                visible: modelData.amount !== 0 // a discount is negative
                 text: GameController.formatMoney(modelData.amount)
                 color: Theme.surfaceText
                 font.pixelSize: popup.list ? 16 : 14

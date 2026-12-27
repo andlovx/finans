@@ -787,4 +787,6 @@ TEXTS = {
     "%1 cannot pay the full %2.": "%1 kan ikke betale hele beløpet på %2.",
     "You get %1, all %2 has, and %2 goes bankrupt.": "Du får %1, alt %2 har, og %2 går konkurs.",
     "%1 gets %2, all %3 has, and %3 goes bankrupt.": "%1 får %2, alt %3 har, og %3 går konkurs.",
+    # Rent with a discount for the payer's shares (rule s)
+    "Share discount, %1 %": "Aksjefradrag, %1 %",
 }

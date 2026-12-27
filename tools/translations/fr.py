@@ -791,4 +791,6 @@ TEXTS = {
     "%1 cannot pay the full %2.": "%1 ne peut pas payer la totalité des %2.",
     "You get %1, all %2 has, and %2 goes bankrupt.": "Tu reçois %1, tout ce que %2 possède, et %2 fait faillite.",
     "%1 gets %2, all %3 has, and %3 goes bankrupt.": "%1 reçoit %2, tout ce que %3 possède, et %3 fait faillite.",
+    # Rent with a discount for the payer's shares (rule s)
+    "Share discount, %1 %": "Réduction actionnaire, %1 %",
 }

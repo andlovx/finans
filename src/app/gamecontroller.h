@@ -527,6 +527,8 @@ private:
         // More than the payer had (rule u): what was owed, then bankrupt.
         double owed = 0;
         bool rent = false;
+        // Rent with a discount for the payer's shares in the square (rule s).
+        int discountPercent = 0;
     };
     QList<Notice> m_notices;
     void noteEvent(const QJsonObject &ev);
@@ -537,6 +539,7 @@ private:
     // The bids of persons here in the auction going on (secret, so only
     // known here): for telling them the result when they do not win.
     QMap<int, finans::Money> m_myBids;
+    int m_rentDiscount = 0; // from rentDue, for the rent paid next
     // What the latest square landed on or card drawn makes happen, for an
     // event that does not say: {cause, byCard}.
     QString m_cause;

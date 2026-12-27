@@ -1170,6 +1170,8 @@ void GameController::noteEvent(const QJsonObject &ev)
         QStringLiteral("bail"),
     };
     const QString reason = ev.value(QStringLiteral("reason")).toString();
+    if (is("rentDue"))
+        m_rentDiscount = ev.value(QStringLiteral("discountPercent")).toInt();
     if (is("cashTransferred")) {
         const int from = ev.value(QStringLiteral("from")).toInt(NoPlayer);
         const int to = ev.value(QStringLiteral("to")).toInt(NoPlayer);
@@ -1189,10 +1191,11 @@ void GameController::noteEvent(const QJsonObject &ev)
                 const QString in = paymentItem(ev, true);
                 const double owed = static_cast<double>(ev.value(QStringLiteral("owed")).toInteger());
                 const bool rent = reason == QLatin1StringView("rent");
+                const int discount = rent ? std::exchange(m_rentDiscount, 0) : 0;
                 if (hub == from)
-                    m_notices.append({from, QStringLiteral("pays"), cause, out, static_cast<double>(paid), actor, byCard, to, in, forced, owed, rent});
+                    m_notices.append({from, QStringLiteral("pays"), cause, out, static_cast<double>(paid), actor, byCard, to, in, forced, owed, rent, discount});
                 else
-                    m_notices.append({to, QStringLiteral("gets"), cause, in, static_cast<double>(paid), actor, byCard, from, out, forced, owed, rent});
+                    m_notices.append({to, QStringLiteral("gets"), cause, in, static_cast<double>(paid), actor, byCard, from, out, forced, owed, rent, discount});
             }
         } else if (paid > 0 && compulsory.contains(reason)) {
             note(from, "paid", paymentItem(ev, false), paid);
@@ -1361,13 +1364,26 @@ void GameController::flushNotices(bool midway, const GameState *next)
                                  {QStringLiteral("amount"), total}}};
             you = payerHere || payeeHere;
             title = payeeHere && !payerHere ? tr("Payment to you") : tr("Payment");
+            if (first.discountPercent > 0 && first.discountPercent < 100) {
+                // Rule s: the full rent, then the discount for the payer's
+                // shares in the square.
+                const Money due = static_cast<Money>(qMax(first.owed, total));
+                const Money full = due * 100 / (100 - first.discountPercent);
+                lines = {QVariantMap{{QStringLiteral("text"), lines.first().toMap().value(QStringLiteral("text"))},
+                                     {QStringLiteral("amount"), static_cast<double>(full)}},
+                         QVariantMap{{QStringLiteral("text"), tr("Share discount, %1 %").arg(first.discountPercent)},
+                                     {QStringLiteral("amount"), static_cast<double>(due - full)}}};
+                if (first.owed > total)
+                    lines << QVariantMap{{QStringLiteral("text"), tr("Paid")}, {QStringLiteral("amount"), total}};
+            }
             if (first.owed > total) {
                 // Rule u: all the payer had, and then bankrupt; the full sum
                 // owed and what was paid of it.
                 const QString owed = formatMoney(static_cast<Money>(first.owed));
-                lines = {QVariantMap{{QStringLiteral("text"), lines.first().toMap().value(QStringLiteral("text"))},
-                                     {QStringLiteral("amount"), first.owed}},
-                         QVariantMap{{QStringLiteral("text"), tr("Paid")}, {QStringLiteral("amount"), total}}};
+                if (first.discountPercent <= 0)
+                    lines = {QVariantMap{{QStringLiteral("text"), lines.first().toMap().value(QStringLiteral("text"))},
+                                         {QStringLiteral("amount"), first.owed}},
+                             QVariantMap{{QStringLiteral("text"), tr("Paid")}, {QStringLiteral("amount"), total}}};
                 if (payerHere && !payeeHere) {
                     kind = QStringLiteral("paid");
                     intro = (first.rent ? tr("You cannot pay the full rent of %1.").arg(owed)
