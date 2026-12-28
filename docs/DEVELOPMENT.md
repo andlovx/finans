@@ -99,6 +99,22 @@ window, the Linux menu and the installer's window), `finans.ico` (the Windows pr
 installer, through [src/app/finans.rc](../src/app/finans.rc)) and `finans.icns` (the macOS
 bundle and installer). Run it again after changing the drawing.
 
+The installer has the game's look: the dark dialogs and orange buttons in
+[cmake/installer/style.qss](../cmake/installer/style.qss), a watermark down the left of every
+page (in place of IFW's list of pages) and a banner behind the page titles. The pictures are
+drawn by `tools/make_installer_art.py` (Pillow, with the pieces from `resources/markers`) into
+`cmake/installer`, at the wizard's size set in `Packaging.cmake`; run it again after a change.
+The welcome on the first page comes from
+[cmake/installer/control.qs](../cmake/installer/control.qs), and the last page offers to
+start the game.
+
+IFW will not install into a folder that already has an installation, and an offline
+installer cannot update one. So when the chosen folder has Finans in it, the same script
+offers to remove that installation first with its maintenance tool: without a window for
+only me, in the tool's own window for all users (it asks for administrator rights). Settings
+and saved games are elsewhere and stay. Only in the window: without one, remove the old
+installation first (below).
+
 The installer can also run without a window, which is how it is tried. There the choice is
 `AllUsers=true` or `AllUsers=false` (left out: all users as root or administrator), and
 all users needs the installer started as root or administrator, since it cannot ask:

@@ -35,6 +35,28 @@ elseif(APPLE)
     set(CPACK_IFW_PACKAGE_ICON "${PROJECT_SOURCE_DIR}/resources/icon/finans.icns")
 endif()
 set(CPACK_IFW_PACKAGE_WINDOW_ICON "${PROJECT_SOURCE_DIR}/resources/icon/finans.png")
+# The look: the game's dark dialogs (installer/style.qss) and our pictures
+# (tools/make_installer_art.py), the watermark down the left of every page in
+# place of IFW's list of pages, the banner behind the page titles. The
+# wizard's size is the one the pictures are made for.
+set(CPACK_IFW_PACKAGE_STYLE_SHEET "${CMAKE_CURRENT_LIST_DIR}/installer/style.qss")
+set(CPACK_IFW_PACKAGE_TITLE_COLOR "#eeeadc")
+set(CPACK_IFW_PACKAGE_WATERMARK "${CMAKE_CURRENT_LIST_DIR}/installer/watermark.png")
+set(CPACK_IFW_PACKAGE_BANNER "${CMAKE_CURRENT_LIST_DIR}/installer/banner.png")
+set(CPACK_IFW_PACKAGE_WIZARD_SHOW_PAGE_LIST OFF)
+set(CPACK_IFW_PACKAGE_WIZARD_DEFAULT_WIDTH 820)
+set(CPACK_IFW_PACKAGE_WIZARD_DEFAULT_HEIGHT 580)
+# The welcome on the first page (installer/control.qs).
+set(CPACK_IFW_PACKAGE_CONTROL_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/installer/control.qs")
+# "Start Finans now" on the last page.
+if(WIN32)
+    set(CPACK_IFW_PACKAGE_RUN_PROGRAM "@TargetDir@/bin/finans.exe")
+elseif(APPLE)
+    set(CPACK_IFW_PACKAGE_RUN_PROGRAM "@TargetDir@/finans.app/Contents/MacOS/finans")
+else()
+    set(CPACK_IFW_PACKAGE_RUN_PROGRAM "@TargetDir@/bin/finans")
+endif()
+set(CPACK_IFW_PACKAGE_RUN_PROGRAM_DESCRIPTION "Start Finans now")
 # Only the game and the server: nothing else is installed.
 set(CPACK_COMPONENTS_ALL game server)
 # Only for the one installing, by default; the game's script
