@@ -1,5 +1,7 @@
 # Finans
 
+<img src="resources/icon/finans.png" alt="The Finans icon: the board's bank seen from above" width="128" align="right">
+
 A digital version of **Finans**, a classic Swedish board game: walk the board, buy
 plots and enterprises, collect rent, and trade in shares (*aktier*) and bonds
 (*obligationer*). Written in C++/Qt 6 with a QML front end. Runs on Linux, Windows
@@ -25,6 +27,14 @@ Ways to play:
   that every player's computer helps draw, so the host cannot choose them. When the game
   is over, each computer plays it through again and says whether every throw, card and
   rule was what it should have been.
+
+![The flat board, with the side panel showing whose turn it is, the dice, the latest Finanstidningen card and the players](docs/images/board-2d.png)
+
+*The flat board, with the side panel.*
+
+![The 3D board leaned back, with the pieces and buildings standing on it and the narrow side panel](docs/images/board-3d.png)
+
+*The 3D board, tilted, with the narrow side panel.*
 
 ![The cover of the original Finans board game box](docs/images/cover.jpg)
 
