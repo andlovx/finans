@@ -60,8 +60,23 @@ jobs:
             libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
             libxcb-shape0 libxcb-xinerama0 libegl1
 
+      - name: Install IFW for macOS
+        if: runner.os == 'macOS'
+        # tools_ifw gives IFW 4.7 on macOS, built for Intel only, so the
+        # installer would run under Rosetta on Apple silicon. IFW 4.11 is
+        # universal (Intel and ARM64), but aqtinstall cannot reach it: it
+        # sits under ifw/, not desktop/, in the Qt repository.
+        run: |
+          base=https://download.qt.io/online/qtsdkrepository/mac_x64/ifw/tools_ifw_411/qt.tools.ifw.411
+          curl -fsSL -o "$RUNNER_TEMP/ifw.7z" "$base/4.11.1-0-202612161302ifw-mac-universal.7z"
+          mkdir -p "$RUNNER_TEMP/ifw"
+          tar -xf "$RUNNER_TEMP/ifw.7z" -C "$RUNNER_TEMP/ifw"
+          lipo -archs "$RUNNER_TEMP/ifw/bin/installerbase"
+          echo "CPACK_IFW_ROOT=$RUNNER_TEMP/ifw" >> "$GITHUB_ENV"
+
       - name: Configure
-        # The package preset finds IFW beside Qt, in Qt's Tools folder.
+        # The package preset finds IFW beside Qt, in Qt's Tools folder, or
+        # through CPACK_IFW_ROOT (macOS, the step before).
         run: cmake --preset package
 
       - name: Build
@@ -100,6 +115,11 @@ jobs:
               dmg=$(ls build/package/Finans-*-macos.dmg)
               hdiutil attach -nobrowse -mountpoint "$tmp/dmg" "$dmg"
               installer=$(ls -d "$tmp"/dmg/*.app/Contents/MacOS/* | head -n 1)
+              # The installer must run natively on Apple silicon, and the
+              # game must be built for it.
+              lipo -archs "$installer" | grep -qw arm64 \
+                || { echo "::error::The installer has no ARM64 code: $(lipo -archs "$installer")"; exit 1; }
+              codesign --verify --verbose "$(dirname "$(dirname "$(dirname "$installer")")")"
               admin="sudo"
               ;;
           esac
@@ -143,7 +163,8 @@ jobs:
                        maintenance="$root/FinansMaintenanceTool" ;;
               Windows) "$root/bin/finans-server.exe" --help
                        maintenance="$root/FinansMaintenanceTool.exe" ;;
-              macOS)   "$root/finans.app/Contents/MacOS/finans-server" --help
+              macOS)   lipo -archs "$root/finans.app/Contents/MacOS/finans" | grep -qw arm64
+                       "$root/finans.app/Contents/MacOS/finans-server" --help
                        maintenance="$root/FinansMaintenanceTool.app/Contents/MacOS/FinansMaintenanceTool" ;;
             esac
             $as "$maintenance" --default-answer --confirm-command purge

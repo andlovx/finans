@@ -57,6 +57,13 @@ else()
     set(CPACK_IFW_PACKAGE_RUN_PROGRAM "@TargetDir@/bin/finans")
 endif()
 set(CPACK_IFW_PACKAGE_RUN_PROGRAM_DESCRIPTION "Start Finans now")
+# macOS: signed ad hoc ("-"), not with a developer identity. Apple silicon
+# runs ARM64 code only when it is signed, and the installer's data, which
+# binarycreator adds to the bundle, breaks the signature it came with.
+# Gatekeeper still asks the first time.
+if(APPLE)
+    set(CPACK_IFW_PACKAGE_SIGNING_IDENTITY "-")
+endif()
 # Only the game and the server: nothing else is installed.
 set(CPACK_COMPONENTS_ALL game server)
 # Only for the one installing, by default; the game's script
