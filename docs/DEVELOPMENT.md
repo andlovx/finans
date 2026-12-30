@@ -61,8 +61,8 @@ cmake --build build/package -j
 The `package` preset is a release build without the tests. CPack finds IFW through
 `CPACK_IFW_ROOT` or `QTIFWDIR`, or else takes the newest `Tools/QtInstallerFramework/<version>`
 beside the Qt in use, where the Qt online installer puts it. On macOS use IFW 4.11 or newer: it is
-universal, so the installer runs natively on Apple silicon (IFW 4.7, which the Qt online
-repository still gives as `tools_ifw`, is for Intel only). The macOS installer is signed ad
+universal, so the installer runs natively on Apple silicon (IFW 4.10 and older, and `tools_ifw`
+in the Qt online repository, are for Intel only). The macOS installer is signed ad
 hoc, which Apple silicon needs for ARM64 code; it is still not a developer signature.
 
 The installer first asks who the game is for (a page of its own,

@@ -62,10 +62,11 @@ jobs:
 
       - name: Install IFW for macOS
         if: runner.os == 'macOS'
-        # tools_ifw gives IFW 4.7 on macOS, built for Intel only, so the
+        # tools_ifw gives IFW 4.10 on macOS, built for Intel only, so the
         # installer would run under Rosetta on Apple silicon. IFW 4.11 is
         # universal (Intel and ARM64), but aqtinstall cannot reach it: it
-        # sits under ifw/, not desktop/, in the Qt repository.
+        # sits under ifw/, not desktop/, in the Qt repository. Packaging.cmake
+        # takes CPACK_IFW_ROOT over the IFW 4.10 in PATH.
         run: |
           base=https://download.qt.io/online/qtsdkrepository/mac_x64/ifw/tools_ifw_411/qt.tools.ifw.411
           curl -fsSL -o "$RUNNER_TEMP/ifw.7z" "$base/4.11.1-0-202612161302ifw-mac-universal.7z"
@@ -85,7 +86,7 @@ jobs:
       - name: Make the installer
         working-directory: build/package
         run: |
-          cpack -C Release
+          cpack -C Release || { cat _CPack_Packages/*/IFW/IFWOutput.log; exit 1; }
           ls -l Finans-*
 
       - name: Try the installer

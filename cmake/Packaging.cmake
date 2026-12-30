@@ -78,14 +78,28 @@ endif()
 
 # Where the IFW tools are: CPACK_IFW_ROOT or QTIFWDIR when given, else the
 # newest QtInstallerFramework beside the Qt in use (the Qt online
-# installer puts it in <Qt>/Tools).
-if(NOT CPACK_IFW_ROOT AND NOT DEFINED ENV{CPACK_IFW_ROOT} AND NOT DEFINED ENV{QTIFWDIR} AND Qt6_DIR)
-    file(GLOB _finans_ifw LIST_DIRECTORIES true "${Qt6_DIR}/../../../../../Tools/QtInstallerFramework/*")
-    if(_finans_ifw)
-        list(SORT _finans_ifw COMPARE NATURAL ORDER DESCENDING)
-        list(GET _finans_ifw 0 _finans_ifw)
-        get_filename_component(CPACK_IFW_ROOT "${_finans_ifw}" ABSOLUTE)
+# installer puts it in <Qt>/Tools). Only there: CPackIFW would look in PATH
+# first, where another IFW may be (install-qt-action puts one there).
+if(NOT CPACK_IFW_ROOT)
+    if(DEFINED ENV{CPACK_IFW_ROOT})
+        set(CPACK_IFW_ROOT "$ENV{CPACK_IFW_ROOT}")
+    elseif(DEFINED ENV{QTIFWDIR})
+        set(CPACK_IFW_ROOT "$ENV{QTIFWDIR}")
+    elseif(Qt6_DIR)
+        file(GLOB _finans_ifw LIST_DIRECTORIES true "${Qt6_DIR}/../../../../../Tools/QtInstallerFramework/*")
+        if(_finans_ifw)
+            list(SORT _finans_ifw COMPARE NATURAL ORDER DESCENDING)
+            list(GET _finans_ifw 0 _finans_ifw)
+            get_filename_component(CPACK_IFW_ROOT "${_finans_ifw}" ABSOLUTE)
+        endif()
     endif()
+endif()
+if(CPACK_IFW_ROOT)
+    foreach(_finans_tool binarycreator repogen installerbase devtool archivegen)
+        string(TOUPPER "${_finans_tool}" _finans_var)
+        find_program(CPACK_IFW_${_finans_var}_EXECUTABLE ${_finans_tool}
+            PATHS "${CPACK_IFW_ROOT}/bin" NO_DEFAULT_PATH)
+    endforeach()
 endif()
 
 include(CPack)
