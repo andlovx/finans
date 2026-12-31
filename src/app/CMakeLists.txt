@@ -250,6 +250,10 @@ set_target_properties(finans PROPERTIES
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
     MACOSX_BUNDLE_ICON_FILE finans.icns
 )
+# On macOS the app is Finans.app, as Mac apps are named, in Applications.
+if(APPLE)
+    set_target_properties(finans PROPERTIES OUTPUT_NAME Finans MACOSX_BUNDLE_BUNDLE_NAME Finans)
+endif()
 
 # The icon (tools/make_icon.py): in the program file on Windows, in the app
 # bundle on macOS; the window takes it from the resources (main.cpp).

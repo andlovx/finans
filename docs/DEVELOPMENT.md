@@ -47,10 +47,12 @@ its resources.
 
 ### Installers
 
-The installers are made with Qt Installer Framework (IFW) through CPack
-([cmake/Packaging.cmake](../cmake/Packaging.cmake)), the same installer on Linux, Windows and
-macOS. They are unsigned for now: Windows SmartScreen warns, and macOS Gatekeeper blocks the
-app until it is allowed in System Settings.
+The installers for Linux and Windows are made with Qt Installer Framework (IFW) through
+CPack ([cmake/Packaging.cmake](../cmake/Packaging.cmake)). macOS gets a disk image instead
+(CPack's DragNDrop), as Mac apps come: it holds `Finans.app` and a link to Applications, to
+drag the app onto; it is then `/Applications/Finans.app`, and goes by moving it to the Trash.
+They are unsigned for now: Windows SmartScreen warns, and macOS Gatekeeper blocks the app
+until it is allowed in System Settings.
 
 ```sh
 cmake --preset package -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/<platform>
@@ -60,10 +62,13 @@ cmake --build build/package -j
 
 The `package` preset is a release build without the tests. CPack finds IFW through
 `CPACK_IFW_ROOT` or `QTIFWDIR`, or else takes the newest `Tools/QtInstallerFramework/<version>`
-beside the Qt in use, where the Qt online installer puts it. On macOS use IFW 4.11 or newer: it is
-universal, so the installer runs natively on Apple silicon (IFW 4.10 and older, and `tools_ifw`
-in the Qt online repository, are for Intel only). The macOS installer is signed ad
-hoc, which Apple silicon needs for ARM64 code; it is still not a developer signature.
+beside the Qt in use, where the Qt online installer puts it. On macOS no IFW is needed:
+`Finans.app` is signed ad hoc before it goes into the image
+([cmake/installer/sign-macos.cmake](../cmake/installer/sign-macos.cmake)), which Apple silicon
+needs for ARM64 code; it is still not a developer signature. `finans-server` is always in it,
+in `Finans.app/Contents/MacOS`, where the Qt it uses is.
+
+The rest of this section is about the IFW installers of Linux and Windows.
 
 The installer first asks who the game is for (a page of its own,
 [cmake/installer/scope.ui](../cmake/installer/scope.ui)). The choice sets the default folder
@@ -73,7 +78,6 @@ and where the menu entry goes:
 |---|---|---|
 | Linux | `/opt/Finans`, entry in `/usr/local/share/applications` | `~/Finans`, entry in `~/.local/share/applications` |
 | Windows | Program Files, shortcut in the shared Start menu | `%LOCALAPPDATA%\Programs`, shortcut in the user's Start menu |
-| macOS | `/Applications/Finans` | `~/Applications/Finans` |
 
 All users needs administrator rights: in the window the installer asks for them (UAC, or a
 password) when the folder or the shared menu needs them. It is the default when the installer
@@ -86,9 +90,9 @@ It has two components:
 - `game`, always: the game and the Qt it needs. Its script
   ([cmake/installer/game.qs](../cmake/installer/game.qs)) makes the choice above and adds
   the Start menu shortcut on Windows and the menu entry (`se.finans.game.desktop`) on Linux;
-  the maintenance tool removes them again. On macOS the app in Applications is enough.
+  the maintenance tool removes them again.
 - `server`, if chosen (off by default): `finans-server` for LAN games, which uses the game's
-  Qt. On macOS it goes inside the app bundle (`finans.app/Contents/MacOS`), where that Qt is.
+  Qt.
 
 A component left out can only be added by running the installer again: an offline installer
 has no repository for the maintenance tool to fetch it from.
@@ -100,7 +104,7 @@ A plain `cmake --install` on Linux also puts the menu entry
 The icon is drawn by `tools/make_icon.py` (Pillow) into `resources/icon`: `finans.png` (the
 window, the Linux menu and the installer's window), `finans.ico` (the Windows program and
 installer, through [src/app/finans.rc](../src/app/finans.rc)) and `finans.icns` (the macOS
-bundle and installer). Run it again after changing the drawing.
+app). Run it again after changing the drawing.
 
 The installer has the game's look: the dark dialogs and orange buttons in
 [cmake/installer/style.qss](../cmake/installer/style.qss), a watermark down the left of every
@@ -138,7 +142,7 @@ through XWayland.
 
 ### Releases
 
-The installers for all three platforms are built by
+The installers for Linux and Windows and the macOS disk image are built by
 [.github/workflows/release.yml](../.github/workflows/release.yml), apart from the build
 workflow. A version tag starts it:
 
@@ -150,8 +154,11 @@ The tag must match `VERSION` in `CMakeLists.txt`, or the workflow stops. It buil
 `package` preset with Qt Multimedia (so with sounds) and IFW from the Qt online repository,
 makes each installer, and tries it twice, for all users and for only the runner's user:
 installs both components without a window, checks the menu entry or shortcut, runs
-`finans-server --help` and removes everything again. Then it puts the three installers on a
-**draft** GitHub Release with generated notes; publish it on GitHub when it looks right.
+`finans-server --help` and removes everything again. The disk image it opens as a person
+would: `Finans.app` and the Applications link in it, the app copied out, built for Apple
+silicon, its ad hoc signature whole, `finans-server --help` from inside it. Then it puts the
+three files on a **draft** GitHub Release with generated notes; publish it on GitHub when it
+looks right.
 
 Started by hand instead (Actions, "release", "Run workflow"), it builds and tries the
 installers and keeps them as the run's artifacts, without a release.
@@ -176,8 +183,9 @@ The installers are not signed yet, so each system warns first:
   `chmod +x Finans-0.1.5-linux.run && ./Finans-0.1.5-linux.run`.
 - **Windows**: SmartScreen says "Windows protected your PC": choose "More info", then
   "Run anyway".
-- **macOS**: Gatekeeper stops the installer the first time: in System Settings, Privacy &
-  Security, choose "Open Anyway". Or take away the quarantine before opening the disk image:
+- **macOS**: open the disk image and drag `Finans.app` onto Applications. Gatekeeper stops
+  the game the first time it is opened: in System Settings, Privacy & Security, choose "Open
+  Anyway". Or take away the quarantine before opening the disk image:
   `xattr -dr com.apple.quarantine Finans-0.1.5-macos.dmg`.
 
 What to try:
@@ -187,7 +195,11 @@ What to try:
 - Start the game from the menu (the Start menu on Windows, Applications on macOS), and check
   that the sounds play.
 - Remove it with `FinansMaintenanceTool` in the installed folder, or on Windows under
-  installed apps, and check that the folder and the menu entry are gone.
+  installed apps, and check that the folder and the menu entry are gone. On macOS move
+  `Finans.app` to the Trash.
+- On macOS, a Finans from the installer of 0.1.6 and older is in `/Applications/Finans`
+  (or `~/Applications/Finans`): remove it with the `FinansMaintenanceTool` in that folder
+  before dragging in the new one.
 
 ## Development aids
 

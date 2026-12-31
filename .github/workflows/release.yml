@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 The Finans contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# The installers (docs/DEVELOPMENT.md, "Releases"). A version tag (v0.1.5)
+# The installers, and the macOS disk image (docs/DEVELOPMENT.md,
+# "Releases"). A version tag (v0.1.5)
 # builds them on Linux, Windows and macOS, tries each one and puts them on a
 # draft GitHub Release, to be published by hand. Run by hand (Actions, "Run
 # workflow"), it builds and tries them and keeps them as workflow artifacts
@@ -60,24 +61,9 @@ jobs:
             libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
             libxcb-shape0 libxcb-xinerama0 libegl1
 
-      - name: Install IFW for macOS
-        if: runner.os == 'macOS'
-        # tools_ifw gives IFW 4.10 on macOS, built for Intel only, so the
-        # installer would run under Rosetta on Apple silicon. IFW 4.11 is
-        # universal (Intel and ARM64), but aqtinstall cannot reach it: it
-        # sits under ifw/, not desktop/, in the Qt repository. Packaging.cmake
-        # takes CPACK_IFW_ROOT over the IFW 4.10 in PATH.
-        run: |
-          base=https://download.qt.io/online/qtsdkrepository/mac_x64/ifw/tools_ifw_411/qt.tools.ifw.411
-          curl -fsSL -o "$RUNNER_TEMP/ifw.7z" "$base/4.11.1-0-202612161302ifw-mac-universal.7z"
-          mkdir -p "$RUNNER_TEMP/ifw"
-          tar -xf "$RUNNER_TEMP/ifw.7z" -C "$RUNNER_TEMP/ifw"
-          lipo -archs "$RUNNER_TEMP/ifw/bin/installerbase"
-          echo "CPACK_IFW_ROOT=$RUNNER_TEMP/ifw" >> "$GITHUB_ENV"
-
       - name: Configure
-        # The package preset finds IFW beside Qt, in Qt's Tools folder, or
-        # through CPACK_IFW_ROOT (macOS, the step before).
+        # The package preset finds IFW beside Qt, in Qt's Tools folder. On
+        # macOS there is no installer, but a disk image to drag the app from.
         run: cmake --preset package
 
       - name: Build
@@ -90,14 +76,15 @@ jobs:
           ls -l Finans-*
 
       - name: Try the installer
-        # Without a window, for all users (as root on Linux and macOS; the
+        if: runner.os != 'macOS'
+        # Without a window, for all users (as root on Linux; the
         # Windows runner is an administrator) and then for only the runner's
         # user: install both components into the default folder, check the
         # menu entry or shortcut, run the server, remove everything again.
         # All users first: IFW checks the default folder, the one for only
         # the user, before the script picks the folder, so that one must not
         # be left from an earlier try. On Linux without a window system: QPA
-        # minimal.
+        # minimal. macOS has a disk image instead (the step after).
         run: |
           tmp="$RUNNER_TEMP"
           if [ "$RUNNER_OS" = Windows ]; then tmp=$(cygpath -u "$tmp"); fi
@@ -111,17 +98,6 @@ jobs:
               ;;
             Windows)
               installer=$(ls build/package/Finans-*-windows.exe)
-              ;;
-            macOS)
-              dmg=$(ls build/package/Finans-*-macos.dmg)
-              hdiutil attach -nobrowse -mountpoint "$tmp/dmg" "$dmg"
-              installer=$(ls -d "$tmp"/dmg/*.app/Contents/MacOS/* | head -n 1)
-              # The installer must run natively on Apple silicon, and the
-              # game must be built for it.
-              lipo -archs "$installer" | grep -qw arm64 \
-                || { echo "::error::The installer has no ARM64 code: $(lipo -archs "$installer")"; exit 1; }
-              codesign --verify --verbose "$(dirname "$(dirname "$(dirname "$installer")")")"
-              admin="sudo"
               ;;
           esac
 
@@ -150,12 +126,6 @@ jobs:
               Windows/false)
                 root="$(winvar LOCALAPPDATA)/Programs/Finans"
                 entry="$(winvar APPDATA)/Microsoft/Windows/Start Menu/Programs/Finans.lnk" ;;
-              macOS/true)
-                root=/Applications/Finans
-                entry="$root/finans.app" ;;
-              macOS/false)
-                root="$HOME/Applications/Finans"
-                entry="$root/finans.app" ;;
             esac
             ls "$root"
             test -e "$entry"
@@ -164,9 +134,6 @@ jobs:
                        maintenance="$root/FinansMaintenanceTool" ;;
               Windows) "$root/bin/finans-server.exe" --help
                        maintenance="$root/FinansMaintenanceTool.exe" ;;
-              macOS)   lipo -archs "$root/finans.app/Contents/MacOS/finans" | grep -qw arm64
-                       "$root/finans.app/Contents/MacOS/finans-server" --help
-                       maintenance="$root/FinansMaintenanceTool.app/Contents/MacOS/FinansMaintenanceTool" ;;
             esac
             $as "$maintenance" --default-answer --confirm-command purge
             test ! -e "$entry"
@@ -184,7 +151,27 @@ jobs:
           }
           try true
           try false
-          if [ "$RUNNER_OS" = macOS ]; then hdiutil detach "$tmp/dmg"; fi
+
+      - name: Try the disk image
+        if: runner.os == 'macOS'
+        # As a person would: Finans.app and the Applications link in the
+        # image, the app dragged to an Applications folder (one of the
+        # runner's own here), built for Apple silicon and signed ad hoc, the
+        # server inside it.
+        run: |
+          dmg=$(ls build/package/Finans-*-macos.dmg)
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$dmg"
+          ls -la "$RUNNER_TEMP/dmg"
+          test -d "$RUNNER_TEMP/dmg/Finans.app"
+          test "$(readlink "$RUNNER_TEMP/dmg/Applications")" = /Applications
+          mkdir -p "$RUNNER_TEMP/Applications"
+          ditto "$RUNNER_TEMP/dmg/Finans.app" "$RUNNER_TEMP/Applications/Finans.app"
+          hdiutil detach "$RUNNER_TEMP/dmg"
+          app="$RUNNER_TEMP/Applications/Finans.app"
+          lipo -archs "$app/Contents/MacOS/Finans" | grep -qw arm64 \
+            || { echo "::error::Finans has no ARM64 code: $(lipo -archs "$app/Contents/MacOS/Finans")"; exit 1; }
+          codesign --verify --deep --strict --verbose "$app"
+          "$app/Contents/MacOS/finans-server" --help
 
       - name: Keep the installer
         uses: actions/upload-artifact@v4

@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: 2026 The Finans contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# The installer: Qt Installer Framework (IFW) through CPack, the same on
-# Linux, Windows and macOS. Build the "package" preset, then run cpack in
-# its build folder (docs/DEVELOPMENT.md, "Installers"). Unsigned for now.
+# The installer: Qt Installer Framework (IFW) through CPack on Linux and
+# Windows; on macOS a disk image to drag Finans.app from into Applications,
+# as Mac apps come. Build the "package" preset, then run cpack in its build
+# folder (docs/DEVELOPMENT.md, "Installers"). Unsigned for now.
 
 set(CPACK_PACKAGE_NAME "Finans")
 set(CPACK_PACKAGE_VENDOR "The Finans contributors")
@@ -19,7 +20,19 @@ else()
     set(_finans_system "linux")
 endif()
 set(CPACK_PACKAGE_FILE_NAME "Finans-${PROJECT_VERSION}-${_finans_system}")
-set(CPACK_GENERATOR "IFW")
+if(APPLE)
+    # Finans.app, with finans-server inside it, beside a link to
+    # Applications. All of it in the one image: no components to choose.
+    set(CPACK_GENERATOR "DragNDrop")
+    set(CPACK_DMG_VOLUME_NAME "Finans")
+    set(CPACK_MONOLITHIC_INSTALL ON)
+    # The app signed ad hoc before it goes into the image
+    # (installer/sign-macos.cmake): Apple silicon runs ARM64 code only when
+    # it is signed. Not a developer signature: Gatekeeper still asks.
+    set(CPACK_PRE_BUILD_SCRIPTS "${CMAKE_CURRENT_LIST_DIR}/installer/sign-macos.cmake")
+else()
+    set(CPACK_GENERATOR "IFW")
+endif()
 
 set(CPACK_IFW_PACKAGE_NAME "Finans")
 set(CPACK_IFW_PACKAGE_TITLE "Finans")
@@ -31,8 +44,6 @@ set(CPACK_IFW_PACKAGE_WIZARD_STYLE "Modern")
 # and of its window.
 if(WIN32)
     set(CPACK_IFW_PACKAGE_ICON "${PROJECT_SOURCE_DIR}/resources/icon/finans.ico")
-elseif(APPLE)
-    set(CPACK_IFW_PACKAGE_ICON "${PROJECT_SOURCE_DIR}/resources/icon/finans.icns")
 endif()
 set(CPACK_IFW_PACKAGE_WINDOW_ICON "${PROJECT_SOURCE_DIR}/resources/icon/finans.png")
 # The look: the game's dark dialogs (installer/style.qss) and our pictures
@@ -51,25 +62,16 @@ set(CPACK_IFW_PACKAGE_CONTROL_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/installer/contro
 # "Start Finans now" on the last page.
 if(WIN32)
     set(CPACK_IFW_PACKAGE_RUN_PROGRAM "@TargetDir@/bin/finans.exe")
-elseif(APPLE)
-    set(CPACK_IFW_PACKAGE_RUN_PROGRAM "@TargetDir@/finans.app/Contents/MacOS/finans")
 else()
     set(CPACK_IFW_PACKAGE_RUN_PROGRAM "@TargetDir@/bin/finans")
 endif()
 set(CPACK_IFW_PACKAGE_RUN_PROGRAM_DESCRIPTION "Start Finans now")
-# macOS: the installer app signed ad hoc, not with a developer identity
-# (installer/sign-macos.cmake). Gatekeeper still asks the first time.
-if(APPLE)
-    set(CPACK_POST_BUILD_SCRIPTS "${CMAKE_CURRENT_LIST_DIR}/installer/sign-macos.cmake")
-endif()
 # Only the game and the server: nothing else is installed.
 set(CPACK_COMPONENTS_ALL game server)
 # Only for the one installing, by default; the game's script
 # (installer/game.qs) changes it with the choice of all users or only them.
 if(WIN32)
     set(CPACK_IFW_TARGET_DIRECTORY "@HomeDir@/AppData/Local/Programs/Finans")
-elseif(APPLE)
-    set(CPACK_IFW_TARGET_DIRECTORY "@HomeDir@/Applications/Finans")
 else()
     set(CPACK_IFW_TARGET_DIRECTORY "@HomeDir@/Finans")
 endif()
@@ -101,6 +103,9 @@ if(CPACK_IFW_ROOT)
 endif()
 
 include(CPack)
+if(APPLE)
+    return()
+endif()
 include(CPackIFW)
 
 # The game, always; the server for LAN games (finans-server), if chosen. The

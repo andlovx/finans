@@ -17,7 +17,7 @@ if(FINANS_BUILD_SERVER)
         # macdeployqt only sets up the game, so tell the server itself where
         # the bundle's Qt frameworks are.
         set_property(TARGET finans-server APPEND PROPERTY INSTALL_RPATH "@executable_path/../Frameworks")
-        install(TARGETS finans-server RUNTIME DESTINATION finans.app/Contents/MacOS COMPONENT server)
+        install(TARGETS finans-server RUNTIME DESTINATION Finans.app/Contents/MacOS COMPONENT server)
     else()
         install(TARGETS finans-server RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT server)
     endif()
