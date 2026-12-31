@@ -7,7 +7,8 @@ import QtQuick.Layouts
 import Finans
 
 // What the game menu's views and settings do, with their keys, and what the
-// mouse does: H or the game menu. The rules of the game are RulesPopup (F1).
+// mouse does: H, or Help → Controls in the game menu. The rules of the game
+// are RulesPopup (F1).
 FinansDialog {
     id: popup
 
@@ -22,7 +23,7 @@ FinansDialog {
     height: Math.min(760, parent ? parent.height - 60 : 760)
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-    title: qsTr("Help")
+    title: qsTr("Controls")
     subtitle: qsTr("Keys, views and settings")
     closable: true
     opaque: true // a lot of text to read

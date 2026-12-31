@@ -2947,7 +2947,6 @@
 <context>
     <name>HelpPopup</name>
     <message>
-        <location filename="../qml/popups/HelpPopup.qml" line="25"/>
         <location filename="../qml/popups/HelpPopup.qml" line="62"/>
         <source>Help</source>
         <translation>Ajuda</translation>
@@ -2956,6 +2955,11 @@
         <location filename="../qml/popups/HelpPopup.qml" line="26"/>
         <source>Keys, views and settings</source>
         <translation>Teclas, vistas e definições</translation>
+    </message>
+    <message>
+        <location filename="../qml/popups/HelpPopup.qml" line="25"/>
+        <source>Controls</source>
+        <translation>Controlos</translation>
     </message>
     <message>
         <location filename="../qml/popups/HelpPopup.qml" line="33"/>
