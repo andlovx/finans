@@ -26,6 +26,11 @@ if(APPLE)
     set(CPACK_GENERATOR "DragNDrop")
     set(CPACK_DMG_VOLUME_NAME "Finans")
     set(CPACK_MONOLITHIC_INSTALL ON)
+    # No licence to accept before the image opens, as Mac apps come (and
+    # hdiutil attach in the release workflow would wait for it). The
+    # installers' licence page is CPACK_RESOURCE_FILE_LICENSE above, which
+    # the minimum CMake version would otherwise put on the image too.
+    set(CPACK_DMG_SLA_USE_RESOURCE_FILE_LICENSE OFF)
     # The app signed ad hoc before it goes into the image
     # (installer/sign-macos.cmake): Apple silicon runs ARM64 code only when
     # it is signed. Not a developer signature: Gatekeeper still asks.
