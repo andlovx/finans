@@ -91,6 +91,12 @@ void GameClient::startGame()
         m_connection->send(protocol::makeMessage(protocol::Start));
 }
 
+void GameClient::setMarker(int seat, const QString &marker)
+{
+    if (m_connection)
+        m_connection->send(protocol::makeMessage(protocol::MarkerMsg, {{QStringLiteral("seat"), seat}, {QStringLiteral("marker"), marker}}));
+}
+
 void GameClient::sendCommand(const Command &cmd)
 {
     if (m_connection)

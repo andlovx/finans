@@ -803,4 +803,6 @@ TEXTS = {
     "Show file": "Visa fil",
     "Event %1: %2": "Händelse %1: %2",
     "Show details": "Visa detaljer",
+    # A piece someone else has, in the lobby
+    "Someone already had the piece you chose, so you got another one. You can change it below.": "Någon hade redan pjäsen du valde, så du fick en annan. Du kan byta den nedan.",
 }

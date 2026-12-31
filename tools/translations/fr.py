@@ -806,4 +806,6 @@ TEXTS = {
     "Show file": "Afficher le fichier",
     "Event %1: %2": "Événement %1\u00a0: %2",
     "Show details": "Afficher les détails",
+    # A piece someone else has, in the lobby
+    "Someone already had the piece you chose, so you got another one. You can change it below.": "Quelqu’un avait déjà le pion choisi, alors tu en as reçu un autre. Tu peux le changer ci-dessous.",
 }

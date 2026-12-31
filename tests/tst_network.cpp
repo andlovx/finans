@@ -118,6 +118,69 @@ private slots:
         QVERIFY(events.wait());
     }
 
+    // A player who joins with a piece someone has gets a free one, and can
+    // change it in the lobby to one no one has.
+    void piecesGoToOnePlayerEach()
+    {
+        server::GameServer srv;
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+        net::GameClient a;
+        net::GameClient b;
+        for (net::GameClient *c : {&a, &b}) {
+            QSignalSpy welcome(c, &net::GameClient::welcomed);
+            c->connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("x"));
+            QVERIFY(welcome.wait());
+        }
+        const auto markerOf = [](const QJsonObject &lobby, int seat) {
+            return lobby.value(QStringLiteral("seats")).toArray().at(seat).toObject().value(QStringLiteral("marker")).toString();
+        };
+        QSignalSpy aJoined(&a, &net::GameClient::joined);
+        a.join(QStringLiteral("Anna"), QStringLiteral("car_blue"));
+        QVERIFY(aJoined.wait());
+
+        QSignalSpy lobby(&b, &net::GameClient::lobbyReceived);
+        QSignalSpy bError(&b, &net::GameClient::errorOccurred);
+        QSignalSpy bJoined(&b, &net::GameClient::joined);
+        b.join(QStringLiteral("Bertil"), QStringLiteral("car_blue"));
+        QVERIFY(bJoined.wait());
+        QVERIFY(lobby.count() || lobby.wait());
+        QCOMPARE(bError.count(), 0);
+        QCOMPARE(markerOf(lobby.last().at(0).toJsonObject(), 0), QStringLiteral("car_blue"));
+        QCOMPARE(markerOf(lobby.last().at(0).toJsonObject(), 1), protocol::Markers.at(1));
+
+        // Bertil takes a free piece; not Anna's, nor anything for Anna's seat.
+        lobby.clear();
+        b.setMarker(1, QStringLiteral("boat_teal"));
+        QVERIFY(lobby.wait());
+        QCOMPARE(markerOf(lobby.last().at(0).toJsonObject(), 1), QStringLiteral("boat_teal"));
+        b.setMarker(1, QStringLiteral("car_blue"));
+        QVERIFY(bError.wait());
+        b.setMarker(0, QStringLiteral("plane_orange"));
+        QVERIFY(bError.wait());
+        b.setMarker(1, QStringLiteral("hat"));
+        QVERIFY(bError.wait());
+        QCOMPARE(bError.count(), 3);
+
+        // The host changes a computer player's piece.
+        lobby.clear();
+        a.addAi(QStringLiteral("Computer"), QStringLiteral("train_red"));
+        QVERIFY(lobby.wait());
+        QCOMPARE(markerOf(lobby.last().at(0).toJsonObject(), 2), QStringLiteral("train_red"));
+        lobby.clear();
+        a.setMarker(2, QStringLiteral("plane_orange"));
+        QVERIFY(lobby.wait());
+        QCOMPARE(markerOf(lobby.last().at(0).toJsonObject(), 2), QStringLiteral("plane_orange"));
+        b.setMarker(2, QStringLiteral("train_red"));
+        QVERIFY(bError.wait());
+
+        // Not once the game is on.
+        QSignalSpy state(&a, &net::GameClient::stateReceived);
+        a.startGame();
+        QVERIFY(state.wait());
+        b.setMarker(1, QStringLiteral("train_red"));
+        QVERIFY(bError.wait());
+    }
+
     void chatReachesItsRecipients()
     {
         server::GameServer srv;

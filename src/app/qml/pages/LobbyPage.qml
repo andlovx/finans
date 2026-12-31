@@ -49,13 +49,18 @@ Item {
             Text { text: GameController.status; color: Qt.lighter(Theme.accent, 1.3); wrapMode: Text.WordWrap; Layout.fillWidth: true }
 
             ListView {
+                id: seatList
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
                 spacing: 4
                 model: GameController.lobbySeats
+                // The pieces the players have, by seat; each one goes to one player only.
+                readonly property var usedMarkers: GameController.lobbySeats.map(s => s.marker)
                 delegate: RowLayout {
+                    id: seatRow
                     required property var modelData
+                    required property int index
                     // A saved game's seat whose player has not joined yet.
                     readonly property bool empty: GameController.lobbyResumed && !modelData.ai && modelData.clientId < 0
                     width: ListView.view.width
@@ -69,6 +74,28 @@ Item {
                         color: Theme.surfaceTextDim
                     }
                     Item { Layout.fillWidth: true }
+                    // This computer's players, and the host's computer players,
+                    // may take a piece no one has.
+                    FinansComboBox {
+                        id: markerBox
+                        visible: seatRow.modelData.canChange
+                        Layout.preferredWidth: 170
+                        model: GameController.markers
+                        textRole: "label"
+                        valueRole: "id"
+                        // indexOfValue() is not bound to the model: look again once it has entries.
+                        currentIndex: count > 0 ? indexOfValue(seatRow.modelData.marker) : -1
+                        onActivated: GameController.changeMarker(seatRow.index, currentValue)
+                        // Pieces other players have are greyed out.
+                        delegate: FinansComboDelegate {
+                            required property var modelData
+                            combo: markerBox
+                            enabled: {
+                                const at = seatList.usedMarkers.indexOf(modelData.id)
+                                return at < 0 || at === seatRow.index
+                            }
+                        }
+                    }
                     FinansButton {
                         // Only a seat whose key is here (see GameRecords).
                         visible: parent.empty && GameController.isHost && modelData.keyHere

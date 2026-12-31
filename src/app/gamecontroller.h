@@ -47,6 +47,9 @@ class GameController : public QObject
     // or is empty while none waits.
     Q_PROPERTY(bool stepping READ stepping NOTIFY steppingChanged)
     Q_PROPERTY(QString nextStep READ nextStep NOTIFY nextStepChanged)
+    // The lobby's seats: {name, marker, ai, clientId, level, keyed,
+    // abandoned} as the server sends them, with keyHere (this computer can
+    // take the seat) and canChange (this computer may change its piece).
     Q_PROPERTY(QVariantList lobbySeats READ lobbySeats NOTIFY lobbyChanged)
     // The lobby of a saved game: its players take their seats by name.
     Q_PROPERTY(bool lobbyResumed READ lobbyResumed NOTIFY lobbyChanged)
@@ -220,6 +223,9 @@ public:
     Q_INVOKABLE void joinGame(const QString &host, int port, const QString &name, const QString &marker);
     Q_INVOKABLE void addAiPlayer(const QString &name, const QString &marker, const QString &level = {});
     Q_INVOKABLE void startGame();
+    // In the lobby: seat `seat` takes the free piece `marker` (see canChange
+    // in lobbySeats).
+    Q_INVOKABLE void changeMarker(int seat, const QString &marker);
     Q_INVOKABLE void leaveGame();
     // A failed fair play check: its details as text on the clipboard, and
     // the folder of its report in the system's file manager.
@@ -508,6 +514,8 @@ private:
     bool m_inGame = false;
     QVariantList m_lobbySeats;
     bool m_lobbyResumed = false;
+    // The piece asked for in joinGame(), until the lobby shows the seat.
+    QString m_wantedMarker;
     bool m_saveAltered = false;
     QString m_fairPlay;
     bool m_fairPlayOk = false;

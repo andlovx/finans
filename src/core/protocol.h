@@ -8,6 +8,7 @@
 #include <QByteArray>
 #include <QJsonObject>
 #include <QString>
+#include <QStringList>
 
 namespace finans::protocol {
 
@@ -21,12 +22,18 @@ inline const QString Hello = QStringLiteral("hello");        // {version, name}
 inline const QString Join = QStringLiteral("join");          // {name, marker, key, commit}  (key: the seat's, to take it back; commit: of the contribution to the dice)
 inline const QString AddAi = QStringLiteral("addAi");        // {name, marker, level}  (host only; level: "easy", "normal", ...)
 inline const QString Start = QStringLiteral("start");        // {}              (host only)
+inline const QString MarkerMsg = QStringLiteral("marker");   // {seat, marker}  (in the lobby: a seat of this connection's, or a computer's for the host, takes a free piece)
 inline const QString CommandMsg = QStringLiteral("command"); // {command, player, args}
 inline const QString Chat = QStringLiteral("chat");          // {text, to:[playerId...]}  (no or empty "to": everyone)
 inline const QString Save = QStringLiteral("save");          // {name}          (host only, while the game is on)
 inline const QString SeedMsg = QStringLiteral("seed");       // {value}  (reply to seedRequest: the contribution committed to in join)
 inline const QString Busy = QStringLiteral("busy");          // {busy}  (the screen still shows what happened: computer players wait)
 inline constexpr int MaxChatLength = 500;
+
+// The pieces in the box. A player who joins with a piece already taken gets
+// the first free one.
+inline const QStringList Markers{QStringLiteral("car_blue"),  QStringLiteral("car_yellow"), QStringLiteral("train_clear"),
+                                 QStringLiteral("train_red"), QStringLiteral("boat_teal"),  QStringLiteral("plane_orange")};
 
 // Server -> client
 inline const QString Welcome = QStringLiteral("welcome");    // {clientId, host, serverName, game, seedCommit}

@@ -318,6 +318,7 @@ void GameController::joinGame(const QString &host, int port, const QString &name
     net::GameClient *c = client.get();
     m_clients.push_back(std::move(client));
     connectClient(c, true);
+    m_wantedMarker = marker;
     connect(c, &net::GameClient::welcomed, this, [this, c, name, marker] {
         c->join(name, marker, records().key(c->gameId(), name));
         setStatus(tr("Connected. Waiting for the host to start the game."));
@@ -336,6 +337,21 @@ void GameController::startGame()
 {
     if (primary())
         primary()->startGame();
+}
+
+void GameController::changeMarker(int seat, const QString &marker)
+{
+    const QVariantMap s = m_lobbySeats.value(seat).toMap();
+    if (!s.value(QStringLiteral("canChange")).toBool())
+        return;
+    // A person's seat through its own connection, a computer's through the host's.
+    const int owner = s.value(QStringLiteral("clientId"), -1).toInt();
+    for (const auto &c : m_clients) {
+        if (s.value(QStringLiteral("ai")).toBool() ? c->isHost() : c->clientId() == owner) {
+            c->setMarker(seat, marker);
+            return;
+        }
+    }
 }
 
 void GameController::setStepping(bool on)
@@ -375,6 +391,7 @@ void GameController::leaveGame()
     m_players.clear();
     m_lobbySeats.clear();
     m_lobbyResumed = false;
+    m_wantedMarker.clear();
     m_saveAltered = false;
     if (!m_fairPlay.isEmpty()) {
         m_fairPlay.clear();
@@ -783,16 +800,32 @@ void GameController::onLobby(const QJsonObject &lobby)
 {
     const QString game = lobby.value(QStringLiteral("game")).toString();
     const GameRecords known = records();
+    m_lobbyResumed = lobby.value(QStringLiteral("resumed")).toBool();
+    const bool open = !m_lobbyResumed && !lobby.value(QStringLiteral("started")).toBool();
+    QSet<int> here;
+    bool host = false;
+    for (const auto &c : m_clients) {
+        here.insert(c->clientId());
+        host = host || c->isHost();
+    }
+    QString given; // the piece the server gave the player who asked for m_wantedMarker
     m_lobbySeats.clear();
     for (const QJsonValue &v : lobby.value(QStringLiteral("seats")).toArray()) {
         QVariantMap seat = v.toObject().toVariantMap();
+        const bool ai = seat.value(QStringLiteral("ai")).toBool();
+        const int client = seat.value(QStringLiteral("clientId"), -1).toInt();
+        seat.insert(QStringLiteral("canChange"), open && (ai ? host : here.contains(client)));
+        if (!ai && primary() && client == primary()->clientId())
+            given = seat.value(QStringLiteral("marker")).toString();
         // Whether this computer can take the seat: with its key, or on a
         // server only this computer reaches.
         seat.insert(QStringLiteral("keyHere"), !seat.value(QStringLiteral("keyed")).toBool() || (m_server && !m_lan)
                                                    || !known.key(game, seat.value(QStringLiteral("name")).toString()).isEmpty());
         m_lobbySeats.append(seat);
     }
-    m_lobbyResumed = lobby.value(QStringLiteral("resumed")).toBool();
+    const bool otherPiece = !m_wantedMarker.isEmpty() && !given.isEmpty() && given != m_wantedMarker;
+    if (!given.isEmpty())
+        m_wantedMarker.clear();
     const QString fingerprint = lobby.value(QStringLiteral("fingerprint")).toString();
     const bool altered = m_lobbyResumed && !fingerprint.isEmpty() && known.knows(game) && !known.sawSave(game, fingerprint);
     const bool warn = altered && !m_saveAltered;
@@ -800,6 +833,9 @@ void GameController::onLobby(const QJsonObject &lobby)
     emit lobbyChanged();
     if (warn)
         emit notify(tr("This save was not made while you were at the table: it may have been changed."));
+    // In the lobby's status line: the menu window has no room for notices.
+    if (otherPiece)
+        setStatus(tr("Someone already had the piece you chose, so you got another one. You can change it below."));
     // The players' levels come from the seats.
     if (m_state.phase != Phase::Lobby)
         emit stateChanged();

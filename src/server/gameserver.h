@@ -149,6 +149,7 @@ private:
     bool keyFits(const Seat &s, const QString &key) const;
     void sendSeats(ClientInfo &c);
     void handleStart(ClientInfo &c);
+    void handleMarker(ClientInfo &c, const QJsonObject &msg);
     void handleSeed(ClientInfo &c, const QJsonObject &msg);
     bool awaitingSeeds() const;
     void startWhenSeeded();
@@ -160,6 +161,9 @@ private:
     void handleSave(ClientInfo &c, const QJsonObject &msg);
 
     QString validateSeat(const QString &name, const QString &marker) const;
+    // `wanted` when no seat has it, else the first free piece of the box
+    // (`wanted` again when none is).
+    QString freeMarker(const QString &wanted) const;
     void sendError(ClientInfo &c, const QString &message);
     void broadcast(const QJsonObject &msg) const;
     void broadcastLobby();

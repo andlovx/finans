@@ -327,6 +327,8 @@ void GameServer::onMessage(int clientId, const QJsonObject &msg)
         handleJoin(c, msg, true);
     else if (type == Start)
         handleStart(c);
+    else if (type == MarkerMsg)
+        handleMarker(c, msg);
     else if (type == CommandMsg)
         handleCommand(c, msg);
     else if (type == Chat)
@@ -429,6 +431,20 @@ QString GameServer::validateSeat(const QString &name, const QString &marker) con
     return {};
 }
 
+QString GameServer::freeMarker(const QString &wanted) const
+{
+    const auto taken = [this](const QString &m) {
+        return std::any_of(m_seats.cbegin(), m_seats.cend(), [&m](const Seat &s) { return s.marker == m; });
+    };
+    if (!wanted.isEmpty() && !taken(wanted))
+        return wanted;
+    for (const QString &m : Markers) {
+        if (!taken(m))
+            return m;
+    }
+    return wanted;
+}
+
 void GameServer::handleJoin(ClientInfo &c, const QJsonObject &msg, bool ai)
 {
     if (ai && !c.host) {
@@ -452,7 +468,7 @@ void GameServer::handleJoin(ClientInfo &c, const QJsonObject &msg, bool ai)
     }
     if (gameStarted() && !ai && takeSeatBack(c, name, key))
         return;
-    const QString marker = msg.value(QStringLiteral("marker")).toString();
+    const QString marker = freeMarker(msg.value(QStringLiteral("marker")).toString());
     const QString err = validateSeat(name, marker);
     if (!err.isEmpty()) {
         sendError(c, err);
@@ -557,6 +573,39 @@ void GameServer::takeSavedSeat(ClientInfo &c, const QString &name, const QString
     }
     sendError(c, free.isEmpty() ? QStringLiteral("Every seat of this saved game is taken")
                                 : QStringLiteral("This is a saved game: join as one of %1").arg(free.join(QStringLiteral(", "))));
+}
+
+// In the lobby, a player takes another piece that no one has.
+void GameServer::handleMarker(ClientInfo &c, const QJsonObject &msg)
+{
+    if (gameStarted() || m_starting || resuming()) {
+        sendError(c, QStringLiteral("The pieces can only be changed before the game starts"));
+        return;
+    }
+    const int index = msg.value(QStringLiteral("seat")).toInt(-1);
+    if (index < 0 || index >= m_seats.size()) {
+        sendError(c, QStringLiteral("No such seat"));
+        return;
+    }
+    Seat &s = m_seats[index];
+    if (s.ai ? !c.host : s.clientId != c.id) {
+        sendError(c, QStringLiteral("That is not your seat"));
+        return;
+    }
+    const QString marker = msg.value(QStringLiteral("marker")).toString();
+    if (!Markers.contains(marker)) {
+        sendError(c, QStringLiteral("Unknown marker '%1'").arg(marker));
+        return;
+    }
+    if (marker == s.marker)
+        return;
+    if (freeMarker(marker) != marker) {
+        sendError(c, QStringLiteral("That marker is already taken"));
+        return;
+    }
+    s.marker = marker;
+    emit logMessage(QStringLiteral("%1 changed to %2").arg(s.name, marker));
+    broadcastLobby();
 }
 
 void GameServer::handleStart(ClientInfo &c)

@@ -807,4 +807,6 @@ TEXTS = {
     "Show file": "Näytä tiedosto",
     "Event %1: %2": "Tapahtuma %1: %2",
     "Show details": "Näytä tiedot",
+    # A piece someone else has, in the lobby
+    "Someone already had the piece you chose, so you got another one. You can change it below.": "Joku oli jo valinnut saman nappulan, joten sait toisen. Voit vaihtaa sen alempana.",
 }

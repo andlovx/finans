@@ -45,6 +45,9 @@ public:
     // `level` empty: the server's default level.
     void addAi(const QString &name, const QString &marker, const QString &level = {});
     void startGame();
+    // In the lobby: seat `seat` (one of this connection's, or a computer's
+    // for the host) takes the free piece `marker`.
+    void setMarker(int seat, const QString &marker);
     void sendCommand(const Command &cmd);
     // To everyone when `to` is empty, else to those players only.
     void sendChat(const QString &text, const QList<PlayerId> &to = {});
