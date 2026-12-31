@@ -57,12 +57,10 @@ else()
     set(CPACK_IFW_PACKAGE_RUN_PROGRAM "@TargetDir@/bin/finans")
 endif()
 set(CPACK_IFW_PACKAGE_RUN_PROGRAM_DESCRIPTION "Start Finans now")
-# macOS: signed ad hoc ("-"), not with a developer identity. Apple silicon
-# runs ARM64 code only when it is signed, and the installer's data, which
-# binarycreator adds to the bundle, breaks the signature it came with.
-# Gatekeeper still asks the first time.
+# macOS: the installer app signed ad hoc, not with a developer identity
+# (installer/sign-macos.cmake). Gatekeeper still asks the first time.
 if(APPLE)
-    set(CPACK_IFW_PACKAGE_SIGNING_IDENTITY "-")
+    set(CPACK_POST_BUILD_SCRIPTS "${CMAKE_CURRENT_LIST_DIR}/installer/sign-macos.cmake")
 endif()
 # Only the game and the server: nothing else is installed.
 set(CPACK_COMPONENTS_ALL game server)
