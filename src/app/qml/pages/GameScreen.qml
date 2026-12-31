@@ -679,13 +679,24 @@ Page {
                 font.bold: !GameController.fairPlayOk
                 color: GameController.fairPlayOk ? Theme.surfaceText : Theme.surfaceNegative
             }
-            FinansButton {
+            Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Back to menu")
-                onClicked: {
-                    GameController.leaveGame()
+                spacing: 10
+                // A failed check: what differs (FairPlayPopup).
+                FinansButton {
+                    visible: GameController.fairPlay !== "" && !GameController.fairPlayOk
+                    text: qsTr("Show details")
+                    tint: Theme.buttonNeutral
+                    onClicked: fairPlayPopup.open()
+                }
+                FinansButton {
+                    text: qsTr("Back to menu")
+                    onClicked: {
+                        GameController.leaveGame()
+                    }
                 }
             }
         }
     }
+    FairPlayPopup { id: fairPlayPopup }
 }

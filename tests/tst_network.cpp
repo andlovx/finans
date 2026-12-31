@@ -540,6 +540,16 @@ private slots:
         QCOMPARE(check.verdict, fairplay::Verdict::EventsDiffer);
         QCOMPARE(check.event, int(throwAt));
         QCOMPARE(check.type, QStringLiteral("diceRolled"));
+        QCOMPARE(check.seen, rolled);
+        QCOMPARE(check.replayed, record.events.at(throwAt));
+        // Written down: what differs, the audit and what was seen.
+        const QJsonObject report = fairplay::report(check, audit, shown);
+        QCOMPARE(report.value(QStringLiteral("verdict")).toString(), QStringLiteral("eventsDiffer"));
+        QCOMPARE(report.value(QStringLiteral("event")).toInt(), int(throwAt));
+        QCOMPARE(report.value(QStringLiteral("seen")).toObject(), rolled);
+        QCOMPARE(report.value(QStringLiteral("audit")).toObject(), audit);
+        QCOMPARE(report.value(QStringLiteral("record")).toObject().value(QStringLiteral("events")).toArray().size(),
+                 shown.events.size());
         // A command left out.
         wrong = audit;
         QJsonArray steps = wrong.value(QStringLiteral("steps")).toArray();

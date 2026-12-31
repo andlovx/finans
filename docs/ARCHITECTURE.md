@@ -145,6 +145,15 @@ where the player takes a Börstips card.
   over it sends that with its secret (`audit`). `GameClient` records the events and the
   last state from the start, and `GameController` checks the game with
   `fairplay::verify()` when it is hosted elsewhere; the game-over box shows the result.
+- A check that fails is written down to find out why (`fairplay::report()`): the
+  verdict, the first event that differs as seen and as played through again (or the two
+  states), the audit, everything the computer recorded, and its version, system and CPU.
+  The file is `fairplay/fairplay-<date>-<time>.json` in the app's data folder
+  (`~/.local/share/Finans/Finans` on Linux, `~/Library/Application Support/Finans/Finans`
+  on macOS, `%APPDATA%\Finans\Finans` on Windows); the Events tab names it, and the
+  differing event also goes to the app's log output. "Show details" on the game-over box
+  opens `popups/FairPlayPopup.qml`: the fields that differ, as seen and as played through
+  again, with buttons to copy the details and to show the file.
 - A fixed seed (`GameServer::setSeed()`, `finans-server --seed`) turns it off, so that
   the same seed still gives the same game.
 

@@ -57,6 +57,10 @@ class GameController : public QObject
     // (core/fairplay.h), and whether it was fair. Empty until then.
     Q_PROPERTY(QString fairPlay READ fairPlay NOTIFY fairPlayChanged)
     Q_PROPERTY(bool fairPlayOk READ fairPlayOk NOTIFY fairPlayChanged)
+    // A failed check, for its dialog: {event: "Event 829: rentDue" or "",
+    // fields: [{name, seen, replayed}] (what differs, at most 20), file:
+    // where the report is saved, or ""}. Empty when the check did not fail.
+    Q_PROPERTY(QVariantMap fairPlayDetails READ fairPlayDetails NOTIFY fairPlayChanged)
     // The game can be saved (not once it is over): hosted here, or by its
     // host when it is played on another server.
     Q_PROPERTY(bool canSave READ canSave NOTIFY stateChanged)
@@ -152,6 +156,7 @@ public:
     bool saveAltered() const { return m_saveAltered; }
     QString fairPlay() const { return m_fairPlay; }
     bool fairPlayOk() const { return m_fairPlayOk; }
+    QVariantMap fairPlayDetails() const { return m_fairPlayDetails; }
     bool canSave() const;
     QVariantList savedGames() const { return m_savedGames; }
     QVariantList discoveredServers() const { return m_discovered; }
@@ -216,6 +221,10 @@ public:
     Q_INVOKABLE void addAiPlayer(const QString &name, const QString &marker, const QString &level = {});
     Q_INVOKABLE void startGame();
     Q_INVOKABLE void leaveGame();
+    // A failed fair play check: its details as text on the clipboard, and
+    // the folder of its report in the system's file manager.
+    Q_INVOKABLE void copyFairPlayDetails() const;
+    Q_INVOKABLE void showFairPlayFile() const;
     Q_INVOKABLE void refreshServers();
 
     // Saved games, in the app's data folder ("saves"). The game hosted here
@@ -502,6 +511,8 @@ private:
     bool m_saveAltered = false;
     QString m_fairPlay;
     bool m_fairPlayOk = false;
+    QVariantMap m_fairPlayDetails;
+    QString m_fairPlayText; // the details, to copy
     bool m_savePending = false; // waiting for the server's save file
     QVariantList m_savedGames;
     finans::GameState m_state;

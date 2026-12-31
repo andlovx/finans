@@ -58,7 +58,15 @@ struct Check {
     Verdict verdict = Verdict::Fair;
     int event = -1;   // EventsDiffer: the first that differs, from 0
     QString type;     // its type, as seen (or as played through again)
+    // For finding out why: EventsDiffer, that event as seen and as played
+    // through again (empty if missing); StateDiffers, the two states.
+    QJsonObject seen;
+    QJsonObject replayed;
 };
+
+// A failed check written down, to find out why it failed: the verdict and
+// what differs, the audit, and what this computer saw.
+QJsonObject report(const Check &check, const QJsonObject &audit, const Record &record);
 
 // The audit, as the server sends it at the end of the game:
 // {secret, contributions, start: {game} or {rules, players}, settles, steps}.

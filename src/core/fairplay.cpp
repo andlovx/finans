@@ -129,12 +129,42 @@ Check verify(const QJsonObject &audit, const Record &record)
         const QJsonObject seen = record.events.value(i);
         if (seen != events.value(i)) {
             const QString type = (seen.isEmpty() ? events.value(i) : seen).value(QStringLiteral("type")).toString();
-            return {Verdict::EventsDiffer, static_cast<int>(i), type};
+            return {Verdict::EventsDiffer, static_cast<int>(i), type, seen, events.value(i)};
         }
     }
-    if (engine->state().toJson() != record.state)
-        return failed(Verdict::StateDiffers);
+    if (const QJsonObject state = engine->state().toJson(); state != record.state) {
+        Check c = failed(Verdict::StateDiffers);
+        c.seen = record.state;
+        c.replayed = state;
+        return c;
+    }
     return {};
+}
+
+QJsonObject report(const Check &check, const QJsonObject &audit, const Record &record)
+{
+    static const char *const verdicts[] = {"fair", "wrongSecret", "contributionMissing", "otherSave",
+                                           "cannotReplay", "eventsDiffer", "stateDiffers"};
+    QJsonArray events;
+    for (const QJsonObject &e : record.events)
+        events.append(e);
+    QJsonObject out{{QStringLiteral("verdict"), QLatin1StringView(verdicts[static_cast<int>(check.verdict)])},
+                    {QStringLiteral("audit"), audit},
+                    {QStringLiteral("record"),
+                     QJsonObject{{QStringLiteral("commitment"), record.commitment},
+                                 {QStringLiteral("contribution"), QString::fromLatin1(record.contribution.toHex())},
+                                 {QStringLiteral("fingerprint"), record.fingerprint},
+                                 {QStringLiteral("events"), events},
+                                 {QStringLiteral("state"), record.state}}}};
+    if (check.event >= 0) {
+        out.insert(QStringLiteral("event"), check.event);
+        out.insert(QStringLiteral("type"), check.type);
+    }
+    if (!check.seen.isEmpty() || !check.replayed.isEmpty()) {
+        out.insert(QStringLiteral("seen"), check.seen);
+        out.insert(QStringLiteral("replayed"), check.replayed);
+    }
+    return out;
 }
 
 } // namespace finans::fairplay

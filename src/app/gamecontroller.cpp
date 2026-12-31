@@ -9,13 +9,16 @@
 #include "core/protocol.h"
 #include "core/rules.h"
 
+#include <QClipboard>
 #include <QColor>
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QFont>
+#include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLocale>
@@ -376,6 +379,8 @@ void GameController::leaveGame()
     if (!m_fairPlay.isEmpty()) {
         m_fairPlay.clear();
         m_fairPlayOk = false;
+        m_fairPlayDetails.clear();
+        m_fairPlayText.clear();
         emit fairPlayChanged();
     }
     m_savePending = false;
@@ -800,6 +805,42 @@ void GameController::onLobby(const QJsonObject &lobby)
         emit stateChanged();
 }
 
+namespace {
+// What differs between two JSON values, as paths ("players[2].cash") with
+// both values, for the fair play dialog; at most `limit`.
+void jsonDiff(const QJsonValue &a, const QJsonValue &b, const QString &path, QVariantList &out, int limit)
+{
+    if (out.size() >= limit || a == b)
+        return;
+    const auto shown = [](const QJsonValue &v) {
+        QString text = v.isUndefined() ? QStringLiteral("–")
+                     : v.isString()    ? v.toString()
+                     : v.isObject()    ? QString::fromUtf8(QJsonDocument(v.toObject()).toJson(QJsonDocument::Compact))
+                     : v.isArray()     ? QString::fromUtf8(QJsonDocument(v.toArray()).toJson(QJsonDocument::Compact))
+                                       : QString::fromUtf8(QJsonDocument(QJsonArray{v}).toJson(QJsonDocument::Compact).mid(1).chopped(1));
+        if (text.size() > 120)
+            text = text.left(119) + QChar(0x2026);
+        return text;
+    };
+    if (a.isObject() && b.isObject()) {
+        const QJsonObject ao = a.toObject(), bo = b.toObject();
+        QStringList keys = ao.keys() + bo.keys();
+        keys.removeDuplicates();
+        keys.sort();
+        for (const QString &k : std::as_const(keys))
+            jsonDiff(ao.value(k), bo.value(k), path.isEmpty() ? k : path + QLatin1Char('.') + k, out, limit);
+        return;
+    }
+    if (a.isArray() && b.isArray() && a.toArray().size() == b.toArray().size()) {
+        const QJsonArray aa = a.toArray(), ba = b.toArray();
+        for (qsizetype i = 0; i < aa.size(); ++i)
+            jsonDiff(aa.at(i), ba.at(i), QStringLiteral("%1[%2]").arg(path).arg(i), out, limit);
+        return;
+    }
+    out.append(QVariantMap{{QStringLiteral("name"), path}, {QStringLiteral("seen"), shown(a)}, {QStringLiteral("replayed"), shown(b)}});
+}
+} // namespace
+
 // The game is over: played through again from the seeds, is it what this
 // computer saw? A game hosted here needs no check.
 void GameController::onAudit(const QJsonObject &audit)
@@ -837,7 +878,73 @@ void GameController::onAudit(const QJsonObject &audit)
     }
     qInfo("fair play: %s", qPrintable(m_fairPlay));
     appendLog(m_fairPlay, false);
+    if (!m_fairPlayOk) {
+        // What differs, and everything needed to play the game through
+        // again elsewhere: written down to find out why.
+        if (check.verdict == Verdict::EventsDiffer)
+            qWarning("fair play: event %d (%s) as seen: %s; played through again: %s", check.event + 1, qPrintable(check.type),
+                     QJsonDocument(check.seen).toJson(QJsonDocument::Compact).constData(),
+                     QJsonDocument(check.replayed).toJson(QJsonDocument::Compact).constData());
+        QJsonObject report = fairplay::report(check, audit, record);
+        report.insert(QStringLiteral("client"),
+                      QJsonObject{{QStringLiteral("version"), QCoreApplication::applicationVersion()},
+                                  {QStringLiteral("system"), QSysInfo::prettyProductName()},
+                                  {QStringLiteral("cpu"), QSysInfo::currentCpuArchitecture()},
+                                  {QStringLiteral("build"), QSysInfo::buildAbi()},
+                                  {QStringLiteral("qt"), QString::fromLatin1(qVersion())},
+                                  {QStringLiteral("time"), QDateTime::currentDateTimeUtc().toString(Qt::ISODate)}});
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/fairplay");
+        const QString path = dir + QStringLiteral("/fairplay-%1.json")
+                                       .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss")));
+        QFile file(path);
+        QString saved;
+        if (QDir().mkpath(dir) && file.open(QIODevice::WriteOnly)) {
+            file.write(QJsonDocument(report).toJson());
+            file.close();
+            saved = QDir::toNativeSeparators(path);
+            qInfo("fair play: details in %s", qPrintable(path));
+            appendLog(tr("The details of the check are saved in %1.").arg(saved), false);
+        } else {
+            qWarning("fair play: cannot write %s", qPrintable(path));
+        }
+
+        // For the dialog: what differs, field by field.
+        QVariantList fields;
+        if (check.verdict == Verdict::EventsDiffer || check.verdict == Verdict::StateDiffers)
+            jsonDiff(check.seen, check.replayed, {}, fields, 20);
+        const QString event = check.verdict == Verdict::EventsDiffer ? tr("Event %1: %2").arg(check.event + 1).arg(check.type) : QString();
+        m_fairPlayDetails = {{QStringLiteral("event"), event}, {QStringLiteral("fields"), fields}, {QStringLiteral("file"), saved}};
+        QStringList text{m_fairPlay};
+        if (!event.isEmpty())
+            text << event;
+        for (const QVariant &f : std::as_const(fields)) {
+            const QVariantMap m = f.toMap();
+            text << QStringLiteral("  %1: %2 / %3").arg(m.value(QStringLiteral("name")).toString(),
+                                                    m.value(QStringLiteral("seen")).toString(),
+                                                    m.value(QStringLiteral("replayed")).toString());
+        }
+        const QJsonObject client = report.value(QStringLiteral("client")).toObject();
+        text << QStringLiteral("Finans %1, %2, %3, Qt %4")
+                    .arg(client.value(QStringLiteral("version")).toString(), client.value(QStringLiteral("system")).toString(),
+                         client.value(QStringLiteral("cpu")).toString(), client.value(QStringLiteral("qt")).toString());
+        if (!saved.isEmpty())
+            text << saved;
+        m_fairPlayText = text.join(QLatin1Char('\n'));
+    }
     emit fairPlayChanged();
+}
+
+void GameController::copyFairPlayDetails() const
+{
+    if (!m_fairPlayText.isEmpty())
+        QGuiApplication::clipboard()->setText(m_fairPlayText);
+}
+
+void GameController::showFairPlayFile() const
+{
+    const QString file = m_fairPlayDetails.value(QStringLiteral("file")).toString();
+    if (!file.isEmpty())
+        QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(file).absolutePath()));
 }
 
 void GameController::onState(const QJsonObject &state)

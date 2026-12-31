@@ -789,4 +789,17 @@ TEXTS = {
     "%1 gets %2, all %3 has, and %3 goes bankrupt.": "%1 bekommt %2, alles, was %3 hat, und %3 ist bankrott.",
     # Rent with a discount for the payer's shares (rule s)
     "Share discount, %1 %": "Aktiennachlass, %1 %",
+    # A failed fair play check, written down
+    "The details of the check are saved in %1.": "Die Einzelheiten der Prüfung sind in %1 gespeichert.",
+    # The fair play dialog
+    "Fair play check": "Prüfung auf faires Spiel",
+    "Field": "Feld",
+    "Seen in the game": "Im Spiel gesehen",
+    "Played through again": "Noch einmal durchgespielt",
+    "The whole report is saved in %1.": "Der ganze Bericht ist in %1 gespeichert.",
+    "The report could not be saved.": "Der Bericht konnte nicht gespeichert werden.",
+    "Copy": "Kopieren",
+    "Show file": "Datei zeigen",
+    "Event %1: %2": "Ereignis %1: %2",
+    "Show details": "Einzelheiten zeigen",
 }

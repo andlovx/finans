@@ -794,4 +794,17 @@ TEXTS = {
     "%1 gets %2, all %3 has, and %3 goes bankrupt.": "%1 saa %2, kaiken mitä pelaajalla %3 on, ja %3 tekee konkurssin.",
     # Rent with a discount for the payer's shares (rule s)
     "Share discount, %1 %": "Osakealennus, %1 %",
+    # A failed fair play check, written down
+    "The details of the check are saved in %1.": "Tarkistuksen tiedot on tallennettu tiedostoon %1.",
+    # The fair play dialog
+    "Fair play check": "Reilun pelin tarkistus",
+    "Field": "Kenttä",
+    "Seen in the game": "Nähty pelissä",
+    "Played through again": "Uudelleen läpi pelattu",
+    "The whole report is saved in %1.": "Koko raportti on tallennettu tiedostoon %1.",
+    "The report could not be saved.": "Raporttia ei voitu tallentaa.",
+    "Copy": "Kopioi",
+    "Show file": "Näytä tiedosto",
+    "Event %1: %2": "Tapahtuma %1: %2",
+    "Show details": "Näytä tiedot",
 }
