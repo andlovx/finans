@@ -18,7 +18,7 @@ TEXTS = {
     "%1 sold %2 to the bank for %3.": "%1 myi kohteen %2 pankille hintaan %3.",
     "%1 × %2": "%1 × %2",
     "%1 × %2, %3 (%4 % dividend)": "%1 × %2, %3 (%4 % osinko)",
-    "%1 — %2:%3 (%4 players%5)": "%1 — %2:%3 (%4 pelaajaa%5)",
+    "%1 — %2:%3 (%4%5)": "%1 — %2:%3 (%4%5)",
     "%1's turn": "Pelaajan %1 vuoro",
     "%1's turn.": "Pelaajan %1 vuoro.",
     "%1 bought %2 for %3.": "%1 osti kohteen %2 hintaan %3.",
@@ -831,4 +831,7 @@ TEXTS = {
     "Shops": "Liikkeet",
     "Factories": "Tehtaat",
     "%1 % shares": "%1 %:n osakkeet",
+    # The number of players of a game found on the network
+    "1 player": "1 pelaaja",
+    "%1 players": "%1 pelaajaa",
 }

@@ -153,6 +153,9 @@ private slots:
         b.setMarker(1, QStringLiteral("boat_teal"));
         QVERIFY(lobby.wait());
         QCOMPARE(markerOf(lobby.last().at(0).toJsonObject(), 1), QStringLiteral("boat_teal"));
+        // The join page greys out the pieces taken, from the discovery answer.
+        QCOMPARE(srv.info().value(QStringLiteral("markers")).toArray(),
+                 (QJsonArray{QStringLiteral("car_blue"), QStringLiteral("boat_teal")}));
         b.setMarker(1, QStringLiteral("car_blue"));
         QVERIFY(bError.wait());
         b.setMarker(0, QStringLiteral("plane_orange"));

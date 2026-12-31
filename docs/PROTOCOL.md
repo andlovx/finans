@@ -6,7 +6,9 @@ compact UTF-8 JSON object with a `"type"` field. Frames are limited to 4 MiB.
 ## Discovery
 
 Clients broadcast the UDP datagram `FINANS_DISCOVER_V1` to port **45455**. Servers reply
-with JSON: `{name, port, players, maxPlayers, started, version}`.
+with JSON: `{name, port, players, maxPlayers, started, version, markers}`. `markers`: the
+pieces the seats have, which the join page greys out (a player who joins with one gets
+another, see `join`).
 
 ## Handshake and lobby
 

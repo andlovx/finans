@@ -21,7 +21,9 @@
 #include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QHostAddress>
 #include <QLocale>
+#include <QNetworkInterface>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QSysInfo>
@@ -86,11 +88,27 @@ GameController::GameController(QObject *parent)
 
     connect(&m_browser, &net::DiscoveryBrowser::serverFound, this, [this](const QJsonObject &info) {
         const QVariantMap entry = info.toVariantMap();
-        for (const QVariant &v : std::as_const(m_discovered)) {
-            const QVariantMap e = v.toMap();
-            if (e.value(QStringLiteral("host")) == entry.value(QStringLiteral("host"))
-                && e.value(QStringLiteral("port")) == entry.value(QStringLiteral("port")))
+        // A game on this computer answers on 127.0.0.1 and on its network
+        // addresses: listed once, by the address the others use.
+        const auto local = [](const QString &host) {
+            const QHostAddress a(host);
+            return a.isLoopback() || QNetworkInterface::allAddresses().contains(a);
+        };
+        const QString host = entry.value(QStringLiteral("host")).toString();
+        for (qsizetype i = 0; i < m_discovered.size(); ++i) {
+            const QVariantMap e = m_discovered.at(i).toMap();
+            if (e.value(QStringLiteral("port")) != entry.value(QStringLiteral("port")))
+                continue;
+            const QString seen = e.value(QStringLiteral("host")).toString();
+            if (seen == host)
                 return;
+            if (local(seen) && local(host)) {
+                if (QHostAddress(seen).isLoopback() && !QHostAddress(host).isLoopback()) {
+                    m_discovered.replace(i, entry);
+                    emit discoveredServersChanged();
+                }
+                return;
+            }
         }
         m_discovered.append(entry);
         emit discoveredServersChanged();

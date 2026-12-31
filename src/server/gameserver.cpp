@@ -225,8 +225,13 @@ void GameServer::autosave()
 
 QJsonObject GameServer::info() const
 {
+    // The pieces taken, for the join page to grey out.
+    QJsonArray markers;
+    for (const Seat &s : m_seats)
+        markers.append(s.marker);
     return {
         {QStringLiteral("name"), m_name},
+        {QStringLiteral("markers"), markers},
         {QStringLiteral("port"), m_tcp.serverPort()},
         {QStringLiteral("players"), static_cast<int>(m_seats.size())},
         {QStringLiteral("maxPlayers"), m_rules.maxPlayers},

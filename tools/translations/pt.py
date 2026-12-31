@@ -13,7 +13,7 @@ TEXTS = {
     "%1 sold %2 to the bank for %3.": "%1 vendeu %2 ao banco por %3.",
     "%1 × %2": "%1 × %2",
     "%1 × %2, %3 (%4 % dividend)": "%1 × %2, %3 (dividendo de %4 %)",
-    "%1 — %2:%3 (%4 players%5)": "%1 — %2:%3 (%4 jogadores%5)",
+    "%1 — %2:%3 (%4%5)": "%1 — %2:%3 (%4%5)",
     "%1's turn": "Vez de %1",
     "%1's turn.": "Vez de %1.",
     "%1 bought %2 for %3.": "%1 comprou %2 por %3.",
@@ -826,4 +826,7 @@ TEXTS = {
     "Shops": "Lojas",
     "Factories": "Fábricas",
     "%1 % shares": "Ações de %1 %",
+    # The number of players of a game found on the network
+    "1 player": "1 jogador",
+    "%1 players": "%1 jogadores",
 }
