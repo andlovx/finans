@@ -32,7 +32,7 @@ int main(int argc, char *argv[])
                               QStringLiteral("Append a JSON Lines log of the game to <file>."), QStringLiteral("file"));
     QCommandLineOption loadOpt(QStringLiteral("load"),
                                QStringLiteral("Open the table of the game saved in <file>. Its players join under the names "
-                                              "they had; the first client to connect is the host, who starts it."),
+                                              "they had; the host (a player on this computer, or else the first to connect) starts it."),
                                QStringLiteral("file"));
     QCommandLineOption saveOpt(QStringLiteral("save"),
                                QStringLiteral("Save the game to <file> whenever a new turn begins (it may be the --load file)."),

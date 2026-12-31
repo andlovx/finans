@@ -9,6 +9,7 @@
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QJsonArray>
+#include <QNetworkInterface>
 #include <QJsonDocument>
 #include <QRandomGenerator>
 #include <QSaveFile>
@@ -398,6 +399,17 @@ void GameServer::handleChat(ClientInfo &c, const QJsonObject &msg)
     }
 }
 
+bool GameServer::fromThisComputer(const ClientInfo &c) const
+{
+    if (m_thisComputer)
+        return m_thisComputer(c.id);
+    QHostAddress peer = c.connection->socket()->peerAddress();
+    bool v4 = false;
+    if (const QHostAddress mapped(peer.toIPv4Address(&v4)); v4)
+        peer = mapped;
+    return peer.isLoopback() || QNetworkInterface::allAddresses().contains(peer);
+}
+
 void GameServer::handleHello(ClientInfo &c, const QJsonObject &msg)
 {
     if (msg.value(QStringLiteral("version")).toInt() != Version) {
@@ -405,12 +417,27 @@ void GameServer::handleHello(ClientInfo &c, const QJsonObject &msg)
         c.connection->close();
         return;
     }
-    bool anyHost = false;
-    for (const ClientInfo &o : std::as_const(m_clients))
-        anyHost = anyHost || o.host;
+    // The first to come is host; but a player at the server's own computer
+    // takes over from a host elsewhere: whoever started the server runs
+    // the game (not another computer that happened to connect first).
+    ClientInfo *host = nullptr;
+    for (ClientInfo &o : m_clients) {
+        if (o.host)
+            host = &o;
+    }
+    const bool takeOver = host && fromThisComputer(c) && !fromThisComputer(*host);
     c.welcomed = true;
-    c.host = !anyHost;
+    c.host = !host || takeOver;
     c.name = msg.value(QStringLiteral("name")).toString();
+    if (takeOver) {
+        host->host = false;
+        host->connection->send(makeMessage(Welcome, {{QStringLiteral("clientId"), host->id},
+                                                     {QStringLiteral("host"), false},
+                                                     {QStringLiteral("serverName"), m_name},
+                                                     {QStringLiteral("game"), m_gameId},
+                                                     {QStringLiteral("seedCommit"), m_fairDice ? fairplay::hash(m_secret) : QString()}}));
+        emit logMessage(QStringLiteral("Client %1, at this computer, is now the host instead of client %2").arg(c.id).arg(host->id));
+    }
     c.connection->send(makeMessage(Welcome, {{QStringLiteral("clientId"), c.id},
                                              {QStringLiteral("host"), c.host},
                                              {QStringLiteral("serverName"), m_name},

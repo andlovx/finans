@@ -118,6 +118,36 @@ private slots:
         QVERIFY(events.wait());
     }
 
+    // A player at the server's own computer takes the host's part over from
+    // a host elsewhere, who connected first; not from one at this computer.
+    void hostAtTheServersComputer()
+    {
+        server::GameServer srv;
+        QVERIFY(srv.listen(QHostAddress::LocalHost, 0));
+        // Here, every client is at this computer: the first counts as elsewhere.
+        net::GameClient remote;
+        srv.setThisComputerCheck([&remote](int clientId) { return clientId != remote.clientId(); });
+        QSignalSpy remoteWelcome(&remote, &net::GameClient::welcomed);
+        remote.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("remote"));
+        QVERIFY(remoteWelcome.wait());
+        QVERIFY(remote.isHost());
+
+        net::GameClient here;
+        QSignalSpy hereWelcome(&here, &net::GameClient::welcomed);
+        here.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("here"));
+        QVERIFY(hereWelcome.wait());
+        QVERIFY(here.isHost());
+        QTRY_VERIFY(!remote.isHost());
+
+        // Another at this computer: the host stays.
+        net::GameClient other;
+        QSignalSpy otherWelcome(&other, &net::GameClient::welcomed);
+        other.connectToServer(QStringLiteral("127.0.0.1"), srv.port(), QStringLiteral("other"));
+        QVERIFY(otherWelcome.wait());
+        QVERIFY(!other.isHost());
+        QVERIFY(here.isHost());
+    }
+
     // A player who joins with a piece someone has gets a free one, and can
     // change it in the lobby to one no one has.
     void piecesGoToOnePlayerEach()

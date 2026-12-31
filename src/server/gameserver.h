@@ -18,6 +18,7 @@
 #include <QObject>
 #include <QTcpServer>
 
+#include <functional>
 #include <memory>
 
 namespace finans::server {
@@ -64,6 +65,10 @@ public:
 
     bool listen(const QHostAddress &address, quint16 port, QString *error = nullptr);
     quint16 port() const { return m_tcp.serverPort(); }
+    // For tests, where every client is at this computer: which clients, by
+    // id, count as being so (see handleHello); by default those connecting
+    // from its own addresses.
+    void setThisComputerCheck(std::function<bool(int clientId)> check) { m_thisComputer = std::move(check); }
     bool enableDiscovery(quint16 port);
 
     // A saved game: the engine's save and the seats, with the computer
@@ -161,6 +166,9 @@ private:
     void handleSave(ClientInfo &c, const QJsonObject &msg);
 
     QString validateSeat(const QString &name, const QString &marker) const;
+    // A connection from the computer the server runs on (see handleHello).
+    bool fromThisComputer(const ClientInfo &c) const;
+    std::function<bool(int clientId)> m_thisComputer;
     // `wanted` when no seat has it, else the first free piece of the box
     // (`wanted` again when none is).
     QString freeMarker(const QString &wanted) const;
