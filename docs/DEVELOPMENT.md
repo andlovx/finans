@@ -123,7 +123,7 @@ The installer can also run without a window, which is how it is tried. There the
 all users needs the installer started as root or administrator, since it cannot ask:
 
 ```sh
-QT_QPA_PLATFORM=minimal ./Finans-0.1.4-linux.run --accept-licenses --default-answer \
+QT_QPA_PLATFORM=minimal ./Finans-0.1.5-linux.run --accept-licenses --default-answer \
     --confirm-command install game server AllUsers=false   # leave out "server" for the game only
 QT_QPA_PLATFORM=minimal ~/Finans/FinansMaintenanceTool --default-answer --confirm-command purge
 ```
@@ -143,7 +143,7 @@ The installers for all three platforms are built by
 workflow. A version tag starts it:
 
 ```sh
-git tag v0.1.4 && git push origin v0.1.4
+git tag v0.1.5 && git push origin v0.1.5
 ```
 
 The tag must match `VERSION` in `CMakeLists.txt`, or the workflow stops. It builds the
@@ -163,7 +163,7 @@ The Linux installer is built on Ubuntu 24.04, so it needs glibc 2.39 or newer.
 The installers are `Finans-<version>-linux.run`, `Finans-<version>-windows.exe` and
 `Finans-<version>-macos.dmg`. They are found in two places on GitHub:
 
-- **The draft release** (a tag): under Releases, the draft "Finans 0.1.4" has them as its
+- **The draft release** (a tag): under Releases, the draft "Finans 0.1.5" has them as its
   assets. Only those with write access to the repository see a draft. Once they look right,
   edit the release and choose "Publish release"; then anyone can download them.
 - **The run's artifacts** (any run, also one started by hand): under Actions, "release", the
@@ -173,12 +173,12 @@ The installers are `Finans-<version>-linux.run`, `Finans-<version>-windows.exe` 
 The installers are not signed yet, so each system warns first:
 
 - **Linux**: make it executable and run it:
-  `chmod +x Finans-0.1.4-linux.run && ./Finans-0.1.4-linux.run`.
+  `chmod +x Finans-0.1.5-linux.run && ./Finans-0.1.5-linux.run`.
 - **Windows**: SmartScreen says "Windows protected your PC": choose "More info", then
   "Run anyway".
 - **macOS**: Gatekeeper stops the installer the first time: in System Settings, Privacy &
   Security, choose "Open Anyway". Or take away the quarantine before opening the disk image:
-  `xattr -dr com.apple.quarantine Finans-0.1.4-macos.dmg`.
+  `xattr -dr com.apple.quarantine Finans-0.1.5-macos.dmg`.
 
 What to try:
 

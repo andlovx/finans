@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 The Finans contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# The installers (docs/DEVELOPMENT.md, "Releases"). A version tag (v0.1.4)
+# The installers (docs/DEVELOPMENT.md, "Releases"). A version tag (v0.1.5)
 # builds them on Linux, Windows and macOS, tries each one and puts them on a
 # draft GitHub Release, to be published by hand. Run by hand (Actions, "Run
 # workflow"), it builds and tries them and keeps them as workflow artifacts
