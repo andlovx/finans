@@ -814,4 +814,6 @@ TEXTS = {
     "Built for": "Bygget for",
     "Network protocol": "Nettverksprotokoll",
     "Save files": "Lagrede spill",
+    # The About dialog in the game menu
+    "About": "Om",
 }

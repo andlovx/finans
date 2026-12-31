@@ -815,4 +815,6 @@ TEXTS = {
     "Built for": "Byggd för",
     "Network protocol": "Nätverksprotokoll",
     "Save files": "Sparfiler",
+    # The About dialog in the game menu
+    "About": "Om",
 }

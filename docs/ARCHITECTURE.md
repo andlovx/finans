@@ -75,7 +75,7 @@ where the player takes a Börstips card.
   before. It has no frame and a see-through background, so only the cards show, with a
   shadow (`controls/CardShadow.qml`); a card's empty parts are dragged to move it. Its
   rules open in a window of their own (`popups/RulesWindow.qml`), as it is too small for
-  the rules popup. The version in the menu card's corner opens `popups/AboutPopup.qml`,
+  the rules popup. The version in the menu card's corner, and About in the game menu, open `popups/AboutPopup.qml`,
   with the licence and the versions of Qt, the system, the network protocol and the save
   files, which Copy puts on the clipboard in English for bug reports. `Main.qml`, the game window, holds the game screen, and only one of the
   two windows shows: the game window while there is a game (`GameController.inGame`), the

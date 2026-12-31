@@ -2798,62 +2798,67 @@
         <translation>Ohje</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="356"/>
+        <location filename="../qml/pages/GameScreen.qml" line="355"/>
+        <source>About</source>
+        <translation>Tietoja</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/GameScreen.qml" line="362"/>
         <source>Save game…</source>
         <translation>Tallenna peli…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="362"/>
+        <location filename="../qml/pages/GameScreen.qml" line="368"/>
         <source>Leave game…</source>
         <translation>Poistu pelistä…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="366"/>
+        <location filename="../qml/pages/GameScreen.qml" line="372"/>
         <source>Quit</source>
         <translation>Lopeta</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="412"/>
+        <location filename="../qml/pages/GameScreen.qml" line="418"/>
         <source>Waiting…</source>
         <translation>Odotetaan…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="417"/>
+        <location filename="../qml/pages/GameScreen.qml" line="423"/>
         <source>Next (N)</source>
         <translation>Seuraava (N)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="481"/>
+        <location filename="../qml/pages/GameScreen.qml" line="487"/>
         <source>Overview</source>
         <translation>Yleiskuva</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="482"/>
+        <location filename="../qml/pages/GameScreen.qml" line="488"/>
         <source>Follow</source>
         <translation>Seuraa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="483"/>
+        <location filename="../qml/pages/GameScreen.qml" line="489"/>
         <source>Director</source>
         <translation>Ohjaaja</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="484"/>
+        <location filename="../qml/pages/GameScreen.qml" line="490"/>
         <source>Free</source>
         <translation>Vapaa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="485"/>
+        <location filename="../qml/pages/GameScreen.qml" line="491"/>
         <source>Fill window</source>
         <translation>Täytä ikkuna</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="486"/>
+        <location filename="../qml/pages/GameScreen.qml" line="492"/>
         <source>Driver&apos;s seat</source>
         <translation>Kuljettajan paikka</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="646"/>
+        <location filename="../qml/pages/GameScreen.qml" line="652"/>
         <source>Leave the game?</source>
         <translation>Poistutaanko pelistä?</translation>
     </message>
@@ -2862,17 +2867,17 @@
         <translation type="vanished">Voitit!</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="667"/>
+        <location filename="../qml/pages/GameScreen.qml" line="673"/>
         <source>%1 wins!</source>
         <translation>%1 voittaa!</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="688"/>
+        <location filename="../qml/pages/GameScreen.qml" line="694"/>
         <source>Show details</source>
         <translation>Näytä tiedot</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="693"/>
+        <location filename="../qml/pages/GameScreen.qml" line="699"/>
         <source>Back to menu</source>
         <translation>Valikkoon</translation>
     </message>

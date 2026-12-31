@@ -819,4 +819,6 @@ TEXTS = {
     "Built for": "Käännetty kohteelle",
     "Network protocol": "Verkkoprotokolla",
     "Save files": "Tallennetut pelit",
+    # The About dialog in the game menu
+    "About": "Tietoja",
 }

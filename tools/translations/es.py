@@ -814,4 +814,6 @@ TEXTS = {
     "Built for": "Compilado para",
     "Network protocol": "Protocolo de red",
     "Save files": "Partidas guardadas",
+    # The About dialog in the game menu
+    "About": "Acerca de",
 }

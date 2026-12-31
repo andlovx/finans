@@ -350,6 +350,12 @@ Page {
                         key: "H"
                         onTriggered: helpPopup.open()
                     }
+                    // The version, dimmed where the keys are shown.
+                    KeyMenuItem {
+                        text: qsTr("About")
+                        key: Qt.application.version
+                        onTriggered: aboutPopup.open()
+                    }
                     MenuSeparator {}
                     // Only the game hosted here, and not once it is over.
                     KeyMenuItem {
@@ -699,4 +705,5 @@ Page {
         }
     }
     FairPlayPopup { id: fairPlayPopup }
+    AboutPopup { id: aboutPopup }
 }

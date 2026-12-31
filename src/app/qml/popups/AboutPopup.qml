@@ -6,9 +6,9 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Finans
 
-// About Finans, from the version in the corner of the main menu: what it is,
-// its licence and home, and the versions to give in a bug report (Copy puts
-// them on the clipboard, in English).
+// About Finans, from the version in the corner of the main menu and from the
+// game menu: what it is, its licence and home, and the versions to give in a
+// bug report (Copy puts them on the clipboard, in English).
 FinansDialog {
     id: popup
     readonly property var info: GameController.aboutInfo()
