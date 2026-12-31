@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(Finans
-    VERSION 0.1.1
+    VERSION 0.1.2
     DESCRIPTION "Finans - a classic Swedish board game about plots, stocks and bonds"
     LANGUAGES CXX)
 
