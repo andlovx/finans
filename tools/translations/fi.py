@@ -809,4 +809,14 @@ TEXTS = {
     "Show details": "Näytä tiedot",
     # A piece someone else has, in the lobby
     "Someone already had the piece you chose, so you got another one. You can change it below.": "Joku oli jo valinnut saman nappulan, joten sait toisen. Voit vaihtaa sen alempana.",
+    # The About dialog, and the version in the main menu
+    "Version %1": "Versio %1",
+    "A digital version of Finans, the classic Swedish board game.": "Digitaalinen versio Finansista, klassisesta ruotsalaisesta lautapelistä.",
+    "© 2026 The Finans contributors. Free software under the GNU General Public License, version 3 or later.": "© 2026 Finansin tekijät. Vapaa ohjelmisto GNU General Public License -lisenssin version 3 tai myöhemmän ehdoin.",
+    "Qt": "Qt",
+    "System": "Järjestelmä",
+    "Processor": "Suoritin",
+    "Built for": "Käännetty kohteelle",
+    "Network protocol": "Verkkoprotokolla",
+    "Save files": "Tallennetut pelit",
 }

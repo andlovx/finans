@@ -230,6 +230,11 @@ public:
     // A failed fair play check: its details as text on the clipboard, and
     // the folder of its report in the system's file manager.
     Q_INVOKABLE void copyFairPlayDetails() const;
+    // For the About dialog: {version, qt, system, cpu, build, protocol,
+    // saveFile}. cpu is what the computer is, build what Finans was built for.
+    Q_INVOKABLE QVariantMap aboutInfo() const;
+    // The same as text, in English for bug reports, on the clipboard.
+    Q_INVOKABLE void copyAboutInfo() const;
     Q_INVOKABLE void showFairPlayFile() const;
     Q_INVOKABLE void refreshServers();
 

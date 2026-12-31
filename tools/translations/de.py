@@ -804,4 +804,14 @@ TEXTS = {
     "Show details": "Einzelheiten zeigen",
     # A piece someone else has, in the lobby
     "Someone already had the piece you chose, so you got another one. You can change it below.": "Jemand hatte die gewählte Figur schon, also hast du eine andere bekommen. Du kannst sie unten ändern.",
+    # The About dialog, and the version in the main menu
+    "Version %1": "Version %1",
+    "A digital version of Finans, the classic Swedish board game.": "Eine digitale Version von Finans, dem klassischen schwedischen Brettspiel.",
+    "© 2026 The Finans contributors. Free software under the GNU General Public License, version 3 or later.": "© 2026 Die Mitwirkenden an Finans. Freie Software unter der GNU General Public License, Version 3 oder neuer.",
+    "Qt": "Qt",
+    "System": "System",
+    "Processor": "Prozessor",
+    "Built for": "Gebaut für",
+    "Network protocol": "Netzwerkprotokoll",
+    "Save files": "Spielstände",
 }

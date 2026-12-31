@@ -61,6 +61,8 @@ FinansWindow {
             onActiveChanged: if (active) menu.startSystemMove()
         }
 
+        AboutPopup { id: aboutPopup }
+
         StackView {
             id: stack
             anchors.fill: parent
@@ -191,6 +193,16 @@ FinansWindow {
                 text: qsTr("Quit")
                 tint: Theme.buttonNeutral
                 onClicked: Qt.quit()
+            }
+            // The version, in the corner: it opens the About dialog.
+            Text {
+                Layout.alignment: Qt.AlignRight
+                text: qsTr("Version %1").arg(Qt.application.version)
+                color: versionHover.hovered ? Theme.surfaceText : Theme.surfaceTextDim
+                font.pixelSize: 13
+                font.underline: versionHover.hovered
+                HoverHandler { id: versionHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: aboutPopup.open() }
             }
         }
             }

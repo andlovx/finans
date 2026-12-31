@@ -976,6 +976,27 @@ void GameController::copyFairPlayDetails() const
         QGuiApplication::clipboard()->setText(m_fairPlayText);
 }
 
+QVariantMap GameController::aboutInfo() const
+{
+    return {{QStringLiteral("version"), QCoreApplication::applicationVersion()},
+            {QStringLiteral("qt"), QString::fromLatin1(qVersion())},
+            {QStringLiteral("system"), QSysInfo::prettyProductName()},
+            {QStringLiteral("cpu"), QSysInfo::currentCpuArchitecture()},
+            {QStringLiteral("build"), QSysInfo::buildAbi()},
+            {QStringLiteral("protocol"), protocol::Version},
+            {QStringLiteral("saveFile"), server::GameServer::SaveFileVersion}};
+}
+
+void GameController::copyAboutInfo() const
+{
+    const QVariantMap a = aboutInfo();
+    const auto value = [&a](const char *key) { return a.value(QString::fromLatin1(key)).toString(); };
+    QGuiApplication::clipboard()->setText(QStringLiteral("Finans %1\nQt %2\nSystem: %3\nCPU: %4\nBuilt for: %5\n"
+                                                         "Network protocol: %6\nSave files: %7\n")
+                                              .arg(value("version"), value("qt"), value("system"), value("cpu"),
+                                                   value("build"), value("protocol"), value("saveFile")));
+}
+
 void GameController::showFairPlayFile() const
 {
     const QString file = m_fairPlayDetails.value(QStringLiteral("file")).toString();
