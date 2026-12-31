@@ -221,6 +221,26 @@ Page {
                             onTriggered: boardView.turnBack()
                         }
                     }
+                    // Help: the rules, the controls, and the version.
+                    MenuSeparator {}
+                    SectionLabel { text: qsTr("Help") }
+                    KeyMenuItem {
+                        text: qsTr("Rules")
+                        key: "F1"
+                        onTriggered: screen.ApplicationWindow.window.toggleRules()
+                    }
+                    // The help popup: not "Help" again under Help.
+                    KeyMenuItem {
+                        text: qsTr("Controls")
+                        key: "H"
+                        onTriggered: helpPopup.open()
+                    }
+                    // The version, dimmed where the keys are shown.
+                    KeyMenuItem {
+                        text: qsTr("About")
+                        key: Qt.application.version
+                        onTriggered: aboutPopup.open()
+                    }
                     // The game itself: its settings, set once mostly (how the
                     // board is drawn, the driver's seat, the language and
                     // where things go in the window), full screen, saving,
@@ -354,26 +374,6 @@ Page {
                     KeyMenuItem {
                         text: qsTr("Quit")
                         onTriggered: screen.ApplicationWindow.window.askQuit()
-                    }
-                    // Help: the rules, the controls, and the version.
-                    MenuSeparator {}
-                    SectionLabel { text: qsTr("Help") }
-                    KeyMenuItem {
-                        text: qsTr("Rules")
-                        key: "F1"
-                        onTriggered: screen.ApplicationWindow.window.toggleRules()
-                    }
-                    // The help popup: not "Help" again under Help.
-                    KeyMenuItem {
-                        text: qsTr("Controls")
-                        key: "H"
-                        onTriggered: helpPopup.open()
-                    }
-                    // The version, dimmed where the keys are shown.
-                    KeyMenuItem {
-                        text: qsTr("About")
-                        key: Qt.application.version
-                        onTriggered: aboutPopup.open()
                     }
                 }
             }
