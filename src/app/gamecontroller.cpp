@@ -1068,7 +1068,7 @@ QVariantMap GameController::player(int id) const
     return map;
 }
 
-QString GameController::rulesText() const
+QString GameController::rulesText(const QColor &headingColor) const
 {
     // In the language chosen, or else in English.
     QFile f(QStringLiteral(":/finans/rules/rules_%1.md").arg(m_language));
@@ -1090,6 +1090,12 @@ QString GameController::rulesText() const
         fmt.setTopMargin(heading ? 14 : 0);
         fmt.setBottomMargin(heading ? 4 : 9);
         c.setBlockFormat(fmt);
+        if (heading && headingColor.isValid()) {
+            c.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
+            QTextCharFormat colour;
+            colour.setForeground(headingColor);
+            c.mergeCharFormat(colour);
+        }
     }
     return doc.toHtml();
 }

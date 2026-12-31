@@ -30,8 +30,8 @@ protected:
             QTextCharFormat format;
             const bool current = base + i == m_search->currentStart();
             format.setBackground(current ? m_search->m_currentColor : m_search->m_matchColor);
-            if (current)
-                format.setForeground(Qt::white);
+            // White on the marks, also in the rules' coloured headings.
+            format.setForeground(Qt::white);
             setFormat(i, static_cast<int>(query.size()), format);
         }
     }

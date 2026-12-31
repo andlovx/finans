@@ -24,6 +24,8 @@ FinansDialog {
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     title: qsTr("Rules")
+    icon: "qrc:/finans/icon/finans.png"
+    accent: Theme.accent
     closable: true
     opaque: true // a lot of text to read
     actions: SearchButton {

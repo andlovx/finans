@@ -25,6 +25,8 @@ FinansDialog {
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     title: qsTr("Controls")
     subtitle: qsTr("Keys, views and settings")
+    icon: "qrc:/finans/icon/finans.png"
+    accent: Theme.accent
     closable: true
     opaque: true // a lot of text to read
 
@@ -60,7 +62,7 @@ FinansDialog {
             { key: qsTr("Space"), name: qsTr("Roll"), text: qsTr("Rolls the dice when it is your turn.") },
             { key: "F1", name: qsTr("Rules"), text: qsTr("The rules of the original game; Ctrl+F searches them.") },
             { key: "Ctrl+S", name: qsTr("Save game…"), text: qsTr("Saves the game, to continue it another day from Saved games.") },
-            { key: "H", name: qsTr("Help"), text: qsTr("This list.") },
+            { key: "H", name: qsTr("Controls"), text: qsTr("This list.") },
         ]},
         { title: qsTr("Mouse"), rows: [
             { key: "", name: qsTr("Click a square"), text: qsTr("Shows its deed: the price, the rent and who owns it.") },
@@ -87,14 +89,15 @@ FinansDialog {
                     required property var modelData
                     required property int index
                     Layout.fillWidth: true
-                    Layout.topMargin: index > 0 ? 12 : 0
+                    Layout.topMargin: index > 0 ? 16 : 0
                     spacing: 6
 
+                    // Above the entries' 14 px names: the top level of the list.
                     Text {
                         text: section.modelData.title
-                        font.pixelSize: 13
+                        font.pixelSize: 16
                         font.bold: true
-                        color: Theme.surfaceTextDim
+                        color: Theme.accent
                     }
                     Repeater {
                         model: section.modelData.rows
@@ -115,7 +118,7 @@ FinansDialog {
                                     height: 24
                                     radius: 5
                                     color: Theme.surfaceRaised
-                                    border.color: Theme.surfaceBorder
+                                    border.color: Theme.accent
                                     Text {
                                         id: keyText
                                         anchors.centerIn: parent

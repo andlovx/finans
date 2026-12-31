@@ -39,6 +39,10 @@ FinansWindow {
         RowLayout {
             Layout.fillWidth: true
             spacing: 12
+            Image {
+                source: "qrc:/finans/icon/finans.png"
+                sourceSize: Qt.size(40, 40)
+            }
             Text {
                 Layout.fillWidth: true
                 text: qsTr("Rules")
@@ -57,7 +61,7 @@ FinansWindow {
             Layout.topMargin: 12
             Layout.bottomMargin: 14
             height: 2
-            color: Theme.surfaceBorder
+            color: Theme.accent
         }
         RulesText {
             id: rulesText

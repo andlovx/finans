@@ -39,14 +39,14 @@ FocusScope {
     onShownChanged: {
         if (!shown)
             return
-        rules = GameController.rulesText()
+        rules = GameController.rulesText(Theme.accent)
         searching = false
         Qt.callLater(() => rulesEdit.forceActiveFocus())
     }
     Connections {
         target: GameController
         enabled: root.shown
-        function onLanguageChanged() { root.rules = GameController.rulesText() }
+        function onLanguageChanged() { root.rules = GameController.rulesText(Theme.accent) }
     }
 
     // Keys, not Shortcut: the rules text, read only as it is, still takes

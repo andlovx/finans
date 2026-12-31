@@ -321,8 +321,9 @@ public:
     // type, site permits, cash, bank deposit and value totals.
     Q_INVOKABLE QVariantMap assets(int id) const;
     // The printed rule sheet in the current language, as HTML with spacing
-    // between paragraphs (Qt's own Markdown rendering has none).
-    Q_INVOKABLE QString rulesText() const;
+    // between paragraphs (Qt's own Markdown rendering has none), its headings
+    // in `headingColor` when one is given.
+    Q_INVOKABLE QString rulesText(const QColor &headingColor = {}) const;
     // A picture of the piece seen from the side, facing left.
     Q_INVOKABLE QString markerSource(const QString &marker) const;
     // A picture of the piece on the flat board, from straight above, facing
