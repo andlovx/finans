@@ -36,9 +36,11 @@ Item {
     Component.onCompleted: GameController.refreshServers()
     Timer { interval: 3000; running: true; repeat: true; onTriggered: GameController.refreshServers() }
 
+    // Blue, as the menu's LAN buttons.
     DialogBackground {
         anchors.centerIn: parent
         opaque: true // on the see-through menu window
+        accent: Theme.dividendBlue
         CardShadow {}
         width: Math.min(parent.width - 40, 640)
         height: Math.min(parent.height - 40, 600)
@@ -49,6 +51,12 @@ Item {
             spacing: 10
 
             Text { text: qsTr("Join a LAN game"); font.pixelSize: 30; font.bold: true; color: Theme.surfaceText }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.bottomMargin: 4
+                implicitHeight: 2
+                color: Theme.dividendBlue
+            }
             Text { text: qsTr("Games found on the local network:"); color: Theme.surfaceText }
 
             ListView {
@@ -57,14 +65,44 @@ Item {
                 Layout.preferredHeight: 180
                 clip: true
                 model: GameController.discoveredServers
+                spacing: 4
+                // A game: its name and address, and the pieces at its table.
+                // The one the server and port name is marked in blue.
                 delegate: ItemDelegate {
+                    id: game
                     required property var modelData
+                    readonly property bool picked: modelData.host === host.text && modelData.port === portBox.value
                     width: ListView.view.width
                     text: qsTr("%1 — %2:%3 (%4%5)")
                           .arg(modelData.name).arg(modelData.host).arg(modelData.port)
                           .arg(modelData.players === 1 ? qsTr("1 player") : qsTr("%1 players").arg(modelData.players))
                           .arg(modelData.started ? qsTr(", started") : "")
                     onClicked: { host.text = modelData.host; portBox.value = modelData.port }
+                    background: Rectangle {
+                        radius: 6
+                        color: game.picked ? Qt.rgba(Theme.dividendBlue.r, Theme.dividendBlue.g, Theme.dividendBlue.b, 0.35)
+                             : game.hovered ? Theme.surfaceHover : Theme.surfaceRaised
+                        border.color: game.picked ? Theme.dividendBlue : "transparent"
+                        border.width: 2
+                    }
+                    contentItem: RowLayout {
+                        spacing: 10
+                        Text {
+                            Layout.fillWidth: true
+                            text: game.text
+                            elide: Text.ElideRight
+                            color: Theme.surfaceText
+                            font.pixelSize: 15
+                        }
+                        Repeater {
+                            model: game.modelData.markers || []
+                            Image {
+                                required property var modelData
+                                source: GameController.markerSource(modelData)
+                                sourceSize: Qt.size(40, 22)
+                            }
+                        }
+                    }
                 }
                 Text {
                     anchors.centerIn: parent
@@ -84,17 +122,27 @@ Item {
                 Text { text: qsTr("Your name:"); color: Theme.surfaceText; font.pixelSize: 15 }
                 FinansTextField { id: nameField; Layout.fillWidth: true; text: qsTr("Player") }
                 Text { text: qsTr("Marker:"); color: Theme.surfaceText; font.pixelSize: 15 }
-                FinansComboBox {
-                    id: markerBox
+                RowLayout {
                     Layout.fillWidth: true
-                    model: GameController.markers
-                    textRole: "label"
-                    valueRole: "id"
-                    // Pieces the players of the chosen game have are greyed out.
-                    delegate: FinansComboDelegate {
-                        required property var modelData
-                        combo: markerBox
-                        enabled: page.taken.indexOf(modelData.id) < 0
+                    spacing: 10
+                    Image {
+                        source: markerBox.currentValue ? GameController.markerSource(markerBox.currentValue) : ""
+                        sourceSize: Qt.size(61, 34)
+                        Layout.preferredWidth: 61
+                        Layout.preferredHeight: 34
+                    }
+                    FinansComboBox {
+                        id: markerBox
+                        Layout.fillWidth: true
+                        model: GameController.markers
+                        textRole: "label"
+                        valueRole: "id"
+                        // Pieces the players of the chosen game have are greyed out.
+                        delegate: FinansComboDelegate {
+                            required property var modelData
+                            combo: markerBox
+                            enabled: page.taken.indexOf(modelData.id) < 0
+                        }
                     }
                 }
             }
@@ -105,6 +153,7 @@ Item {
                 Item { Layout.fillWidth: true }
                 FinansButton {
                     text: qsTr("Join")
+                    tint: Theme.dividendBlue
                     enabled: host.text.length > 0
                     onClicked: {
                         GameController.joinGame(host.text, portBox.value, nameField.text, markerBox.currentValue)
