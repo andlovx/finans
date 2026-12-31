@@ -684,12 +684,12 @@ TEXTS = {
     "%1 drew a card, so you must pay %2.": "%1 drog ett kort, så du måste betala %2.",
     "%1 landed on %2, so you must pay %3.": "%1 landade på %2, så du måste betala %3.",
     # What a payment was for, in the payment dialog
-    "Rent from %1 for %2": "Hyra från %1 för %2",
+    "Rent from %1 for %2 (%3)": "Hyra från %1 för %2 (%3)",
     "A ticket bought by %1 at %2": "En biljett som %1 köpte på %2",
     "Dividend from %1": "Utdelning från %1",
     "From %1, for the bond": "Från %1, för obligationen",
     "From %1": "Från %1",
-    "Rent to %1 for %2": "Hyra till %1 för %2",
+    "Rent to %1 for %2 (%3)": "Hyra till %1 för %2 (%3)",
     "Entrance at %1; the money stays on the square": "Entré på %1; pengarna ligger kvar på rutan",
     "The bank's bill from Börstips, due on square %1 once square 60 has been passed": "Bankens växel från Börstips, som förfaller på ruta %1 när ruta 60 har passerats",
     "Cash call on the shares held, to the bank (square %1)": "Kontant inbetalning på aktierna, till banken (ruta %1)",
@@ -749,9 +749,9 @@ TEXTS = {
     "Building": "Bygge",
     "%1 builds:": "%1 bygger:",
     # The notice dialog: one player pays another
-    "You pay %1 %2.": "Du betalar %2 till %1.",
+    "You pay %1 to %2.": "Du betalar %1 till %2.",
     "%1 pays you %2.": "%1 betalar %2 till dig.",
-    "%1 pays %2 %3.": "%1 betalar %3 till %2.",
+    "%1 pays %2 to %3.": "%1 betalar %2 till %3.",
     # A site permit used this turn
     "used: back to the bank when the turn ends": "använt: tillbaka till banken när turen slutar",
     "Held by %1, used this turn: back to the bank when it ends": "Innehas av %1, använt denna tur: tillbaka till banken när den slutar",
@@ -819,4 +819,12 @@ TEXTS = {
     "About": "Om",
     # The help popup in the game menu, under Help
     "Controls": "Kontroller",
+    # Which of the deed's rents: in "Rent to %1 for %2 (%3)"
+    "no building": "utan byggnad",
+    # How a card's charge adds up, under its payment line
+    "%1: %2 × %3": "%1: %2 × %3",
+    "Houses": "Hus",
+    "Shops": "Affärer",
+    "Factories": "Fabriker",
+    "%1 % shares": "%1 %-aktier",
 }

@@ -688,12 +688,12 @@ TEXTS = {
     "%1 drew a card, so you must pay %2.": "%1 nosti kortin, joten sinun on maksettava %2.",
     "%1 landed on %2, so you must pay %3.": "%1 osui ruutuun %2, joten sinun on maksettava %3.",
     # What a payment was for, in the payment dialog
-    "Rent from %1 for %2": "Vuokra pelaajalta %1 ruudusta %2",
+    "Rent from %1 for %2 (%3)": "Vuokra pelaajalta %1 ruudusta %2 (%3)",
     "A ticket bought by %1 at %2": "Lippu, jonka %1 osti ruudussa %2",
     "Dividend from %1": "Osinko pelaajalta %1",
     "From %1, for the bond": "Pelaajalta %1 obligaatiosta",
     "From %1": "Pelaajalta %1",
-    "Rent to %1 for %2": "Vuokra pelaajalle %1 ruudusta %2",
+    "Rent to %1 for %2 (%3)": "Vuokra pelaajalle %1 ruudusta %2 (%3)",
     "Entrance at %1; the money stays on the square": "Pääsymaksu ruudussa %1; rahat jäävät ruutuun",
     "The bank's bill from Börstips, due on square %1 once square 60 has been passed": "Pankin vekseli Börstipsistä, joka erääntyy ruudussa %1, kun ruutu 60 on ohitettu",
     "Cash call on the shares held, to the bank (square %1)": "Käteismaksu osakkeista pankille (ruutu %1)",
@@ -753,9 +753,9 @@ TEXTS = {
     "Building": "Rakentaminen",
     "%1 builds:": "%1 rakentaa:",
     # The notice dialog: one player pays another
-    "You pay %1 %2.": "Maksat pelaajalle %1 %2.",
+    "You pay %1 to %2.": "Maksat %1 pelaajalle %2.",
     "%1 pays you %2.": "%1 maksaa sinulle %2.",
-    "%1 pays %2 %3.": "%1 maksaa pelaajalle %2 %3.",
+    "%1 pays %2 to %3.": "%1 maksaa %2 pelaajalle %3.",
     # A site permit used this turn
     "used: back to the bank when the turn ends": "käytetty: palaa pankkiin vuoron päättyessä",
     "Held by %1, used this turn: back to the bank when it ends": "Haltija: %1, käytetty tällä vuorolla: palaa pankkiin vuoron päättyessä",
@@ -823,4 +823,12 @@ TEXTS = {
     "About": "Tietoja",
     # The help popup in the game menu, under Help
     "Controls": "Ohjaus",
+    # Which of the deed's rents: in "Rent to %1 for %2 (%3)"
+    "no building": "ei rakennusta",
+    # How a card's charge adds up, under its payment line
+    "%1: %2 × %3": "%1: %2 × %3",
+    "Houses": "Talot",
+    "Shops": "Liikkeet",
+    "Factories": "Tehtaat",
+    "%1 % shares": "%1 %:n osakkeet",
 }

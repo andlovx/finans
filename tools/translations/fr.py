@@ -687,12 +687,12 @@ TEXTS = {
     "%1 drew a card, so you must pay %2.": "%1 a tiré une carte, tu dois donc payer %2.",
     "%1 landed on %2, so you must pay %3.": "%1 est tombé sur %2, tu dois donc payer %3.",
     # What a payment was for, in the payment dialog
-    "Rent from %1 for %2": "Loyer de %1 pour %2",
+    "Rent from %1 for %2 (%3)": "Loyer de %1 pour %2 (%3)",
     "A ticket bought by %1 at %2": "Un billet acheté par %1 sur %2",
     "Dividend from %1": "Dividende de %1",
     "From %1, for the bond": "De %1, pour l'obligation",
     "From %1": "De %1",
-    "Rent to %1 for %2": "Loyer à %1 pour %2",
+    "Rent to %1 for %2 (%3)": "Loyer à %1 pour %2 (%3)",
     "Entrance at %1; the money stays on the square": "Entrée sur %1\u00a0; l'argent reste sur la case",
     "The bank's bill from Börstips, due on square %1 once square 60 has been passed": "La lettre de change de la banque, de Börstips, à échéance sur la case %1 une fois la case 60 passée",
     "Cash call on the shares held, to the bank (square %1)": "Versement comptant sur les actions, à la banque (case %1)",
@@ -752,9 +752,9 @@ TEXTS = {
     "Building": "Construction",
     "%1 builds:": "%1 construit\u00a0:",
     # The notice dialog: one player pays another
-    "You pay %1 %2.": "Tu paies %2 à %1.",
+    "You pay %1 to %2.": "Tu paies %1 à %2.",
     "%1 pays you %2.": "%1 te paie %2.",
-    "%1 pays %2 %3.": "%1 paie %3 à %2.",
+    "%1 pays %2 to %3.": "%1 paie %2 à %3.",
     # A site permit used this turn
     "used: back to the bank when the turn ends": "utilisé\u00a0: retourne à la banque à la fin du tour",
     "Held by %1, used this turn: back to the bank when it ends": "Détenu par %1, utilisé ce tour\u00a0: retourne à la banque à la fin de celui-ci",
@@ -822,4 +822,12 @@ TEXTS = {
     "About": "À propos",
     # The help popup in the game menu, under Help
     "Controls": "Commandes",
+    # Which of the deed's rents: in "Rent to %1 for %2 (%3)"
+    "no building": "sans bâtiment",
+    # How a card's charge adds up, under its payment line
+    "%1: %2 × %3": "%1\u00a0: %2 × %3",
+    "Houses": "Maisons",
+    "Shops": "Boutiques",
+    "Factories": "Usines",
+    "%1 % shares": "Actions à %1 %",
 }

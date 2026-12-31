@@ -52,12 +52,25 @@ FinansDialog {
             required property var modelData
             Layout.fillWidth: true
             spacing: 12
-            Text {
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: modelData.text
-                wrapMode: Text.WordWrap
-                color: Theme.surfaceText
-                font.pixelSize: 14
+                spacing: 2
+                Text {
+                    Layout.fillWidth: true
+                    text: modelData.text
+                    wrapMode: Text.WordWrap
+                    color: Theme.surfaceText
+                    font.pixelSize: 14
+                }
+                // How a card's charge adds up (see NoticePopup).
+                Text {
+                    Layout.fillWidth: true
+                    visible: !!modelData.detail
+                    text: modelData.detail || ""
+                    wrapMode: Text.WordWrap
+                    color: Theme.surfaceTextDim
+                    font.pixelSize: 13
+                }
             }
             Text {
                 Layout.alignment: Qt.AlignTop

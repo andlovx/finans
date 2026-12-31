@@ -683,12 +683,12 @@ TEXTS = {
     "%1 drew a card, so you must pay %2.": "%1 tirou uma carta, por isso tens de pagar %2.",
     "%1 landed on %2, so you must pay %3.": "%1 caiu em %2, por isso tens de pagar %3.",
     # What a payment was for, in the payment dialog
-    "Rent from %1 for %2": "Renda de %1 por %2",
+    "Rent from %1 for %2 (%3)": "Renda de %1 por %2 (%3)",
     "A ticket bought by %1 at %2": "Um bilhete que %1 comprou em %2",
     "Dividend from %1": "Dividendo de %1",
     "From %1, for the bond": "De %1, pela obrigação",
     "From %1": "De %1",
-    "Rent to %1 for %2": "Renda a %1 por %2",
+    "Rent to %1 for %2 (%3)": "Renda a %1 por %2 (%3)",
     "Entrance at %1; the money stays on the square": "Entrada em %1; o dinheiro fica na casa",
     "The bank's bill from Börstips, due on square %1 once square 60 has been passed": "A letra de câmbio do banco, do Börstips, que vence na casa %1 depois de passar a casa 60",
     "Cash call on the shares held, to the bank (square %1)": "Pagamento a pronto sobre as ações, ao banco (casa %1)",
@@ -748,9 +748,9 @@ TEXTS = {
     "Building": "Construção",
     "%1 builds:": "%1 constrói:",
     # The notice dialog: one player pays another
-    "You pay %1 %2.": "Pagas %2 a %1.",
+    "You pay %1 to %2.": "Pagas %1 a %2.",
     "%1 pays you %2.": "%1 paga-te %2.",
-    "%1 pays %2 %3.": "%1 paga %3 a %2.",
+    "%1 pays %2 to %3.": "%1 paga %2 a %3.",
     # A site permit used this turn
     "used: back to the bank when the turn ends": "usada: volta ao banco quando a vez acabar",
     "Held by %1, used this turn: back to the bank when it ends": "Na posse de %1, usada nesta vez: volta ao banco quando ela acabar",
@@ -818,4 +818,12 @@ TEXTS = {
     "About": "Sobre",
     # The help popup in the game menu, under Help
     "Controls": "Controlos",
+    # Which of the deed's rents: in "Rent to %1 for %2 (%3)"
+    "no building": "sem edifício",
+    # How a card's charge adds up, under its payment line
+    "%1: %2 × %3": "%1: %2 × %3",
+    "Houses": "Casas",
+    "Shops": "Lojas",
+    "Factories": "Fábricas",
+    "%1 % shares": "Ações de %1 %",
 }

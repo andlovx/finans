@@ -20,7 +20,7 @@ import Finans
 // it closes by itself.
 FinansDialog {
     id: popup
-    // {player, kind, you, title, cause, intro, lines: [{text, amount}], total,
+    // {player, kind, you, title, cause, intro, lines: [{text, amount, detail}], total,
     // cashLeft (-1: not known, then the cash shown now)}
     property var notice: ({})
     property bool confirm: false
@@ -77,14 +77,27 @@ FinansDialog {
             required property var modelData
             Layout.fillWidth: true
             spacing: 12
-            Text {
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: modelData.text
-                wrapMode: Text.WordWrap
-                color: !popup.list ? Theme.surfaceText
-                                   : popup.good ? "#8fd6a8" : popup.bad ? Theme.surfaceNegative : Theme.surfaceText
-                font.pixelSize: popup.list ? 16 : 14
-                font.bold: popup.list
+                spacing: 2
+                Text {
+                    Layout.fillWidth: true
+                    text: modelData.text
+                    wrapMode: Text.WordWrap
+                    color: !popup.list ? Theme.surfaceText
+                                       : popup.good ? "#8fd6a8" : popup.bad ? Theme.surfaceNegative : Theme.surfaceText
+                    font.pixelSize: popup.list ? 16 : 14
+                    font.bold: popup.list
+                }
+                // How a card's charge adds up: "Houses: 3 × 2 000 kr".
+                Text {
+                    Layout.fillWidth: true
+                    visible: !!modelData.detail
+                    text: modelData.detail || ""
+                    wrapMode: Text.WordWrap
+                    color: Theme.surfaceTextDim
+                    font.pixelSize: 13
+                }
             }
             Text {
                 Layout.alignment: Qt.AlignTop

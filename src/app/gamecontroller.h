@@ -395,8 +395,9 @@ signals:
     // cause (a square or a deck); `intro`, told to the player, "you" when
     // `you`, a person at this computer ("Bertil landed on Kapplöpningsbana,
     // so you must pay 300 kr."); what each was for, without naming the
-    // player ({text, amount}, amount 0 when not money: "Rent to Bertil for
-    // Strandvägen"); and the total. A payment that leaves a person here in
+    // player ({text, amount, detail}, amount 0 when not money: "Rent to
+    // Bertil for Strandvägen (with a house)"; detail: how a card's charge
+    // adds up, or empty); and the total. A payment that leaves a person here in
     // debt is told by the debt dialog instead (debt: cause, intro, lines).
     // cashLeft: the player's cash once it is all done, -1 when not yet known
     // (told before a card or draw); the screen may still show the cash before.
@@ -430,6 +431,8 @@ private:
     // amusement place's entrance; empty if nothing.
     QString incomeText(int square) const;
     QString buildingPhrase(const QString &building, BuildingPhrase phrase, const QString &arg = {}) const;
+    // Which rent of its deed a plot has now: "with a house" or "no building".
+    QString rentBasis(int square) const;
     QString stockName(const QString &id) const;
     // The deed that applies to a square: Koncernen's for 41–43 while it is owned.
     const finans::Deed *deedAt(int square) const;
@@ -554,6 +557,8 @@ private:
         bool rent = false;
         // Rent with a discount for the payer's shares in the square (rule s).
         int discountPercent = 0;
+        // How a card's charge adds up (chargeDetail), shown under the line.
+        QString detail = {};
     };
     QList<Notice> m_notices;
     void noteEvent(const QJsonObject &ev);
@@ -569,6 +574,12 @@ private:
     // event that does not say: {cause, byCard}.
     QString m_cause;
     bool m_causeByCard = false;
+    // The card behind what follows, for chargeDetail.
+    QString m_causeCard;
+    // How the charge of the card `m_causeCard` adds up for `player`, one line
+    // per kind of building or share ("Houses: 3 × 2 000 kr"); empty when it
+    // is not one charged per building or share.
+    QString chargeDetail(const QString &reason, int player) const;
     // A person playing at this computer (not the computer).
     bool personHere(int id) const;
     // Why a person here is in debt: the payments that led to it, shown in
