@@ -816,4 +816,6 @@ TEXTS = {
     "Save files": "Spielstände",
     # The About dialog in the game menu
     "About": "Über",
+    # The help popup in the game menu, under Help
+    "Controls": "Steuerung",
 }

@@ -816,4 +816,6 @@ TEXTS = {
     "Save files": "Lagrede spill",
     # The About dialog in the game menu
     "About": "Om",
+    # The help popup in the game menu, under Help
+    "Controls": "Kontroller",
 }

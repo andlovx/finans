@@ -2788,77 +2788,82 @@
         <translation>Fullskjerm</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="344"/>
+        <location filename="../qml/pages/GameScreen.qml" line="362"/>
         <source>Rules</source>
         <translation>Regler</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="349"/>
+        <location filename="../qml/pages/GameScreen.qml" line="360"/>
         <source>Help</source>
         <translation>Hjelp</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="355"/>
+        <location filename="../qml/pages/GameScreen.qml" line="368"/>
+        <source>Controls</source>
+        <translation>Kontroller</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/GameScreen.qml" line="374"/>
         <source>About</source>
         <translation>Om</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="362"/>
+        <location filename="../qml/pages/GameScreen.qml" line="345"/>
         <source>Save game…</source>
         <translation>Lagre spillet…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="368"/>
+        <location filename="../qml/pages/GameScreen.qml" line="351"/>
         <source>Leave game…</source>
         <translation>Forlat spillet…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="372"/>
+        <location filename="../qml/pages/GameScreen.qml" line="355"/>
         <source>Quit</source>
         <translation>Avslutt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="418"/>
+        <location filename="../qml/pages/GameScreen.qml" line="421"/>
         <source>Waiting…</source>
         <translation>Venter…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="423"/>
+        <location filename="../qml/pages/GameScreen.qml" line="426"/>
         <source>Next (N)</source>
         <translation>Neste (N)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="487"/>
+        <location filename="../qml/pages/GameScreen.qml" line="490"/>
         <source>Overview</source>
         <translation>Oversikt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="488"/>
+        <location filename="../qml/pages/GameScreen.qml" line="491"/>
         <source>Follow</source>
         <translation>Følg</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="489"/>
+        <location filename="../qml/pages/GameScreen.qml" line="492"/>
         <source>Director</source>
         <translation>Regi</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="490"/>
+        <location filename="../qml/pages/GameScreen.qml" line="493"/>
         <source>Free</source>
         <translation>Fri</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="491"/>
+        <location filename="../qml/pages/GameScreen.qml" line="494"/>
         <source>Fill window</source>
         <translation>Fyll vinduet</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="492"/>
+        <location filename="../qml/pages/GameScreen.qml" line="495"/>
         <source>Driver&apos;s seat</source>
         <translation>Førerplass</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="652"/>
+        <location filename="../qml/pages/GameScreen.qml" line="655"/>
         <source>Leave the game?</source>
         <translation>Forlate spillet?</translation>
     </message>
@@ -2867,17 +2872,17 @@
         <translation type="vanished">Du vinner!</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="673"/>
+        <location filename="../qml/pages/GameScreen.qml" line="676"/>
         <source>%1 wins!</source>
         <translation>%1 vinner!</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="694"/>
+        <location filename="../qml/pages/GameScreen.qml" line="697"/>
         <source>Show details</source>
         <translation>Vis detaljer</translation>
     </message>
     <message>
-        <location filename="../qml/pages/GameScreen.qml" line="699"/>
+        <location filename="../qml/pages/GameScreen.qml" line="702"/>
         <source>Back to menu</source>
         <translation>Til menyen</translation>
     </message>

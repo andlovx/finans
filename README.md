@@ -64,7 +64,7 @@ packaging, development aids and the repository layout.
 `Space` rolls the dice when it is your turn. Click a square to see its details, a player in
 the side panel to see everything they own, or a card pile to browse all its cards.
 `F11` switches full screen on and off; to start in full screen, run `finans --fullscreen`.
-`H` (or *Help* in the game menu) lists the keys, views and settings and what they do.
+`H` (or *Help → Controls* in the game menu) lists the keys, views and settings and what they do.
 `F1` shows the rules of the original game, in the language you play in (also in the main menu and the game menu).
 The magnifying glass (or `Ctrl+F`) opens a search that finds a word as you type; `Enter` or `F3` goes to the next match, with `Shift` to the one before.
 

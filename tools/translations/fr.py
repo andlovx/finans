@@ -820,4 +820,6 @@ TEXTS = {
     "Save files": "Parties sauvegardées",
     # The About dialog in the game menu
     "About": "À propos",
+    # The help popup in the game menu, under Help
+    "Controls": "Commandes",
 }

@@ -821,4 +821,6 @@ TEXTS = {
     "Save files": "Tallennetut pelit",
     # The About dialog in the game menu
     "About": "Tietoja",
+    # The help popup in the game menu, under Help
+    "Controls": "Ohjaus",
 }

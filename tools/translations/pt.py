@@ -816,4 +816,6 @@ TEXTS = {
     "Save files": "Jogos guardados",
     # The About dialog in the game menu
     "About": "Sobre",
+    # The help popup in the game menu, under Help
+    "Controls": "Controlos",
 }
