@@ -37,17 +37,15 @@ Item {
     Timer { interval: 3000; running: true; repeat: true; onTriggered: GameController.refreshServers() }
 
     // Blue, as the menu's LAN buttons.
-    DialogBackground {
-        anchors.centerIn: parent
-        opaque: true // on the see-through menu window
+    PageCard {
+        id: card
         accent: Theme.dividendBlue
-        CardShadow {}
-        width: Math.min(parent.width - 40, 640)
-        height: Math.min(parent.height - 40, 600)
+        cardWidth: 640
+        cardHeight: 600
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Theme.dialogPadding
+            anchors.margins: card.padding
             spacing: 10
 
             Text { text: qsTr("Join a LAN game"); font.pixelSize: 30; font.bold: true; color: Theme.surfaceText }
@@ -63,6 +61,9 @@ Item {
                 id: servers
                 Layout.fillWidth: true
                 Layout.preferredHeight: 180
+                // A phone has no room to spare: the list takes what is left.
+                Layout.fillHeight: Theme.phone
+                Layout.minimumHeight: 60
                 clip: true
                 model: GameController.discoveredServers
                 spacing: 4
@@ -112,8 +113,9 @@ Item {
                 }
             }
 
+            // On a phone held sideways, two fields to a row.
             GridLayout {
-                columns: 2
+                columns: Theme.phone && page.width > page.height ? 4 : 2
                 columnSpacing: 10
                 Text { text: qsTr("Server:"); color: Theme.surfaceText; font.pixelSize: 15 }
                 FinansTextField { id: host; Layout.fillWidth: true; placeholderText: "192.168.1.10" }
@@ -147,7 +149,7 @@ Item {
                 }
             }
 
-            Item { Layout.fillHeight: true }
+            Item { visible: !Theme.phone; Layout.fillHeight: true }
             RowLayout {
                 FinansButton { text: qsTr("Back"); tint: Theme.buttonNeutral; onClicked: page.StackView.view.pop() }
                 Item { Layout.fillWidth: true }

@@ -24,8 +24,9 @@ FinansWindow {
     // elsewhere it is as big as the cards.
     readonly property bool fillsScreen: Qt.platform.os === "android"
     // Never bigger than the screen, or on Android the window: everything
-    // shrinks to fit.
-    readonly property real fit: fillsScreen ? Math.min(1, width / area.width, height / area.height)
+    // shrinks to fit. On a phone nothing shrinks: the pages fill the screen.
+    readonly property real fit: Theme.phone ? 1
+                              : fillsScreen ? Math.min(1, width / area.width, height / area.height)
                                             : Math.min(1, (Screen.desktopAvailableHeight - 40) / area.height)
 
     // In the middle of the screen it is on.
@@ -43,11 +44,17 @@ FinansWindow {
     width: fillsScreen ? Screen.desktopAvailableWidth : Math.ceil(area.width * fit)
     height: fillsScreen ? Screen.desktopAvailableHeight : Math.ceil(area.height * fit)
     onClosing: Qt.quit()
-    // Android's Back goes back a page; from the menu it leaves the app.
+    // Android's Back goes back a page, or does what the page's back()
+    // does (the lobby leaves the game); from the menu it leaves the app.
     Shortcut {
         sequence: "Back"
         enabled: stack.depth > 1
-        onActivated: stack.pop()
+        onActivated: {
+            if (typeof stack.currentItem.back === "function")
+                stack.currentItem.back()
+            else
+                stack.pop()
+        }
     }
     // Back at the menu for next time, once the game has started.
     onVisibleChanged: if (!visible) stack.pop(null, StackView.Immediate)
@@ -67,8 +74,8 @@ FinansWindow {
 
     Item {
         anchors.centerIn: parent
-        width: menu.area.width
-        height: menu.area.height
+        width: Theme.phone ? menu.width : menu.area.width
+        height: Theme.phone ? menu.height : menu.area.height
         scale: menu.fit
         // Esc quits from the menu, unless something inside (the language
         // list) uses it.
@@ -76,7 +83,9 @@ FinansWindow {
         Keys.onEscapePressed: if (stack.depth === 1) Qt.quit()
 
         // Drag what is not a control to move the window: it has no title bar.
+        // Not on Android, where it fills the screen (and the menu may scroll).
         DragHandler {
+            enabled: !menu.fillsScreen
             target: null
             onActiveChanged: if (active) menu.startSystemMove()
         }
@@ -108,18 +117,23 @@ FinansWindow {
     Component {
         id: menuPage
         Item {
-            // Striped border reminiscent of the box cover, sized to what it holds.
+            // Striped border reminiscent of the box cover, sized to what it
+            // holds; on a phone the whole screen, the content scrolling if
+            // it is too tall.
             DialogBackground {
                 id: card
                 // The stripes and the space between them and the content.
-                readonly property real band: 52
+                readonly property real band: Theme.phone ? 44 : 52
+                readonly property real contentHeight: column.implicitHeight + 2 * band
                 anchors.centerIn: parent
-                width: 560
-                height: column.implicitHeight + 2 * band
-                onHeightChanged: menu.menuHeight = height
-                Component.onCompleted: menu.menuHeight = height
+                width: Theme.phone ? parent.width : 560
+                height: Theme.phone ? parent.height : contentHeight
+                onContentHeightChanged: menu.menuHeight = contentHeight
+                Component.onCompleted: menu.menuHeight = contentHeight
                 opaque: true // nothing of the desktop shows through
-                CardShadow {}
+                radius: Theme.phone ? 0 : 10
+                border.width: Theme.phone ? 0 : 1
+                CardShadow { visible: !Theme.phone }
 
         Repeater {
             model: 2
@@ -134,10 +148,20 @@ FinansWindow {
             }
         }
 
+        Flickable {
+            anchors.fill: parent
+            anchors.topMargin: card.band - 8
+            anchors.bottomMargin: card.band - 8
+            contentWidth: width
+            contentHeight: Math.max(height, column.implicitHeight + 16)
+            interactive: contentHeight > height
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+
         ColumnLayout {
             id: column
             anchors.centerIn: parent
-            width: parent.width * 0.7
+            width: Theme.phone ? Math.min(parent.width - 64, 400) : card.width * 0.7
             spacing: 14
 
             Text {
@@ -224,6 +248,7 @@ FinansWindow {
                 HoverHandler { id: versionHover; cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: aboutPopup.open() }
             }
+        }
         }
             }
         }

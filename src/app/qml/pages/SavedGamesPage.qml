@@ -11,19 +11,19 @@ import Finans
 // own names. A save is deleted after a question.
 Item {
     id: page
+    // Too narrow for a save's buttons beside it: a phone.
+    readonly property bool narrow: width < 600
 
     Component.onCompleted: GameController.refreshSavedGames()
 
-    DialogBackground {
-        anchors.centerIn: parent
-        opaque: true // on the see-through menu window
-        CardShadow {}
-        width: Math.min(parent.width - 40, 720)
-        height: Math.min(parent.height - 40, 640)
+    PageCard {
+        id: card
+        cardWidth: 720
+        cardHeight: 640
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Theme.dialogPadding
+            anchors.margins: card.padding
             spacing: 12
 
             Text {
@@ -76,11 +76,14 @@ Item {
                     color: Qt.rgba(1, 1, 1, 0.04)
                     border.color: Theme.surfaceBorder
 
-                    RowLayout {
+                    // The buttons beside the save, or on a narrow page below it.
+                    GridLayout {
                         id: rowLayout
                         anchors.fill: parent
                         anchors.margins: 10
-                        spacing: 10
+                        columns: page.narrow ? 1 : 2
+                        columnSpacing: 10
+                        rowSpacing: 8
 
                         ColumnLayout {
                             Layout.fillWidth: true
@@ -123,45 +126,64 @@ Item {
                                 }
                             }
                         }
-                        FinansButton {
-                            text: qsTr("Play")
-                            onClicked: problem.text = GameController.loadSavedGame(row.modelData.file, false, 0) ? "" : GameController.status
-                        }
-                        FinansButton {
-                            text: qsTr("Host")
-                            tint: Theme.dividendBlue
-                            onClicked: {
-                                if (GameController.loadSavedGame(row.modelData.file, true, port.value)) {
-                                    problem.text = ""
-                                    page.StackView.view.push(Qt.resolvedUrl("LobbyPage.qml"))
-                                } else {
-                                    problem.text = GameController.status
+                        RowLayout {
+                            Layout.alignment: Qt.AlignRight
+                            spacing: 10
+                            FinansButton {
+                                text: qsTr("Play")
+                                onClicked: problem.text = GameController.loadSavedGame(row.modelData.file, false, 0) ? "" : GameController.status
+                            }
+                            FinansButton {
+                                text: qsTr("Host")
+                                tint: Theme.dividendBlue
+                                onClicked: {
+                                    if (GameController.loadSavedGame(row.modelData.file, true, port.value)) {
+                                        problem.text = ""
+                                        page.StackView.view.push(Qt.resolvedUrl("LobbyPage.qml"))
+                                    } else {
+                                        problem.text = GameController.status
+                                    }
                                 }
                             }
-                        }
-                        // Deletes the save, after a question: a square FinansButton, red under the mouse.
-                        FinansButton {
-                            implicitWidth: implicitHeight
-                            padding: 0
-                            text: Theme.cross
-                            tint: Theme.buttonNeutral
-                            hoverTint: Theme.bankRed
-                            downTint: Qt.darker(Theme.bankRed, 1.25)
-                            onClicked: {
-                                deleteDialog.file = row.modelData.file
-                                deleteDialog.title = qsTr("Delete “%1”?").arg(row.modelData.name)
-                                deleteDialog.open()
+                            // Deletes the save, after a question: a square FinansButton, red under the mouse.
+                            FinansButton {
+                                implicitWidth: implicitHeight
+                                padding: 0
+                                text: Theme.cross
+                                tint: Theme.buttonNeutral
+                                hoverTint: Theme.bankRed
+                                downTint: Qt.darker(Theme.bankRed, 1.25)
+                                onClicked: {
+                                    deleteDialog.file = row.modelData.file
+                                    deleteDialog.title = qsTr("Delete “%1”?").arg(row.modelData.name)
+                                    deleteDialog.open()
+                                }
                             }
                         }
                     }
                 }
             }
 
-            RowLayout {
-                FinansButton { text: qsTr("Back"); tint: Theme.buttonNeutral; onClicked: page.StackView.view.pop() }
-                Item { Layout.fillWidth: true }
-                Text { text: qsTr("Port for hosting:"); color: Theme.surfaceText; font.pixelSize: 15 }
-                FinansSpinBox { id: port; from: 1024; to: 65535; value: 45454; editable: true }
+            // On a narrow page the port above Back.
+            GridLayout {
+                columnSpacing: 8
+                FinansButton {
+                    Layout.row: page.narrow ? 1 : 0
+                    Layout.column: 0
+                    text: qsTr("Back"); tint: Theme.buttonNeutral; onClicked: page.StackView.view.pop()
+                }
+                Item { visible: !page.narrow; Layout.row: 0; Layout.column: 1; Layout.fillWidth: true }
+                Text {
+                    Layout.row: 0
+                    Layout.column: page.narrow ? 0 : 2
+                    text: qsTr("Port for hosting:"); color: Theme.surfaceText; font.pixelSize: 15
+                }
+                FinansSpinBox {
+                    id: port
+                    Layout.row: 0
+                    Layout.column: page.narrow ? 1 : 3
+                    from: 1024; to: 65535; value: 45454; editable: true
+                }
             }
         }
     }

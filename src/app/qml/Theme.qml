@@ -30,6 +30,10 @@ QtObject {
     readonly property color buttonNeutral: "#4b5566"
     // Space between a dialog's frame and its content.
     readonly property int dialogPadding: 24
+    // A phone: Android on a screen less than 600 wide on its short side.
+    // There the start pages fill the screen.
+    readonly property bool phone: Qt.platform.os === "android" && Qt.application.screens.length > 0
+                                  && Math.min(Qt.application.screens[0].width, Qt.application.screens[0].height) < 600
     // The cross on close and remove buttons and on mortgaged squares: "✕",
     // which Android's fonts do not have; there the plain "×".
     readonly property string cross: Qt.platform.os === "android" ? "\u00d7" : "\u2715"

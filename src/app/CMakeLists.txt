@@ -102,6 +102,7 @@ qt_add_qml_module(finans
         qml/controls/FinansSpinBox.qml
         qml/controls/FinansWindow.qml
         qml/controls/CardShadow.qml
+        qml/controls/PageCard.qml
         qml/controls/SkillBadge.qml
         qml/controls/KeyMenuItem.qml
         qml/controls/PanelTab.qml

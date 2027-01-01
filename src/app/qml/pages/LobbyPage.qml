@@ -8,17 +8,23 @@ import Finans
 
 Item {
     id: page
+    // Too narrow for a seat's name and state side by side: a phone.
+    readonly property bool narrow: width < 600
 
-    DialogBackground {
-        anchors.centerIn: parent
-        opaque: true // on the see-through menu window
-        CardShadow {}
-        width: Math.min(parent.width - 40, 600)
-        height: Math.min(parent.height - 40, 560)
+    // Leave, and back to the menu: also Android's Back.
+    function back() {
+        GameController.leaveGame()
+        StackView.view.pop(null)
+    }
+
+    PageCard {
+        id: card
+        cardWidth: 600
+        cardHeight: 560
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Theme.dialogPadding
+            anchors.margins: card.padding
             spacing: 10
 
             Text { text: qsTr("Lobby"); font.pixelSize: 30; font.bold: true; color: Theme.surfaceText }
@@ -66,20 +72,34 @@ Item {
                     width: ListView.view.width
                     spacing: 10
                     Image { source: GameController.markerSource(modelData.marker); sourceSize: Qt.size(55, 31) }
-                    Text { text: modelData.name; font.pixelSize: 18; color: Theme.surfaceText }
-                    Text {
-                        text: parent.empty ? qsTr("(waiting)")
-                            : !modelData.ai ? "" : modelData.level ? qsTr("(computer, %1)").arg(GameController.aiLevelName(modelData.level).toLowerCase())
-                                                                   : qsTr("(computer)")
-                        color: Theme.surfaceTextDim
+                    // The state after the name, or on a narrow page below it.
+                    GridLayout {
+                        Layout.fillWidth: true
+                        columns: page.narrow ? 1 : 3
+                        columnSpacing: 10
+                        rowSpacing: 0
+                        Text {
+                            Layout.fillWidth: page.narrow
+                            text: seatRow.modelData.name
+                            elide: Text.ElideRight
+                            font.pixelSize: 18
+                            color: Theme.surfaceText
+                        }
+                        Text {
+                            visible: text !== ""
+                            text: seatRow.empty ? qsTr("(waiting)")
+                                : !seatRow.modelData.ai ? "" : seatRow.modelData.level ? qsTr("(computer, %1)").arg(GameController.aiLevelName(seatRow.modelData.level).toLowerCase())
+                                                                                       : qsTr("(computer)")
+                            color: Theme.surfaceTextDim
+                        }
+                        Item { visible: !page.narrow; Layout.fillWidth: true }
                     }
-                    Item { Layout.fillWidth: true }
                     // This computer's players, and the host's computer players,
                     // may take a piece no one has.
                     FinansComboBox {
                         id: markerBox
                         visible: seatRow.modelData.canChange
-                        Layout.preferredWidth: 170
+                        Layout.preferredWidth: page.narrow ? 130 : 170
                         model: GameController.markers
                         textRole: "label"
                         valueRole: "id"
@@ -98,7 +118,7 @@ Item {
                     }
                     FinansButton {
                         // Only a seat whose key is here (see GameRecords).
-                        visible: parent.empty && GameController.isHost && modelData.keyHere
+                        visible: seatRow.empty && GameController.isHost && modelData.keyHere
                         text: qsTr("Play here")
                         onClicked: GameController.takeSeat(modelData.name)
                     }
@@ -109,7 +129,7 @@ Item {
                 FinansButton {
                     text: qsTr("Leave")
                     tint: Theme.buttonNeutral
-                    onClicked: { GameController.leaveGame(); page.StackView.view.pop(null) }
+                    onClicked: page.back()
                 }
                 Item { Layout.fillWidth: true }
                 FinansButton {
