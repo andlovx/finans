@@ -577,7 +577,10 @@ Rectangle {
                                     Layout.fillWidth: true
                                     spacing: 6
                                     Text {
-                                        Layout.maximumWidth: implicitWidth
+                                        // Whole pixels, rounded up: the layout rounds down,
+                                        // and a fraction of one cut "Player 1" to "Player…".
+                                        Layout.preferredWidth: Math.ceil(implicitWidth)
+                                        Layout.maximumWidth: Math.ceil(implicitWidth)
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
                                         text: card.p.name || ""
