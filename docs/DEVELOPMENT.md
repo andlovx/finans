@@ -240,6 +240,10 @@ adb install -r finans.apk
 adb shell am start -n se.finans.game/org.qtproject.qt.android.bindings.QtActivity
 ```
 
+`tools/android_install.sh` does all of this: it builds, signs with `~/finans-test.keystore`
+(or `KEYSTORE`), installs and starts the app on the device or emulator that adb sees (or
+the one `ANDROID_SERIAL` names). The saved games stay on the device.
+
 The app's name, icon, version and the permission for LAN games are set in
 `src/app/CMakeLists.txt`. The launcher icons in `src/app/android/res` come from
 `tools/make_icon.py`, together with the desktop icons.
@@ -247,8 +251,21 @@ The app's name, icon, version and the permission for LAN games are set in
 ### The emulator
 
 An emulator with a tablet (Pixel Tablet) and one with a phone (Pixel 8) cover the two
-layouts. Start it with `-gpu host`: with `swiftshader_indirect` half of every shape is
-missing. Without a window (`-no-window`), drive it with `adb shell input tap X Y` and
+layouts. `tools/android_emulator.sh` runs the game on one:
+
+```sh
+tools/android_emulator.sh            # the phone (emulator-5570)
+tools/android_emulator.sh tablet     # the tablet (emulator-5572)
+```
+
+It makes the emulated device the first time (it needs the system image
+`system-images;android-36;default;x86_64`), starts the emulator in a window or uses the
+one already running, waits until it has booted and then runs `tools/android_install.sh`
+on it. Run it again after a change. `--no-install` only starts the emulator;
+`EMULATOR_FLAGS` passes more options to it.
+
+The emulator has to draw with `-gpu host`: with `swiftshader_indirect` half of every
+shape is missing. Without a window (`-no-window`), drive it with `adb shell input tap X Y` and
 `adb shell input keyevent 4` (Back), and take screenshots with
 `adb exec-out screencap -p > shot.png`. To turn it:
 
