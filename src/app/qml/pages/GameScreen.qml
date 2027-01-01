@@ -17,7 +17,9 @@ Page {
     Settings {
         id: viewSettings
         category: "view"
-        property string mode: "overview"
+        // On a phone the board fills the screen and the status bar is
+        // hidden: there is no room to spare.
+        property string mode: Theme.phone ? "fill" : "overview"
         property bool tilt: false
         property bool compactPanel: false
         property bool dockedPanel: true
@@ -27,7 +29,7 @@ Page {
         property bool flatBoard: false
         property bool driverCab: true
         property bool driverRoom: true
-        property bool statusBar: true
+        property bool statusBar: !Theme.phone
         // How far the board is turned (BoardView.boardRotation), 0-360,
         // rolled (boardRoll) and, tilted, leans back (tiltDegrees).
         property real rotation: 0
@@ -104,7 +106,7 @@ Page {
     property real boardRoom: docked && !sidePanel.compact ? panelWidth : 0
     Behavior on boardRoom { NumberAnimation { duration: 250; easing.type: Easing.InOutCubic } }
     // The status bar over the board's bottom edge, and how much of it shows.
-    property bool statusShown: true
+    property bool statusShown: !Theme.phone
     property real statusRoom: statusShown ? statusBar.implicitHeight : 0
     Behavior on statusRoom { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
 
