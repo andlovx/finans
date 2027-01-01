@@ -7,9 +7,10 @@ import QtQuick.Layouts
 import Finans
 
 // The side panel made small, to give the board the room: a box over the
-// board's top right corner, as tall as its content, with the dice, the
+// board's top right corner, as tall as its content or `maxHeight`, with the
+// dice, the
 // moves of the player at this computer, and every player's marker and
-// total, whose turn it is marked among them. The chat and the event log
+// total, whose turn it is marked among them. Too tall, the players scroll. The chat and the event log
 // are left out; the list of what to build opens in a dialog of its own
 // (BuildPopup), anything more opens the full panel.
 Rectangle {
@@ -21,6 +22,10 @@ Rectangle {
     readonly property var current: GameController.players[GameController.currentPlayerId] || ({})
     readonly property bool myTurn: GameController.localTurn
     readonly property string phase: GameController.phase
+    // The players in the order they are listed (SidePanel.playerOrder).
+    property var playerOrder: GameController.turnOrder
+    // The most it may be high; past that the list of players scrolls.
+    property real maxHeight: Infinity
 
     signal expand()
     signal showAssets(int playerId)
@@ -31,16 +36,14 @@ Rectangle {
     signal turnActed()
 
     width: 112
-    height: column.implicitHeight + 16
+    height: Math.min(column.implicitHeight + 16, maxHeight)
     radius: 10
     color: Theme.surface
     border.color: Theme.surfaceBorder
 
     ColumnLayout {
         id: column
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
+        anchors.fill: parent
         anchors.margins: 8
         spacing: 8
 
@@ -167,18 +170,29 @@ Rectangle {
 
         Rectangle { Layout.fillWidth: true; height: 1; color: Theme.surfaceBorder }
 
-        // Players: marker and total; a click shows the assets.
-        Repeater {
-            // In the order of play, drawn by lot.
-            model: GameController.turnOrder
-            Rectangle {
+        // Players: marker and total; a click shows the assets. Only they
+        // scroll, when the box would be taller than it may be.
+        ListView {
+            id: playerList
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredHeight: contentHeight
+            // At least one card shows.
+            Layout.minimumHeight: Math.min(contentHeight, 56)
+            spacing: column.spacing
+            model: compact.playerOrder
+            interactive: contentHeight > height + 1
+            clip: interactive
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollIndicator.vertical: ScrollIndicator { }
+            delegate: Rectangle {
                 id: card
                 required property var modelData
                 readonly property int playerId: modelData
                 readonly property var p: GameController.players[playerId] || ({})
                 readonly property bool current: GameController.currentPlayerId === playerId
-                Layout.fillWidth: true
-                Layout.preferredHeight: 56
+                width: ListView.view.width
+                height: 56
                 radius: 5
                 color: cardMouse.containsMouse ? Theme.surfaceHover : current ? Theme.surfaceSelected : Theme.surfaceRaised
                 border.color: p.color || "gray"

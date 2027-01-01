@@ -37,6 +37,19 @@ Rectangle {
     readonly property var current: GameController.players[GameController.currentPlayerId] || ({})
     readonly property bool myTurn: GameController.localTurn
     readonly property string phase: GameController.phase
+    // The players as listed here and in the compact panel: in the order of
+    // play, drawn by lot, turned round to begin with the first person playing
+    // at this device, so who plays after them follows below. Without one, as
+    // drawn.
+    readonly property var playerOrder: {
+        const order = GameController.turnOrder
+        const players = GameController.players
+        const first = order.findIndex(id => {
+            const p = players[id]
+            return p && p.local && !p.ai
+        })
+        return first <= 0 ? order : order.slice(first).concat(order.slice(0, first))
+    }
     // A bond on offer this turn (rule a: squares 59 and 60, the great draw).
     readonly property var bondOffer: myTurn && phase === "awaitEndTurn"
                                      ? GameController.purchases.find(o => o.kind === "bond") : undefined
@@ -531,18 +544,7 @@ Rectangle {
                 // Players
                 Text { text: qsTr("Players"); font.pixelSize: 13; font.bold: true; color: Theme.surfaceTextDim }
                 Repeater {
-                    // In the order of play, drawn by lot, turned round to begin
-                    // with the first person playing at this device: who plays
-                    // after them follows below. Without one, as drawn.
-                    model: {
-                        const order = GameController.turnOrder
-                        const players = GameController.players
-                        const first = order.findIndex(id => {
-                            const p = players[id]
-                            return p && p.local && !p.ai
-                        })
-                        return first <= 0 ? order : order.slice(first).concat(order.slice(0, first))
-                    }
+                    model: panel.playerOrder
                     Rectangle {
                         id: card
                         required property var modelData

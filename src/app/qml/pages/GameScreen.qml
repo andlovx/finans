@@ -127,6 +127,9 @@ Page {
                 id: compactPanel
                 boardSettled: boardView.settled
                 turnEndsItself: sidePanel.turnEndsItself
+                playerOrder: sidePanel.playerOrder
+                // Clear of the status bar below it.
+                maxHeight: parent.height - 2 * anchors.margins - boardView.bottomInset
                 anchors.top: parent.top
                 anchors.right: parent.right
                 anchors.margins: 12
