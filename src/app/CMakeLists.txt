@@ -123,6 +123,7 @@ qt_add_qml_module(finans
         roomprobe.h roomprobe.cpp
         textsearch.h textsearch.cpp
         sounds.h sounds.cpp
+        screenorientation.h screenorientation.cpp
 )
 
 # Pictures of the buildings (MarkerStudio).

@@ -21,6 +21,13 @@ FinansWindow {
     // Not while the window is still being built: Component.onCompleted
     // shows the first one.
     onAtMenuChanged: if (restored) showWindows()
+    // On a phone the game is played sideways: too narrow for the board and
+    // the panel upright. The menu and the start pages turn freely.
+    Binding {
+        target: ScreenOrientation
+        property: "landscape"
+        value: Theme.phone && !window.atMenu
+    }
     // Shows the start window or this one, whichever is due. The one going
     // is hidden first: two windows of one title at once, and the window
     // manager tells them apart as "Finans <2>".
