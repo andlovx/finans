@@ -126,7 +126,7 @@ DialogBackground {
                     Text {
                         anchors.centerIn: parent
                         visible: GameController.mortgages[tile.modelData] !== undefined
-                        text: "✕"
+                        text: Theme.cross
                         color: "white"
                         font.pixelSize: parent.height
                         font.bold: true

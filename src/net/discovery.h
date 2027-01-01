@@ -9,6 +9,10 @@
 
 #include <functional>
 
+#ifdef Q_OS_ANDROID
+#include <QJniObject>
+#endif
+
 namespace finans::net {
 
 // Server side: answers UDP broadcast probes on the LAN with a JSON description.
@@ -19,12 +23,18 @@ class DiscoveryResponder : public QObject
 public:
     using InfoProvider = std::function<QJsonObject()>;
     explicit DiscoveryResponder(InfoProvider info, QObject *parent = nullptr);
+    ~DiscoveryResponder() override;
     bool start(quint16 port);
 
 private:
     void onReadyRead();
     InfoProvider m_info;
     QUdpSocket m_socket;
+#ifdef Q_OS_ANDROID
+    // Android drops broadcasts from the Wi-Fi unless an app holds a
+    // multicast lock: held while this answers.
+    QJniObject m_multicastLock;
+#endif
 };
 
 // Client side: broadcasts a probe and reports answering servers.

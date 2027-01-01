@@ -9,6 +9,10 @@
 #include <QNetworkDatagram>
 #include <QNetworkInterface>
 
+#ifdef Q_OS_ANDROID
+#include <QCoreApplication>
+#endif
+
 namespace finans::net {
 
 DiscoveryResponder::DiscoveryResponder(InfoProvider info, QObject *parent)
@@ -18,10 +22,39 @@ DiscoveryResponder::DiscoveryResponder(InfoProvider info, QObject *parent)
     connect(&m_socket, &QUdpSocket::readyRead, this, &DiscoveryResponder::onReadyRead);
 }
 
+DiscoveryResponder::~DiscoveryResponder()
+{
+#ifdef Q_OS_ANDROID
+    if (m_multicastLock.isValid())
+        m_multicastLock.callMethod<void>("release");
+#endif
+}
+
 bool DiscoveryResponder::start(quint16 port)
 {
-    return m_socket.bind(QHostAddress::AnyIPv4, port,
-                         QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint);
+    if (!m_socket.bind(QHostAddress::AnyIPv4, port, QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint))
+        return false;
+#ifdef Q_OS_ANDROID
+    // The Wi-Fi service's multicast lock, so that the players' probes, sent
+    // as broadcasts, reach this (android.permission.CHANGE_WIFI_MULTICAST_STATE).
+    if (!m_multicastLock.isValid()) {
+        const QJniObject context = QNativeInterface::QAndroidApplication::context();
+        const QJniObject wifi = context.callObjectMethod("getSystemService", "(Ljava/lang/String;)Ljava/lang/Object;",
+                                                         QJniObject::fromString(QStringLiteral("wifi")).object<jstring>());
+        if (wifi.isValid()) {
+            m_multicastLock = wifi.callObjectMethod("createMulticastLock",
+                                                    "(Ljava/lang/String;)Landroid/net/wifi/WifiManager$MulticastLock;",
+                                                    QJniObject::fromString(QStringLiteral("finans")).object<jstring>());
+        }
+        if (m_multicastLock.isValid()) {
+            m_multicastLock.callMethod<void>("setReferenceCounted", "(Z)V", jboolean(false));
+            m_multicastLock.callMethod<void>("acquire");
+        } else {
+            qWarning("discovery: no multicast lock; players may not find this game");
+        }
+    }
+#endif
+    return true;
 }
 
 void DiscoveryResponder::onReadyRead()

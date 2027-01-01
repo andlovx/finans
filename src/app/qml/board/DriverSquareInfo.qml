@@ -108,7 +108,7 @@ Item {
                 Text {
                     Layout.alignment: Qt.AlignTop
                     Layout.topMargin: 0
-                    text: "✕"
+                    text: Theme.cross
                     color: closeArea.containsMouse ? Theme.surfaceText : Theme.surfaceTextDim
                     font.pixelSize: 15
                     MouseArea {

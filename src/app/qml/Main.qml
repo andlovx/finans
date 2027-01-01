@@ -30,7 +30,10 @@ FinansWindow {
                 hide()
             if (!menuWindow.visible) {
                 menuWindow.centre()
-                menuWindow.show()
+                if (menuWindow.fillsScreen)
+                    menuWindow.showMaximized()
+                else
+                    menuWindow.show()
                 menuWindow.requestActivate()
             }
         } else {

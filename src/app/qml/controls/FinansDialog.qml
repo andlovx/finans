@@ -190,7 +190,7 @@ Popup {
                     Layout.alignment: Qt.AlignTop
                     Layout.topMargin: -6
                     Layout.rightMargin: -10
-                    text: "✕"
+                    text: Theme.cross
                     palette.buttonText: Theme.surfaceText
                     font.pixelSize: 16
                     onClicked: dialog.close()

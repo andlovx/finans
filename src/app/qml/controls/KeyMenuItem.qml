@@ -6,8 +6,9 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Finans
 
-// Menu entry with its keyboard shortcut shown on the right, and a plain
-// check mark on the chosen item instead of a checkbox on every item.
+// Menu entry with its keyboard shortcut shown on the right (not on Android,
+// where there is seldom a keyboard), and a plain check mark on the chosen
+// item instead of a checkbox on every item.
 MenuItem {
     id: item
     property string key
@@ -39,7 +40,7 @@ MenuItem {
                 color: item.highlighted ? item.palette.highlightedText : item.palette.windowText
             }
             Label {
-                visible: item.key !== ""
+                visible: item.key !== "" && Qt.platform.os !== "android"
                 text: item.key
                 font: item.font
                 opacity: 0.6

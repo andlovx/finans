@@ -2,7 +2,8 @@
 # SPDX-FileCopyrightText: 2026 The Finans contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Draws the game's icon and writes it as resources/icon/finans.png (512 px),
-finans.ico (Windows, 16-256 px) and finans.icns (macOS).
+finans.ico (Windows, 16-256 px) and finans.icns (macOS), and as the Android
+launcher icon, src/app/android/res/mipmap-*/ic_launcher.png (48-192 px).
 
 The icon is the board's bank seen from above: the fan of coloured squares
 round the yellow number strip, on the black print in the blue rim, with an F
@@ -19,6 +20,9 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "resources" / "icon"
+ANDROID_RES = ROOT / "src" / "app" / "android" / "res"
+# Android's screen densities and the launcher icon's size at each.
+ANDROID_SIZES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 
 # The board's colours (Theme.qml).
 BASE = "#121519"
@@ -74,6 +78,11 @@ def main() -> None:
     big.save(OUT / "finans.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     big.save(OUT / "finans.icns")
     print(f"Wrote {OUT}/finans.png, finans.ico and finans.icns")
+    for density, size in ANDROID_SIZES.items():
+        folder = ANDROID_RES / f"mipmap-{density}"
+        folder.mkdir(parents=True, exist_ok=True)
+        big.resize((size, size), Image.LANCZOS).save(folder / "ic_launcher.png")
+    print(f"Wrote {ANDROID_RES}/mipmap-*/ic_launcher.png")
 
 
 if __name__ == "__main__":

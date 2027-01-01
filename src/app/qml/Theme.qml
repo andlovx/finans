@@ -30,6 +30,9 @@ QtObject {
     readonly property color buttonNeutral: "#4b5566"
     // Space between a dialog's frame and its content.
     readonly property int dialogPadding: 24
+    // The cross on close and remove buttons and on mortgaged squares: "✕",
+    // which Android's fonts do not have; there the plain "×".
+    readonly property string cross: Qt.platform.os === "android" ? "\u00d7" : "\u2715"
 
     // Taken from photos in warm indoor light, then shifted towards blue.
     readonly property color plotYellow: "#eec94c"

@@ -154,7 +154,7 @@ Item {
                     FinansButton {
                         implicitWidth: implicitHeight
                         padding: 0
-                        text: "✕"
+                        text: Theme.cross
                         tint: Theme.buttonNeutral
                         hoverTint: Theme.bankRed
                         downTint: Qt.darker(Theme.bankRed, 1.25)

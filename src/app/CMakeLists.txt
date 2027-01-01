@@ -267,8 +267,23 @@ elseif(APPLE)
 endif()
 
 # On Android the game is a library in an APK, which the Android build makes
-# (the finans_make_apk target): none of the installing below.
+# (the finans_make_apk target): none of the installing below. The app is
+# se.finans.game, as on the desktop; its version code grows with the
+# version (0.1.9: 109). The launcher icon is in android/res
+# (tools/make_icon.py). A game hosted here is found by the others' broadcasts,
+# which Android lets through only under a multicast lock (GameController).
 if(ANDROID)
+    math(EXPR finans_version_code
+        "${PROJECT_VERSION_MAJOR} * 10000 + ${PROJECT_VERSION_MINOR} * 100 + ${PROJECT_VERSION_PATCH}")
+    set_target_properties(finans PROPERTIES
+        QT_ANDROID_PACKAGE_NAME se.finans.game
+        QT_ANDROID_APP_NAME Finans
+        QT_ANDROID_VERSION_NAME ${PROJECT_VERSION}
+        QT_ANDROID_VERSION_CODE ${finans_version_code}
+        QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android"
+        QT_ANDROID_APP_ICON "@mipmap/ic_launcher"
+    )
+    qt_add_android_permission(finans NAME android.permission.CHANGE_WIFI_MULTICAST_STATE)
     return()
 endif()
 

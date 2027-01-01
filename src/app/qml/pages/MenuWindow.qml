@@ -20,8 +20,13 @@ FinansWindow {
     property real menuHeight: 672
     // As big as the biggest card: the new game page, or the menu.
     readonly property size area: Qt.size(720 + 2 * margin, Math.max(640, menuHeight + 40) + 2 * margin)
-    // Never taller than the screen: everything shrinks to fit.
-    readonly property real fit: Math.min(1, (Screen.desktopAvailableHeight - 40) / area.height)
+    // On Android the window fills the screen, the table round the cards;
+    // elsewhere it is as big as the cards.
+    readonly property bool fillsScreen: Qt.platform.os === "android"
+    // Never bigger than the screen, or on Android the window: everything
+    // shrinks to fit.
+    readonly property real fit: fillsScreen ? Math.min(1, width / area.width, height / area.height)
+                                            : Math.min(1, (Screen.desktopAvailableHeight - 40) / area.height)
 
     // In the middle of the screen it is on.
     function centre() {
@@ -32,18 +37,33 @@ FinansWindow {
     // Shown by the game window, never with it.
     transientParent: null
     flags: Qt.Window | Qt.FramelessWindowHint
-    color: "transparent"
+    color: fillsScreen ? Theme.table : "transparent"
     background: null
     title: "Finans"
-    width: Math.ceil(area.width * fit)
-    height: Math.ceil(area.height * fit)
+    width: fillsScreen ? Screen.desktopAvailableWidth : Math.ceil(area.width * fit)
+    height: fillsScreen ? Screen.desktopAvailableHeight : Math.ceil(area.height * fit)
     onClosing: Qt.quit()
+    // Android's Back goes back a page; from the menu it leaves the app.
+    Shortcut {
+        sequence: "Back"
+        enabled: stack.depth > 1
+        onActivated: stack.pop()
+    }
     // Back at the menu for next time, once the game has started.
     onVisibleChanged: if (!visible) stack.pop(null, StackView.Immediate)
 
-    Shortcut { sequence: "F1"; onActivated: rulesWindow.toggle() }
+    Shortcut { sequence: "F1"; onActivated: menu.toggleRules() }
 
+    // The rules: in a window of their own, too big for this one; on Android,
+    // which has no room for a second window, over the menu as in a game.
     RulesWindow { id: rulesWindow }
+    RulesPopup { id: rulesPopup }
+    function toggleRules() {
+        if (fillsScreen)
+            rulesPopup.toggle()
+        else
+            rulesWindow.toggle()
+    }
 
     Item {
         anchors.centerIn: parent
@@ -186,7 +206,7 @@ FinansWindow {
                 Layout.fillWidth: true
                 text: qsTr("Rules")
                 tint: Theme.buttonNeutral
-                onClicked: rulesWindow.toggle()
+                onClicked: menu.toggleRules()
             }
             FinansButton {
                 Layout.fillWidth: true

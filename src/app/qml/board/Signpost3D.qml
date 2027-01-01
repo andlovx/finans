@@ -105,7 +105,7 @@ Node {
                 color: post.owner ? post.owner.color : "transparent"
                 Text {
                     anchors.centerIn: parent
-                    text: post.owner ? post.owner.name + (post.mortgaged ? "  ✕" : "") : ""
+                    text: post.owner ? post.owner.name + (post.mortgaged ? "  " + Theme.cross : "") : ""
                     font.pixelSize: 22
                     font.bold: true
                     color: "white"

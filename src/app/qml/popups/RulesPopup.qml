@@ -7,7 +7,8 @@ import QtQuick.Layouts
 import Finans
 
 // The rule sheet over the game: F1 or the game menu. From the menu the rules
-// open in a window of their own, RulesWindow.
+// open in a window of their own, RulesWindow; on Android this popup, over
+// the menu.
 FinansDialog {
     id: popup
 

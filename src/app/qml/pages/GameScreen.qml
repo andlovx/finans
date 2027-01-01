@@ -650,6 +650,18 @@ Page {
         onActivated: saveDialog.ask()
     }
 
+    // Android's Back leaves the game for the menu, after asking while it
+    // goes on. An open dialog or menu takes Back first, and closes.
+    Shortcut {
+        sequence: "Back"
+        enabled: GameController.inGame
+        onActivated: {
+            if (GameController.phase === "gameOver")
+                GameController.leaveGame()
+            else
+                leaveDialog.open()
+        }
+    }
     ConfirmDialog {
         id: leaveDialog
         title: qsTr("Leave the game?")
