@@ -23,6 +23,10 @@ import Finans
 //
 // It fades in as it opens and out as it closes. New content fades in over
 // the old (`swap`).
+//
+// Never taller than the window (a phone held sideways): the content below
+// the header scrolls when it does not fit. On Android Back closes one that
+// can be closed.
 Popup {
     id: dialog
 
@@ -49,8 +53,16 @@ Popup {
 
     parent: Overlay.overlay
     anchors.centerIn: centred ? parent : undefined
+    // A corner panel over the board (a square's facts) keeps clear of the
+    // status bar below it (the board's bottomInset) too.
+    height: parent ? Math.min(implicitHeight, parent.height - (centred ? 20 : (parent.bottomInset || 0) + 32))
+                   : implicitHeight
     modal: true
     dim: modal
+    // On Android one that can be closed takes the keys, so that Back closes
+    // it: otherwise no one has it (a popup that closes on Esc keeps it from
+    // the game's shortcuts) and the app goes to the background.
+    focus: closable && Qt.platform.os === "android"
     Overlay.modal: Shade {}
     padding: Theme.dialogPadding
     topPadding: Theme.dialogPadding - 4
@@ -208,11 +220,27 @@ Popup {
             color: dialog.accent
         }
 
-        ColumnLayout {
-            id: body
+        // The content, scrolling when the window is too low for it. A
+        // dialog of a set height gives the content what is left.
+        Flickable {
+            id: scroller
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 10
+            implicitWidth: body.implicitWidth
+            implicitHeight: body.implicitHeight
+            contentWidth: width
+            contentHeight: body.height
+            interactive: body.implicitHeight > height + 1
+            clip: interactive
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollIndicator.vertical: ScrollIndicator {}
+
+            ColumnLayout {
+                id: body
+                width: scroller.width
+                height: Math.max(implicitHeight, scroller.height)
+                spacing: 10
+            }
         }
     }
 }

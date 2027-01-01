@@ -33,9 +33,17 @@ int main(int argc, char *argv[])
     QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/finans/icon/finans.png")));
     QGuiApplication::setDesktopFileName(QStringLiteral("se.finans.game"));
     // The OpenGL version and depth buffer the 3D pieces need (where OpenGL is
-    // used), and multisampling for anti-aliased board shapes on every platform.
-    // Asks the driver, so only once the application exists; before any window.
-    QSurfaceFormat::setDefaultFormat(QQuick3D::idealSurfaceFormat(4));
+    // used), and multisampling for anti-aliased board shapes. Not on Android:
+    // there a dialog over the game with a clipped list in it (the bank's
+    // pages, a menu) was left mostly undrawn, and the screens are sharp
+    // enough without. Asks the driver, so only once the application exists;
+    // before any window.
+#ifdef Q_OS_ANDROID
+    const int samples = 0;
+#else
+    const int samples = 4;
+#endif
+    QSurfaceFormat::setDefaultFormat(QQuick3D::idealSurfaceFormat(samples));
     QGuiApplication::setApplicationName(QStringLiteral("Finans"));
     QGuiApplication::setOrganizationName(QStringLiteral("Finans"));
     QGuiApplication::setApplicationVersion(QStringLiteral(FINANS_VERSION));

@@ -452,12 +452,15 @@ panels of the start pages (main menu, new game, join, lobby).
   belongs to a player (assets, auctions, choices) shows the player's colour only in the
   rule below its header, with `accentFrame: false`. `opaque: true` for long text (the rules).
 - **Base:** a popup is a `controls/FinansDialog.qml`. It puts the content in a column
-  inside the frame, with `Theme.dialogPadding` (24 px) all round. It also draws the
+  inside the frame, with `Theme.dialogPadding` (24 px, 16 on a phone) all round. It also draws the
   header: an optional picture (a player's marker), the title, a subtitle, an optional
   badge, buttons of the dialog's own (`actions`, such as the rules' `SearchButton`), a
   close button (`closable`) and a rule in the `accent` colour. Its children go
   below the header. It is centred and modal unless told otherwise (`centred`, `modal`,
-  `draggable`). The start pages' panels use the same padding.
+  `draggable`). A dialog is never taller than the window: below the header, the
+  content scrolls when it does not fit (a phone held sideways). On Android, Back closes
+  a dialog that has a close button. The start pages' panels use the same padding; on a
+  phone they fill the screen (`controls/PageCard.qml`).
 - **Motion:** a dialog fades in as it opens (150 ms) and out as it closes (120 ms),
   without growing or moving. New content in an open dialog fades in over the old,
   which fades out where it was (`swap`, 220 ms), as when the corner panel shows

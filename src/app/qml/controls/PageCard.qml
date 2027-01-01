@@ -12,7 +12,7 @@ DialogBackground {
     id: card
     property real cardWidth: 720
     property real cardHeight: 640
-    readonly property real padding: Theme.phone ? 16 : Theme.dialogPadding
+    readonly property real padding: Theme.dialogPadding
 
     anchors.centerIn: parent
     width: Theme.phone ? parent.width : Math.min(parent.width - 40, cardWidth)

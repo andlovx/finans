@@ -28,8 +28,8 @@ QtObject {
     readonly property color surfaceNegative: "#ff8a7a"
     // Buttons that go back or leave, beside the accent-coloured main action.
     readonly property color buttonNeutral: "#4b5566"
-    // Space between a dialog's frame and its content.
-    readonly property int dialogPadding: 24
+    // Space between a dialog's frame and its content; less on a phone.
+    readonly property int dialogPadding: phone ? 16 : 24
     // A phone: Android on a screen less than 600 wide on its short side.
     // There the start pages fill the screen.
     readonly property bool phone: Qt.platform.os === "android" && Qt.application.screens.length > 0
