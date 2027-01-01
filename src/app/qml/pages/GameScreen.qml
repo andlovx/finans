@@ -99,11 +99,12 @@ Page {
         function onStatusShownChanged() { viewSettings.statusBar = screen.statusShown }
     }
 
-    // Docked, the full side panel has a column of its own and the board
-    // makes room for it; floating, it lies over the board's right side.
+    // Docked, the side panel, full or narrow, has a column of its own and
+    // the board makes room for it; floating, it lies over the board's right
+    // side.
     property bool docked: true
     readonly property real panelWidth: 340
-    property real boardRoom: docked && !sidePanel.compact ? panelWidth : 0
+    property real boardRoom: !docked ? 0 : sidePanel.compact ? compactPanel.width + 2 * compactPanel.anchors.margins : panelWidth
     Behavior on boardRoom { NumberAnimation { duration: 250; easing.type: Easing.InOutCubic } }
     // The status bar over the board's bottom edge, and how much of it shows.
     property bool statusShown: !Theme.phone
@@ -121,29 +122,6 @@ Page {
             diceRolling: sidePanel.compact ? compactPanel.dice.busy : sidePanel.dice.busy
             pointedSquare: sidePanel.pointedSquare
             dimmed: cardPopup.visible || drawPopup.visible || gratuityPopup.visible || noticePopup.visible || sidePanel.assetsShown || sidePanel.bankShown || sidePanel.questionShown || GameController.phase === "gameOver"
-
-            // The small side panel, over the board's top right corner.
-            CompactPanel {
-                id: compactPanel
-                boardSettled: boardView.settled
-                turnEndsItself: sidePanel.turnEndsItself
-                playerOrder: sidePanel.playerOrder
-                // Clear of the status bar below it.
-                maxHeight: parent.height - 2 * anchors.margins - boardView.bottomInset
-                anchors.top: parent.top
-                anchors.right: parent.right
-                anchors.margins: 12
-                z: 2
-                visible: sidePanel.compact
-                opacity: visible ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 200 } }
-                onExpand: sidePanel.compact = false
-                onShowAssets: (id) => sidePanel.showAssets(id)
-                onShowBank: sidePanel.showBank()
-                onShowBuild: sidePanel.showBuild()
-                onTurnActed: screen.closeDialogs()
-                onShowHeadline: headlinePopup.showHeadline(GameController.headline.title || "", GameController.headline.text || "")
-            }
 
             // Menu button: the camera, the settings, rules, leaving.
             ToolButton {
@@ -382,6 +360,30 @@ Page {
                     }
                 }
             }
+        }
+
+        // The small side panel at the top right: docked, in a column of its
+        // own beside the board; floating, over the board's corner.
+        CompactPanel {
+            id: compactPanel
+            boardSettled: boardView.settled
+            turnEndsItself: sidePanel.turnEndsItself
+            playerOrder: sidePanel.playerOrder
+            // Floating, clear of the status bar below it.
+            maxHeight: parent.height - 2 * anchors.margins - (screen.docked ? 0 : boardView.bottomInset)
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.margins: 12
+            z: 2
+            visible: sidePanel.compact
+            opacity: visible ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 200 } }
+            onExpand: sidePanel.compact = false
+            onShowAssets: (id) => sidePanel.showAssets(id)
+            onShowBank: sidePanel.showBank()
+            onShowBuild: sidePanel.showBuild()
+            onTurnActed: screen.closeDialogs()
+            onShowHeadline: headlinePopup.showHeadline(GameController.headline.title || "", GameController.headline.text || "")
         }
 
         StatusBar {
