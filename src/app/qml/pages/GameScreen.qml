@@ -371,9 +371,10 @@ Page {
             playerOrder: sidePanel.playerOrder
             // Floating, clear of the status bar below it.
             maxHeight: parent.height - 2 * anchors.margins - (screen.docked ? 0 : boardView.bottomInset)
+            docked: screen.docked
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.margins: 12
+            anchors.margins: docked ? 0 : 12
             z: 2
             visible: sidePanel.compact
             opacity: visible ? 1 : 0

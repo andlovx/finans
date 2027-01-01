@@ -6,13 +6,13 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Finans
 
-// The side panel made small, to give the board the room: a box over the
-// board's top right corner, as tall as its content or `maxHeight`, with the
-// dice, the
-// moves of the player at this computer, and every player's marker and
-// total, whose turn it is marked among them. Too tall, the players scroll. The chat and the event log
-// are left out; the list of what to build opens in a dialog of its own
-// (BuildPopup), anything more opens the full panel.
+// The side panel made small, to give the board the room: a box at the
+// board's top right, as tall as its content or `maxHeight` (docked, filling
+// its column), with the dice, the moves of the player at this computer,
+// and every player's marker and total, whose turn it is marked among them.
+// Too tall, only the players scroll. The chat and the event log are left
+// out; the list of what to build opens in a dialog of its own (BuildPopup),
+// anything more opens the full panel.
 Rectangle {
     id: compact
     property alias dice: diceView
@@ -26,6 +26,10 @@ Rectangle {
     property var playerOrder: GameController.turnOrder
     // The most it may be high; past that the list of players scrolls.
     property real maxHeight: Infinity
+    // Docked, it fills its column beside the board: as high as maxHeight
+    // whatever its content, square and without a border, like the docked
+    // side panel. Floating, it is a box like the dialogs.
+    property bool docked: false
 
     signal expand()
     signal showAssets(int playerId)
@@ -36,10 +40,11 @@ Rectangle {
     signal turnActed()
 
     width: 112
-    height: Math.min(column.implicitHeight + 16, maxHeight)
-    radius: 10
+    height: docked ? maxHeight : Math.min(column.implicitHeight + 16, maxHeight)
+    radius: docked ? 0 : 10
     color: Theme.surface
     border.color: Theme.surfaceBorder
+    border.width: docked ? 0 : 1
 
     ColumnLayout {
         id: column
