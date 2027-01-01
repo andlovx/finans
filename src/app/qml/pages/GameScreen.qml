@@ -21,7 +21,8 @@ Page {
         // hidden: there is no room to spare.
         property string mode: Theme.phone ? "fill" : "overview"
         property bool tilt: false
-        property bool compactPanel: false
+        // The narrow side panel on a phone, leaving the board the room.
+        property bool compactPanel: Theme.phone
         property bool dockedPanel: true
         property bool glossyPieces: false
         // The flat board chosen over the 3D one. (Not "board3D", which the
