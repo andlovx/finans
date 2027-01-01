@@ -566,6 +566,9 @@ private:
     // `next`: the state they lead to, if not yet the one shown.
     void flushNotices(bool midway = false, const finans::GameState *next = nullptr);
     QSet<int> m_newDebtors; // in debt by an event since the last state
+    // The vehicles players travel in by the events since the last state
+    // (a ticket bought, a vehicle returned at the bank), before it says so.
+    QHash<int, QString> m_eventVehicles;
     // The bids of persons here in the auction going on (secret, so only
     // known here): for telling them the result when they do not win.
     QMap<int, finans::Money> m_myBids;

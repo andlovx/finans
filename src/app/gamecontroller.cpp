@@ -406,6 +406,7 @@ void GameController::leaveGame()
     m_sentBusy = false;
     m_lan = false;
     m_state = {};
+    m_eventVehicles.clear();
     m_players.clear();
     m_lobbySeats.clear();
     m_lobbyResumed = false;
@@ -1025,6 +1026,7 @@ void GameController::showFairPlayFile() const
 void GameController::onState(const QJsonObject &state)
 {
     m_state = GameState::fromJson(state);
+    m_eventVehicles.clear();
     const int oldCount = static_cast<int>(m_players.size());
     m_players.clear();
     for (const Player &p : m_state.players)
@@ -1264,6 +1266,13 @@ void GameController::onEvent(const QJsonObject &ev)
         flushNotices(true);
     if (type == QLatin1StringView("inDebt"))
         m_newDebtors.insert(player);
+    if (type == QLatin1StringView("vehicleReturned")) {
+        m_eventVehicles.insert(player, QString());
+    } else if (type == QLatin1StringView("ticketBought")) {
+        const Deed *deed = deedAt(ev.value(QStringLiteral("square")).toInt());
+        if (deed && deed->jumpTo == 0)
+            m_eventVehicles.insert(player, deed->id);
+    }
     // Before the card or draw it belongs to, so that it is heard as that shows.
     // A bankruptcy or the end of the game is heard as it comes into view.
     if (const QString sound = soundFor(ev); !sound.isEmpty()) {
@@ -2228,6 +2237,18 @@ QString GameController::describeEvent(const QJsonObject &ev) const
         return tr("Bad times: no tickets are sold.");
     if (type == QLatin1StringView("noVehicle"))
         return tr("No vehicle is free at %1.").arg(squareName(sq));
+    if (type == QLatin1StringView("landed")) {
+        // A traffic place whose vehicle the player already travels in: the
+        // engine offers no ticket then, and says nothing (landOnTraffic).
+        const Deed *deed = deedAt(sq);
+        const int id = ev.value(QStringLiteral("player")).toInt(NoPlayer);
+        const Player *p = m_state.findPlayer(id);
+        const QString vehicle = m_eventVehicles.contains(id) ? m_eventVehicles.value(id) : p ? p->vehicle : QString();
+        if (deed && deed->kind == QLatin1StringView("transport") && deed->ticket && deed->jumpTo == 0
+            && !vehicle.isEmpty() && vehicle == deed->id)
+            return tr("%1 already has a ticket from %2.").arg(who, squareName(sq));
+        return {};
+    }
     if (type == QLatin1StringView("choiceOffered")
         && ev.value(QStringLiteral("kind")).toString() == QLatin1StringView("sellTicket")) {
         const QJsonObject d = ev.value(QStringLiteral("data")).toObject();

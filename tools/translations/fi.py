@@ -834,4 +834,6 @@ TEXTS = {
     # The number of players of a game found on the network
     "1 player": "1 pelaaja",
     "%1 players": "%1 pelaajaa",
+    # Landing on a traffic place whose vehicle the player already travels in
+    "%1 already has a ticket from %2.": "Pelaajalla %1 on jo lippu: %2.",
 }

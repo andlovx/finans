@@ -829,4 +829,6 @@ TEXTS = {
     # The number of players of a game found on the network
     "1 player": "1 jogador",
     "%1 players": "%1 jogadores",
+    # Landing on a traffic place whose vehicle the player already travels in
+    "%1 already has a ticket from %2.": "%1 já tem bilhete de %2.",
 }
