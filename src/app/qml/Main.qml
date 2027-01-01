@@ -45,8 +45,9 @@ FinansWindow {
     }
 
     // How the window is when shown: normal, maximized or full screen. Kept
-    // while it is hidden for the menu.
-    property int shownVisibility: Window.Windowed
+    // while it is hidden for the menu. On Android it fills the screen, whose
+    // size it cannot choose.
+    property int shownVisibility: Qt.platform.os === "android" ? Window.Maximized : Window.Windowed
     onVisibilityChanged: (shown) => {
         if (shown === Window.Windowed || shown === Window.Maximized || shown === Window.FullScreen)
             shownVisibility = shown

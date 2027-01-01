@@ -266,6 +266,12 @@ elseif(APPLE)
     set_source_files_properties("${finans_icns}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 endif()
 
+# On Android the game is a library in an APK, which the Android build makes
+# (the finans_make_apk target): none of the installing below.
+if(ANDROID)
+    return()
+endif()
+
 # The game's part of the install ("game"; the server is "server", see
 # cmake/Packaging.cmake).
 install(TARGETS finans

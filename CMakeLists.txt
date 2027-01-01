@@ -46,7 +46,10 @@ add_subdirectory(src/arena)
 add_subdirectory(src/train)
 if(FINANS_BUILD_CLIENT)
     add_subdirectory(src/app)
-    include(cmake/Packaging.cmake)
+    # The installers; on Android the APK instead (src/app).
+    if(NOT ANDROID)
+        include(cmake/Packaging.cmake)
+    endif()
 endif()
 
 if(FINANS_BUILD_TESTS)
