@@ -18,6 +18,6 @@ Image {
     // Drawn sharp enough for the closest camera.
     sourceSize: Qt.size(Math.ceil(width * 5), Math.ceil(height * 5))
     smooth: true
-    mipmap: true
+    mipmap: Theme.pictureMipmaps
     asynchronous: true
 }

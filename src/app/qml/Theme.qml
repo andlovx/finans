@@ -37,6 +37,10 @@ QtObject {
     // The cross on close and remove buttons and on mortgaged squares: "✕",
     // which Android's fonts do not have; there the plain "×".
     readonly property string cross: Qt.platform.os === "android" ? "\u00d7" : "\u2715"
+    // Whether the board's drawings (resources/pictures, SVG) get mipmaps.
+    // Not on Android: there making them fails (GL_INVALID_OPERATION), and a
+    // picture without them is not drawn at all.
+    readonly property bool pictureMipmaps: Qt.platform.os !== "android"
 
     // Taken from photos in warm indoor light, then shifted towards blue.
     readonly property color plotYellow: "#eec94c"

@@ -19,7 +19,7 @@ Item {
         verticalAlignment: Image.AlignTop
         sourceSize: Qt.size(Math.ceil(face.width * 5), Math.ceil(face.width * 5))
         smooth: true
-        mipmap: true
+        mipmap: Theme.pictureMipmaps
         asynchronous: true
     }
     BoardPrint {
