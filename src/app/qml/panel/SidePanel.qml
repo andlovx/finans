@@ -545,7 +545,8 @@ Rectangle {
                                                           card.p.vehicle ? qsTr("ticket: %1").arg(card.p.vehicle) : ""]
                                                          .filter(s => s.length > 0).join(" · ")
                         Layout.fillWidth: true
-                        Layout.preferredHeight: status.length > 0 ? 76 : 62
+                        // On a phone one line shorter: the counts are in the assets.
+                        Layout.preferredHeight: Theme.phone ? 48 : status.length > 0 ? 76 : 62
                         radius: 5
                         color: cardMouse.containsMouse ? Theme.surfaceHover
                              : GameController.currentPlayerId === playerId ? Theme.surfaceSelected : Theme.surfaceRaised
@@ -565,7 +566,10 @@ Rectangle {
                             anchors.fill: parent
                             anchors.margins: 6
                             spacing: 8
-                            Image { source: card.p.marker ? GameController.markerSource(card.p.marker) : ""; sourceSize: Qt.size(55, 31) }
+                            Image {
+                                source: card.p.marker ? GameController.markerSource(card.p.marker) : ""
+                                sourceSize: Theme.phone ? Qt.size(40, 22) : Qt.size(55, 31)
+                            }
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 0
@@ -590,6 +594,7 @@ Rectangle {
                                     Item { Layout.fillWidth: true }
                                 }
                                 Text {
+                                    visible: !Theme.phone
                                     text: qsTr("Plots %1 · Shares %2 · Bonds %3").arg(card.p.properties || 0).arg(card.p.stocks || 0).arg(card.p.bonds || 0)
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
@@ -611,14 +616,14 @@ Rectangle {
                                 Text {
                                     Layout.alignment: Qt.AlignRight
                                     text: GameController.formatMoney(card.p.total || 0)
-                                    font.pixelSize: 15
+                                    font.pixelSize: Theme.phone ? 13 : 15
                                     font.bold: true
                                     color: (card.p.total || 0) < 0 ? Theme.surfaceNegative : Theme.surfaceText
                                 }
                                 Text {
                                     Layout.alignment: Qt.AlignRight
                                     text: GameController.formatMoney(card.p.cash || 0)
-                                    font.pixelSize: 15
+                                    font.pixelSize: Theme.phone ? 13 : 15
                                     font.bold: true
                                     color: (card.p.cash || 0) < 0 ? Theme.surfaceNegative : Theme.surfaceText
                                 }
