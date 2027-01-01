@@ -836,4 +836,8 @@ TEXTS = {
     "%1 players": "%1 pelaajaa",
     # Landing on a traffic place whose vehicle the player already travels in
     "%1 already has a ticket from %2.": "Pelaajalla %1 on jo lippu: %2.",
+    # The fair play check's shield in the game-over box, and its tooltip
+    "Fair play checked": "Reilu peli tarkistettu",
+    "Fair play check failed": "Reilun pelin tarkistus epäonnistui",
+    "Click for details": "Napsauta nähdäksesi tiedot",
 }

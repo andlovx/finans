@@ -832,4 +832,8 @@ TEXTS = {
     "%1 players": "%1 spelare",
     # Landing on a traffic place whose vehicle the player already travels in
     "%1 already has a ticket from %2.": "%1 har redan en biljett från %2.",
+    # The fair play check's shield in the game-over box, and its tooltip
+    "Fair play checked": "Rent spel kontrollerat",
+    "Fair play check failed": "Kontrollen av rent spel misslyckades",
+    "Click for details": "Klicka för detaljer",
 }

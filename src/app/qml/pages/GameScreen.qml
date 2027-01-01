@@ -678,33 +678,23 @@ Page {
                 font.bold: true
                 color: Theme.accent
             }
-            // A game hosted elsewhere, checked (core/fairplay.h).
-            Text {
-                visible: GameController.fairPlay !== ""
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-                text: GameController.fairPlay
-                font.bold: !GameController.fairPlayOk
-                color: GameController.fairPlayOk ? Theme.surfaceText : Theme.surfaceNegative
-            }
-            Row {
+            FinansButton {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 10
-                // A failed check: what differs (FairPlayPopup).
-                FinansButton {
-                    visible: GameController.fairPlay !== "" && !GameController.fairPlayOk
-                    text: qsTr("Show details")
-                    tint: Theme.buttonNeutral
-                    onClicked: fairPlayPopup.open()
-                }
-                FinansButton {
-                    text: qsTr("Back to menu")
-                    onClicked: {
-                        GameController.leaveGame()
-                    }
+                text: qsTr("Back to menu")
+                onClicked: {
+                    GameController.leaveGame()
                 }
             }
+        }
+        // A game hosted elsewhere, checked (core/fairplay.h): the result as a
+        // shield in the corner, like a seal, told in full by FairPlayPopup.
+        FairPlayBadge {
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.margins: 8
+            visible: GameController.fairPlay !== ""
+            ok: GameController.fairPlayOk
+            onClicked: fairPlayPopup.open()
         }
     }
     FairPlayPopup { id: fairPlayPopup }

@@ -831,4 +831,8 @@ TEXTS = {
     "%1 players": "%1 jogadores",
     # Landing on a traffic place whose vehicle the player already travels in
     "%1 already has a ticket from %2.": "%1 já tem bilhete de %2.",
+    # The fair play check's shield in the game-over box, and its tooltip
+    "Fair play checked": "Jogo limpo verificado",
+    "Fair play check failed": "A verificação de jogo limpo falhou",
+    "Click for details": "Clique para ver os detalhes",
 }

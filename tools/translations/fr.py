@@ -835,4 +835,8 @@ TEXTS = {
     "%1 players": "%1 joueurs",
     # Landing on a traffic place whose vehicle the player already travels in
     "%1 already has a ticket from %2.": "%1 a déjà un billet de %2.",
+    # The fair play check's shield in the game-over box, and its tooltip
+    "Fair play checked": "Jeu loyal vérifié",
+    "Fair play check failed": "Échec de la vérification du jeu loyal",
+    "Click for details": "Cliquer pour les détails",
 }

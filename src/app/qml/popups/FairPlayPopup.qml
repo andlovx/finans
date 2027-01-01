@@ -6,35 +6,47 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Finans
 
-// Why the fair play check failed (core/fairplay.h), from the game-over box:
-// the first event that differs, or the end state, field by field, as this
-// computer saw it and as the game played through again gives it. The whole
-// report is in a file, to be sent to whoever looks into it.
+// The fair play check (core/fairplay.h), from the shield in the game-over
+// box. Passed: what it means. Failed: why, the first event that differs, or
+// the end state, field by field, as this computer saw it and as the game
+// played through again gives it. The whole report is in a file, to be sent
+// to whoever looks into it.
 FinansDialog {
     id: popup
     readonly property var details: GameController.fairPlayDetails
     readonly property var fields: details.fields || []
+    readonly property bool ok: GameController.fairPlayOk
 
     closable: true
     width: Math.min(640, (parent ? parent.width : 640) - 40)
     title: qsTr("Fair play check")
     subtitle: popup.details.event || ""
-    accent: Theme.surfaceNegative
+    accent: popup.ok ? Theme.arrowGreen : Theme.surfaceNegative
 
-    Text {
+    RowLayout {
         Layout.fillWidth: true
-        text: GameController.fairPlay
-        wrapMode: Text.WordWrap
-        color: Theme.surfaceNegative
-        font.pixelSize: 14
-        font.bold: true
+        spacing: 12
+        FairPlayBadge {
+            Layout.alignment: Qt.AlignTop
+            ok: popup.ok
+            enabled: false
+        }
+        Text {
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignVCenter
+            text: GameController.fairPlay
+            wrapMode: Text.WordWrap
+            color: popup.ok ? Theme.surfaceText : Theme.surfaceNegative
+            font.pixelSize: 14
+            font.bold: !popup.ok
+        }
     }
 
     // What differs: one row a field.
     GridLayout {
         Layout.fillWidth: true
         Layout.topMargin: 6
-        visible: popup.fields.length > 0
+        visible: !popup.ok && popup.fields.length > 0
         columns: 3
         columnSpacing: 14
         rowSpacing: 6
@@ -109,6 +121,7 @@ FinansDialog {
     Text {
         Layout.fillWidth: true
         Layout.topMargin: 6
+        visible: !popup.ok
         text: popup.details.file ? qsTr("The whole report is saved in %1.").arg(popup.details.file)
                                  : qsTr("The report could not be saved.")
         wrapMode: Text.WrapAnywhere
@@ -121,11 +134,12 @@ FinansDialog {
         Layout.topMargin: 14
         spacing: 10
         FinansButton {
+            visible: !popup.ok
             text: qsTr("Copy")
             onClicked: GameController.copyFairPlayDetails()
         }
         FinansButton {
-            visible: !!popup.details.file
+            visible: !popup.ok && !!popup.details.file
             text: qsTr("Show file")
             onClicked: GameController.showFairPlayFile()
         }

@@ -112,6 +112,7 @@ qt_add_qml_module(finans
         qml/controls/DialogBackground.qml
         qml/controls/FinansDialog.qml
         qml/controls/SearchButton.qml
+        qml/controls/FairPlayBadge.qml
     SOURCES
         gamecontroller.h gamecontroller.cpp
         gamerecords.h gamerecords.cpp
