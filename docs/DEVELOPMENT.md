@@ -201,6 +201,83 @@ What to try:
   (or `~/Applications/Finans`): remove it with the `FinansMaintenanceTool` in that folder
   before dragging in the new one.
 
+## Android
+
+The game builds for Android as an APK (`se.finans.game`, named Finans). Only the game is
+built: the server and the tests are left out, and so are the install rules and the
+installers. Finans with Android is numbered 0.2.x. The APK takes its version from
+`CMakeLists.txt`, and its version code is major × 10000 + minor × 100 + patch (0.2.0 is 200).
+
+Requirements:
+
+- Qt for Android (`android_x86_64` for the emulator, `android_arm64_v8a` for phones), the same
+  version as the desktop Qt, which the build uses for its host tools. Add Quick3D,
+  ShaderTools and Multimedia for Android as on the desktop.
+- The Android SDK: platform-tools, a platform (android-37), build-tools and the emulator.
+- The NDK that Qt was built with: r30 (30.0.16248370) for Qt 6.12.1. With r29 the app stops
+  at start with `cannot locate symbol "_ZNSt6__ndk113__hash_memory"` in libQt6Multimedia.
+
+```sh
+/path/to/Qt/6.12.1/android_x86_64/bin/qt-cmake -S . -B build/android-x86_64 -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DQT_HOST_PATH=/path/to/Qt/6.12.1/gcc_64 \
+    -DANDROID_SDK_ROOT=$HOME/Android/Sdk \
+    -DANDROID_NDK_ROOT=$HOME/Android/Sdk/ndk/30.0.16248370 \
+    -DFINANS_BUILD_SERVER=OFF -DFINANS_BUILD_TESTS=OFF
+cmake --build build/android-x86_64 --target finans_make_apk -j
+```
+
+Give `-DCMAKE_MAKE_PROGRAM` if Ninja is not on the path (Qt's installer puts one in
+`Qt/Tools/Ninja`). The release APK is
+`build/android-x86_64/src/app/android-build/build/outputs/apk/release/android-build-release-unsigned.apk`:
+align and sign it before installing it, with a keystore of your own:
+
+```sh
+BT=$HOME/Android/Sdk/build-tools/37.0.0
+$BT/zipalign -f -p 4 android-build-release-unsigned.apk finans-aligned.apk
+$BT/apksigner sign --ks my.keystore --out finans.apk finans-aligned.apk
+adb install -r finans.apk
+adb shell am start -n se.finans.game/org.qtproject.qt.android.bindings.QtActivity
+```
+
+The app's name, icon, version and the permission for LAN games are set in
+`src/app/CMakeLists.txt`. The launcher icons in `src/app/android/res` come from
+`tools/make_icon.py`, together with the desktop icons.
+
+### The emulator
+
+An emulator with a tablet (Pixel Tablet) and one with a phone (Pixel 8) cover the two
+layouts. Start it with `-gpu host`: with `swiftshader_indirect` half of every shape is
+missing. Without a window (`-no-window`), drive it with `adb shell input tap X Y` and
+`adb shell input keyevent 4` (Back), and take screenshots with
+`adb exec-out screencap -p > shot.png`. To turn it:
+
+```sh
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1   # 0 upright, 1 sideways
+```
+
+On the emulator a LAN game can be joined from the desktop through `adb forward tcp:46454
+tcp:45454`, with the desktop app joining 127.0.0.1 port 46454.
+
+### What is different on Android
+
+- The windows fill the screen. The menu window's pages are cards on the table, as on the
+  desktop, scaled down when the screen is small; the rules open over the menu, not in a
+  window of their own.
+- A phone is Android on a screen less than 600 wide on its short side (`Theme.phone`). There
+  the menu and the start pages fill the screen at full size and turn with the phone (a
+  narrow page puts a seat or a save on two lines), the game is held sideways
+  (`ScreenOrientation`), the dialogs have less padding and the side panel's player cards
+  are shorter.
+- Back goes back a page, closes a dialog, leaves the lobby, or asks whether to leave the
+  game.
+- No key hints in the game menu, and "×" for the close buttons: Android's fonts have no "✕".
+- The window has no multisampling: with it, a dialog with a clipped list in it (the bank,
+  the game menu) was left mostly undrawn.
+- While hosting a LAN game the app holds Wi-Fi's multicast lock
+  (`CHANGE_WIFI_MULTICAST_STATE`), or the players' searches would not reach it.
+
 ## Development aids
 
 ```sh
