@@ -531,8 +531,18 @@ Rectangle {
                 // Players
                 Text { text: qsTr("Players"); font.pixelSize: 13; font.bold: true; color: Theme.surfaceTextDim }
                 Repeater {
-                    // In the order of play, drawn by lot.
-                    model: GameController.turnOrder
+                    // In the order of play, drawn by lot, turned round to begin
+                    // with the first person playing at this device: who plays
+                    // after them follows below. Without one, as drawn.
+                    model: {
+                        const order = GameController.turnOrder
+                        const players = GameController.players
+                        const first = order.findIndex(id => {
+                            const p = players[id]
+                            return p && p.local && !p.ai
+                        })
+                        return first <= 0 ? order : order.slice(first).concat(order.slice(0, first))
+                    }
                     Rectangle {
                         id: card
                         required property var modelData
