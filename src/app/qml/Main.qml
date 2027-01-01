@@ -66,7 +66,7 @@ FinansWindow {
     // Full screen: F11, --fullscreen or the game menu. Leaving restores the
     // window as it was before (normal or maximized).
     readonly property bool fullScreen: shownVisibility === Window.FullScreen
-    property int restoreVisibility: Window.Windowed
+    property int restoreVisibility: Qt.platform.os === "android" ? Window.Maximized : Window.Windowed
     function setFullScreen(on) {
         // Kept as chosen (F11, the menu, --fullscreen), not as the window
         // happens to be: closing a full screen window, the window manager
@@ -84,12 +84,14 @@ FinansWindow {
     }
     function toggleFullScreen() { setFullScreen(!fullScreen) }
 
-    // Full screen is kept for the next start (not for screenshot runs).
+    // Full screen is kept for the next start (not for screenshot runs). A
+    // phone starts in it: the game then hides Android's status and
+    // navigation bars, which the menu keeps.
     readonly property bool remember: !Qt.application.arguments.some(a => a.startsWith("--screenshot"))
     Settings {
         id: windowSettings
         category: "window"
-        property bool fullScreen: false
+        property bool fullScreen: Theme.phone
     }
     // Nothing is saved until the setting has been applied.
     property bool restored: false
