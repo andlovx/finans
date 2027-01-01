@@ -282,10 +282,11 @@ Rectangle {
         visible: !panel.compact
 
         // Everything above the chat; it scrolls when it does not fit, and
-        // leaves the chat and the events at least `minMessages` high.
+        // leaves the chat and the events at least `minMessages` high: less
+        // on a phone, where the players come first.
         Flickable {
             id: topScroll
-            readonly property real minMessages: 160
+            readonly property real minMessages: Theme.phone ? 90 : 160
             Layout.fillWidth: true
             Layout.preferredHeight: Math.min(topColumn.implicitHeight, sideColumn.height - minMessages - sideColumn.spacing)
             contentWidth: width
