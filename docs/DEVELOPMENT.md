@@ -262,7 +262,9 @@ It makes the emulated device the first time (it needs the system image
 `system-images;android-36;default;x86_64`), starts the emulator in a window or uses the
 one already running, waits until it has booted and then runs `tools/android_install.sh`
 on it. Run it again after a change. `--no-install` only starts the emulator;
-`EMULATOR_FLAGS` passes more options to it.
+`EMULATOR_FLAGS` passes more options to it. The script boots the emulator cold every time
+(`-no-snapshot`): started from a saved snapshot, the clicks in its window can land as if
+the screen were turned on its side, even though the picture stands upright.
 
 The emulator has to draw with `-gpu host`: with `swiftshader_indirect` half of every
 shape is missing. Without a window (`-no-window`), drive it with `adb shell input tap X Y` and

@@ -58,8 +58,11 @@ else
     echo "== Starting the $kind ($serial)"
     log="$root/build/emulator-$kind.log"
     mkdir -p "$root/build"
+    # -no-snapshot: always boot cold and save no snapshot on exit. A snapshot
+    # can bring back a turned screen for the clicks only: the picture stands
+    # upright, but the window's clicks land as if it lay on its side.
     # shellcheck disable=SC2086 # EMULATOR_FLAGS holds several options
-    nohup "$sdk/emulator/emulator" -avd "$avd" -port "$port" -gpu host -no-boot-anim \
+    nohup "$sdk/emulator/emulator" -avd "$avd" -port "$port" -gpu host -no-boot-anim -no-snapshot \
         ${EMULATOR_FLAGS:-} >"$log" 2>&1 &
     "$adb" -s "$serial" wait-for-device
     for _ in $(seq 180); do
