@@ -12,7 +12,7 @@ silently, and CMake says so. The build workflow does without it; the release wor
 installs it, so the installers have sounds.
 
 ```sh
-cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/<platform>
+cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH=/opt/qt/6.12.1/gcc_64
 cmake --build build/debug -j
 ctest --test-dir build/debug --output-on-failure
 ./build/debug/src/app/finans            # the game
@@ -55,7 +55,7 @@ They are unsigned for now: Windows SmartScreen warns, and macOS Gatekeeper block
 until it is allowed in System Settings.
 
 ```sh
-cmake --preset package -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/<platform>
+cmake --preset package -DCMAKE_PREFIX_PATH=/opt/qt/6.12.1/gcc_64
 cmake --build build/package -j
 (cd build/package && cpack)   # Finans-<version>-<linux|windows|macos>.<run|exe|dmg>
 ```
@@ -218,24 +218,24 @@ Requirements:
   at start with `cannot locate symbol "_ZNSt6__ndk113__hash_memory"` in libQt6Multimedia.
 
 ```sh
-/path/to/Qt/6.12.1/android_x86_64/bin/qt-cmake -S . -B build/android-x86_64 -G Ninja \
-    -DCMAKE_BUILD_TYPE=Release \
-    -DQT_HOST_PATH=/path/to/Qt/6.12.1/gcc_64 \
+/opt/qt/6.12.1/android_x86_64/bin/qt-cmake -S . -B build/android-x86_64 -G Ninja \
+    -DCMAKE_MAKE_PROGRAM=/opt/qt/Tools/Ninja/ninja -DCMAKE_BUILD_TYPE=Release \
+    -DQT_HOST_PATH=/opt/qt/6.12.1/gcc_64 \
     -DANDROID_SDK_ROOT=$HOME/Android/Sdk \
     -DANDROID_NDK_ROOT=$HOME/Android/Sdk/ndk/30.0.16248370 \
     -DFINANS_BUILD_SERVER=OFF -DFINANS_BUILD_TESTS=OFF
 cmake --build build/android-x86_64 --target finans_make_apk -j
 ```
 
-Give `-DCMAKE_MAKE_PROGRAM` if Ninja is not on the path (Qt's installer puts one in
-`Qt/Tools/Ninja`). The release APK is
+`-DCMAKE_MAKE_PROGRAM` points at the Ninja that Qt's installer puts in `/opt/qt/Tools/Ninja`;
+leave it out if Ninja is on the path. The release APK is
 `build/android-x86_64/src/app/android-build/build/outputs/apk/release/android-build-release-unsigned.apk`:
 align and sign it before installing it, with a keystore of your own:
 
 ```sh
 BT=$HOME/Android/Sdk/build-tools/37.0.0
 $BT/zipalign -f -p 4 android-build-release-unsigned.apk finans-aligned.apk
-$BT/apksigner sign --ks my.keystore --out finans.apk finans-aligned.apk
+$BT/apksigner sign --ks ~/finans-test.keystore --out finans.apk finans-aligned.apk
 adb install -r finans.apk
 adb shell am start -n se.finans.game/org.qtproject.qt.android.bindings.QtActivity
 ```
@@ -279,6 +279,50 @@ adb shell settings put system user_rotation 1   # 0 upright, 1 sideways
 On the emulator a LAN game can be joined from the desktop through `adb forward tcp:46454
 tcp:45454`, with the desktop app joining 127.0.0.1 port 46454.
 
+### A phone of your own
+
+Phones have ARM chips: build with Qt's `android_arm64_v8a` in a build folder of its own.
+The configure command is the one above with that kit:
+
+```sh
+/opt/qt/6.12.1/android_arm64_v8a/bin/qt-cmake -S . -B build/android-arm64 -G Ninja \
+    -DCMAKE_MAKE_PROGRAM=/opt/qt/Tools/Ninja/ninja -DCMAKE_BUILD_TYPE=Release \
+    -DQT_HOST_PATH=/opt/qt/6.12.1/gcc_64 \
+    -DANDROID_SDK_ROOT=$HOME/Android/Sdk \
+    -DANDROID_NDK_ROOT=$HOME/Android/Sdk/ndk/30.0.16248370 \
+    -DFINANS_BUILD_SERVER=OFF -DFINANS_BUILD_TESTS=OFF
+```
+
+On the phone, tap Settings → About phone → Build number seven times to get the developer
+options, and there turn on USB debugging. On a Samsung phone (One UI 6 and later) USB
+debugging is greyed out while Auto Blocker is on, which also stops apps from outside the
+stores: turn it off in Settings → Security and privacy → Auto Blocker (or under More
+security settings), and back on after testing if you like. The installed game keeps
+working then, but a new build needs it off again. Connect the phone by USB, run `adb devices` and allow
+the computer on the phone. Listed as `unauthorized`, the question on the phone is still
+open; as `no permissions`, Linux does not let your user reach the device (a udev rule, or
+the `plugdev` group, fixes that). Without a cable, Android 11 and later pair over Wi-Fi
+(Wireless debugging → Pair device with pairing code):
+
+```sh
+adb pair <ip>:<pair-port>     # asks for the code the phone shows
+adb connect <ip>:<port>
+```
+
+Then build, install and start it with the script, naming the device with `ANDROID_SERIAL`
+if an emulator runs too:
+
+```sh
+tools/android_install.sh build/android-arm64
+```
+
+Android warns about an app that does not come from the Play Store; allow it. For a LAN
+game the phone and the computer have to be on the same Wi-Fi. The app's log:
+
+```sh
+adb logcat --pid=$(adb shell pidof se.finans.game)
+```
+
 ### What is different on Android
 
 - The windows fill the screen. The menu window's pages are cards on the table, as on the
@@ -287,13 +331,16 @@ tcp:45454`, with the desktop app joining 127.0.0.1 port 46454.
 - A phone is Android on a screen less than 600 wide on its short side (`Theme.phone`). There
   the menu and the start pages fill the screen at full size and turn with the phone (a
   narrow page puts a seat or a save on two lines), the game is held sideways
-  (`ScreenOrientation`), the dialogs have less padding and the side panel's player cards
-  are shorter.
+  (`ScreenOrientation`) and full screen, with the board in "Fill window" and no status bar
+  to begin with, the dialogs have less padding and the side panel's player cards are
+  shorter.
 - Back goes back a page, closes a dialog, leaves the lobby, or asks whether to leave the
   game.
 - No key hints in the game menu, and "×" for the close buttons: Android's fonts have no "✕".
 - The window has no multisampling: with it, a dialog with a clipped list in it (the bank,
   the game menu) was left mostly undrawn.
+- The board's pictures have no mipmaps: on the emulator making them failed
+  (`GL_INVALID_OPERATION`), and the pictures were then not drawn at all.
 - While hosting a LAN game the app holds Wi-Fi's multicast lock
   (`CHANGE_WIFI_MULTICAST_STATE`), or the players' searches would not reach it.
 
