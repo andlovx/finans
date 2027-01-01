@@ -378,6 +378,13 @@ and Expert borrowing only to pay; on seeds 700001 and up, Hard beat Normal in 66
 73.6 % ± 2.2. Letting them borrow freely cost Expert 7 points against Normal, and
 letting Expert borrow to buy on the bank squares cost it 6 points against Hard (67.9 % ±
 2.4). Hard trained on for 80 iterations under the new rule did no better (66.4 %).
+They were kept once more after the rule changes of 2026-12-24 to 2026-12-27 (building only
+on the plots of the latest throw, and with loans when the cash is short; entrance also when the
+owner lands; debts paid from the deposit only where it may be withdrawn; the site permits;
+undoing a bank purchase until the throw), with the features unchanged. On 2027-01-01, on the
+same seeds, Hard beat Normal in 68.4 % ± 2.0 (2 000 games), Expert beat Normal in 79.5 % ±
+2.5 (1 000) and Hard in 71.3 % ± 2.3 (1 500): within the margins of the table below, Expert
+against Normal at their edge.
 Hard and Expert now also pick bonds by their chance in the draws. Arena results from 2026-12-21, on seeds 700001 and up (2 dice,
 win rate with 95 % margin):
 
