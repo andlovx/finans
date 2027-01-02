@@ -19,6 +19,10 @@ Shape {
     // 2 where it stops.
     property int routeMark: 0
     readonly property bool hovered: hover.hovered
+    // Made shallower because the board is shown stretched that way: the
+    // print is drawn at its full depth and pressed together, so that the
+    // stretching gives it its right shape back.
+    readonly property real squash: sq.squash || 1
     signal activated(int number)
     signal focusRequested(int number)
 
@@ -59,16 +63,22 @@ Shape {
         PathPolyline { path: root.stripPoints }
     }
 
-    Text {
-        visible: root.stripPoints.length > 0
-        x: root.sq.numberX - root.sq.x - width / 2
-        y: root.sq.numberY - root.sq.y - height / 2
+    Item {
+        x: root.sq.numberX - root.sq.x
+        y: root.sq.numberY - root.sq.y
         rotation: root.sq.numberRotation
-        text: root.sq.number
-        font.family: Theme.printFont
-        font.pixelSize: root.sq.numberSize * 0.78
-        font.bold: true
-        color: Theme.ink
+        Text {
+            id: numberText
+            visible: root.stripPoints.length > 0
+            x: -width / 2
+            y: -height / 2
+            transform: Scale { origin.y: numberText.height / 2; yScale: root.squash }
+            text: root.sq.number
+            font.family: Theme.printFont
+            font.pixelSize: root.sq.numberSize / root.squash * 0.78
+            font.bold: true
+            color: Theme.ink
+        }
     }
 
     // The bank's zigzag edging, along the square's own edges to the squares
@@ -144,61 +154,66 @@ Shape {
 
     // Label box, rotated like the print on the original board.
     Item {
-        id: label
-        width: root.sq.labelWidth
-        height: root.sq.labelHeight
-        x: root.sq.labelX - root.sq.x - width / 2
-        y: root.sq.labelY - root.sq.y - height / 2
+        x: root.sq.labelX - root.sq.x
+        y: root.sq.labelY - root.sq.y
         rotation: root.sq.labelRotation
+        Item {
+            id: label
+            width: root.sq.labelWidth
+            height: root.sq.labelHeight / root.squash
+            x: -width / 2
+            y: -height / 2
+            transform: Scale { origin.y: label.height / 2; yScale: root.squash }
 
-        SquareFace {
-            id: face
-            anchors.fill: parent
-            sq: root.sq
-        }
-
-        // Mortgaged: the plot is greyed over.
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 1
-            visible: root.mortgaged
-            radius: 3
-            color: Qt.rgba(0.1, 0.1, 0.12, 0.45)
-            Text {
-                anchors.centerIn: parent
-                rotation: -30
-                text: qsTr("Mortgaged")
-                font.pixelSize: Math.max(5, Math.min(12, parent.width * 0.16))
-                font.bold: true
-                color: Theme.paper
+            SquareFace {
+                id: face
+                anchors.fill: parent
+                sq: root.sq
             }
-        }
 
-        // Owner frame
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 1.5
-            visible: root.owner >= 0
-            color: "transparent"
-            radius: 3
-            border.width: 4
-            border.color: root.ownerColor
-        }
+            // Mortgaged: the plot is greyed over.
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 1
+                visible: root.mortgaged
+                radius: 3
+                color: Qt.rgba(0.1, 0.1, 0.12, 0.45)
+                Text {
+                    anchors.centerIn: parent
+                    rotation: -30
+                    text: qsTr("Mortgaged")
+                    font.pixelSize: Math.max(5, Math.min(12, parent.width * 0.16))
+                    font.bold: true
+                    color: Theme.paper
+                }
+            }
 
-        // A disc in the owner's colour in the corner, edged dark so that it
-        // shows on any square (a yellow owner on a yellow plot).
-        Rectangle {
-            readonly property real size: Math.max(9, Math.min(16, Math.min(parent.width, parent.height) * 0.24))
-            visible: root.owner >= 0 && root.ownerDisc
-            width: size
-            height: size
-            radius: size / 2
-            anchors.top: parent.top
-            anchors.right: parent.right
-            anchors.margins: 4
-            color: root.ownerColor
-            border.width: 2
-            border.color: Theme.ink
+            // Owner frame
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 1.5
+                visible: root.owner >= 0
+                color: "transparent"
+                radius: 3
+                border.width: 4
+                border.color: root.ownerColor
+            }
+
+            // A disc in the owner's colour in the corner, edged dark so that it
+            // shows on any square (a yellow owner on a yellow plot).
+            Rectangle {
+                readonly property real size: Math.max(9, Math.min(16, Math.min(parent.width, parent.height) * 0.24))
+                visible: root.owner >= 0 && root.ownerDisc
+                width: size
+                height: size
+                radius: size / 2
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.margins: 4
+                color: root.ownerColor
+                border.width: 2
+                border.color: Theme.ink
+            }
         }
     }
 }

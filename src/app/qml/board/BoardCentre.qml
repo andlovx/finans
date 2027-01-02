@@ -14,25 +14,30 @@ Item {
     // A card pile clicked: "finanstidningen" or "borstips".
     signal deckActivated(string key)
 
+    // Where the inner track ends; it follows the shape of the board.
+    readonly property real innerRight: GameController.boardExtras.innerRight
+
     Rectangle {
-        x: 0; y: 144; width: 410; height: 686
+        x: 0; y: 145; width: centre.innerRight + 34; height: 710
         color: "#5d80ae"
     }
     // The panel's edge is as close to 14–17 and 18–26 as to 27–30.
     Rectangle {
-        x: 0; y: 158; width: 380; height: 658
+        x: 0; y: 159; width: centre.innerRight + 4; height: 682
         radius: 12
         color: Theme.boardBase
         // Square on the left, where the panel meets the board's edge.
         Rectangle { width: 20; height: parent.height; color: parent.color }
     }
     Skyline {
-        // Upright it is 686 long and 143 high; turned, the ground faces the bank.
-        width: 686
-        height: 143
+        // Upright it is 710 long and reaches from beside the panel to the
+        // fan; turned, the ground faces the bank.
+        readonly property real from: centre.innerRight + 16
+        width: 710
+        height: 523 - from
         blueEnd: 0.12
-        x: 463.5 - width / 2
-        y: 487 - height / 2
+        x: (from + 523) / 2 - width / 2
+        y: GameController.boardExtras.bank.cy - height / 2
         rotation: -90
     }
 
@@ -44,7 +49,7 @@ Item {
             for (const from of [206, 124]) {
                 for (let i = 0; i < 6; ++i) {
                     const a = from + i * 5.9
-                    const r = 372
+                    const r = bank.r + 176 // just outside the fan
                     out.push({ letter: "FINANS"[i], angle: a,
                                x: bank.cx + r * Math.cos(a * Math.PI / 180), y: bank.cy + r * Math.sin(a * Math.PI / 180) })
                 }

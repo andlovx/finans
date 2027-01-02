@@ -199,6 +199,18 @@ Item {
     readonly property real stretchDown: fill && width > 0 ? Math.max(1, height / width) : 1
     readonly property real fillX: sideways ? stretchDown : stretchAcross
     readonly property real fillY: sideways ? stretchAcross : stretchDown
+    // The squares are laid out for the stretched board, 18-26 as deep as
+    // the rows to the eye (GameController.boardStretch). In steps, once the
+    // view has settled and no piece is walking: every square is made anew.
+    readonly property real wantedStretch: Math.round(Math.max(1, fillX / fillY) * 50) / 50
+    onWantedStretchChanged: stretchTimer.restart()
+    onAnyMovingChanged: if (!anyMoving) stretchTimer.restart()
+    Timer {
+        id: stretchTimer
+        interval: 150
+        running: true
+        onTriggered: if (!view.anyMoving) GameController.boardStretch = view.wantedStretch
+    }
     property real shownFillX: fillX
     property real shownFillY: fillY
     Behavior on shownFillX { NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
@@ -413,6 +425,8 @@ Item {
         const tx = side === "left" ? -1 : side === "right" ? 1 : 0
         const ty = side === "top" ? -1 : side === "bottom" || !side ? 1 : 0
         const along = sideways ? sq.labelWidth : sq.labelHeight
+        // As deep as it looks (BoardSquare's squash).
+        const deep = sideways ? along : along / (sq.squash || 1)
         const across = sideways ? sq.labelHeight : sq.labelWidth
         const middle = ((sideways ? 0.53 : 0.43) + 1) / 2 - 0.5
         const r = sq.labelRotation * Math.PI / 180
@@ -420,7 +434,7 @@ Item {
         const ly = ty * along * middle
         return { x: sq.labelX + lx * Math.cos(r) - ly * Math.sin(r),
                  y: sq.labelY + lx * Math.sin(r) + ly * Math.cos(r),
-                 size: Math.max(14, Math.min(across * 0.55, along * 0.5)) }
+                 size: Math.max(14, Math.min(across * 0.55, deep * 0.5)) }
     }
 
     // The way the track runs at a square (towards the next one), in degrees

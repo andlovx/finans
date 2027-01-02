@@ -469,9 +469,9 @@ View3D {
             readonly property color glow: Qt.hsla(crimson ? 0 : tint.hslHue, crimson ? Math.max(tint.hslSaturation, 0.9) : tint.hslSaturation,
                                                   Math.max(tint.hslLightness, 0.48), 1)
             // Where the disc is: the print's top right corner, turned with it.
-            readonly property real disc: Math.max(9, Math.min(16, Math.min(modelData.labelWidth, modelData.labelHeight) * 0.24))
+            readonly property real disc: Math.max(9, Math.min(16, Math.min(modelData.labelWidth, modelData.labelHeight / (modelData.squash || 1)) * 0.24))
             readonly property real cx: modelData.labelWidth / 2 - 4 - disc / 2
-            readonly property real cy: -modelData.labelHeight / 2 + 4 + disc / 2
+            readonly property real cy: -modelData.labelHeight / 2 + (4 + disc / 2) * (modelData.squash || 1)
             readonly property real rad: modelData.labelRotation * Math.PI / 180
             visible: owner !== undefined
             // Stretched with the board when it fills the view (fillX, fillY).

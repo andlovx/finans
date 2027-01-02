@@ -146,6 +146,7 @@ void GameController::setLanguage(const QString &language)
         QSettings().setValue(QStringLiteral("language"), language);
     applyLanguage();
     emit languageChanged();
+    emit squaresChanged();
     emit stateChanged();
 }
 
@@ -3166,6 +3167,7 @@ QVariantMap GameController::square(int number) const
         {QStringLiteral("numberY"), g.numberCenter.y()},
         {QStringLiteral("numberRotation"), g.numberRotation},
         {QStringLiteral("numberSize"), g.numberSize},
+        {QStringLiteral("squash"), g.squash},
         {QStringLiteral("stripSide"), g.stripSide},
         {QStringLiteral("permit"), s.permit},
         {QStringLiteral("movesOn"), s.thenMoveTo > 0}, // e.g. take a card, then go to another square
@@ -3270,6 +3272,18 @@ int GameController::shareDiscount(int square, int playerId) const
         shares += st && st->squares.contains(square) ? 1 : 0;
     }
     return qMin(100, shares * Rules{}.shareDiscountPercent);
+}
+
+void GameController::setBoardStretch(qreal stretch)
+{
+    if (qFuzzyCompare(stretch, m_boardStretch))
+        return;
+    const BoardLayout layout = BoardLayout::load(QStringLiteral(":/finans/data/board_layout.json"), m_board.size(), nullptr, stretch);
+    if (!layout.isValid())
+        return;
+    m_boardStretch = stretch;
+    m_layout = layout;
+    emit squaresChanged();
 }
 
 QVariantList GameController::squares() const

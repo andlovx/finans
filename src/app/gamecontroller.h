@@ -122,8 +122,11 @@ class GameController : public QObject
     Q_PROPERTY(int winnerId READ winnerId NOTIFY stateChanged)
     Q_PROPERTY(int diceCount READ diceCount NOTIFY stateChanged)
 
-    Q_PROPERTY(QVariantList squares READ squares NOTIFY languageChanged)
-    Q_PROPERTY(QVariantMap boardExtras READ boardExtras CONSTANT)
+    Q_PROPERTY(QVariantList squares READ squares NOTIFY squaresChanged)
+    Q_PROPERTY(QVariantMap boardExtras READ boardExtras NOTIFY squaresChanged)
+    // How many times wider than high the board's units are shown ("Fill
+    // window"); the squares are laid out to match (BoardLayout).
+    Q_PROPERTY(qreal boardStretch READ boardStretch WRITE setBoardStretch NOTIFY squaresChanged)
     Q_PROPERTY(QVariantList markers READ markers CONSTANT)
     // The computer levels to choose from, weakest first: {id, label}
     Q_PROPERTY(QVariantList aiLevels READ aiLevels NOTIFY languageChanged)
@@ -200,6 +203,8 @@ public:
 
     QVariantList squares() const;
     QVariantMap boardExtras() const { return m_layout.extras(); }
+    qreal boardStretch() const { return m_boardStretch; }
+    void setBoardStretch(qreal stretch);
     QVariantList markers() const;
     QVariantList aiLevels() const;
     QString defaultAiLevel() const;
@@ -366,6 +371,8 @@ signals:
     void nextStepChanged();
     void chatChanged();
     void languageChanged();
+    // The squares' texts or their places on the board.
+    void squaresChanged();
     void savedGamesChanged();
 
     // A sound for an event (Sounds::play), told in order with the
@@ -504,6 +511,7 @@ private:
     finans::Deck m_borstips;
     finans::Securities m_securities;
     BoardLayout m_layout;
+    qreal m_boardStretch = 1;
 
     std::unique_ptr<finans::server::GameServer> m_server;
     QString m_logFile;

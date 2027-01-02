@@ -70,7 +70,7 @@ struct StripEnds {
 // Cuts the strip off one side of a rectangular square. `dir` is the way the
 // players move along the run.
 SquareGeometry rectSquareWithStrip(int number, const QRectF &r, qreal rotation, const QString &side, qreal t,
-                                   QPointF dir, StripEnds ends)
+                                   QPointF dir, StripEnds ends, qreal squash)
 {
     QRectF body = r;
     QRectF s = r;
@@ -105,7 +105,7 @@ SquareGeometry rectSquareWithStrip(int number, const QRectF &r, qreal rotation, 
     }
     auto at = [&](qreal u, qreal v) { return dir * u + perp * v; };
     const qreal vm = (v0 + v1) / 2;
-    const qreal d = t * 0.55;
+    const qreal d = t / squash * 0.55;
     g.strip.append(at(u0, v0));
     if (ends.last)
         g.strip << at(u1 - d, v0) << at(u1, vm) << at(u1 - d, v1);
@@ -117,10 +117,53 @@ SquareGeometry rectSquareWithStrip(int number, const QRectF &r, qreal rotation, 
     g.numberCenter = at((u0 + u1) / 2 + (ends.first ? d / 3 : 0) - (ends.last ? d / 3 : 0), vm);
     g.numberRotation = qAbs(dir.y()) > qAbs(dir.x()) ? -90 : 0;
     g.numberSize = t;
+    g.squash = squash;
     g.stripSide = labelSide(g.numberCenter - g.labelCenter, rotation);
     g.forwardSide = labelSide(dir, rotation);
     return g;
 }
+
+// The inner track (14-30) of a board shown `stretch` times wider than high:
+// its column is made shallower by that much, the rows beside it get the room,
+// up to `widest`, and what is left goes to the skyline.
+struct InnerTrack {
+    qreal width = 0, depth = 0;       // in the layout file
+    qreal newWidth = 0, newDepth = 0; // as shown
+    qreal squash = 1;
+
+    InnerTrack(const QJsonObject &o, qreal stretch)
+        : width(o.value(QStringLiteral("width")).toDouble())
+        , depth(o.value(QStringLiteral("depth")).toDouble())
+        , newWidth(width)
+        , newDepth(depth)
+    {
+        if (width <= 0 || depth <= 0 || stretch <= 1)
+            return;
+        squash = 1 / qMin(stretch, 2.5);
+        newDepth = depth * squash;
+        newWidth = qMax(width, qMin(o.value(QStringLiteral("widest")).toDouble(width), width + depth - newDepth));
+    }
+    // Where x in the layout file is shown.
+    qreal x(qreal v) const
+    {
+        if (width <= 0 || v <= 0)
+            return v;
+        if (v <= width)
+            return v * newWidth / width;
+        return newWidth + (v - width) * newDepth / depth;
+    }
+    QRectF rect(const QRectF &r) const
+    {
+        return QRectF(QPointF(x(r.left()), r.top()), QPointF(x(r.right()), r.bottom()));
+    }
+    bool has(const QRectF &r) const { return width > 0 && r.right() <= width + depth + 0.01; }
+    // As wide as it was, its middle moved.
+    QVariantList moved(const QJsonArray &r) const
+    {
+        const qreal w = r.at(2).toDouble();
+        return {x(r.at(0).toDouble() + w / 2) - w / 2, r.at(1).toDouble(), w, r.at(3).toDouble()};
+    }
+};
 
 SquareGeometry arcSquare(int number, qreal cx, qreal cy, qreal r0, qreal r1, qreal a0, qreal a1, qreal t = 0,
                          StripEnds ends = {})
@@ -284,7 +327,7 @@ QList<SquareGeometry> straightAtArc(int first, int count, qreal cx, qreal cy, qr
 
 } // namespace
 
-BoardLayout BoardLayout::load(const QString &path, int squareCount, QString *error)
+BoardLayout BoardLayout::load(const QString &path, int squareCount, QString *error, qreal stretch)
 {
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) {
@@ -296,6 +339,7 @@ BoardLayout BoardLayout::load(const QString &path, int squareCount, QString *err
     BoardLayout layout;
     QList<SquareGeometry> squares(squareCount);
     QVariantList bankFloor;
+    const InnerTrack inner(root.value(QStringLiteral("inner")).toObject(), stretch);
 
     for (const QJsonValue &sv : root.value(QStringLiteral("segments")).toArray()) {
         const QJsonObject seg = sv.toObject();
@@ -319,6 +363,12 @@ BoardLayout BoardLayout::load(const QString &path, int squareCount, QString *err
                 const QJsonArray r = v.toArray();
                 rects.append(QRectF(r.at(0).toDouble(), r.at(1).toDouble(), r.at(2).toDouble(), r.at(3).toDouble()));
             }
+        }
+        // The runs of the inner track.
+        const bool inside = !rects.isEmpty() && std::all_of(rects.cbegin(), rects.cend(), [&](const QRectF &r) { return inner.has(r); });
+        if (inside) {
+            for (QRectF &r : rects)
+                r = inner.rect(r);
         }
         // The way the players move along the run.
         QPointF dir(1, 0);
@@ -379,8 +429,10 @@ BoardLayout BoardLayout::load(const QString &path, int squareCount, QString *err
                 const QJsonArray r = shape == QLatin1StringView("rects") ? seg.value(QStringLiteral("rects")).toArray().at(i).toArray()
                                                                          : QJsonArray();
                 const qreal rot = r.size() > 4 ? r.at(4).toDouble() : rotation;
+                // Only a run down the board is stretched in its depth.
+                const qreal squash = inside && qAbs(dir.y()) > qAbs(dir.x()) ? inner.squash : 1;
                 g = strip.isEmpty() ? rectSquare(n, rects.at(i), rot)
-                                    : rectSquareWithStrip(n, rects.at(i), rot, strip, stripSize, dir, ends);
+                                    : rectSquareWithStrip(n, rects.at(i), rot, strip, stripSize * squash, dir, ends, squash);
             } else if (shape == QLatin1StringView("arc")) {
                 const qreal a0 = seg.value(QStringLiteral("a0")).toDouble();
                 const qreal a1 = seg.value(QStringLiteral("a1")).toDouble();
@@ -406,13 +458,31 @@ BoardLayout BoardLayout::load(const QString &path, int squareCount, QString *err
             squares[n - 1].picture = it.value().toString();
     }
     layout.m_squares = squares;
+    // What lies in the inner track follows it.
+    QVariantMap decks;
+    const QJsonObject deckRects = root.value(QStringLiteral("decks")).toObject();
+    for (auto it = deckRects.begin(); it != deckRects.end(); ++it)
+        decks.insert(it.key(), inner.moved(it.value().toArray()));
+    QVariantList leads;
+    for (const QJsonValue &v : root.value(QStringLiteral("leads")).toArray()) {
+        const QJsonArray a = v.toArray();
+        QRectF r(a.at(0).toDouble(), a.at(1).toDouble(), a.at(2).toDouble(), a.at(3).toDouble());
+        if (inner.has(r))
+            r = inner.rect(r);
+        leads.append(QVariant(QVariantList{r.x(), r.y(), r.width(), r.height()}));
+    }
+    QVariantMap signs;
+    const QJsonObject signPoints = root.value(QStringLiteral("signs")).toObject();
+    for (auto it = signPoints.begin(); it != signPoints.end(); ++it)
+        signs.insert(it.key(), QVariantList{inner.x(it.value().toArray().at(0).toDouble()), it.value().toArray().at(1).toDouble()});
     layout.m_extras = QVariantMap{
         {QStringLiteral("bank"), root.value(QStringLiteral("bank")).toObject().toVariantMap()},
         {QStringLiteral("bankFloor"), bankFloor}, // outline, as points
-        {QStringLiteral("decks"), root.value(QStringLiteral("decks")).toObject().toVariantMap()},
-        {QStringLiteral("note"), root.value(QStringLiteral("note")).toArray().toVariantList()},
-        {QStringLiteral("leads"), root.value(QStringLiteral("leads")).toArray().toVariantList()}, // [x, y, w, h] each
-        {QStringLiteral("signs"), root.value(QStringLiteral("signs")).toObject().toVariantMap()}, // square: [x, y]
+        {QStringLiteral("decks"), decks},
+        {QStringLiteral("note"), inner.moved(root.value(QStringLiteral("note")).toArray())},
+        {QStringLiteral("innerRight"), inner.newWidth + inner.newDepth}, // where 18-26 end
+        {QStringLiteral("leads"), leads}, // [x, y, w, h] each
+        {QStringLiteral("signs"), signs}, // square: [x, y]
     };
     return layout;
 }

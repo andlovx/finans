@@ -65,6 +65,8 @@ where the player takes a Börstips card.
   dialogs (save, leave, quit) pause it the same way while they are open (`setPaused`).
 - `BoardLayout` expands `board_layout.json` (rows, explicit rectangles, arc segments)
   into polygons, label boxes and marker anchor points.
+  In "Fill window" the board is stretched sideways; `GameController.boardStretch` then has it lay
+  out 18-26 shallower by as much, so that every straight run looks equally deep.
 - The QML is in `src/app/qml`, one folder per purpose: `pages/` (main menu, new game,
   lobby, the game screen), `board/` (the board and its camera, squares, playing pieces and buildings;
   `board/faces/` has one file per kind of square face, `board/art/` the drawings),
