@@ -9,21 +9,22 @@
 #     tools/android_install.sh [build-dir]       # default build/android-x86_64
 #
 # Set in the environment:
-#     KEYSTORE          the keystore to sign with (default ~/finans-test.keystore)
+#     KEYSTORE          the keystore to sign with (default ~/.finans/test.keystore)
 #     KEY_ALIAS         its key (default: the keystore's only key)
 #     KS_PASS           its password; asked for if not set
 #     ANDROID_SDK_ROOT  the SDK (default ~/Android/Sdk)
 #     ANDROID_SERIAL    which device, when adb sees more than one
 #
 # Make a keystore once with:
-#     keytool -genkeypair -keystore ~/finans-test.keystore -alias test -keyalg RSA -validity 10000
+#     mkdir -p -m 700 ~/.finans
+#     keytool -genkeypair -keystore ~/.finans/test.keystore -alias test -keyalg RSA -validity 10000
 
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 build="${1:-$root/build/android-x86_64}"
 sdk="${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}"
-keystore="${KEYSTORE:-$HOME/finans-test.keystore}"
+keystore="${KEYSTORE:-$HOME/.finans/test.keystore}"
 adb="$sdk/platform-tools/adb"
 package=se.finans.game
 
@@ -33,6 +34,7 @@ if [ ! -f "$build/CMakeCache.txt" ]; then
 fi
 if [ ! -f "$keystore" ]; then
     echo "No keystore $keystore: make one with" >&2
+    echo "    mkdir -p -m 700 $(dirname "$keystore")" >&2
     echo "    keytool -genkeypair -keystore $keystore -alias test -keyalg RSA -validity 10000" >&2
     exit 1
 fi

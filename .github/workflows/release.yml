@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 The Finans contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# The installers, and the macOS disk image (docs/DEVELOPMENT.md,
-# "Releases"). A version tag (v0.2.0)
-# builds them on Linux, Windows and macOS, tries each one and puts them on a
+# The installers, the macOS disk image and the Android APK
+# (docs/DEVELOPMENT.md, "Releases"). A version tag (v0.2.0)
+# builds them, tries each installer and puts them all on a
 # draft GitHub Release, to be published by hand. Run by hand (Actions, "Run
 # workflow"), it builds and tries them and keeps them as workflow artifacts
 # only.
@@ -180,8 +180,116 @@ jobs:
           path: build/package/Finans-*.*
           if-no-files-found: error
 
+  # The game for Android phones and tablets (ARM64), as an APK signed with the
+  # release key. The key is in the repository's secrets:
+  #   ANDROID_KEYSTORE           the keystore file, in base64
+  #   ANDROID_KEYSTORE_PASSWORD  its password
+  # Without them the APK is built, to see that it can be, but not kept: Android
+  # installs no unsigned app.
+  android:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    env:
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+      # What Qt 6.12.1 is built with (docs/DEVELOPMENT.md, "Android"). The
+      # runner has them all; its default NDK is another.
+      NDK: 30.0.16248370
+      PLATFORM: android-37.0
+      BUILD_TOOLS: 37.0.0
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag against the version
+        run: |
+          version=$(sed -n 's/^ *VERSION \([0-9.]*\)$/\1/p' CMakeLists.txt | head -n 1)
+          if [[ "$GITHUB_REF" == refs/tags/* && "v$version" != "$GITHUB_REF_NAME" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME, but CMakeLists.txt has version $version"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Install Qt for Android
+        # With the desktop Qt of the same version, for its tools
+        # (QT_HOST_PATH, which the action sets).
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.12.1'
+          target: 'android'
+          arch: 'android_arm64_v8a'
+          modules: 'qtquick3d qtshadertools qtmultimedia'
+          cache: true
+          # As above.
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
+
+      - name: Choose the Android SDK's parts
+        # Qt takes the newest platform there is, and stops at the name of a
+        # beta (android-37.2-beta3): leave only the one chosen.
+        run: |
+          for part in "ndk/$NDK" "platforms/$PLATFORM" "build-tools/$BUILD_TOOLS"; do
+            test -d "$ANDROID_SDK_ROOT/$part" || { echo "::error::The runner has no $part"; exit 1; }
+          done
+          sudo find "$ANDROID_SDK_ROOT/platforms" -mindepth 1 -maxdepth 1 ! -name "$PLATFORM" -exec rm -rf {} +
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/$NDK" >> "$GITHUB_ENV"
+
+      - name: Configure
+        run: |
+          "$QT_ROOT_DIR/bin/qt-cmake" -S . -B build/android -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DQT_HOST_PATH="$QT_HOST_PATH" \
+            -DANDROID_SDK_ROOT="$ANDROID_SDK_ROOT" -DANDROID_NDK_ROOT="$ANDROID_NDK_ROOT" \
+            -DFINANS_BUILD_SERVER=OFF -DFINANS_BUILD_TESTS=OFF
+
+      - name: Build
+        run: cmake --build build/android --target finans_make_apk --parallel 4
+
+      - name: No key to sign with
+        if: env.HAS_KEY != 'true'
+        run: |
+          echo "::warning::No APK: the secrets ANDROID_KEYSTORE and ANDROID_KEYSTORE_PASSWORD are not set (docs/DEVELOPMENT.md, \"The key for Android\")"
+
+      - name: Sign the APK
+        if: env.HAS_KEY == 'true'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          tools="$ANDROID_SDK_ROOT/build-tools/$BUILD_TOOLS"
+          key="$RUNNER_TEMP/release.keystore"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE" | base64 -d > "$key"
+          "$tools/zipalign" -P 16 4 \
+            build/android/src/app/android-build/build/outputs/apk/release/android-build-release-unsigned.apk \
+            "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$key" --ks-pass env:KS_PASS \
+            --out "Finans-$VERSION-android.apk" "$RUNNER_TEMP/aligned.apk"
+
+      - name: Check the APK
+        # Signed (the log shows by which key: it must be the same in every
+        # release, or Android refuses the update), the right app, version and
+        # processor. It is not started: the runner has no ARM64 Android.
+        if: env.HAS_KEY == 'true'
+        run: |
+          tools="$ANDROID_SDK_ROOT/build-tools/$BUILD_TOOLS"
+          apk="Finans-$VERSION-android.apk"
+          "$tools/apksigner" verify --print-certs "$apk"
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          "$tools/aapt2" dump badging "$apk" > badging.txt
+          grep -E "^(package|native-code)" badging.txt
+          grep -q "^package: name='se.finans.game' .*versionName='$VERSION'" badging.txt
+          grep -q "^native-code: 'arm64-v8a'$" badging.txt
+
+      - name: Keep the APK
+        if: env.HAS_KEY == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-Android
+          path: Finans-*-android.apk
+          if-no-files-found: error
+
   release:
-    needs: installer
+    needs: [installer, android]
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-24.04
     permissions:

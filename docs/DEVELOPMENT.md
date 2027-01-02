@@ -142,7 +142,7 @@ through XWayland.
 
 ### Releases
 
-The installers for Linux and Windows and the macOS disk image are built by
+The installers for Linux and Windows, the macOS disk image and the Android APK are built by
 [.github/workflows/release.yml](../.github/workflows/release.yml), apart from the build
 workflow. A version tag starts it:
 
@@ -156,8 +156,10 @@ makes each installer, and tries it twice, for all users and for only the runner'
 installs both components without a window, checks the menu entry or shortcut, runs
 `finans-server --help` and removes everything again. The disk image it opens as a person
 would: `Finans.app` and the Applications link in it, the app copied out, built for Apple
-silicon, its ad hoc signature whole, `finans-server --help` from inside it. Then it puts the
-three files on a **draft** GitHub Release with generated notes; publish it on GitHub when it
+silicon, its ad hoc signature whole, `finans-server --help` from inside it. The APK is for ARM64
+phones and tablets, signed with the release key (below); its signature, version and
+processor are checked, but it is not started. Then the workflow puts the
+four files on a **draft** GitHub Release with generated notes; publish it on GitHub when it
 looks right.
 
 Started by hand instead (Actions, "release", "Run workflow"), it builds and tries the
@@ -165,17 +167,43 @@ installers and keeps them as the run's artifacts, without a release.
 
 The Linux installer is built on Ubuntu 24.04, so it needs glibc 2.39 or newer.
 
+#### The key for Android
+
+Android installs only signed apps, and updates an app only with one signed by the same key.
+So every release must be signed with one key, kept for good: if it is lost, everyone has to
+uninstall the game, and lose their saved games, before they can install the next version.
+Make it once, apart from the key for testing, and keep a copy of the file and its password
+somewhere safe, never in the repository. Both keys are kept in `~/.finans`, a hidden folder
+that only you can read:
+
+```sh
+mkdir -p -m 700 ~/.finans
+keytool -genkeypair -keystore ~/.finans/release.keystore -storetype PKCS12 -alias finans \
+    -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Finans"
+base64 -w0 ~/.finans/release.keystore    # the text for the secret ANDROID_KEYSTORE
+```
+
+The name (`CN`) can be read by anyone who has the APK. On GitHub, under the repository's
+Settings → Secrets and variables → Actions, add two repository secrets:
+
+- `ANDROID_KEYSTORE`: the text that `base64` printed.
+- `ANDROID_KEYSTORE_PASSWORD`: the keystore's password.
+
+Without them the workflow builds the APK but does not keep it: the run warns, and the release
+has only the other three files. The step "Check the APK" logs the certificate's SHA-256,
+which must be the same in every release.
+
 #### Downloading and trying a release
 
-The installers are `Finans-<version>-linux.run`, `Finans-<version>-windows.exe` and
-`Finans-<version>-macos.dmg`. They are found in two places on GitHub:
+The files are `Finans-<version>-linux.run`, `Finans-<version>-windows.exe`,
+`Finans-<version>-macos.dmg` and `Finans-<version>-android.apk`. They are found in two places on GitHub:
 
 - **The draft release** (a tag): under Releases, the draft "Finans 0.2.0" has them as its
   assets. Only those with write access to the repository see a draft. Once they look right,
   edit the release and choose "Publish release"; then anyone can download them.
 - **The run's artifacts** (any run, also one started by hand): under Actions, "release", the
-  run's page lists `installer-Linux`, `installer-Windows` and `installer-macOS` under
-  Artifacts, each a zip with the installer. GitHub keeps them for 90 days.
+  run's page lists `installer-Linux`, `installer-Windows`, `installer-macOS` and
+  `installer-Android` under Artifacts, each a zip with the file. GitHub keeps them for 90 days.
 
 The installers are not signed yet, so each system warns first:
 
@@ -187,6 +215,11 @@ The installers are not signed yet, so each system warns first:
   the game the first time it is opened: in System Settings, Privacy & Security, choose "Open
   Anyway". Or take away the quarantine before opening the disk image:
   `xattr -dr com.apple.quarantine Finans-0.2.0-macos.dmg`.
+
+On **Android**, open the APK on the phone and allow the browser or file manager to install
+apps when asked (on a Samsung phone Auto Blocker stops it, see "A phone of your own"). A
+Finans installed with `tools/android_install.sh` has another key and must be uninstalled
+first, which removes its saved games.
 
 What to try:
 
@@ -235,12 +268,12 @@ align and sign it before installing it, with a keystore of your own:
 ```sh
 BT=$HOME/Android/Sdk/build-tools/37.0.0
 $BT/zipalign -f -p 4 android-build-release-unsigned.apk finans-aligned.apk
-$BT/apksigner sign --ks ~/finans-test.keystore --out finans.apk finans-aligned.apk
+$BT/apksigner sign --ks ~/.finans/test.keystore --out finans.apk finans-aligned.apk
 adb install -r finans.apk
 adb shell am start -n se.finans.game/org.qtproject.qt.android.bindings.QtActivity
 ```
 
-`tools/android_install.sh` does all of this: it builds, signs with `~/finans-test.keystore`
+`tools/android_install.sh` does all of this: it builds, signs with `~/.finans/test.keystore`
 (or `KEYSTORE`), installs and starts the app on the device or emulator that adb sees (or
 the one `ANDROID_SERIAL` names). The saved games stay on the device.
 
@@ -661,7 +694,7 @@ src/train    finans-train: trains the networks of Hard and Expert by self-play
 src/app      QML client: GameController bridge, board layout, QML UI
 resources    board/cards/rules data (JSON), pictures of the pieces (PNG), building artwork (SVG), sounds (WAV), the AI networks, the icon
 cmake        the installers (CPack and Qt Installer Framework)
-.github      the workflows: build and test on every push, the installers on a version tag
+.github      the workflows: build and test on every push, the installers and the APK on a version tag
 tests        Qt Test unit and integration tests
 tools        generators for the house SVGs, the sounds and the icon, and the translations of the screen text
 docs         development, architecture, protocol, glossary and rules transcription status
