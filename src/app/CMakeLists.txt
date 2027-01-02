@@ -112,6 +112,8 @@ qt_add_qml_module(finans
         qml/controls/ConfirmDialog.qml
         qml/controls/DialogBackground.qml
         qml/controls/FinansDialog.qml
+        qml/controls/HeaderButton.qml
+        qml/controls/CloseButton.qml
         qml/controls/SearchButton.qml
         qml/controls/FairPlayBadge.qml
     SOURCES

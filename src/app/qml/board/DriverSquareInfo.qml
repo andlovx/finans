@@ -105,20 +105,13 @@ Item {
                     font.pixelSize: 12
                 }
                 // Close until the vehicle drives on.
-                Text {
+                // It lies out over the card's padding, adding no height.
+                CloseButton {
                     Layout.alignment: Qt.AlignTop
-                    Layout.topMargin: 0
-                    text: Theme.cross
-                    color: closeArea.containsMouse ? Theme.surfaceText : Theme.surfaceTextDim
-                    font.pixelSize: 15
-                    MouseArea {
-                        id: closeArea
-                        anchors.fill: parent
-                        anchors.margins: -8
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: info.closedOn = card.n
-                    }
+                    Layout.topMargin: -9
+                    Layout.bottomMargin: -9
+                    Layout.rightMargin: -12
+                    onClicked: info.closedOn = card.n
                 }
             }
             // A rule in the owner's colour.

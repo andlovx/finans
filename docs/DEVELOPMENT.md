@@ -332,7 +332,8 @@ adb logcat --pid=$(adb shell pidof se.finans.game)
   the menu and the start pages fill the screen at full size and turn with the phone (a
   narrow page puts a seat or a save on two lines), the game is held sideways
   (`ScreenOrientation`) and full screen, with the board in "Fill window" and no status bar
-  to begin with, the dialogs have less padding and the side panel's player cards are
+  to begin with, the dialogs have less padding and a
+  larger close button, and the side panel's player cards are
   shorter.
 - Back goes back a page, closes a dialog, leaves the lobby, or asks whether to leave the
   game.

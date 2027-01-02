@@ -156,6 +156,9 @@ Popup {
 
             RowLayout {
                 id: header
+                // The buttons reach up over the padding; on a phone, where they
+                // are large, into the dialog's corner.
+                readonly property real buttonTop: Theme.phone ? -dialog.topPadding : -6
                 anchors.fill: parent
                 spacing: 12
                 Image {
@@ -193,20 +196,16 @@ Popup {
                 Row {
                     id: actionHolder
                     Layout.alignment: Qt.AlignTop
-                    Layout.topMargin: -6
+                    Layout.topMargin: header.buttonTop
                     visible: children.length > 0
                     spacing: 4
                 }
-                ToolButton {
+                CloseButton {
                     visible: dialog.closable
                     Layout.alignment: Qt.AlignTop
-                    Layout.topMargin: -6
-                    Layout.rightMargin: -10
-                    text: Theme.cross
-                    palette.buttonText: Theme.surfaceText
-                    font.pixelSize: 16
+                    Layout.topMargin: header.buttonTop
+                    Layout.rightMargin: Theme.phone ? -dialog.rightPadding : -10
                     onClicked: dialog.close()
-                    Accessible.name: qsTr("Close")
                 }
             }
         }
