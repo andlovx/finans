@@ -38,6 +38,10 @@ Ways to play:
 
 *The 3D board, tilted, with the narrow side panel.*
 
+![The game on an Android phone held sideways, with the board filling the screen beside the narrow side panel](docs/images/phone.png)
+
+*On an Android phone.*
+
 ![The cover of the original Finans board game box](docs/images/cover.jpg)
 
 ## Building and development
