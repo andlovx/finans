@@ -22,7 +22,8 @@ import Finans
 // purchase there can be undone until the throw, while nothing was done with
 // it (house rule, see docs/RULES.md): the bank pays back what it cost.
 // Not modal, and can be dragged by its header, like a player's assets
-// (PlayerAssetsPopup): the two open side by side (SidePanel).
+// (PlayerAssetsPopup): the two open side by side, or on a phone one on top
+// of the other in one frame (SidePanel).
 FinansDialog {
     id: popup
 
@@ -78,6 +79,16 @@ FinansDialog {
     signal detailsRequested(string kind, var key)
     readonly property bool canBank: GameController.canDeposit || GameController.canWithdraw
 
+    // On a phone: the place and size it shares with a player's assets, which one
+    // of them at a time shows in (SidePanel). Empty elsewhere.
+    property rect frame: Qt.rect(0, 0, 0, 0)
+    readonly property bool framed: frame.width > 0
+    onFrameChanged: if (visible) keepInside()
+    // The other one is on top in the frame: this one keeps its state, unseen.
+    property bool covered: false
+    Binding { target: popup.contentItem; property: "visible"; value: !popup.covered }
+    Binding { target: popup.background; property: "visible"; value: !popup.covered }
+
     // Open on the most useful tab.
     function show() {
         tabs.current = inDebt ? (GameController.loans.length > 0 ? 2 : 3)
@@ -90,9 +101,15 @@ FinansDialog {
             x = (parent.width - width) / 2
             y = (parent.height - height) / 2
         }
+        keepInside()
         open()
     }
     function keepInside() {
+        if (framed) {
+            x = frame.x
+            y = frame.y
+            return
+        }
         x = Math.max(0, Math.min(x, parent.width - width))
         y = Math.max(0, Math.min(y, parent.height - height))
     }
@@ -143,11 +160,11 @@ FinansDialog {
         }
     }
 
-    width: Math.min(540, parent ? parent.width - 40 : 540)
-    height: Math.min(640, parent ? parent.height - 60 : 640)
+    width: framed ? frame.width : Math.min(540, parent ? parent.width - 40 : 540)
+    height: framed ? frame.height : Math.min(640, parent ? parent.height - 60 : 640)
     centred: false
     modal: false
-    draggable: true
+    draggable: !framed
     onDragged: keepInside()
     focus: true
     closePolicy: Popup.CloseOnEscape

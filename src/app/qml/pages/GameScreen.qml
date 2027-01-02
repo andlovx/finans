@@ -445,6 +445,8 @@ Page {
             onDetailsRequested: (kind, key) => boardView.showDetails(kind, key)
             onTurnActed: screen.closeDialogs()
             floating: !screen.docked
+            takenRight: compact ? compactPanel.width + 2 * compactPanel.anchors.margins
+                                : screen.panelWidth + (floating ? 24 : 0)
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.right: parent.right

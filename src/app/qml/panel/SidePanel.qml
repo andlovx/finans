@@ -23,8 +23,28 @@ Rectangle {
     property bool boardSettled: true
     // The "Build" box folded to its heading.
     property bool buildsFolded: false
-    function showAssets(id) { assetsPopup.toggle(id) }
-    function showBank() { bankPopup.show() }
+    function showAssets(id) {
+        if (!assetsPopup.showing || !assetsPopup.covered) {
+            assetsPopup.toggle(id)
+            return
+        }
+        assetsPopup.playerId = id
+        assetsPopup.refresh()
+        bringUp(assetsPopup)
+    }
+    // Under the assets it comes up as it was left.
+    function showBank() {
+        if (bankPopup.showing && bankPopup.covered)
+            bringUp(bankPopup)
+        else
+            bankPopup.show()
+    }
+    // On its most useful tab, also when it lies under the assets.
+    function openBank() {
+        bankPopup.show()
+        if (sharedFrame.width > 0)
+            bringUp(bankPopup)
+    }
     function showBuild() { buildPopup.show() }
     function closePopups() {
         assetsPopup.close()
@@ -73,9 +93,9 @@ Rectangle {
     // A plot, share or bond clicked in the assets or the bank: see
     // BoardView.showDetails().
     signal detailsRequested(string kind, var key)
-    PlayerAssetsPopup { id: assetsPopup; onDetailsRequested: (kind, key) => panel.detailsRequested(kind, key) }
+    PlayerAssetsPopup { id: assetsPopup; frame: panel.sharedFrame; onDetailsRequested: (kind, key) => panel.detailsRequested(kind, key) }
     readonly property bool assetsShown: assetsPopup.visible
-    BankPopup { id: bankPopup; onDetailsRequested: (kind, key) => panel.detailsRequested(kind, key) }
+    BankPopup { id: bankPopup; frame: panel.sharedFrame; onDetailsRequested: (kind, key) => panel.detailsRequested(kind, key) }
     readonly property bool bankShown: bankPopup.visible
     // The build list beside the narrow panel (CompactPanel); the full panel
     // has its own.
@@ -89,7 +109,37 @@ Rectangle {
     // Dialogs that leave the game usable: they dim only the board.
     readonly property bool questionShown: auctionPopup.visible || debtPopup.visible || choicePopup.visible
 
-    // A player's assets and the bank open together: side by side, the
+    // On a phone, too small for both, a player's assets and the bank share
+    // one frame beside the panel, whose buttons and players stay in reach:
+    // the one asked for comes on top, the other stays as it was under it.
+    // Closing the one on top closes the frame.
+    property real takenRight: 0 // the width the panel shown takes (GameScreen)
+    readonly property rect sharedFrame: {
+        const room = bankPopup.parent
+        if (!Theme.phone || !room)
+            return Qt.rect(0, 0, 0, 0)
+        // Clear of the camera's cutout, as the game is.
+        const safe = room.SafeArea.margins
+        const left = safe.left
+        const right = room.width - safe.right - takenRight
+        const w = Math.min(540, right - left - 16)
+        return Qt.rect((left + right - w) / 2, 8, w, room.height - 16)
+    }
+    function bringUp(popup) {
+        const other = popup === bankPopup ? assetsPopup : bankPopup
+        // Under other dialogs all the same: a question the bank asks.
+        popup.z = 0
+        other.z = -1
+        popup.covered = false
+        other.covered = other.showing
+        popup.forceActiveFocus()
+    }
+    function closeFrame(popup, other) {
+        if (!popup.covered && other.showing)
+            other.close()
+    }
+
+    // Elsewhere, a player's assets and the bank open together: side by side, the
     // assets on the left, their tops in line. The one already open glides to
     // its place while the other fades in at its own; when the bank closes,
     // the assets glide back to where they were. Only placing them glides: a
@@ -138,10 +188,14 @@ Rectangle {
     Connections {
         target: assetsPopup
         function onAboutToShow() {
-            if (bankPopup.showing)
+            if (assetsPopup.framed)
+                panel.bringUp(assetsPopup)
+            else if (bankPopup.showing)
                 panel.pair(assetsPopup)
         }
         function onAboutToHide() {
+            if (assetsPopup.framed)
+                panel.closeFrame(assetsPopup, bankPopup)
             panel.paired = false
             assetsGlide.stop()
         }
@@ -149,10 +203,14 @@ Rectangle {
     Connections {
         target: bankPopup
         function onAboutToShow() {
-            if (assetsPopup.showing)
+            if (bankPopup.framed)
+                panel.bringUp(bankPopup)
+            else if (assetsPopup.showing)
                 panel.pair(bankPopup)
         }
         function onAboutToHide() {
+            if (bankPopup.framed)
+                panel.closeFrame(bankPopup, assetsPopup)
             bankGlide.stop()
             if (panel.paired && assetsPopup.showing)
                 panel.glide(assetsGlide, panel.assetsWere)
@@ -269,14 +327,14 @@ Rectangle {
         id: debtPopup
         ready: panel.boardSettled
         bankOpen: bankPopup.visible
-        onBankRequested: bankPopup.show()
+        onBankRequested: panel.openBank()
     }
     AuctionPopup { id: auctionPopup; ready: panel.boardSettled }
     ChoicePopup {
         id: choicePopup
         ready: panel.boardSettled
         bankOpen: bankPopup.visible
-        onBankRequested: bankPopup.show()
+        onBankRequested: panel.openBank()
         // Where an option leads: marked on the board, its details shown.
         onSquarePointed: (square) => {
             panel.pointedSquare = square
@@ -422,7 +480,7 @@ Rectangle {
                              && panel.phase !== "gameOver"
                     text: qsTr("Bank: loans and sales…")
                     tint: "#56606f"
-                    onClicked: bankPopup.show()
+                    onClicked: panel.showBank()
                 }
                 FinansButton {
                     Layout.fillWidth: true
@@ -435,7 +493,7 @@ Rectangle {
                                                    || GameController.canWithdraw
                     text: inBank ? qsTr("Bank: buy and deposit…") : qsTr("Bank: loans and sales…")
                     tint: inBank ? Theme.arrowGreen : "#56606f"
-                    onClicked: bankPopup.show()
+                    onClicked: panel.showBank()
                 }
 
                 // Rule a: building on your own plots passed or stopped on this turn.
@@ -529,7 +587,7 @@ Rectangle {
                             font.pixelSize: 12
                             color: Theme.surfaceTextDim
                         }
-                        FinansButton { text: qsTr("Choose a bond…"); tint: Theme.arrowGreen; onClicked: bankPopup.show() }
+                        FinansButton { text: qsTr("Choose a bond…"); tint: Theme.arrowGreen; onClicked: panel.showBank() }
                     }
                 }
 

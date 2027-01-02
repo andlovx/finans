@@ -35,6 +35,16 @@ FinansDialog {
     // A plot, share or bond clicked: show its card (BoardView.showDetails()).
     signal detailsRequested(string kind, var key)
 
+    // On a phone: the place and size it shares with the bank, which one
+    // of them at a time shows in (SidePanel). Empty elsewhere.
+    property rect frame: Qt.rect(0, 0, 0, 0)
+    readonly property bool framed: frame.width > 0
+    onFrameChanged: if (visible) keepInside()
+    // The other one is on top in the frame: this one keeps its state, unseen.
+    property bool covered: false
+    Binding { target: popup.contentItem; property: "visible"; value: !popup.covered }
+    Binding { target: popup.background; property: "visible"; value: !popup.covered }
+
     // Clicking the shown player again closes; another player switches.
     function toggle(id) {
         if (showing && playerId === id) {
@@ -59,6 +69,11 @@ FinansDialog {
         keepInside()
     }
     function keepInside() {
+        if (framed) {
+            x = frame.x
+            y = frame.y
+            return
+        }
         x = Math.max(0, Math.min(x, parent.width - width))
         y = Math.max(0, Math.min(y, parent.height - height))
     }
@@ -83,8 +98,8 @@ FinansDialog {
         function onLanguageChanged() { popup.refresh() }
     }
 
-    width: Math.min(460, parent ? parent.width - 40 : 460)
-    height: Math.min(implicitHeight, parent ? parent.height - 40 : implicitHeight)
+    width: framed ? frame.width : Math.min(460, parent ? parent.width - 40 : 460)
+    height: framed ? frame.height : Math.min(implicitHeight, parent ? parent.height - 40 : implicitHeight)
     centred: false
     modal: false
     focus: true
@@ -98,7 +113,7 @@ FinansDialog {
     accent: popup.playerColor
     accentFrame: false
     closable: true
-    draggable: true
+    draggable: !framed
     onDragged: keepInside()
     badge: SkillBadge {
         visible: popup.a.ai === true && (popup.a.levelRank || 0) > 0
